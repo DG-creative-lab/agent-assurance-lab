@@ -1,0 +1,62 @@
+.next-observation {
+  margin: 28px 0;
+  padding: 20px;
+  background: #202020;
+  border: 1px solid #393939;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.next-observation h3,
+.merchant-receipt strong,
+.merchant-history h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.next-observation p,
+.merchant-history p {
+  font-size: 14px;
+  margin-top: 8px;
+  color: #c4c4c4;
+}
+.next-observation form {
+  margin-top: 16px;
+  max-height: none;
+}
+.next-observation form .primary {
+  margin-top: 0;
+}
+.lookup-plan,
+.merchant-receipt {
+  margin-top: 15px;
+  border-top: 1px solid #393939;
+  padding-top: 16px;
+  font-size: 14px;
+}
+.next-observation .lookup-target {
+  background: #171717;
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 7px;
+  color: #fafafa;
+}
+.lookup-plan > button {
+  margin: 12px 14px 0 0;
+}
+.next-observation button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.merchant-receipt details {
+  margin-top: 12px;
+}
+.merchant-receipt details p {
+  font-size: 13px;
+}
+.merchant-history {
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.merchant-history .source {
+  margin-top: 15px;
+}

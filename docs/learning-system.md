@@ -103,7 +103,7 @@ Treat ChatGPT, personal assistants, Google AI Overviews, Google AI Mode and othe
 | Controlled simulation | Scenario version, known offers, seeded buyer need and decision rule | Causal tests inside that simulator only |
 | Direct buyer outcome or operational record | Separate source, relevant order or handoff link, timing, response coverage and consent | Evidence for the specific outcome measured |
 
-Start with existing authorised sources. Ask the analyst for goals, trade-offs or missing authority. If the gap concerns an observable fact, propose the cheapest discriminating lookup. Record a limit or refusal when the source is unavailable. The current pilot supports supplied observations, offline file checks and the [existing import routes](market-and-integrations.md). Automated probes, new platform integrations and external changes are outside this slice.
+Start with existing authorised sources. Ask the analyst for goals, trade-offs or missing authority. If the gap concerns an observable fact, propose the cheapest discriminating lookup. Record a limit or refusal when the source is unavailable. The pilot supports supplied observations, offline file checks, the [existing import routes](market-and-integrations.md) and [one approved public Shopify read](active-acquisition.md) from a project brief. Automated probes, new platform integrations and external changes are outside this slice.
 
 ## Working validation memory
 
@@ -131,6 +131,6 @@ Hosted design should use scoped database records for identities, entities, revis
 
 ## What remains open
 
-The [observation ledger](observations.md) preserves missing attempts, retry links and corrections locally. The pilot recalls exact feedback and generates regression candidates. It has no general belief store, automatic external observation, causal attribution or release controller. See the [current phase and acceptance criteria](roadmap.md#phase-1-acceptance-cases), [comparison protocol](evaluation.md) and [current validation study](validation.md).
+The [observation ledger](observations.md) preserves missing attempts, retry links and corrections locally. The pilot recalls exact feedback and generates regression candidates. It has no general belief store, unattended collection, causal attribution or release controller. See the [current phase and acceptance criteria](roadmap.md#phase-1-acceptance-cases), [comparison protocol](evaluation.md) and [current validation study](validation.md).
 
 [Memory domain](../assurance_lab/projects/domain/validation_memory.py) · [Application boundary](../assurance_lab/projects/application.py) · [Regression tests](../tests/test_validation_memory.py)

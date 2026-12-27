@@ -3,6 +3,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from .domain import OfferSnapshot
+
 
 @dataclass(frozen=True)
 class Methods:
@@ -12,3 +14,10 @@ class Methods:
 
 
 SelectOffer = Callable[[str, dict[str, dict[str, str]]], str | None]
+
+
+class CollectionError(Exception):
+    """Sanitised outcome of an attempted read."""
+
+
+ReadVariant = Callable[[str, str, str, str], "OfferSnapshot"]

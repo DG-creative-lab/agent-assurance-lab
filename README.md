@@ -7,6 +7,7 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Active acquisition](docs/active-acquisition.md) shows how Tess selects the next evidence and requests approval for a public Shopify variant check.
 - [Observation guide](docs/observations.md) explains how to record shopper interactions, research probes, failed attempts and dated merchant evidence.
 - [Knowledge contracts](docs/knowledge-contracts.md) define observation origin, the two ontologies, evidence standards, compaction and invalidation.
 - [Evaluation design](docs/evaluation.md) separates commercial outcomes, knowledge revisions and changes to the harness.
@@ -24,7 +25,7 @@ make workspace
 Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http://127.0.0.1:8765/#system). **A configured personal workspace defaults to billable OpenAI requests.** Choose **Rules** for offline planning. The visitor demo starts separately with `make demo` on port 8767. Both use local plaintext storage. Keep confidential data out of the pilot. See [billing and access](docs/identity-and-access.md).
 
 1. **New chat** starts outside projects. Within a project, use **New chat in project** and **Find context** to inspect reusable sources. See [projects](docs/projects.md) and [planning](docs/investigation-workflow.md).
-2. **Record observation** accepts supplied evidence or logs a missing result. Open **Sources** to review attempts, retry or correct a record. Compare an answer with a dated offer and record any buyer feedback separately. See [supported imports](web/README.md) and [shopper outcomes](docs/shopper-outcomes.md).
+2. **Record observation** accepts supplied evidence or logs a missing result. Choose **Review next step** in a saved project brief to check the evidence gap. Open **Sources** to inspect receipts, retry or correct a record. Compare an answer with a dated offer and record any buyer feedback separately. See [supported imports](web/README.md) and [shopper outcomes](docs/shopper-outcomes.md).
 3. **Check a claim** reads [labelled files](docs/validation.md#in-a-project) offline. [Validation memory](docs/learning-system.md#working-validation-memory) connects saved checks to predictions, feedback and later retests.
 4. **Evaluation lab** separates synthetic work from client evidence. Explore [paired routing](docs/consideration-study.md), [memory](docs/openai-memory-study.md), [retrieval](docs/retrieval-study.md) and [validation](http://127.0.0.1:8765/#lab/validation).
 

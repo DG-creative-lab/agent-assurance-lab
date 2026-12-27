@@ -1,6 +1,10 @@
 """Project actions. The server generates all role labels, artefact bodies and references."""
 
 import json
+from copy import deepcopy
+from dataclasses import dataclass
+from threading import RLock
+from time import monotonic
 
 from assurance_lab.contracts import Project
 
@@ -8,6 +12,7 @@ from .domain import (
     artifact,
     expired,
     find,
+    key,
     knowledge,
     labels,
     new_chat,
@@ -25,8 +30,10 @@ from .domain import validation_memory as memory
 from .ports import (
     Authorize,
     CheckClaim,
+    Collect,
     Decide,
     FileSource,
+    PlanCollection,
     ProjectStore,
     RunMethod,
     Search,
@@ -381,3 +388,190 @@ def acquire(project, store, authorize, actor, run, state, payload):
         "attempt": event["id"],
         "duplicate": duplicate,
     }
+
+
+@dataclass(frozen=True)
+class _Preview:
+    project: Project
+    actor: str
+    revision: int
+    expires: float
+    artefact: str
+    basis: str
+    plan: dict
+
+
+class Acquisitions:
+    """Single-process pilot. Reserve one read on disk before entering the connector."""
+
+    def __init__(self, store: ProjectStore, plan: PlanCollection, collect: Collect | None):
+        self.store = store
+        self.plan = plan
+        self.collect = collect
+        self.previews = {}
+        self.running = set()
+        self.lock = RLock()
+
+    def dispatch(self, project, authorize, action, payload):
+        fields = {
+            "plan-acquisition": {"revision", "artefact", "details", "goal"},
+            "approve-acquisition": {"revision", "id", "approve"},
+            "close-acquisition": {"revision", "id"},
+        }
+        if (
+            not isinstance(payload, dict)
+            or set(payload) != fields[action]
+            or type(payload["revision"]) is not int
+        ):
+            raise ValueError("Unexpected acquisition fields.")
+        actor = authorize()
+        state = self.store.read(project)
+        revision = payload["revision"]
+        if action == "approve-acquisition":
+            if payload["approve"] is not True or self.collect is None:
+                raise PermissionError
+            # A lost HTTP response must never trigger a second provider request.
+            for row in state.get("collections", []):
+                if (
+                    row["id"] == payload["id"]
+                    and row["actor"] == actor
+                    and row["revision"] == revision
+                ):
+                    if authorize() != actor:
+                        raise PermissionError
+                    return {"state": state, "receipt": row, "duplicate": True}
+        if revision != state["revision"]:
+            raise ValueError("Project changed. Reload and review the request again.")
+        if action == "plan-acquisition":
+            plan = self._preview(project, actor, state, payload)
+            if authorize() != actor:
+                raise PermissionError
+            return plan
+        identity = observations.identifier(payload["id"])
+        if action == "close-acquisition":
+            with self.lock:
+                row = find(state.get("collections", []), identity)
+                if row["actor"] != actor or row["status"] != "pending" or identity in self.running:
+                    raise ValueError("Only an interrupted request can be closed.")
+                row.update(
+                    status="unknown",
+                    finished=now(),
+                    reason="Closed without a verified outcome. No request was repeated.",
+                )
+                if authorize() != actor:
+                    raise PermissionError
+                _commit(project, self.store, state, revision)
+                return {"state": state, "receipt": row}
+        with self.lock:
+            preview = self.previews.get(identity)
+            if (
+                not preview
+                or preview.project != project
+                or preview.actor != actor
+                or preview.revision != revision
+                or preview.expires <= monotonic()
+            ):
+                raise ValueError("Preview expired or unavailable. Review the request again.")
+            del self.previews[identity]
+            item_id, plan = preview.artefact, preview.plan
+            item = memory.observation(state, item_id)
+            if observations.digest(item["data"]) != preview.basis:
+                raise ValueError("Evidence changed. Review the request again.")
+            if plan["day"] != now()[:10]:
+                raise ValueError("Date changed. Review the request again.")
+            receipt = {
+                "schema": "collection/v1",
+                "id": identity,
+                "artefact": item_id,
+                "origin": "merchant_reference",
+                "revision": revision,
+                "actor": actor,
+                "plan": plan,
+                "approved": now(),
+                "status": "pending",
+                "basis": preview.basis,
+                "purpose": "project_review",
+                "permission": "public_read_approved",
+            }
+            state.setdefault("collections", []).append(receipt)
+            if len(json.dumps(state, ensure_ascii=False).encode()) > 15_900_000:
+                raise ValueError("Insufficient project space for a collection receipt.")
+            if authorize() != actor:
+                raise PermissionError
+            _commit(project, self.store, state, revision)
+            self.running.add(identity)
+        try:
+            if authorize() != actor:
+                raise PermissionError
+            started = monotonic()
+            result = self.collect(item["data"], plan)
+            elapsed = round((monotonic() - started) * 1000)
+            return self._finish(project, authorize, actor, identity, elapsed, result)
+        finally:
+            with self.lock:
+                self.running.discard(identity)
+
+    def _preview(self, project, actor, state, payload):
+        item = memory.observation(state, payload["artefact"])
+        history = [r for r in state.get("collections", []) if r["artefact"] == item["id"]]
+        plan = self.plan(item["data"], history, payload["details"], payload["goal"], now()[:10])
+        if plan["action"] != "read":
+            return plan
+        if self.collect is None:
+            return {
+                **plan,
+                "action": "preview",
+                "reason": "Visitor demo only. The personal workspace can request a public variant.",
+            }
+        identity = key()
+        with self.lock:
+            clock = monotonic()
+            self.previews = {k: v for k, v in self.previews.items() if v.expires > clock}
+            if len(self.previews) >= 128:
+                self.previews.pop(next(iter(self.previews)))
+            self.previews[identity] = _Preview(
+                project,
+                actor,
+                state["revision"],
+                clock + 300,
+                item["id"],
+                observations.digest(item["data"]),
+                deepcopy(plan),
+            )
+        return {**plan, "id": identity, "expires_seconds": 300}
+
+    def _finish(self, project, authorize, actor, identity, elapsed, result):
+        # Merge into the latest manifest after I/O. Only retry the local write.
+        for attempt in range(3):
+            if authorize() != actor:
+                raise PermissionError
+            state = self.store.read(project)
+            row = find(state["collections"], identity)
+            item = find(state["artefacts"], row["artefact"])
+            outcome = result
+            if (
+                observations.superseded(state, item["id"])
+                or observations.digest(item["data"]) != row["basis"]
+            ):
+                outcome = {
+                    "status": "discarded",
+                    "reason": "The original observation changed during collection.",
+                }
+            elif len(json.dumps(result).encode()) > 64000:
+                outcome = {
+                    "status": "failed",
+                    "reason": "Merchant result exceeds the local receipt limit.",
+                }
+            row.update(outcome, elapsed_ms=elapsed, finished=now())
+            if row["status"] == "observed":
+                row["source_revision"] = observations.digest(row["offer"])
+            if authorize() != actor:
+                raise PermissionError
+            revision = state["revision"]
+            try:
+                _commit(project, self.store, state, revision)
+            except ValueError:
+                if attempt == 2 or self.store.read(project)["revision"] == revision:
+                    raise
+            else:
+                return {"state": state, "receipt": row, "duplicate": False}

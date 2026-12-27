@@ -50,6 +50,10 @@ Use the [model picker](../docs/identity-and-access.md) to choose offline Rules o
 - [OpenAI Responses API](https://developers.openai.com/api/docs/guides/tools-web-search) accepts a completed response object with assistant output text. The parser reads URL citations, model, date and ID. Supply the original prompt and market. This is labelled a model test.
 - [SerpApi](https://serpapi.com/google-ai-overview-api) accepts a successful Google or Google AI Overview response with overview text blocks. Check the market against the file and supply the original query if missing. The importer reads headings, snippets, nested lists and reference links. Tables, images, product cards and claim-to-citation alignment may be absent. Keep the original file for review.
 
+## Active observation acquisition
+
+Open a saved project brief and select **Review next step**. Preview missing merchant details locally. **Approve one read** authorises a single public Shopify catalogue request in the personal workspace. The visitor demo stops at preview. Inspect **Sources → Merchant checks** for results and interruptions. See [what leaves the project and how to recover](../docs/active-acquisition.md).
+
 ## Optional one-shot collection
 
 The two search commands below contact external services only when explicitly run. Credentials are entered at the terminal prompt. Use a trusted interactive terminal, a public query and a property you have permission to access. Use fresh filenames to avoid overwriting earlier observations. These adapters have offline contract tests. Account access, provider responses and charges still require validation. There is no scheduled polling, secret storage, in-app billing or automatic retry.

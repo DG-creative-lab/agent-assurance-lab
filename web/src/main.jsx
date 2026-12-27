@@ -1,3 +1,8 @@
+import {
+  NextObservation,
+  CollectionReceipts,
+  exportChecks,
+} from "./Acquisition";
 import { Acquisition, ObservationHistory, Permission } from "./Observations";
 import { coverage, provenance } from "./observations.mjs";
 import Learning from "./Learning";
@@ -177,10 +182,11 @@ function exportBrief(r) {
       "Retest",
       r.retest,
       r.stop,
+      ...exportChecks(r.receipts),
     ].join("\n"),
   );
 }
-function Evidence({ r }) {
+function Evidence({ r, children }) {
   const c = r.capture,
     m = r.comparison,
     pub = isPublished(c);
@@ -292,6 +298,7 @@ function Evidence({ r }) {
           </section>
         )}
       </div>
+      {children}
       <div className="note">
         <BookOpen />
         <span>
@@ -819,9 +826,10 @@ function Sources({ start, api, state, openItem, link }) {
       </div>
       <h1>Sources</h1>
       <p>
-        Bring a capture into an investigation or inspect search traffic
-        separately. Files stay on this computer.
+        Review supplied answers, merchant checks and aggregate traffic
+        separately. A public lookup requires approval from a saved brief.
       </p>
+      <CollectionReceipts {...{ state, openItem }} />
       <ObservationHistory {...{ state, openItem, link }} />
       {[
         [
@@ -1222,8 +1230,12 @@ function Workspace({
       parent: a.parent,
       chat: a.chat,
       corrected: corrected.has(a.data.acquisition?.id),
+      receipts: (state.collections || []).filter(
+        (row) => row.artefact === a.id,
+      ),
     }));
-  if (published) cases.unshift({ ...workspace.case, key: "published" });
+  if (published)
+    cases.unshift({ ...workspace.case, key: "published", receipts: [] });
   cases.forEach((item) => {
     const parent = cases.findIndex((x) => x.key === item.parent);
     if (parent >= 0) addNote(item, cases[parent], parent);
@@ -1501,7 +1513,19 @@ function Workspace({
           <div className="columns">
             <div className="story" key={mode}>
               {mode === "case" ? (
-                <Evidence r={r} />
+                <Evidence r={r}>
+                  {!standalone &&
+                    r.key !== "published" &&
+                    (!r.corrected || r.receipts.length > 0) && (
+                      <NextObservation
+                        key={r.key + state.revision}
+                        report={r}
+                        revision={state.revision}
+                        rows={r.receipts}
+                        {...{ api, change }}
+                      />
+                    )}
+                </Evidence>
               ) : (
                 <Retest
                   r={r}

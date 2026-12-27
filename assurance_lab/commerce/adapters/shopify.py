@@ -5,9 +5,11 @@ import json
 import re
 from dataclasses import asdict
 from datetime import UTC, datetime
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 
 from ..domain import OfferSnapshot
+from ..domain.acquisition import SHOP
+from ..ports import CollectionError
 
 QUERY = """
 query Offer($handle: String!, $country: CountryCode!) @inContext(country: $country) {
@@ -28,7 +30,7 @@ FORMAT = "shopify-storefront/2026-10"
 
 
 def _host(store):
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,61}[a-z0-9]?\.myshopify\.com", store):
+    if not SHOP.fullmatch(store):
         raise ValueError("Supply the merchant's myshopify.com domain")
     return store
 
@@ -41,6 +43,39 @@ def read_snapshot(data):
     offer = OfferSnapshot(**data["offer"])
     _host(offer.store)
     return offer
+
+
+class _Denied(ValueError):
+    pass
+
+
+class _Unavailable(ValueError):
+    pass
+
+
+def read_public_variant(store, handle, variant_id, country):
+    """Only the fixed merchant endpoint is available to the project workflow."""
+    try:
+        _host(store)
+        return read_snapshot(fetch(store, handle, variant_id, country))
+    except TimeoutError:
+        raise CollectionError("timed_out") from None
+    except _Denied:
+        raise CollectionError("denied") from None
+    except _Unavailable:
+        raise CollectionError("unavailable") from None
+    except (
+        OSError,
+        HTTPException,
+        KeyError,
+        ValueError,
+        AttributeError,
+        TypeError,
+        RecursionError,
+        OverflowError,
+        IndexError,
+    ):
+        raise CollectionError("failed") from None
 
 
 def fetch(store, handle, variant_id, country):
@@ -58,9 +93,16 @@ def fetch(store, handle, variant_id, country):
             headers={"Content-Type": "application/json"},
         )
         response = connection.getresponse()
+        if response.status in (401, 403):
+            raise _Denied("Storefront access denied")
+        if response.status == 404:
+            raise _Unavailable("Storefront unavailable")
         if response.status != 200:
             raise ValueError(f"Shopify returned HTTP {response.status}")
-        document = json.loads(response.read(2_000_000))
+        body = response.read(2_000_001)
+        if len(body) > 2_000_000:
+            raise ValueError("Storefront response exceeds size limit")
+        document = json.loads(body)
     finally:
         connection.close()
     if document.get("errors"):
@@ -70,14 +112,14 @@ def fetch(store, handle, variant_id, country):
         raise ValueError("Shopify returned a different market")
     product = data["product"]
     if not product or product["handle"] != handle:
-        raise ValueError("Requested product unavailable")
+        raise _Unavailable("Requested product unavailable")
     matches = [
         v
         for v in product["variants"]["nodes"]
         if v["id"] == "gid://shopify/ProductVariant/" + variant_id
     ]
     if len(matches) != 1:
-        raise ValueError("No unique match in the first 100 variants. Availability is unknown")
+        raise _Unavailable("No unique match in the first 100 variants. Availability is unknown")
     v = matches[0]
     options = {p["name"]: p["value"] for p in v["selectedOptions"]}
     if len(options) != len(v["selectedOptions"]):

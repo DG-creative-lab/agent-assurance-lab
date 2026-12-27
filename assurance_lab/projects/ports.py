@@ -28,3 +28,7 @@ class ValidationStore(ProjectStore, FileSource, Protocol):
 
 
 CheckClaim = Callable[[dict, int, Iterable[dict]], dict]
+
+
+PlanCollection = Callable[[dict, list[dict], dict, str, str], dict]
+Collect = Callable[[dict, dict], dict]

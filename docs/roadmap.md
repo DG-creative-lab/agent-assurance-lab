@@ -20,7 +20,7 @@ Existing checks and labs supply regression baselines at multiple phases. Preserv
 
 ## Phase 1 acceptance cases
 
-The [local acquisition workflow](observations.md) implements the first slice. Offline tests cover origins, attempts, corrections, scoped references and missing results. A permitted field comparison and independent review remain open. The ledger covers logged attempts only.
+The [local acquisition workflow](observations.md) implements the first slice. Offline tests cover origins, attempts, corrections, scoped references and missing results. A permitted field comparison and independent review remain open. The ledger covers logged attempts only. [Active acquisition](active-acquisition.md) now supports local guidance and one approved public Shopify read per preview. Managed AI probes and paid connectors remain open.
 
 Start with one decaf variant and a shopper who requires compatibility with an Original machine. Use authorised public or sanitised input in the existing importer and project flow. Default to offline fixtures for repeatable checks.
 

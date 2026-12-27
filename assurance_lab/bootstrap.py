@@ -320,6 +320,9 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
     from functools import lru_cache
     from threading import RLock
 
+    from .commerce.adapters.shopify import read_public_variant
+    from .commerce.application.acquisition import collect_variant
+    from .commerce.domain.acquisition import propose
     from .commerce.domain.routing import EVIDENCE_CHECKS
     from .commerce.domain.routing import RULES as routing_rules
     from .commerce.domain.validation import possible_decisions, record, validate
@@ -334,6 +337,7 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
     from .projects.application import (
         ACTIONS,
         MEMORY_FIELDS,
+        Acquisitions,
         change,
         check_claim,
         create,
@@ -349,6 +353,11 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
     connections = Connections(port, demo=demo, owner=owner)
     tenant = "local"
     store = Directory(root)
+
+    def collect(report, plan):
+        return collect_variant(report, plan, read_public_variant)
+
+    acquisitions = Acquisitions(store, propose, None if demo else collect)
     projects = set(store.list_projects(tenant))
     home = Project(tenant, "Commerce")
     if home not in projects:
@@ -457,6 +466,20 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
             options = {m.plugin_id: m.name for m in available_plugins(INSTALLED, scope)}
             return route(query, method, options, routing_rules, policy)
 
+        if action in {"plan-acquisition", "approve-acquisition", "close-acquisition"}:
+            if standalone:
+                raise PermissionError
+
+            def authorize_collection():
+                scope = authorize(p, Operation.IMPORT_EVIDENCE)
+                if FIT not in available_plugins(INSTALLED, scope) or not all(
+                    scope.membership.allows(op)
+                    for op in (Operation.VIEW_EVIDENCE, Operation.PREPARE_STUDY)
+                ):
+                    raise PermissionError
+                return scope.membership.person_id
+
+            return acquisitions.dispatch(p, authorize_collection, action, payload)
         if action in {"suggest", "review-match", "validate", *MEMORY_FIELDS}:
 
             def authorize_review():
