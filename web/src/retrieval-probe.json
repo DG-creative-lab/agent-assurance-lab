@@ -1,0 +1,52 @@
+{
+  "protocol": "retrieval-scope-probe-v1",
+  "model": "gpt-6.1-terra",
+  "rows": [
+    {
+      "question": "What is the typical repair turnaround?",
+      "clarified": "What is the typical tent repair turnaround?",
+      "expected": 3,
+      "results": {
+        "Expanded + GEPA": {
+          "original": null,
+          "reference": null,
+          "clarified": null,
+          "both": null
+        },
+        "Expanded + manual": {
+          "original": null,
+          "reference": null,
+          "clarified": 3,
+          "both": null
+        }
+      }
+    },
+    {
+      "question": "What is the shipping fee to Ireland?",
+      "clarified": "What is the roaster's shipping fee to Ireland?",
+      "expected": 2,
+      "results": {
+        "Expanded + GEPA": {
+          "original": null,
+          "reference": 2,
+          "clarified": 2,
+          "both": 2
+        },
+        "Expanded + manual": {
+          "original": 2,
+          "reference": null,
+          "clarified": 2,
+          "both": 2
+        }
+      }
+    }
+  ],
+  "usage": {
+    "requests": 12,
+    "input_tokens": 1940,
+    "output_tokens": 624
+  },
+  "served_models": [
+    "gpt-6.1-terra"
+  ]
+}

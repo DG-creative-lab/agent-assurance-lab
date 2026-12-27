@@ -1,0 +1,275 @@
+.learning {
+  max-width: 900px;
+  overflow-wrap: anywhere;
+}
+.learning .switcher {
+  margin-bottom: 18px;
+}
+.systemText,
+.episode {
+  margin: 26px 0;
+}
+.learning h2 {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  margin: 5px 0 15px;
+}
+.learning p {
+  max-width: 72ch;
+  line-height: 1.65;
+  margin: 9px 0;
+}
+.learning small,
+.learning label,
+.rememberCheck label {
+  color: #bcbcbc;
+  font-size: 13px;
+}
+.learning blockquote {
+  margin: 20px 0 10px;
+  padding: 2px 18px;
+  border-left: 2px solid #a3a3a3;
+  color: #ececec;
+  white-space: pre-wrap;
+}
+.learning blockquote small,
+.memoryCitation {
+  display: block;
+  margin-bottom: 6px;
+}
+.learning .systemText button,
+.learning .linkedObservation button {
+  padding-left: 0;
+}
+.learning .systemText button:hover,
+.learning .linkedObservation button:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+.learning h3 {
+  margin: 28px 0 8px;
+}
+.learning form,
+.rememberCheck {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0;
+}
+.learning form button,
+.rememberCheck button {
+  justify-self: start;
+}
+.learning label,
+.rememberCheck label {
+  min-width: 0;
+  display: block;
+  margin: 0;
+}
+.learning textarea,
+.learning select,
+.rememberCheck textarea,
+.rememberCheck select {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  color: #eee;
+  margin: 5px 0 0;
+  max-width: 100%;
+}
+.memoryToolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.memoryToolbar label {
+  flex: 1 1 270px;
+}
+.memoryToolbar button {
+  height: 44px;
+}
+.noteEntry {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.memoryStatus {
+  padding: 10px 14px;
+  border-left: 2px solid #aaa;
+  background: #ffffff07;
+  font-size: 14px;
+}
+.learning .patterns {
+  margin: 18px 0 28px;
+}
+@media (max-width: 570px) {
+  .learning .switcher button {
+    font-size: 13px;
+  }
+  .learning form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.orderMap .mapIntro {
+  margin: 0;
+  color: #c8c8c8;
+  font-size: 16px;
+  max-width: 64ch;
+}
+.orderMap .mapRegion,
+.orderMap .mapGate {
+  padding: 16px 20px;
+}
+.orderMap .mapRegion,
+.orderMap .mapGate,
+.orderMap .harnessFrame {
+  border-radius: 14px;
+  border: 1px solid #424242;
+}
+.orderMap .mapRegion {
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.orderMap[data-selected="world"] .mapWorld,
+.orderMap[data-selected="knowledge"] .mapKnowledge,
+.orderMap[data-selected="operations"] .mapOperations {
+  background: #282828;
+  border-color: #aaa;
+}
+.orderMap .mapWorld,
+.orderMap .mapKnowledge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.orderMap .worldContours {
+  width: clamp(85px, 12vw, 147px);
+  height: auto;
+  stroke-width: 1.1;
+  color: #cfcfcf;
+}
+.orderMap .mapKnowledge svg {
+  max-height: 82px;
+}
+.orderMap h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin: 0;
+  font-weight: 550;
+}
+.orderMap h2 span {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #bbb;
+  margin-right: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.orderMap p {
+  font-size: 14px;
+  color: #bfbfbf;
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+.mapBridge {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 32px;
+  padding: 11px 0;
+  color: #cecece;
+  font-size: 13px;
+}
+.mapBridge span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.orderMap .harnessFrame {
+  padding: 6px;
+  background: #191919;
+}
+.orderMap .mapOperations,
+.orderMap .mapGate {
+  border-color: transparent;
+  padding: 12px 14px;
+}
+.orderMap .mapGate {
+  border-top-color: #414141;
+  border-radius: 0;
+}
+.orderMap .mapKnowledge {
+  margin: 5px 14px 0;
+  background: #202020;
+}
+.mapTrial {
+  padding: 26px 0 10px;
+}
+.orderMap .mapTrial h2 {
+  font-size: 23px;
+  margin-top: 7px;
+}
+.mapTrial dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.mapTrial dt {
+  color: #aaa;
+}
+.mapTrial dd {
+  margin: 0;
+}
+@media (max-width: 620px) {
+  .orderMap .worldContours {
+    display: none;
+  }
+  .orderMap .mapRegion,
+  .orderMap .mapGate {
+    padding: 12px;
+  }
+  .orderMap .mapKnowledge {
+    margin: 5px 5px 0;
+  }
+  .orderMap h2 {
+    font-size: 16px;
+  }
+  .orderMap .mapBridge {
+    gap: 4px 12px;
+    font-size: 12px;
+  }
+  .orderMap .switcher button {
+    font-size: 12px;
+    padding: 7px;
+    flex: 1;
+  }
+  .orderMap .mapTrial dl {
+    display: block;
+  }
+  .orderMap .mapTrial dt {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orderMap .mapRegion {
+    transition: none;
+  }
+}
+
+.learning .orderMap .mapIntro {
+  margin-top: 6px;
+}
+.learning .orderMap .mapChange {
+  max-width: none;
+  margin: 0 0 14px;
+}
+.orderMap .mapChange strong {
+  margin-right: 6px;
+  color: var(--accent);
+}
+.learning .orderMap .switcher {
+  margin: 14px 0 10px;
+}

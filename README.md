@@ -1,0 +1,83 @@
+# Tess · Agent Assurance Lab
+
+Tess helps a commercial team investigate whether an AI assistant connected a shopper with a suitable offer. A recommendation for decaf can still open the regular blend. Which step failed, what evidence is missing and what change would help?
+
+**Current scope.** The local Agentic Commerce Assurance Lab pilot supports multiple projects under one fictional analyst per server. It can inspect supplied observations, check structured merchant facts, save analyst feedback and replay candidate regressions. The separate workspace, evidence and experiment modules have memory and PostgreSQL adapters. Hosted authentication, general belief revision, managed execution and automatic policy release remain open.
+
+## Architecture and priorities
+
+- [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Observation guide](docs/observations.md) explains how to record shopper interactions, research probes, failed attempts and dated merchant evidence.
+- [Knowledge contracts](docs/knowledge-contracts.md) define observation origin, the two ontologies, evidence standards, compaction and invalidation.
+- [Evaluation design](docs/evaluation.md) separates commercial outcomes, knowledge revisions and changes to the harness.
+- [Technical inventory](docs/architecture.md#implementation-inventory) identifies implemented capabilities and gaps. [Roadmap](docs/roadmap.md) gives the Phase 1 observability criteria. The [build map](docs/build-map.md) preserves the original delivery milestones.
+
+## Try the Step 4 commerce workspace
+
+With Python 3.12+, Node.js and npm, run from the repository root.
+
+```sh
+npm --prefix web ci
+make workspace
+```
+
+Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http://127.0.0.1:8765/#system). **A configured personal workspace defaults to billable OpenAI requests.** Choose **Rules** for offline planning. The visitor demo starts separately with `make demo` on port 8767. Both use local plaintext storage. Keep confidential data out of the pilot. See [billing and access](docs/identity-and-access.md).
+
+1. **New chat** starts outside projects. Within a project, use **New chat in project** and **Find context** to inspect reusable sources. See [projects](docs/projects.md) and [planning](docs/investigation-workflow.md).
+2. **Record observation** accepts supplied evidence or logs a missing result. Open **Sources** to review attempts, retry or correct a record. Compare an answer with a dated offer and record any buyer feedback separately. See [supported imports](web/README.md) and [shopper outcomes](docs/shopper-outcomes.md).
+3. **Check a claim** reads [labelled files](docs/validation.md#in-a-project) offline. [Validation memory](docs/learning-system.md#working-validation-memory) connects saved checks to predictions, feedback and later retests.
+4. **Evaluation lab** separates synthetic work from client evidence. Explore [paired routing](docs/consideration-study.md), [memory](docs/openai-memory-study.md), [retrieval](docs/retrieval-study.md) and [validation](http://127.0.0.1:8765/#lab/validation).
+
+[Product brief](docs/product.md) · [Integration research](docs/market-and-integrations.md) · [Plugin guide](docs/plugins.md) · [Tess in motion](http://127.0.0.1:8765/?studio#new)
+
+## Try the architecture preview
+
+With Python 3.12 or newer, run from this directory. No packages, database, credentials or network access are needed.
+
+```sh
+make preview
+make preview-evidence
+make preview-experiment
+make check
+```
+
+Avery is a fictional analyst for North and a reviewer for South. Both projects use the ID `pilot`. North lists AI Visibility and South lists Recommendation Fit. The same application service handles both. Run `python3 -B -m assurance_lab` directly if Make is unavailable.
+
+Run `make preview-evidence` to see Avery import a fictional decaf recommendation and Blair review the visible shortlist. The answer alone cannot establish which candidates the model saw or which variant the shop opened. The [evidence guide](assurance_lab/evidence/README.md) explains how to import a sequence of synthetic revisions.
+
+Run `make preview-experiment` to score that recorded shortlist. The target appears second, so it earns 1/1 for an exact mention and 0/1 for first position. A reviewer replays the original finding from the pinned revision. See the [experiment guide](assurance_lab/experiments/README.md) for retries, scoring and replay.
+
+## Check PostgreSQL isolation
+
+With Python 3.12+, a local PostgreSQL server installation and a virtual environment, run the optional suite from the checkout. The tests initialise and remove their own cluster under `.local/`. They take no database URL. See [workspace access](docs/workspace.md) for the trust boundary and migration order.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[postgres]'
+make check-postgres PYTHON=.venv/bin/python
+```
+
+If `postgres` is outside `PATH`, set `PG_BINDIR` to the directory containing the matching `postgres`, `initdb` and `pg_ctl` binaries. On Homebrew with PostgreSQL 17, prefix the last command with `PG_BINDIR="$(brew --prefix postgresql@17)/bin"`.
+
+## Repository map
+
+One Python application, organised by responsibility. Each module owns its business rules and the interfaces it needs. The [first architecture decision](docs/decisions/0001-modular-monolith.md) explains the choice of a separate repository and how we will reuse GTM Lab and Scout.
+
+| Path | Responsibility | Today |
+| --- | --- | --- |
+| [bootstrap.py](assurance_lab/bootstrap.py) | Connect ports, adapters and installed plugins | Offline and PostgreSQL composition |
+| [contracts.py](assurance_lab/contracts.py) | Small, shared descriptions crossing module boundaries | Plugin manifest, project scope and evidence reference |
+| [workspace/](assurance_lab/workspace/) | Client membership, projects and available methods | Catalogue policy, memory and PostgreSQL adapters |
+| [projects/](assurance_lab/projects/) | Project context, chats, outputs and validation memory | Local observation history, manifest and feedback replay |
+| [migrations/](migrations/) | Workspace, evidence and experiment storage and row policies | Ordered SQL migrations |
+| [plugins/](assurance_lab/plugins/) | Separately enabled investigation methods | Visibility and fit rules |
+| [experiments/](assurance_lab/experiments/) | Protocols, assignments, attempts, evaluation and replay | Offline protocol, memory and PostgreSQL |
+| [harness/](assurance_lab/harness/) | Method routing and project retrieval | Offline rules, SQLite FTS5, live drafts and synthetic Gemma/GEPA evaluation |
+| [governance/](assurance_lab/governance/) | Permissions, approvals, budgets and recovery | Design |
+| [evidence/](assurance_lab/evidence/) | Observations, provenance and limits of interpretation | Synthetic import and review |
+| [planning/](assurance_lab/planning/) | Question and brief intake, clarification and proposed scenarios | Local drafts only |
+| [commerce/](assurance_lab/commerce/) | Shared shopper, offer and merchant concepts | Investigation, imports and offline evaluation |
+| [web/](web/) | Project workspace and report views | Local React pilot |
+| [tests/](tests/) | Executable examples and import rules | Offline and opt-in PostgreSQL |
+
+Start with [the workspace use case](assurance_lab/workspace/application.py) and its [outbound ports](assurance_lab/workspace/ports.py). Future modules have a short design brief in place of unused code.

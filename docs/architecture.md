@@ -1,0 +1,121 @@
+# Architecture
+
+[Home](../README.md) / Architecture
+
+The [three-order architecture](learning-system.md) is the conceptual model. This page maps the existing code to it. See the [knowledge contracts](knowledge-contracts.md), [evaluation design](evaluation.md) and [delivery phases](roadmap.md) for proposed behaviour.
+
+## Implementation inventory
+
+A first-order event occurs outside Tess. Every stored capture is a representation of that event. Order 3A runs the investigation. Order 3B evaluates the mechanisms and controls changes. These distinctions describe responsibilities inside the [modular monolith](decisions/0001-modular-monolith.md).
+
+| Boundary and learning process | Implemented locally | Gap |
+| --- | --- | --- |
+| External inputs → knowledge and commercial evidence | [Capture, Comparison and OfferSnapshot](../assurance_lab/commerce/domain/__init__.py), [import adapters](../assurance_lab/commerce/adapters/), supplied answers, dated variants, aggregate reports and optional collection commands | **Partial.** Source text and date cannot alone distinguish a real shopper from a research probe. The [local ledger](observations.md) records declared origin, sampling and missing attempts. Independent provenance checks, unattempted strata and managed collection remain open. |
+| Knowledge → commercial assessment | [Commerce investigation](../assurance_lab/commerce/application/__init__.py), [Visibility and Fit](plugins.md), handoff and buyer feedback, linked retests | **Partial.** A mention is weaker than an endorsement. No inferred hidden shortlist, controlled field intervention or verified fulfilment. |
+| Knowledge → revision | [Project context](../assurance_lab/projects/domain/), [directory storage](../assurance_lab/projects/adapters/directory.py), artefacts, dated [property checks](../assurance_lab/commerce/domain/validation.py) and [validation history](../assurance_lab/projects/domain/validation_memory.py) | **Partial.** Exact scoped replay works. Stable cross-source entity resolution, relationship versions and a general belief lifecycle are missing. |
+| 3A → investigation | [Planner](../assurance_lab/planning/application.py), [harness](../assurance_lab/harness/), method routing, FTS5 retrieval, context budgets, model drafts and explicit evidence checks | **Partial.** Tool acquisition plans, evaluated next-action selection and full run manifests are missing. |
+| 3B → independent evaluation | [Evidence revisions](../assurance_lab/evidence/), [study assignments, attempts and rescoring](../assurance_lab/experiments/), [paired commerce study](consideration-study.md), [memory](openai-memory-study.md), [retrieval](retrieval-study.md) and [validation](validation.md) studies | **Working in bounded experiments.** The generic engine uses synthetic recorded shortlists. Project replay uses analyst labels. Neither supplies independent field outcomes. |
+| 3B → release authority | [Workspace](workspace.md) permissions, scoped access, explicit live draft selection and offline candidate comparison | **Planned for managed changes.** [Governance](../assurance_lab/governance/README.md) needs separated approval, spend reservation, reconciliation, monitoring and rollback. |
+
+**Storage boundary.** The [local project decision](decisions/0003-project-memory.md) covers files, manifest, SQLite cache and working context. The [workspace decision](decisions/0002-workspace-storage.md) and [migrations](../migrations/) cover the catalogue, synthetic evidence and experiments. They do not put the local web project's files or validation feedback behind PostgreSQL row policies.
+
+## The running example
+
+```mermaid
+flowchart LR
+    CLI["CLI · selected project"] --> List["ListProjectPlugins"]
+    List --> Identity["CurrentIdentity port"]
+    Session["Synthetic session"] -. implements .-> Identity
+    List --> Policy["Available plugin policy"]
+    List --> Port["ProjectAccess port"]
+    Adapter["MemoryProjectAccess"] -. implements .-> Port
+    Database["PostgresProjectAccess"] -. implements .-> Port
+    Root["bootstrap.py"] --> Adapter
+    Root --> Database
+    Root --> List
+    Visibility["AI Visibility manifest"] --> Root
+    Fit["Recommendation Fit manifest"] --> Root
+```
+
+Read the [composition root](../assurance_lab/bootstrap.py), [use case](../assurance_lab/workspace/application.py), [ports](../assurance_lab/workspace/ports.py) and [adapters](../assurance_lab/workspace/adapters/) in that order. Each invocation reads the current verified identity and checks its expiry. The selected tenant and project are the only caller inputs. One lookup resolves the person, membership, project, tenant entitlements and project settings. The domain checks scope and role before filtering the registry. Missing authority denies access. An authorised catalogue may be empty.
+
+The offline preview injects a fictional session. The PostgreSQL composition takes a trusted identity provider and a caller-managed pool. A production session verifier is still required. See [workspace access](workspace.md) for the permission proposal and isolation limits.
+
+## Local product boundary
+
+The [commerce pilot](../assurance_lab/commerce/README.md) accepts supplied observations through the loopback HTTP adapter. Bootstrap injects a fictional analyst, project access, installed methods and concrete adapters. Projects own local files, chats, saved plans, normalised briefs, collection attempts and opt-in validation history. The [planner](investigation-workflow.md) uses structured inputs. Explicit live turns may send planning fields to a provider and incur charges. They do not collect a shopper interaction.
+
+The [local claim checker](validation.md) reads eligible project files independently of search rank. Project feedback appears after validation. It cannot alter a fact or grant a capability. The [synthetic lab](consideration-study.md) accepts bounded controls and synthetic replay records. It has no automatic promotion path into project evidence. Aggregate traffic uses a separate endpoint.
+
+The optional one-shot collection commands create user-held files. They are separate from the application server and the future governed execution path. Production requires verified identity, scoped storage and export authorisation, provider governance and evidence retention.
+
+## Target module map
+
+```mermaid
+flowchart TB
+    U["React workspace / CLI"] --> API["Inbound adapters"]
+    API --> W["Workspace · membership and project"]
+    W --> P["Installed methods · selected per project"]
+    P --> V["AI Visibility"]
+    P --> F["Recommendation Fit"]
+    V --> C["Commerce · missions and offers"]
+    F --> C
+    V --> X["Experiments · protocols and trials"]
+    F --> X
+    X --> H["Harness · bounded execution"]
+    X --> E["Evidence · observations and assessments"]
+    H --> G["Governance · authority and limits"]
+    G --> A["Allowed provider or simulator"]
+    A --> E
+    E --> R["Review · decision and retest"]
+```
+
+Arrows show the intended flow of work. Each module talks through a contract or injected port. The diagram does not grant permission to read another module's tables. Workspace access and evidence checks also apply to imports, reads, exports, background work and replay.
+
+### Ports and adapters inside a module
+
+| Location | Owns | Allowed dependencies |
+| --- | --- | --- |
+| `domain` | Business values, invariants and decisions | Standard library and shared contracts |
+| `application` | Inbound use cases that coordinate work | Its own domain, ports and shared contracts |
+| `ports` | Interfaces required by the use cases | Its own domain and shared contracts |
+| `adapters` | HTTP, database, provider or simulator integration | Its own module and technical dependencies |
+| `bootstrap.py` | Concrete wiring and registration | Implementations chosen for this deployment |
+
+Start with files. Grow them into packages only as needed. An application service is a valid inbound interface. Introduce a protocol when a caller needs a replaceable dependency. Both catalogue adapters implement `ProjectAccess` and run the same behavioural tests.
+
+For collaboration across modules, define a consumer-owned port. Wire the supplying service or a translating adapter at the composition root. Share only stable values through `contracts.py`. Keep provider types, mutable state and commerce vocabulary out of the common contracts. No sibling plugin imports.
+
+[Import tests](../tests/test_architecture.py) check static Python imports and include deliberately invalid examples. They do not isolate untrusted code or exercise database access. Only reviewed first-party plugins belong in this process.
+
+### Tenant and authority model
+
+A tenant is a client workspace. A person can be an analyst for one client and a reviewer for another. A project belongs to exactly one tenant. Project names and resource identifiers can repeat across clients.
+
+- The session identifies the actor. The selected tenant and project identify the requested scope. Resolve active membership, role, project ownership, enabled method and allowed operation on the server.
+- The host owns roles, capability grants and budgets. A model may propose a hypothesis, experiment or action. A plugin manifest, prompt or external document cannot authorise it.
+- Recheck scope when reading evidence, recalling memory, submitting jobs, committing results and exporting reports. Revalidate approvals before costly or consequential actions. A revoked member loses access without deleting other members' work.
+- Include tenant, project, plugin identity and relevant revisions in cache, memory, replay and job keys. Carry actor and approval references into queued work. Preserve the original record when evidence or policy changes.
+- The catalogue uses shared PostgreSQL tables, composite keys and transaction-local row security. [The storage decision](decisions/0002-workspace-storage.md) covers migration, restore and privilege trade-offs.
+
+### Recorded evidence
+
+The [evidence module](../assurance_lab/evidence/README.md) owns its import and review use cases and its transaction port. Bootstrap supplies the current workspace authority and a store within one transaction. Both modules use the shared immutable `Project` key. The evidence adapter queries its own table. Database policies reuse workspace row restrictions and limit the separate evidence role to appending and reading scoped revisions.
+
+Source revisions preserve the sanitised text and plugin version. Historical reads recheck project membership without requiring current enablement. An answer without a candidate trace has unknown candidate membership, even if the visible shortlist is empty.
+
+### Offline experiments
+
+The [recorded-shortlist protocol](../assurance_lab/experiments/README.md) fixes a study and its sample before scoring. The shared `EvidenceReference` identifies one answer revision within a tenant, project and method. Bootstrap translates that revision to a scenario without exposing the target to execution. An independent rule evaluates the recorded annotations. The experiment adapter writes only its own tables.
+
+The runner, evaluator and scoped store are replaceable dependencies. The PostgreSQL implementation keeps local computation and writes inside a short transaction. The same pattern would hold locks and connections during external calls, so provider execution will require separate reservations and recovery.
+
+### Execution and evidence
+
+A **study** pins a protocol and immutable input revisions. Each **trial** is one assigned test. An **attempt** records an execution or retry. An **observation** records what a source or simulator actually returned. An **assessment** interprets observations with a versioned evaluator. A human **decision** records what to do next.
+
+Keep execution state separate from evidence quality. A completed attempt can yield an inconclusive assessment. A missing response cannot silently become a negative result. Keep a previous assessment readable after rescoring.
+
+Proposed sequence for paid work: validate scope → reserve budget → record attempt → call provider → store receipt → reconcile cost → evaluate. If a process stops after a possible external call, mark the outcome uncertain and reconcile before retrying. Cancellation stops new calls. Record any late receipt against the original attempt. No automatic second charge.
+
+[Plugin contract](plugins.md) · [Architecture decision](decisions/0001-modular-monolith.md)

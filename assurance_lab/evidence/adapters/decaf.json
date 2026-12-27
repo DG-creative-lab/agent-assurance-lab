@@ -1,0 +1,9 @@
+{
+  "format": "synthetic-answer/v1",
+  "source_id": "decaf-original",
+  "revision": 1,
+  "captured_at": "2026-01-12T10:30:00Z",
+  "prompt": "I use an Original machine and need decaf pods. Which pack should I choose?",
+  "answer": "I would choose Harbour Decaf, 20 pods, for your Original machine. Another option is Orchard Decaf, 10 pods. Check the blend selected when the shop opens.",
+  "shortlist": ["Harbour Decaf, 20 pods", "Orchard Decaf, 10 pods"]
+}

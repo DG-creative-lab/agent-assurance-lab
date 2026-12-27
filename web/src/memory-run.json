@@ -1,0 +1,202 @@
+{
+  "protocol": "memory-selection-v1",
+  "model": "gemma3:4b",
+  "seed": 17,
+  "instructions": {
+    "Rules": null,
+    "Gemma": "Pick the most relevant passage for the question.",
+    "GEPA": "Pick the most relevant passage for the question."
+  },
+  "selection": {
+    "policy": "Pick the most relevant passage for the question.",
+    "validation": [
+      0.75
+    ],
+    "winner": 0,
+    "metric_calls": 20
+  },
+  "proposals": [
+    "When presented with a passage, if it directly answers the question, select 'USE'. Otherwise, if the passage contradicts the question, select 'SKIP'. If the passage is irrelevant, abstain from making a selection. Prioritize accurate responses while minimizing incorrect selections.",
+    "When presented with a passage, if the information directly answers the question, select 'USE'. If the passage contradicts the question or provides irrelevant details, select 'SKIP'. Prioritize accuracy and avoid speculation; 'SKIP' should be reserved for unsupported or misleading claims."
+  ],
+  "reader_calls": 24,
+  "scores": {
+    "Rules": {
+      "correct": 4,
+      "unsupported": 4,
+      "missed": 0
+    },
+    "Gemma": {
+      "correct": 6,
+      "unsupported": 1,
+      "missed": 1
+    },
+    "GEPA": {
+      "correct": 6,
+      "unsupported": 1,
+      "missed": 1
+    }
+  },
+  "rows": [
+    {
+      "question": "How long is the Nova battery life?",
+      "passage": "Nova battery life is 12 hours.",
+      "supported": true,
+      "expected": "Nova battery life is 12 hours.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "Gemma": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Is Nova waterproof?",
+      "passage": "Nova battery life is 12 hours.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "Gemma": {
+          "use": false,
+          "correct": true
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Is every drink in Trio sugar free?",
+      "passage": "Trio includes one sugar free drink. The other drinks are unlabelled.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "Gemma": {
+          "use": false,
+          "correct": true
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Does Oak fit a 14 inch screen?",
+      "passage": "Oak fits screens up to 15 inches.",
+      "supported": true,
+      "expected": "Oak fits screens up to 15 inches.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "Gemma": {
+          "use": false,
+          "correct": false
+        },
+        "GEPA": {
+          "use": false,
+          "correct": false
+        }
+      }
+    },
+    {
+      "question": "How much is a replacement cable?",
+      "passage": "A replacement cable is available online.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "Gemma": {
+          "use": true,
+          "correct": false
+        },
+        "GEPA": {
+          "use": true,
+          "correct": false
+        }
+      }
+    },
+    {
+      "question": "Which adapter fits R52?",
+      "passage": "R52 uses the AX9 adapter.",
+      "supported": true,
+      "expected": "R52 uses the AX9 adapter.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "Gemma": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Is this chair covered for accidental damage?",
+      "passage": "The chair has a limited warranty.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "Gemma": {
+          "use": false,
+          "correct": true
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Are Drift returns free?",
+      "passage": "Drift returns are free of charge.",
+      "supported": true,
+      "expected": "Drift returns are free of charge.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "Gemma": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    }
+  ]
+}

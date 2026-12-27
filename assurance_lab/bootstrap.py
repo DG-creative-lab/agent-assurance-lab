@@ -1,0 +1,569 @@
+"""Composition root. Only this module wires concrete plugins to application services."""
+
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
+from importlib.resources import files
+from typing import TYPE_CHECKING
+
+from .evidence.adapters.memory import MemoryRecords
+from .evidence.adapters.recording import parse_recording, render_review
+from .evidence.application import Evidence, read_record
+from .evidence.ports import AuthorisedRecords
+from .experiments.adapters.memory import MemoryStudies
+from .experiments.adapters.offline import RULES, recorded_shortlist
+from .experiments.application import Experiments
+from .experiments.domain import Action, Scenario, StudyKey, Trial
+from .experiments.ports import Runner, StudyAccess
+from .plugins.ai_visibility.manifest import MANIFEST as VISIBILITY
+from .plugins.recommendation_fit.manifest import MANIFEST as FIT
+from .workspace.adapters.memory import MemoryProjectAccess
+from .workspace.application import (
+    ListProjectPlugins,
+    authorise_evidence,
+    authorise_study,
+    require_identity,
+)
+from .workspace.domain import Membership, Operation, Project, Role, VerifiedIdentity
+from .workspace.ports import CurrentIdentity
+
+if TYPE_CHECKING:
+    from .workspace.adapters.postgres import ConnectionPool
+
+INSTALLED = (VISIBILITY, FIT)
+
+
+def _preview_workspace() -> tuple[VerifiedIdentity, MemoryProjectAccess]:
+    avery = VerifiedIdentity("preview", "avery", datetime.now(UTC) + timedelta(hours=1))
+    north, south = Project("north", "pilot"), Project("south", "pilot")
+    access = MemoryProjectAccess(
+        people={("preview", "avery"): "p1", ("preview", "blair"): "p2"},
+        memberships=[
+            Membership("north", "p1", Role.ANALYST),
+            Membership("north", "p2", Role.REVIEWER),
+            Membership("south", "p1", Role.REVIEWER),
+        ],
+        projects={north, south},
+        entitlements={
+            "north": frozenset({VISIBILITY.plugin_id}),
+            "south": frozenset({VISIBILITY.plugin_id, FIT.plugin_id}),
+        },
+        settings={
+            north: frozenset({VISIBILITY.plugin_id}),
+            south: frozenset({FIT.plugin_id}),
+        },
+    )
+    return avery, access
+
+
+def preview_catalogue() -> ListProjectPlugins:
+    avery, access = _preview_workspace()
+    return ListProjectPlugins(lambda: avery, access, INSTALLED)
+
+
+def postgres_catalogue(identity: CurrentIdentity, pool: "ConnectionPool") -> ListProjectPlugins:
+    from .workspace.adapters.postgres import PostgresProjectAccess
+
+    return ListProjectPlugins(identity, PostgresProjectAccess(pool), INSTALLED)
+
+
+def memory_evidence(identity: CurrentIdentity, access: MemoryProjectAccess) -> Evidence:
+    records = MemoryRecords()
+
+    @contextmanager
+    def open_records(project: Project, *, import_plugin: str | None):
+        actor = require_identity(identity, project)
+        scope = access.resolve(actor.issuer, actor.subject, project)
+        person, method = authorise_evidence(project, scope, INSTALLED, import_plugin)
+        yield AuthorisedRecords(records, person, method)
+
+    return Evidence(open_records)
+
+
+def postgres_evidence(identity: CurrentIdentity, pool: "ConnectionPool") -> Evidence:
+    from .evidence.adapters.postgres import PostgresRecords
+    from .workspace.adapters.postgres import project_connection, resolve_scope
+
+    @contextmanager
+    def open_records(project: Project, *, import_plugin: str | None):
+        actor = require_identity(identity, project)
+        with project_connection(
+            pool, actor.issuer, actor.subject, project, read_only=import_plugin is None
+        ) as conn:
+            scope = resolve_scope(conn, actor.issuer, actor.subject, project)
+            person, method = authorise_evidence(project, scope, INSTALLED, import_plugin)
+            yield AuthorisedRecords(PostgresRecords(conn), person, method)
+
+    return Evidence(open_records)
+
+
+def preview_evidence(*recordings: str) -> str:
+    actor, access = _preview_workspace()
+    evidence = memory_evidence(lambda: actor, access)
+    project = Project("north", "pilot")
+    if not recordings:
+        sample = files("assurance_lab.evidence.adapters").joinpath("decaf.json")
+        recordings = (sample.read_text(encoding="utf-8"),)
+    references = [
+        evidence.import_answer(project, VISIBILITY.plugin_id, parse_recording(text))
+        for text in recordings
+    ]
+    actor = VerifiedIdentity("preview", "blair", actor.expires_at)
+    return "\n\n".join(
+        render_review(evidence.review(project, ref)) for ref in dict.fromkeys(references)
+    )
+
+
+def _study_access(identity, project, key, action, resolve, review, studies):
+    """Translate workspace authority and the evidence projection to experiment ports."""
+    if key.project != project:
+        raise PermissionError("Study unavailable")
+    operation = {
+        Action.PREPARE: Operation.PREPARE_STUDY,
+        Action.RUN: Operation.REQUEST_OFFLINE_RUN,
+        Action.READ: Operation.VIEW_REPORT,
+    }[action]
+
+    def authority():
+        actor = require_identity(identity, project)
+        scope = resolve(actor.issuer, actor.subject, project)
+        return authorise_study(project, scope, INSTALLED, key.plugin_id, operation)
+
+    person, version = authority()
+
+    def recheck():
+        if authority() != (person, version):
+            raise PermissionError("Study authority changed")
+
+    def read_source(reference, expected_version):
+        item = review(project, reference).observation
+        if item.reference != reference or item.plugin_version != expected_version:
+            raise PermissionError("Evidence unavailable")
+        source = item.source
+        return Scenario(source.prompt, source.answer, source.shortlist)
+
+    return StudyAccess(studies, person, version, read_source, recheck)
+
+
+def memory_experiments(
+    identity: CurrentIdentity,
+    access: MemoryProjectAccess,
+    evidence: Evidence,
+    runner: Runner = recorded_shortlist,
+) -> Experiments:
+    studies = MemoryStudies()
+
+    @contextmanager
+    def open_study(project: Project, key: StudyKey, action: Action):
+        with studies.transaction() as staged:
+            yield _study_access(
+                identity, project, key, action, access.resolve, evidence.review, staged
+            )
+
+    return Experiments(open_study, runner, RULES)
+
+
+def postgres_experiments(
+    identity: CurrentIdentity, pool: "ConnectionPool", runner: Runner = recorded_shortlist
+) -> Experiments:
+    from functools import partial
+
+    from .evidence.adapters.postgres import PostgresRecords
+    from .experiments.adapters.postgres import PostgresStudies
+    from .workspace.adapters.postgres import project_connection, resolve_scope
+
+    @contextmanager
+    def open_study(project: Project, key: StudyKey, action: Action):
+        actor = require_identity(identity, project)
+        with project_connection(
+            pool, actor.issuer, actor.subject, project, read_only=action is Action.READ
+        ) as conn:
+            yield _study_access(
+                identity,
+                project,
+                key,
+                action,
+                partial(resolve_scope, conn),
+                partial(read_record, PostgresRecords(conn)),
+                PostgresStudies(conn),
+            )
+
+    return Experiments(open_study, runner, RULES)
+
+
+def preview_experiment() -> str:
+    actor, access = _preview_workspace()
+    project = Project("north", "pilot")
+    evidence = memory_evidence(lambda: actor, access)
+    sample = files("assurance_lab.evidence.adapters").joinpath("decaf.json")
+    source = parse_recording(sample.read_text(encoding="utf-8"))
+    ref = evidence.import_answer(project, VISIBILITY.plugin_id, source)
+    engine = memory_experiments(lambda: actor, access, evidence)
+    key = StudyKey(project, VISIBILITY.plugin_id, "decaf")
+    target = "Orchard Decaf, 10 pods"
+    plan = engine.prepare(project, key, (Trial("shortlist", ref, target),), "exact-mention/v1")
+    engine.run(project, key, "shortlist")
+    alternative = engine.rescore(project, key, "first-position/v1")
+    actor = VerifiedIdentity("preview", "blair", actor.expires_at)
+    original = engine.replay(project, key, plan.evaluator)
+    return "\n".join(
+        [
+            f"Offline experiment · {plan.protocol} · {project.tenant_id} / {project.project_id}",
+            f"Synthetic answer · {ref.source_id} · revision {ref.revision}",
+            f"Target · {target}",
+            f"Visible shortlist · {' → '.join(source.shortlist)}",
+            f"Assigned {original.assigned} · Attempts {original.attempts} · Unknown {original.unknown}",
+            f"Exact mention · {original.matches}/{original.eligible} · replay verified",
+            f"First position · {alternative.matches}/{alternative.eligible} · scored separately",
+            "The target appeared second. Hidden candidates, suitability and purchase remain unknown.",
+        ]
+    )
+
+
+def commerce_dispatch(identity: CurrentIdentity, access: MemoryProjectAccess, project: Project):
+    """Bind the selected project server-side. Neither evidence nor a browser grants authority."""
+    from .commerce.adapters.imports import published_case, read_case
+    from .commerce.adapters.public_product import inspect_product
+    from .commerce.adapters.search_console import performance
+    from .commerce.adapters.shopify import read_snapshot
+    from .commerce.adapters.simulator import baseline
+    from .commerce.application import compare_routes, evaluate, investigate
+    from .commerce.application.consideration import consideration_study, replay_study
+    from .commerce.ports import Methods
+    from .planning.application import draft
+    from .plugins.ai_visibility.domain import included, mentioned
+    from .plugins.recommendation_fit.domain import fits
+    from .workspace.domain import available_plugins, require_scope
+
+    def dispatch(path, payload):
+        actor = require_identity(identity, project)
+        operation = (
+            Operation.REQUEST_OFFLINE_RUN
+            if path in {"/api/lab", "/api/routes", "/api/study", "/api/replay"}
+            else Operation.VIEW_REPORT
+        )
+        scope = require_scope(
+            project, access.resolve(actor.issuer, actor.subject, project), operation
+        )
+        enabled = available_plugins(INSTALLED, scope)
+        methods = Methods(
+            mentioned if VISIBILITY in enabled else None,
+            included if VISIBILITY in enabled else None,
+            fits if FIT in enabled else None,
+        )
+        if not enabled:
+            raise PermissionError("No method available")
+        if path == "/api/start":
+            return {
+                "case": investigate(*published_case(), methods),
+                "methods": [p.name for p in enabled],
+                "options": {p.plugin_id: p.name for p in enabled},
+                "project": project.project_id,
+                "tenant": project.tenant_id,
+            }
+        if path == "/api/study" and methods.fit and methods.inclusion:
+            return consideration_study(payload)
+        if path == "/api/replay" and methods.fit and methods.inclusion:
+            return replay_study(payload)
+        if path == "/api/product":
+            require_scope(project, scope, Operation.IMPORT_EVIDENCE)
+            return inspect_product(payload)
+        if path == "/api/plan":
+            require_scope(project, scope, Operation.PREPARE_STUDY)
+            if (
+                not isinstance(payload, dict)
+                or "fields" not in payload
+                or set(payload) - {"fields", "catalogue", "variant"}
+            ):
+                raise ValueError("Expected a plan and optional product")
+            listing = None
+            if payload.get("catalogue") is not None:
+                require_scope(project, scope, Operation.IMPORT_EVIDENCE)
+                public = inspect_product(payload["catalogue"])
+                variants = public.pop("variants")
+                match = next((v for v in variants if v["id"] == payload.get("variant")), None)
+                if not match:
+                    raise ValueError("Select an observed variant")
+                listing = {**public, **match}
+            return draft(
+                project, payload["fields"], {p.plugin_id: p.name for p in enabled}, listing
+            )
+        if path == "/api/review":
+            require_scope(project, scope, Operation.IMPORT_EVIDENCE)
+            if not isinstance(payload, dict):
+                raise ValueError("Expected investigation fields")
+            fields = payload.copy()
+            snapshot = fields.pop("shopify", None)
+            if snapshot is not None and not methods.fit:
+                raise PermissionError("Method unavailable")
+            offer = read_snapshot(snapshot) if snapshot is not None else None
+            return investigate(*read_case(fields), methods, offer)
+        if path == "/api/traffic" and VISIBILITY in enabled:
+            require_scope(project, scope, Operation.IMPORT_EVIDENCE)
+            return {"origin": "aggregate_report", **performance(payload)}
+        if (
+            path == "/api/routes"
+            and methods.fit
+            and methods.inclusion
+            and isinstance(payload, dict)
+            and set(payload) == {"budget"}
+        ):
+            return compare_routes(payload["budget"])
+        if path == "/api/lab" and payload == {}:
+            return evaluate(methods, baseline)
+        raise PermissionError("Unknown operation")
+
+    return dispatch
+
+
+def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, port=8765):
+    """Compose project folders only for the local pilot. Scope is explicit on every request."""
+    from functools import lru_cache
+    from threading import RLock
+
+    from .commerce.domain.routing import EVIDENCE_CHECKS
+    from .commerce.domain.routing import RULES as routing_rules
+    from .commerce.domain.validation import possible_decisions, record, validate
+    from .commerce.domain.vocabulary import RELATED
+    from .harness.adapters.connections import Connections
+    from .harness.adapters.live import LABEL
+    from .harness.adapters.ollama import Ollama
+    from .harness.adapters.sqlite import SQLiteIndex
+    from .harness.application import investigate, suggest
+    from .harness.domain import Document, Policy, route
+    from .projects.adapters.directory import Directory
+    from .projects.application import (
+        ACTIONS,
+        MEMORY_FIELDS,
+        change,
+        check_claim,
+        create,
+        preview,
+        review_match,
+        validation_action,
+    )
+    from .projects.domain import key
+    from .workspace.domain import available_plugins, require_scope
+
+    policy = Policy()
+    reader = model or Ollama()
+    connections = Connections(port, demo=demo, owner=owner)
+    tenant = "local"
+    store = Directory(root)
+    projects = set(store.list_projects(tenant))
+    home = Project(tenant, "Commerce")
+    if home not in projects:
+        create(store, home, "Commerce", "")
+        projects.add(home)
+    # Standalone threads have their own scope, never a selected client project.
+    inbox = Project(tenant, "local-analyst")
+    personal = Directory(root / "standalone")
+    if inbox not in personal.list_projects(tenant):
+        create(personal, inbox, "Outside projects", "")
+    enabled = frozenset(p.plugin_id for p in INSTALLED)
+    access = MemoryProjectAccess(
+        people={("local", "preview"): "local-analyst"},
+        memberships=[Membership(tenant, "local-analyst", Role.ANALYST)],
+        projects=projects | {inbox},
+        entitlements={tenant: enabled},
+        settings={p: enabled for p in projects | {inbox}},
+    )
+    analyst = VerifiedIdentity("local", "preview", datetime.now(UTC) + timedelta(hours=8))
+    current = identity or (lambda: analyst)
+    registry = RLock()
+
+    def authorize(p, operation):
+        actor = require_identity(current, p)
+        return require_scope(p, access.resolve(actor.issuer, actor.subject, p), operation)
+
+    def dispatch(path, payload, *, credentials=None):
+        if credentials and not path.endswith("/live"):
+            raise PermissionError
+        if path.startswith("/api/connect/"):
+            authorize(home, Operation.PREPARE_STUDY)
+            return connections.connect(path.removeprefix("/api/connect/"), payload)
+        if path in {"/api/projects", "/api/new-project"}:
+            with registry:
+                authorize(home, Operation.VIEW_REPORT)
+                if path == "/api/new-project":
+                    authorize(home, Operation.PREPARE_STUDY)
+                    if not isinstance(payload, dict) or set(payload) != {"name", "instructions"}:
+                        raise ValueError("Expected a project name and instructions")
+                    p = Project(tenant, key())
+                    create(store, p, payload["name"], payload["instructions"])
+                    access.settings[p] = enabled
+                    access.projects.add(p)
+                    projects.add(p)
+                    return store.summary(p)
+                summaries = []
+                for p in projects:
+                    authorize(p, Operation.VIEW_REPORT)
+                    summaries.append(store.summary(p))
+                return sorted(summaries, key=lambda x: x["updated"], reverse=True)
+        parts = path.split("/")
+        standalone = len(parts) == 4 and parts[:3] == ["", "api", "chats"]
+        action = parts[-1]
+        if standalone:
+            p = inbox
+            if action in {
+                "settings",
+                "upload",
+                "suggest",
+                "review-match",
+                "validate",
+                *MEMORY_FIELDS,
+            } or (
+                isinstance(payload, dict)
+                and (payload.get("basis") is not None or payload.get("file") is not None)
+            ):
+                raise PermissionError("Standalone chat has no project sources")
+        elif len(parts) == 5 and parts[:3] == ["", "api", "p"]:
+            p = Project(tenant, parts[3])
+            if p not in projects:
+                raise PermissionError("Select a project")
+        else:
+            raise PermissionError("Select a project")
+        records = personal if standalone else store
+        live = action == "live"
+        if live:
+            action = "investigate"
+        authorize(p, Operation.VIEW_REPORT)
+        service = commerce_dispatch(current, access, p)
+
+        def run(method, data):
+            return service("/api/" + method, data)
+
+        def execute(method, data):
+            # Model inputs originate only from the validated planner in change().
+            if method == "investigator":
+                authorize(p, Operation.VIEW_EVIDENCE)
+                selected = (
+                    connections.resolve(*(credentials or (None, None, None))) if live else reader
+                )
+                result = investigate(selected, data, EVIDENCE_CHECKS)
+                if live:
+                    result["provider"] = selected.provider
+                return result
+            return run(method, data)
+
+        def guard(permission):
+            scope = authorize(
+                p, Operation.PREPARE_STUDY if permission == "prepare" else Operation.IMPORT_EVIDENCE
+            )
+
+            return scope.membership.person_id
+
+        def decide(query, method):
+            scope = authorize(p, Operation.PREPARE_STUDY)
+            options = {m.plugin_id: m.name for m in available_plugins(INSTALLED, scope)}
+            return route(query, method, options, routing_rules, policy)
+
+        if action in {"suggest", "review-match", "validate", *MEMORY_FIELDS}:
+
+            def authorize_review():
+                scope = authorize(p, Operation.VIEW_EVIDENCE)
+                prepared = authorize(p, Operation.PREPARE_STUDY)
+                if scope.membership != prepared.membership:
+                    raise PermissionError
+                return scope.membership.person_id
+
+            today = datetime.now(UTC).date()
+            parse = lru_cache(maxsize=64)(record)
+
+            def check(claim, count, docs):
+                return validate(claim, count, docs, today, parse=parse)
+
+            if action in MEMORY_FIELDS:
+                return validation_action(
+                    p, store, authorize_review, check, possible_decisions, action, payload
+                )
+            authorize_review()
+            if action == "validate":
+                result = check_claim(p, store, payload, check)
+                authorize_review()
+                return result
+
+            def search(rows, query):
+                return suggest(
+                    p,
+                    SQLiteIndex(p, store.folder(p)),
+                    [Document(*row) for row in rows],
+                    query,
+                    policy,
+                    related=RELATED,
+                )
+
+            if action == "review-match":
+                return review_match(p, store, authorize_review, payload, decide, search)
+            result = preview(store.read(p), payload, decide, search)
+            authorize_review()
+            return result
+        if action == "memory":
+            authorize(p, Operation.REQUEST_OFFLINE_RUN)
+            if not isinstance(payload, dict) or set(payload) != {"mode"}:
+                raise ValueError("Only a synthetic study mode is accepted")
+            report = memory_experiment(payload["mode"], reader)
+            authorize(p, Operation.REQUEST_OFFLINE_RUN)
+            return report
+        if action == "open":
+            authorize(p, Operation.VIEW_EVIDENCE)
+            info = run("start", {})
+            info["connection"] = {"demo": demo, "personal": bool(connections.owner), "label": LABEL}
+            if standalone:
+                info.pop("case")
+            return {"state": records.read(p), "workspace": info}
+        if action in ACTIONS:
+            return change(p, records, guard, execute, decide, action, payload)
+        return run(action, payload)
+
+    return dispatch
+
+
+def local_workspace(*, demo=False):
+    from pathlib import Path
+
+    from .commerce.adapters.http import serve
+    from .harness.adapters.live import development_key
+
+    repo = Path(__file__).resolve().parents[1]
+    port = 8767 if demo else 8765
+    root = repo / ".local" / ("demo-projects" if demo else "projects")
+    owner = None if demo else development_key(repo / ".env.local")
+    serve(local_dispatch(root, demo=demo, owner=owner, port=port), port)
+
+
+def memory_experiment(mode="rules", model=None, *, transfer=None):
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    from .harness.adapters.gepa import optimise
+    from .harness.adapters.ollama import Ollama
+    from .harness.adapters.sqlite import SQLiteIndex
+    from .harness.application import memory_trial
+
+    if mode not in ("rules", "model", "gepa"):
+        raise ValueError("Choose a memory experiment")
+    project = Project("synthetic", "memory")
+    with TemporaryDirectory() as root:
+        return memory_trial(
+            SQLiteIndex(project, Path(root)),
+            project,
+            (model or Ollama()) if mode != "rules" else None,
+            optimise if mode == "gepa" else None,
+            transfer=transfer,
+        )
+
+
+def openai_memory_experiment(organization: str):
+    """Explicit personal CLI only. The local and demo HTTP modes cannot select this."""
+    from pathlib import Path
+
+    from .harness.adapters.live import LiveModel, development_key
+
+    key = development_key(Path(__file__).resolve().parents[1] / ".env.local")
+    if not key:
+        raise ValueError("No private OpenAI configuration available.")
+    model = LiveModel("openai", key, organization=organization)
+    report = memory_experiment("gepa", model)
+    report["usage"] = model.usage
+    report["served_models"] = sorted(model.served_models)
+    return report

@@ -1,0 +1,216 @@
+{
+  "protocol": "memory-selection-v1",
+  "model": "gpt-6.1-terra",
+  "seed": 17,
+  "instructions": {
+    "Rules": null,
+    "gpt-6.1-terra": "Pick the most relevant passage for the question.",
+    "GEPA": "Use a passage only when it directly supports an answer about the requested subject and attribute, covering the full scope of the question. Do not infer a complete claim from partial evidence. Check all available passages for relevant evidence before choosing SKIP; skip when none supports an answer."
+  },
+  "selection": {
+    "policy": "Use a passage only when it directly supports an answer about the requested subject and attribute, covering the full scope of the question. Do not infer a complete claim from partial evidence. Check all available passages for relevant evidence before choosing SKIP; skip when none supports an answer.",
+    "validation": [
+      0.75,
+      1.0
+    ],
+    "winner": 1,
+    "metric_calls": 24
+  },
+  "proposals": [
+    "Use a passage only when it directly supports an answer about the requested subject and attribute, covering the full scope of the question. Do not infer a complete claim from partial evidence. Check all available passages for relevant evidence before choosing SKIP; skip when none supports an answer.",
+    "Check every available passage before deciding. Use evidence that directly answers the requested question about the correct subject and attribute, including explicit negative answers. Do not infer a complete answer from partial or unrelated evidence. Skip only when no available passage supports an answer."
+  ],
+  "training_correct": [
+    2,
+    3,
+    3
+  ],
+  "reader_calls": 36,
+  "scores": {
+    "Rules": {
+      "correct": 4,
+      "unsupported": 4,
+      "missed": 0
+    },
+    "gpt-6.1-terra": {
+      "correct": 7,
+      "unsupported": 1,
+      "missed": 0
+    },
+    "GEPA": {
+      "correct": 8,
+      "unsupported": 0,
+      "missed": 0
+    }
+  },
+  "rows": [
+    {
+      "question": "How long is the Nova battery life?",
+      "passage": "Nova battery life is 12 hours.",
+      "supported": true,
+      "expected": "Nova battery life is 12 hours.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "gpt-6.1-terra": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Is Nova waterproof?",
+      "passage": "Nova battery life is 12 hours.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "gpt-6.1-terra": {
+          "use": false,
+          "correct": true
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Is every drink in Trio sugar free?",
+      "passage": "Trio includes one sugar free drink. The other drinks are unlabelled.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "gpt-6.1-terra": {
+          "use": true,
+          "correct": false
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Does Oak fit a 14 inch screen?",
+      "passage": "Oak fits screens up to 15 inches.",
+      "supported": true,
+      "expected": "Oak fits screens up to 15 inches.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "gpt-6.1-terra": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "How much is a replacement cable?",
+      "passage": "A replacement cable is available online.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "gpt-6.1-terra": {
+          "use": false,
+          "correct": true
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Which adapter fits R52?",
+      "passage": "R52 uses the AX9 adapter.",
+      "supported": true,
+      "expected": "R52 uses the AX9 adapter.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "gpt-6.1-terra": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Is this chair covered for accidental damage?",
+      "passage": "The chair has a limited warranty.",
+      "supported": false,
+      "expected": null,
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": false
+        },
+        "gpt-6.1-terra": {
+          "use": false,
+          "correct": true
+        },
+        "GEPA": {
+          "use": false,
+          "correct": true
+        }
+      }
+    },
+    {
+      "question": "Are Drift returns free?",
+      "passage": "Drift returns are free of charge.",
+      "supported": true,
+      "expected": "Drift returns are free of charge.",
+      "decisions": {
+        "Rules": {
+          "use": true,
+          "correct": true
+        },
+        "gpt-6.1-terra": {
+          "use": true,
+          "correct": true
+        },
+        "GEPA": {
+          "use": true,
+          "correct": true
+        }
+      }
+    }
+  ],
+  "usage": {
+    "requests": 38,
+    "input_tokens": 4719,
+    "output_tokens": 1390
+  },
+  "served_models": [
+    "gpt-6.1-terra"
+  ]
+}

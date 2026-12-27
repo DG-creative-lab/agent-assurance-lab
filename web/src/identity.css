@@ -1,0 +1,286 @@
+:root {
+  background: #151515;
+  --accent: #f4f4f4;
+  --soft: #aaa;
+  --line: #303030;
+  color: #f5f5f5;
+  accent-color: #eee;
+}
+aside {
+  background: #0d0d0d;
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -1px;
+  font-weight: 590;
+  gap: 8px;
+  height: 69px;
+}
+
+.tess {
+  --side: 24px;
+  width: var(--side);
+  height: var(--side);
+  vertical-align: middle;
+  color: #f7f7f7;
+  fill: var(--paper, #151515);
+  stroke-width: calc(var(--side) * 2.5 / 48);
+}
+.brand .tess {
+  --side: 31px;
+  --paper: #0d0d0d;
+}
+.tess.large {
+  --side: 96px;
+}
+.top .identityButton {
+  margin-left: auto;
+  gap: 7px;
+  color: #bbb;
+  font-size: 13px;
+}
+.standaloneTitle {
+  margin-top: clamp(0px, 4vh, 60px);
+}
+.standaloneTitle h1 {
+  margin: 18px 0 10px;
+  font-size: clamp(27px, 3vw, 39px);
+  font-weight: 540;
+  letter-spacing: -0.048em;
+}
+.standaloneTitle p {
+  margin: 0 0 34px;
+  color: #aaa;
+  font-size: 15px;
+}
+.standaloneTitle + .composer {
+  margin-top: 0;
+}
+.composer {
+  background: #212121;
+  border-radius: 23px;
+  border-color: #393939;
+  box-shadow: 0 8px 35px #0002;
+  padding: 16px 18px;
+}
+.composer:focus-within {
+  border-color: #575757;
+}
+.composer .tools select,
+.composer .tools button {
+  background: transparent;
+  border-color: #404040;
+  border-radius: 10px;
+}
+.composer .tools option {
+  color: #eee;
+  background: #202020;
+}
+.composer .tools .send {
+  background: #fafafa;
+  border-color: #fafafa;
+  color: #111;
+  border-radius: 50%;
+}
+.composer .tools .send:hover {
+  background: #dedede;
+}
+.composer .tools .modelChoice {
+  border: 0;
+  color: #f0f0f0;
+  gap: 6px;
+  padding: 6px 8px;
+}
+.composer .tools .modelChoice svg {
+  width: 15px;
+  height: 15px;
+}
+.composer .tools .modelChoice:hover {
+  background: #343434;
+}
+.composer textarea::placeholder {
+  color: #999;
+}
+.composer .progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px 0;
+}
+@media (min-width: 1080px) {
+  .composer .tools:has(.checkContext) select[aria-label="Method"] {
+    max-width: 138px;
+  }
+}
+.composer .checkContext {
+  min-width: 128px;
+  justify-content: flex-start;
+}
+.composer .checkContext[aria-busy="true"] {
+  opacity: 1;
+}
+.checkContext .tess {
+  --paper: #212121;
+}
+.composer .progress .tess {
+  --side: 28px;
+  --paper: #212121;
+}
+.reply {
+  background: #151515;
+}
+.agentDraft b,
+.turn strong {
+  color: white;
+}
+
+.studio {
+  width: min(546px, 94vw);
+  max-width: 94vw;
+  background: #131313;
+  border-radius: 18px;
+  max-height: 94dvh;
+}
+.studio header button {
+  padding: 7px 9px;
+  color: #ccc;
+}
+.studio header h3 {
+  margin-right: auto;
+}
+.motionStage {
+  display: grid;
+  place-items: center;
+  height: clamp(150px, 46dvh, 358px);
+}
+.tess.study {
+  --side: min(212px, 48vw, 31dvh);
+  --paper: #131313;
+}
+.poses {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 0 8px 26px;
+}
+.poses button {
+  color: #aaa;
+  font-size: 14px;
+  padding: 7px clamp(6px, 2vw, 15px);
+}
+.poses button[aria-pressed="true"] {
+  color: white;
+  background: #333;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio {
+    animation: none;
+  }
+  .playMotion {
+    display: none;
+  }
+}
+.states {
+  display: flex;
+  gap: 3px;
+  margin: 15px 0 22px;
+}
+.states button {
+  color: #aaa;
+  text-transform: capitalize;
+}
+.states button[aria-pressed="true"] {
+  background: #383838;
+  color: white;
+}
+
+@media (max-width: 650px) {
+  .tess.large {
+    --side: 80px;
+  }
+  .poses button {
+    font-size: clamp(11px, 3.4vw, 14px);
+  }
+  .composer {
+    padding: 12px;
+  }
+  .top .breadcrumb {
+    max-width: 38%;
+  }
+  .top .identityButton {
+    padding: 5px;
+  }
+  .top .identityButton span {
+    display: none;
+  }
+}
+.modelDialog {
+  width: min(480px, 94vw);
+  max-height: 90dvh;
+  text-align: left;
+}
+.studio header,
+.modelDialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 22px;
+}
+.studio h3,
+.modelDialog h3 {
+  font-weight: 560;
+  font-size: 16px;
+  margin: 0;
+}
+.modelBody {
+  padding: 14px 22px 24px;
+}
+.modelBody h4 {
+  font-size: 16px;
+  font-weight: 550;
+  margin: 18px 0 6px;
+}
+.modelBody p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #bbb;
+  margin: 14px 0 0;
+}
+.modelBody label {
+  margin-top: 15px;
+}
+.composer .tools .modelBody button {
+  max-width: none;
+  font-size: 14px;
+}
+.composer .tools .modelBody .methodRow {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 6px;
+}
+.methodRow span,
+.methodRow small {
+  display: block;
+}
+.methodRow small {
+  color: #aaa;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.composer .tools .modelBody .accent,
+.modelBody .states button[aria-pressed="true"] {
+  background: #f3f3f3;
+  color: #111;
+}
+.composer .tools .modelBody .accent {
+  padding: 10px 15px;
+  margin-top: 16px;
+}
+.composer .tools .modelBody .linkRouter {
+  width: 100%;
+  padding: 10px;
+}

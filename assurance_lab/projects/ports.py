@@ -1,0 +1,30 @@
+"""The workspace supplies authority and work methods. The project owns persistence."""
+
+from collections.abc import Callable, Iterable
+from typing import Protocol
+
+from assurance_lab.contracts import Project
+
+
+class ProjectStore(Protocol):
+    def read(self, project: Project) -> dict: ...
+    def commit(self, project: Project, state: dict, previous: int) -> None: ...
+
+
+Authorize = Callable[[str], str]
+RunMethod = Callable[[str, dict], dict]
+
+Decide = Callable[[str, str], dict]
+Search = Callable[[list[tuple[str, str, str, str, str]], str], list[dict]]
+
+
+class FileSource(Protocol):
+    def validation_history(self, project: Project) -> tuple[list[dict], list[dict]]: ...
+    def file_snapshot(self, project: Project) -> tuple[int, int, Iterable[dict]]: ...
+
+
+class ValidationStore(ProjectStore, FileSource, Protocol):
+    pass
+
+
+CheckClaim = Callable[[dict, int, Iterable[dict]], dict]

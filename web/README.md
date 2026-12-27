@@ -1,0 +1,93 @@
+# Local investigation workspace
+
+[Home](../README.md) · [Source options and limits](../docs/market-and-integrations.md) · [Evaluation protocol](../docs/commerce-pilot.md)
+
+Run from the repository root with Python 3.12+, Node.js and npm. The install needs registry access or a populated npm cache. After installation the build and Rules mode run offline. A configured personal workspace starts in billable OpenAI mode.
+
+```sh
+npm --prefix web ci
+make workspace
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765). Use `make workspace PYTHON=.venv/bin/python` to choose another interpreter. Stop with Ctrl-C. Restart after changing Python or rebuilding the web app.
+
+The server binds to loopback and supplies one fictional analyst across local projects for eight hours. Any local process can act as this analyst. Chats, knowledge files, plans, briefs, saved checks and feedback persist in plaintext under `.local/projects/` or `.local/demo-projects/`. Unsent edits are temporary. Files go to the local Python process. Live planning sends the request and selected fields, including assumptions, to the chosen provider. Chats do not write to the evidence database. Downloads and CLI exports remain on disk. Links open external sites when clicked. Check URLs and remove sensitive information, including query strings, tokens, account details and private conversations, before importing. Use only authorised, public or sanitised material. Use no confidential client data in this preview.
+
+## Organise a project
+
+Choose **New project** and optionally add labelled context. **New chat** always opens a standalone conversation. Use **New chat in project** to stay in the project. Select the project name to see **Chats**, **Knowledge files** and **Artefacts**. Reopen a thread or select **Use in new chat** on a saved plan. See [the worked example and storage limits](../docs/projects.md).
+
+Use **Find context** before sending a new message to search knowledge files and reusable plan fields. Inspect the result and select a source. **Auto method** chooses a planning emphasis. Expand **How this plan was prepared** on the latest reply to see which fields the planner used. Search uses SQLite FTS5 and keeps a plaintext cache beside each project.
+
+## Explore learning and record feedback
+
+Open [How Tess learns](http://127.0.0.1:8765/#system) outside projects or choose **Validation memory → System map** in a project. Switch between a merchant change, new evidence and a harness change. This fictional comparison illustrates the [architecture](../docs/learning-system.md) and uses no client records.
+
+In a project, open **Check a claim**, supply a product and market and check the [dated file format](../docs/validation.md#in-a-project). **Save to validation memory** can link an observation and a prediction. Add a provisional label under **Project checks**. **Replay checks** highlights changed evidence and possible regressions. [See the workflow and limits](../docs/learning-system.md#working-validation-memory).
+
+## Chat model and memory study
+
+Use the [model picker](../docs/identity-and-access.md) to choose offline Rules or GPT-6.1 Terra. Start the separate visitor workspace with `make demo`. **Evaluation lab → Memory** contains a recorded run and controls for new synthetic comparisons. See [setup, boundaries and first GEPA results](../docs/investigation-agent.md).
+
+## Plan or start directly
+
+- **Plan investigation** accepts a question or a campaign brief. Choose guided questions, a draft test plan or one query. An exact shopper question stays intact. Labelled lines such as `Market: UK` prefill empty fields. Explicit values take priority. Review all proposed fields, especially after editing a brief. See the [human involvement model](../docs/investigation-workflow.md).
+- Try **Load example brief**, open **Check a public Shopify listing**, select **Load Roastworks observation** and click **Review plan**. The hypothetical shopper wants only decaf. The dated public record has no SKU. Review the merchant page for the composition. For a different product, supply the public product page URL without tracking parameters, observation date and saved [Ajax Product JSON](https://shopify.dev/docs/api/ajax/reference/product). The planner never fetches the supplied URL.
+- Edit a proposed query and select **Record an observed answer** only after you have a real observation. The question, market and product carry over. The answer must be supplied separately. The method chosen for planning sets the emphasis. The investigation still runs the currently enabled checks. Use **Record observation** to bypass planning.
+- **Evaluation lab → Paired study** compares three routes. Change access, delivery capacity or the selection rule. Inspect a regression, export the protocol and trials, then use **Replay file** to reproduce the results locally. [Study design and public merchant checks](../docs/consideration-study.md) explains the denominators and data limits. **Single cases** contains the original interactive examples.
+
+## Try the workflow
+
+1. Inspect the [Which? case](https://www.which.co.uk/news/article/can-you-get-a-good-deal-in-the-sales-using-ai-aJecz4r1AkR4). The date and wording are from a published account and a paraphrase. The difference in reported prices warrants a check. It cannot identify the cause.
+2. Choose **Sources** or **Record observation**. Record the origin and permitted use. Supply a product name and one observed answer, or log an unsuccessful attempt with its reason. The [observation guide](../docs/observations.md) covers sampling, corrections and retries. Each JSON file must be under 1.9 MB. Large or malformed reports may require a smaller export.
+3. Optionally copy a requirement from the question and corresponding words from the answer. Compare the same seller and currency. Use a leading £, $ or € or a GBP, USD or EUR prefix in the original answer for a price check. Enter amounts as plain decimal numbers. Record the landing date, seller, URL and exact SKU when available. Leave unknowns blank.
+4. Inspect the brief and citations. **Plan a retest** opens a checklist. **Record a new observation** creates a linked follow-up. Changes to recorded inputs such as market, seller, intended SKU or model flag a separate comparison. Inspect the timing, terms, actual seller and variant yourself. A match cannot close a case automatically.
+5. **Evaluation lab → Single cases** includes two deliberately imperfect simulated journeys. These do not appear in case history or exports.
+
+## Accepted answer files
+
+- [Profound v2](https://docs.tryprofound.com/rest-api/reports/query-answers-v2) accepts a JSON object with one row in `data`. Include `run_id`, `date`, `region`, `model.name`, `prompt`, `response` and any `citations` as HTTPS URLs. Select a single run in the authorised export. There is no Profound account connection.
+- [OpenAI Responses API](https://developers.openai.com/api/docs/guides/tools-web-search) accepts a completed response object with assistant output text. The parser reads URL citations, model, date and ID. Supply the original prompt and market. This is labelled a model test.
+- [SerpApi](https://serpapi.com/google-ai-overview-api) accepts a successful Google or Google AI Overview response with overview text blocks. Check the market against the file and supply the original query if missing. The importer reads headings, snippets, nested lists and reference links. Tables, images, product cards and claim-to-citation alignment may be absent. Keep the original file for review.
+
+## Optional one-shot collection
+
+The two search commands below contact external services only when explicitly run. Credentials are entered at the terminal prompt. Use a trusted interactive terminal, a public query and a property you have permission to access. Use fresh filenames to avoid overwriting earlier observations. These adapters have offline contract tests. Account access, provider responses and charges still require validation. There is no scheduled polling, secret storage, in-app billing or automatic retry.
+
+For [Google Search Console](https://developers.google.com/webmaster-tools/v1/searchanalytics/query), supply a short-lived OAuth token with the `webmasters.readonly` scope. Replace the property and dates. Import the output under **Sources → Google Search Console**. It contains the request and up to 100 page rows for web generative AI results. This is an aggregate report with no answer text.
+
+```sh
+mkdir -p .local
+python3 -B -m assurance_lab.commerce.adapters.search_console sc-domain:example.com 2026-11-01 2026-11-30 > .local/search.json
+```
+
+For a **potentially billable** SerpApi query, the flag permits a Google search and at most one immediate request for the Overview. A missing Overview yields no usable case. Check the provider's request history and charges before repeating an uncertain attempt. Import a successful result under **Sources → Google AI Overview**.
+
+```sh
+mkdir -p .local
+python3 -B -m assurance_lab.commerce.adapters.serpapi 'best decaf pods for Original machines' --country gb --language en --device desktop --allow-billable-search > .local/overview.json
+```
+
+## Step 4B · Check one Shopify variant
+
+The optional [Shopify Storefront API](https://shopify.dev/docs/api/storefront/latest) connector makes one read-only GraphQL request. Run it only for a store you are authorised to check. Supply the store's myshopify.com domain, product handle, numeric variant ID and two-letter country code. Use a fresh local filename. No token or cookies are read. Stores that require authentication will need a separate approved connection.
+
+```sh
+mkdir -p .local
+python3 -B -m assurance_lab.commerce.adapters.shopify example.myshopify.com product-handle 123456789 GB > .local/variant.json
+```
+
+The example arguments are placeholders. The adapter requests the first 100 variants, checks the returned country and handle, and requires an exact variant ID. Missing matches, API errors and market changes yield no usable file. It has no checkout, purchase or retry path.
+
+1. Open **Record observation** and record or import the original answer. Use the country code as market, the store domain as seller, the matching intended SKU and the catalogue currency. The brief supports GBP, USD and EUR. Supply the independently known variant ID when available because a store can reuse a SKU. A mismatch blocks the import.
+2. Expand **Check the shopper’s needs against Shopify** and attach the file. If the question requests a specific option, copy its value into **Requirement in request** and enter the exact option name, such as Size. Add the shopper's inclusive item budget only if the request states it. Check the currency, meaning and association manually. Shipping, discounts and tax treatment are outside this check.
+3. Availability and the recorded constraints are evaluated against the submitted listing. Different dates leave the combined result unknown. A shared UTC date is a coarse screen. Verify timing before relying on a match. Record the actual selected SKU and store price separately. Only label feedback when directly supplied by the buyer.
+4. Plan a retest, record one change or a repeat, and collect a fresh file. The brief identifies changed comparison inputs. Both briefs stay in the project. Export a copy for review.
+
+To check transport without merchant credentials, run the following against [Shopify's fictional demo store](https://shopify.dev/docs/storefronts/headless/mock-shop). The demo catalogue may change. The output is marked synthetic and rejected by customer investigations.
+
+```sh
+python3 -B -m assurance_lab.commerce.adapters.shopify mock.shop slides 43695710371862 CA
+```
+
+For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evaluation lab → Single cases** and change the headphone budget from £80 to £45. No network access is needed for that experiment.
