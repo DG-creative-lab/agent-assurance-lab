@@ -1,3 +1,4 @@
+import { ProbeDialog, ProbeHistory, Answer } from "./Probes";
 import {
   NextObservation,
   CollectionReceipts,
@@ -218,7 +219,7 @@ function Evidence({ r, children }) {
             <MessageSquareText />
           </b>
           <h3>{pub ? "Reported answer" : "Captured answer"}</h3>
-          <p className="answer">{c.answer}</p>
+          <Answer report={r} />
           {(c.model || c.reference) && (
             <small>
               {[c.model, c.reference, c.context].filter(Boolean).join(" · ")}
@@ -304,9 +305,13 @@ function Evidence({ r, children }) {
         <span>
           {pub
             ? "This summary comes from a published test. The original session and listing were not independently captured."
-            : c.source === "SerpApi export"
-              ? "Extracted headings and snippets only. Tables and other content may be missing. This export is unverified."
-              : "Imported evidence is unverified. Hidden candidates and purchase outcomes are unknown."}
+            : r.acquisition?.probe
+              ? c.surface === "OpenAI Responses API"
+                ? "API research probe. This result cannot establish what a shopper saw in ChatGPT."
+                : "SerpApi research probe. The captured text may omit product cards, tables and other Google interface elements."
+              : c.source === "SerpApi export"
+                ? "Extracted headings and snippets only. Tables and other content may be missing. This export is unverified."
+                : "Imported evidence is unverified. Hidden candidates and purchase outcomes are unknown."}
         </span>
       </div>
     </>
@@ -612,7 +617,9 @@ function Import({ close, add, initial, retest, proposed, event, retry }) {
                   }}
                 >
                   <option value="manual">Manual capture</option>
-                  <option value="serpapi">SerpApi · Google AI Overview</option>
+                  <option value="serpapi">
+                    SerpApi · AI Overview or AI Mode
+                  </option>
                   <option value="profound">Profound · Tracked answer</option>
                   <option value="responses">OpenAI · Responses API</option>
                 </select>
@@ -807,7 +814,7 @@ function Import({ close, add, initial, retest, proposed, event, retry }) {
     </dialog>
   );
 }
-function Sources({ start, api, state, openItem, link }) {
+function Sources({ start, api, state, openItem, link, probe, change }) {
   const [data, setData] = useState(null),
     [error, setError] = useState("");
   async function upload(e) {
@@ -826,9 +833,10 @@ function Sources({ start, api, state, openItem, link }) {
       </div>
       <h1>Sources</h1>
       <p>
-        Review supplied answers, merchant checks and aggregate traffic
-        separately. A public lookup requires approval from a saved brief.
+        Review research probes, supplied answers, merchant checks and aggregate
+        traffic separately.
       </p>
+      {probe && <ProbeHistory {...{ state, openItem, change }} start={probe} />}
       <CollectionReceipts {...{ state, openItem }} />
       <ObservationHistory {...{ state, openItem, link }} />
       {[
@@ -849,8 +857,8 @@ function Sources({ start, api, state, openItem, link }) {
         ],
         [
           "serpapi",
-          "Google AI Overview",
-          "Import a SerpApi Google result with overview text and reference links.",
+          "Google AI Overview and AI Mode",
+          "Import one SerpApi result with answer text and reference links.",
         ],
       ].map(([k, title, help]) => (
         <div className="source" key={k}>
@@ -1288,6 +1296,28 @@ function Workspace({
     setModal({ kind, retest });
     setMenu(false);
   };
+  const beginProbe = standalone
+    ? null
+    : (initial) => {
+        setMenu(false);
+        setModal({ probe: initial });
+      };
+  async function executeProbe(id, headers) {
+    const result = await change(
+      "approve-probe",
+      { id, approve: true },
+      headers,
+    );
+    setModal(null);
+    const briefs = result.state.artefacts.filter(
+      (a) => a.kind === "investigation",
+    );
+    const pos = briefs.findIndex((item) => item.id === result.receipt.artefact);
+    if (pos < 0) return go("sources");
+    select(pos + (published ? 1 : 0));
+    setChat(briefs[pos].chat);
+    go("case");
+  }
   async function add(observation) {
     const saved = await change("observe", {
       chat: modal.event?.parent
@@ -1525,6 +1555,20 @@ function Workspace({
                         {...{ api, change }}
                       />
                     )}
+                  {beginProbe && r.key !== "published" && !r.corrected && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        beginProbe({
+                          question: r.capture.question,
+                          market: r.capture.market,
+                          target: r.comparison.target,
+                        })
+                      }
+                    >
+                      Probe this question <ArrowRight />
+                    </button>
+                  )}
                 </Evidence>
               ) : (
                 <Retest
@@ -1562,6 +1606,7 @@ function Workspace({
         {mode === "plan" && (
           <Planner
             {...{ draft, update, workspace, api, fileData, save, savePlan }}
+            probe={beginProbe}
             capture={(plan, q) =>
               setModal({
                 kind: "manual",
@@ -1586,7 +1631,8 @@ function Workspace({
         )}
         {mode === "sources" && (
           <Sources
-            {...{ start, api, state, openItem }}
+            {...{ start, api, state, openItem, change }}
+            probe={beginProbe}
             link={(event, retry) =>
               setModal({ kind: event.kind, event, retry })
             }
@@ -1596,7 +1642,17 @@ function Workspace({
           <Lab api={api} initialStudy={active.study || "paired"} />
         )}
       </main>
-      {modal && (
+      {modal?.probe && (
+        <ProbeDialog
+          initial={modal.probe}
+          close={() => setModal(null)}
+          api={api}
+          revision={state.revision}
+          chat={chatId}
+          execute={executeProbe}
+        />
+      )}
+      {modal && !modal.probe && (
         <Import
           close={() => setModal(null)}
           add={add}

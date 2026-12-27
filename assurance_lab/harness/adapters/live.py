@@ -157,3 +157,28 @@ class LiveModel:
             raise ValueError(
                 "Live draft unavailable. Check model access and usage before retrying, or choose Rules."
             ) from None
+
+
+def serpapi_key(path: Path):
+    """Server-side personal configuration only. Never follow OPENAI_KEY_FILE for SerpApi."""
+    try:
+        entries = re.findall(r"^SERPAPI_API_KEY=([a-fA-F0-9]{64})$", _private(path), re.MULTILINE)
+        return entries[0] if len(entries) == 1 else None
+    except (OSError, UnicodeError):
+        return None
+
+
+def probe_key(provider, configured, credentials):
+    if configured:
+        if credentials:
+            raise PermissionError
+        return configured
+    route, auth, handle = credentials or (None, None, None)
+    if route != provider or handle or not auth or not auth.startswith("Bearer "):
+        raise PermissionError
+    key = auth[7:]
+    if (provider == "openai" and valid(key, "openai")) or (
+        provider == "serpapi" and re.fullmatch("[a-fA-F0-9]{64}", key)
+    ):
+        return key
+    raise PermissionError

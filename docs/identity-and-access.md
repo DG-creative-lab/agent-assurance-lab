@@ -36,6 +36,10 @@ Alternatively, **Connect OpenRouter** uses [PKCE](https://openrouter.ai/docs/gui
 
 Both live paths send planning fields including the request and relevant selected assumptions to the provider. Review context before sending. The direct [OpenAI model](https://developers.openai.com/api/docs/models/gpt-6.1-terra) route requests `store: false`. The [OpenRouter route](https://openrouter.ai/openai/gpt-6.1-terra) requests OpenAI as the sole upstream. Errors do not trigger automatic retries or switch the paying account. Check usage before retrying. The [synthetic memory study](investigation-agent.md) remains separate.
 
+## Research probe funding
+
+[Research probes](research-probes.md) have separate, per-run approval and billing. They can use a configured personal provider key or a one-time key on the user’s own loopback instance. The demo bypasses all owner keys. A chat key, OpenRouter connection or Rules setting does not automatically apply to probes.
+
 ## Limits of this proof of concept
 
 Both services run on loopback without user authentication. **Stop the personal service before handing the machine to a visitor.** Other local programs or users can access it while running. Everyone using the same service shares a preview identity and plaintext history. Use public or sanitised data. Keep both ports private. Hosting needs verified users, separate visitor data, transport protection, credential handling and billing controls. Offline tests use provider doubles. The [OpenAI study](openai-memory-study.md) verified direct model access. Provider approval through OpenRouter and final billing remain unverified.

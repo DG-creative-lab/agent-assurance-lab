@@ -53,7 +53,7 @@ A future record needs tenant, project, owner, kind, subject, value, source revis
 | Direct | A person supplies the question or evidence and reviews the report. | Available for local investigation |
 | Guided | The planner asks the next material question. The analyst supplies or revises context. | Available through **Ask one at a time** |
 | Draft for review | The system proposes a test plan and checks the supplied context. The analyst can edit, export or discard it. | Available through **Draft a test plan** and **One query only**. Recording an answer remains a separate action. |
-| Bounded execution | The user approves a versioned experiment with sources, cost, duration and stop conditions. | Synthetic lab controls and [one approved public merchant read](active-acquisition.md). Live chat drafts are user-initiated and billable. |
+| Bounded execution | The user approves a versioned experiment with sources, cost, duration and stop conditions. | Synthetic lab controls, [one approved question per research probe](research-probes.md) and [one approved public merchant read](active-acquisition.md). Live chat drafts are user-initiated and billable. |
 | Delegated monitoring | Run a recurring, authorised read-only study. Pause on changed terms, unusual costs, missing evidence or elevated risk. | Proposed after verified identity, budgets, durable receipts and recovery |
 | External change | Publishing, sending a report, changing a feed or charging an account has its own approval tied to the exact action. | Outside the current pilot |
 

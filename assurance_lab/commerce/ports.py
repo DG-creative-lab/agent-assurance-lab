@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from .domain import OfferSnapshot
+from .domain import Capture, OfferSnapshot
 
 
 @dataclass(frozen=True)
@@ -21,3 +21,10 @@ class CollectionError(Exception):
 
 
 ReadVariant = Callable[[str, str, str, str], "OfferSnapshot"]
+
+
+class NoAnswer(Exception):
+    """An otherwise valid search supplied no supported answer text."""
+
+
+RunProbe = Callable[[dict, Callable[[], None], dict], tuple["Capture", list[dict]]]

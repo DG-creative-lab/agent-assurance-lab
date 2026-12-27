@@ -47,7 +47,7 @@ The [commerce pilot](../assurance_lab/commerce/README.md) accepts supplied obser
 
 The [local claim checker](validation.md) reads eligible project files independently of search rank. Project feedback appears after validation. It cannot alter a fact or grant a capability. The [synthetic lab](consideration-study.md) accepts bounded controls and synthetic replay records. It has no automatic promotion path into project evidence. Aggregate traffic uses a separate endpoint.
 
-The project server can also perform one approved [public variant check](active-acquisition.md) and retain a separate receipt. The optional one-shot collection commands create user-held files. They are separate from the application server and the future governed execution path. Production requires verified identity, scoped storage and export authorisation, provider governance and evidence retention.
+[Research probes](research-probes.md) and merchant checks share scoped approval, pending receipts and recovery. Probes add separate research assignments and may use paid quota. The project server can also perform one approved [public variant check](active-acquisition.md) and retain a separate receipt. The optional one-shot collection commands create user-held files. They are separate from the application server and the future governed execution path. Production requires verified identity, scoped storage and export authorisation, provider governance and evidence retention.
 
 ## Target module map
 

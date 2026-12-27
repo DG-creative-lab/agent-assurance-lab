@@ -214,7 +214,7 @@ export function ObservationHistory({ state, openItem, link }) {
                 {item && (
                   <button onClick={() => openItem(item)}>Open brief</button>
                 )}
-                {latest.get(row.assignment) === row && (
+                {!row.probe && latest.get(row.assignment) === row && (
                   <>
                     {!item && (
                       <button onClick={() => link(row, true)}>Retry</button>

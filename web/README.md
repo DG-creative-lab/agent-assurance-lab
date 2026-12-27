@@ -50,6 +50,10 @@ Use the [model picker](../docs/identity-and-access.md) to choose offline Rules o
 - [OpenAI Responses API](https://developers.openai.com/api/docs/guides/tools-web-search) accepts a completed response object with assistant output text. The parser reads URL citations, model, date and ID. Supply the original prompt and market. This is labelled a model test.
 - [SerpApi](https://serpapi.com/google-ai-overview-api) accepts a successful Google or Google AI Overview response with overview text blocks. Check the market against the file and supply the original query if missing. The importer reads headings, snippets, nested lists and reference links. Tables, images, product cards and claim-to-citation alignment may be absent. Keep the original file for review.
 
+## Research probes
+
+From a project, start a **New probe** in **Sources** or choose **Run research probe** under a planned question. Preview the exact question, surface, country, funding and request limit before authorising potentially billable use. [Provider comparison, credentials and evidence limits](../docs/research-probes.md) cover Responses, Google AI Overviews and Google AI Mode. The visitor demo uses a separate one-run key for probes and never uses a personal server key.
+
 ## Active observation acquisition
 
 Open a saved project brief and select **Review next step**. Preview missing merchant details locally. **Approve one read** authorises a single public Shopify catalogue request in the personal workspace. The visitor demo stops at preview. Inspect **Sources → Merchant checks** for results and interruptions. See [what leaves the project and how to recover](../docs/active-acquisition.md).

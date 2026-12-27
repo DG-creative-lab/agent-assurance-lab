@@ -396,15 +396,15 @@ class _Preview:
     actor: str
     revision: int
     expires: float
-    artefact: str
+    artefact: str | None
     basis: str
     plan: dict
 
 
-class Acquisitions:
+class _ApprovedReads:
     """Single-process pilot. Reserve one read on disk before entering the connector."""
 
-    def __init__(self, store: ProjectStore, plan: PlanCollection, collect: Collect | None):
+    def __init__(self, store: ProjectStore, plan, collect):
         self.store = store
         self.plan = plan
         self.collect = collect
@@ -412,11 +412,11 @@ class Acquisitions:
         self.running = set()
         self.lock = RLock()
 
-    def dispatch(self, project, authorize, action, payload):
+    def dispatch(self, project, authorize, action, payload, credentials=None):
         fields = {
-            "plan-acquisition": {"revision", "artefact", "details", "goal"},
-            "approve-acquisition": {"revision", "id", "approve"},
-            "close-acquisition": {"revision", "id"},
+            "plan": self.fields,
+            "approve": {"revision", "id", "approve"},
+            "close": {"revision", "id"},
         }
         if (
             not isinstance(payload, dict)
@@ -427,11 +427,11 @@ class Acquisitions:
         actor = authorize()
         state = self.store.read(project)
         revision = payload["revision"]
-        if action == "approve-acquisition":
+        if action == "approve":
             if payload["approve"] is not True or self.collect is None:
                 raise PermissionError
             # A lost HTTP response must never trigger a second provider request.
-            for row in state.get("collections", []):
+            for row in state.get(self.ledger, []):
                 if (
                     row["id"] == payload["id"]
                     and row["actor"] == actor
@@ -442,15 +442,15 @@ class Acquisitions:
                     return {"state": state, "receipt": row, "duplicate": True}
         if revision != state["revision"]:
             raise ValueError("Project changed. Reload and review the request again.")
-        if action == "plan-acquisition":
+        if action == "plan":
             plan = self._preview(project, actor, state, payload)
             if authorize() != actor:
                 raise PermissionError
             return plan
         identity = observations.identifier(payload["id"])
-        if action == "close-acquisition":
+        if action == "close":
             with self.lock:
-                row = find(state.get("collections", []), identity)
+                row = find(state.get(self.ledger, []), identity)
                 if row["actor"] != actor or row["status"] != "pending" or identity in self.running:
                     raise ValueError("Only an interrupted request can be closed.")
                 row.update(
@@ -474,16 +474,14 @@ class Acquisitions:
                 raise ValueError("Preview expired or unavailable. Review the request again.")
             del self.previews[identity]
             item_id, plan = preview.artefact, preview.plan
-            item = memory.observation(state, item_id)
-            if observations.digest(item["data"]) != preview.basis:
-                raise ValueError("Evidence changed. Review the request again.")
+            run = self._bind(state, preview, credentials)
             if plan["day"] != now()[:10]:
                 raise ValueError("Date changed. Review the request again.")
             receipt = {
-                "schema": "collection/v1",
+                "schema": self.schema,
                 "id": identity,
                 "artefact": item_id,
-                "origin": "merchant_reference",
+                "origin": self.origin,
                 "revision": revision,
                 "actor": actor,
                 "plan": plan,
@@ -491,38 +489,31 @@ class Acquisitions:
                 "status": "pending",
                 "basis": preview.basis,
                 "purpose": "project_review",
-                "permission": "public_read_approved",
+                "permission": self.permission,
             }
-            state.setdefault("collections", []).append(receipt)
-            if len(json.dumps(state, ensure_ascii=False).encode()) > 15_900_000:
+            state.setdefault(self.ledger, []).append(receipt)
+            if len(json.dumps(state, ensure_ascii=False).encode()) > 15_750_000:
                 raise ValueError("Insufficient project space for a collection receipt.")
             if authorize() != actor:
                 raise PermissionError
             _commit(project, self.store, state, revision)
             self.running.add(identity)
         try:
-            if authorize() != actor:
-                raise PermissionError
+
+            def check_access():
+                if authorize() != actor:
+                    raise PermissionError
+
+            check_access()
             started = monotonic()
-            result = self.collect(item["data"], plan)
+            result = run(check_access)
             elapsed = round((monotonic() - started) * 1000)
             return self._finish(project, authorize, actor, identity, elapsed, result)
         finally:
             with self.lock:
                 self.running.discard(identity)
 
-    def _preview(self, project, actor, state, payload):
-        item = memory.observation(state, payload["artefact"])
-        history = [r for r in state.get("collections", []) if r["artefact"] == item["id"]]
-        plan = self.plan(item["data"], history, payload["details"], payload["goal"], now()[:10])
-        if plan["action"] != "read":
-            return plan
-        if self.collect is None:
-            return {
-                **plan,
-                "action": "preview",
-                "reason": "Visitor demo only. The personal workspace can request a public variant.",
-            }
+    def _issue(self, project, actor, state, item_id, basis, plan):
         identity = key()
         with self.lock:
             clock = monotonic()
@@ -534,8 +525,8 @@ class Acquisitions:
                 actor,
                 state["revision"],
                 clock + 300,
-                item["id"],
-                observations.digest(item["data"]),
+                item_id,
+                basis,
                 deepcopy(plan),
             )
         return {**plan, "id": identity, "expires_seconds": 300}
@@ -546,25 +537,9 @@ class Acquisitions:
             if authorize() != actor:
                 raise PermissionError
             state = self.store.read(project)
-            row = find(state["collections"], identity)
-            item = find(state["artefacts"], row["artefact"])
-            outcome = result
-            if (
-                observations.superseded(state, item["id"])
-                or observations.digest(item["data"]) != row["basis"]
-            ):
-                outcome = {
-                    "status": "discarded",
-                    "reason": "The original observation changed during collection.",
-                }
-            elif len(json.dumps(result).encode()) > 64000:
-                outcome = {
-                    "status": "failed",
-                    "reason": "Merchant result exceeds the local receipt limit.",
-                }
-            row.update(outcome, elapsed_ms=elapsed, finished=now())
-            if row["status"] == "observed":
-                row["source_revision"] = observations.digest(row["offer"])
+            row = find(state[self.ledger], identity)
+            self._apply(state, row, result)
+            row.update(elapsed_ms=elapsed, finished=now())
             if authorize() != actor:
                 raise PermissionError
             revision = state["revision"]
@@ -575,3 +550,130 @@ class Acquisitions:
                     raise
             else:
                 return {"state": state, "receipt": row, "duplicate": False}
+
+
+class Acquisitions(_ApprovedReads):
+    ledger = "collections"
+    schema = "collection/v1"
+    origin = "merchant_reference"
+    permission = "public_read_approved"
+    fields = frozenset({"revision", "artefact", "details", "goal"})
+
+    def __init__(self, store: ProjectStore, plan: PlanCollection, collect: Collect | None):
+        super().__init__(store, plan, collect)
+
+    def _preview(self, project, actor, state, payload):
+        item = memory.observation(state, payload["artefact"])
+        history = [r for r in state.get(self.ledger, []) if r["artefact"] == item["id"]]
+        plan = self.plan(item["data"], history, payload["details"], payload["goal"], now()[:10])
+        if plan["action"] != "read":
+            return plan
+        if self.collect is None:
+            return {
+                **plan,
+                "action": "preview",
+                "reason": "Visitor demo only. The personal workspace can request a public variant.",
+            }
+        return self._issue(
+            project, actor, state, item["id"], observations.digest(item["data"]), plan
+        )
+
+    def _bind(self, state, preview, credentials):
+        item = memory.observation(state, preview.artefact)
+        if observations.digest(item["data"]) != preview.basis:
+            raise ValueError("Evidence changed. Review the request again.")
+        return lambda check: self.collect(item["data"], preview.plan)
+
+    def _apply(self, state, row, result):
+        item = find(state["artefacts"], row["artefact"])
+        outcome = result
+        if (
+            observations.superseded(state, item["id"])
+            or observations.digest(item["data"]) != row["basis"]
+        ):
+            outcome = {
+                "status": "discarded",
+                "reason": "The original observation changed during collection.",
+            }
+        elif len(json.dumps(result).encode()) > 64000:
+            outcome = {
+                "status": "failed",
+                "reason": "Merchant result exceeds the local receipt limit.",
+            }
+        row.update(outcome)
+        if row["status"] == "observed":
+            row["source_revision"] = observations.digest(row["offer"])
+
+
+class ResearchProbes(_ApprovedReads):
+    """Probe approval starts from a question, without assuming any answer exists."""
+
+    ledger = "probes"
+    schema = "probe/v1"
+    origin = "research_probe"
+    permission = "provider_request_approved"
+    fields = frozenset({"revision", "chat", "probe"})
+
+    def _preview(self, project, actor, state, payload):
+        if payload["chat"] is not None:
+            find(state["chats"], payload["chat"])
+        if any(row["status"] == "pending" for row in state.get(self.ledger, [])):
+            raise ValueError("Inspect the pending probe receipt before another provider request.")
+        plan = self.plan(payload["probe"])
+        basis = observations.digest([plan[k] for k in ("channel", "market", "question")])
+        repetition = 1 + sum(row["basis"] == basis for row in state.get(self.ledger, []))
+        plan.update(chat=payload["chat"], repetition=repetition, day=now()[:10])
+        return self._issue(project, actor, state, None, basis, plan)
+
+    def _bind(self, state, preview, credentials):
+        return self.collect(preview.plan, credentials)
+
+    def _apply(self, state, row, result):
+        plan = row["plan"]
+        report = result.get("report")
+        status = result["status"]
+        reason = result.get("reason", "")
+        if len(json.dumps(result).encode()) > 100_000:
+            status, reason, report = "failed", "Answer exceeded the project capture limit.", None
+        kind = "responses" if plan["provider"] == "openai" else "serpapi"
+        capture = report["capture"] if report else None
+        if capture and any(
+            event["source_id"] == observations.digest([kind, capture["reference"]])
+            for event in state.get("observations", [])
+        ):
+            status, reason, report = "failed", "Provider returned an already recorded run.", None
+        if not report:
+            capture = {
+                "market": plan["market"],
+                "surface": plan["surface"],
+                "captured": row["approved"][:10],
+                "question": plan["question"],
+            }
+        meta = {
+            "id": row["id"],
+            "origin": self.origin,
+            "status": status,
+            "reason": reason,
+            "permission": "authorised",
+            "session": plan["conditions"],
+            "repetition": plan["repetition"],
+            "frame": "Analyst-approved research questions",
+            "limitations": "Single provider run. No evidence of population demand.",
+        }
+        event, _ = observations.prepare(state, row["actor"], meta, kind, capture, report, None)
+        event["probe"] = row["id"]
+        if report:
+            chat_id = plan["chat"]
+            chats = state["chats"]
+            chat = find(chats, chat_id) if chat_id else new_chat("")
+            if chat_id:
+                chats.remove(chat)
+            saved = artifact(chat, "investigation", plan["target"], report)
+            saved["parent"] = None
+            row["artefact"] = event["artefact"] = saved["id"]
+            report["acquisition"] = event
+            _attach(state, chat, saved, activity=True)
+            chat["updated"] = now()
+            chats.insert(0, chat)
+        state.setdefault("observations", []).append(event)
+        row.update(status=status, reason=reason, usage=result["usage"])

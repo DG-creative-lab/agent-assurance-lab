@@ -47,6 +47,6 @@ If access disappears after dispatch, the server stops processing and the reserva
 
 ## Limits and next field test
 
-The [local pilot](projects.md#storage-and-limits) has one fictional analyst and assumes a single server process. A local process can act as that analyst. This is a workflow confirmation, with no hosted proof of human identity or organisational consent. Preview capacity is bounded and unapproved previews may be evicted. No paid search, autonomous AI probing, checkout, background polling or merchant changes are enabled.
+The [local pilot](projects.md#storage-and-limits) has one fictional analyst and assumes a single server process. A local process can act as that analyst. This is a workflow confirmation, with no hosted proof of human identity or organisational consent. Preview capacity is bounded and unapproved previews may be evicted. The merchant check never makes paid searches. [Research probes](research-probes.md) are separately approved and can incur charges. There is no autonomous polling, checkout or merchant change.
 
 Offline tests use disposable projects and controlled HTTP responses. A separate [fictional storefront check](../web/README.md#step-4b--check-one-shopify-variant) exercises transport only. The next field test needs an authorised real seller and one contemporary shopper or probe capture. Have an independent reviewer identify the last verified step, a plausible alternative and the next useful observation.

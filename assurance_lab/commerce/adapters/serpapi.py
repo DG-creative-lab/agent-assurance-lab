@@ -7,6 +7,12 @@ from http.client import HTTPSConnection
 from urllib.parse import urlencode
 
 
+class SearchError(ValueError):
+    def __init__(self, status):
+        super().__init__(f"SerpApi returned HTTP {status}")
+        self.status = status
+
+
 def _get(parameters, key):
     connection = HTTPSConnection("serpapi.com", timeout=30)
     try:
@@ -15,8 +21,11 @@ def _get(parameters, key):
         )
         response = connection.getresponse()
         if response.status != 200:
-            raise ValueError(f"SerpApi returned HTTP {response.status}")
-        result = json.loads(response.read(8_000_000))
+            raise SearchError(response.status)
+        raw = response.read(8_000_001)
+        if len(raw) > 8_000_000:
+            raise ValueError("Search result too large")
+        result = json.loads(raw)
         if result.get("search_metadata", {}).get("status") != "Success":
             raise ValueError("SerpApi did not return a completed search")
         return result

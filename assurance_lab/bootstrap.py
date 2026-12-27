@@ -315,29 +315,37 @@ def commerce_dispatch(identity: CurrentIdentity, access: MemoryProjectAccess, pr
     return dispatch
 
 
-def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, port=8765):
+def local_dispatch(
+    root, identity=None, *, model=None, demo=False, owner=None, search_key=None, port=8765
+):
     """Compose project folders only for the local pilot. Scope is explicit on every request."""
     from functools import lru_cache
     from threading import RLock
 
+    from .commerce.adapters.probes import probe_reader
     from .commerce.adapters.shopify import read_public_variant
     from .commerce.application.acquisition import collect_variant
+    from .commerce.application.probes import run_probe
     from .commerce.domain.acquisition import propose
+    from .commerce.domain.probes import plan_probe
     from .commerce.domain.routing import EVIDENCE_CHECKS
     from .commerce.domain.routing import RULES as routing_rules
     from .commerce.domain.validation import possible_decisions, record, validate
     from .commerce.domain.vocabulary import RELATED
+    from .commerce.ports import Methods
     from .harness.adapters.connections import Connections
-    from .harness.adapters.live import LABEL
+    from .harness.adapters.live import LABEL, probe_key
     from .harness.adapters.ollama import Ollama
     from .harness.adapters.sqlite import SQLiteIndex
     from .harness.application import investigate, suggest
     from .harness.domain import Document, Policy, route
+    from .plugins.ai_visibility.domain import mentioned
     from .projects.adapters.directory import Directory
     from .projects.application import (
         ACTIONS,
         MEMORY_FIELDS,
         Acquisitions,
+        ResearchProbes,
         change,
         check_claim,
         create,
@@ -358,6 +366,19 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
         return collect_variant(report, plan, read_public_variant)
 
     acquisitions = Acquisitions(store, propose, None if demo else collect)
+    configured = {"openai": connections.owner, "serpapi": None if demo else search_key}
+
+    def propose_probe(fields):
+        plan = plan_probe(fields)
+        plan["funding"] = "personal" if configured[plan["provider"]] else "own_key"
+        return plan
+
+    def bind_probe(plan, credentials):
+        provider = plan["provider"]
+        reader = probe_reader(probe_key(provider, configured[provider], credentials))
+        return lambda check: run_probe(plan, reader, Methods(mentioned, None, None), check)
+
+    probes = ResearchProbes(store, propose_probe, bind_probe)
     projects = set(store.list_projects(tenant))
     home = Project(tenant, "Commerce")
     if home not in projects:
@@ -385,7 +406,7 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
         return require_scope(p, access.resolve(actor.issuer, actor.subject, p), operation)
 
     def dispatch(path, payload, *, credentials=None):
-        if credentials and not path.endswith("/live"):
+        if credentials and not path.endswith(("/live", "/approve-probe")):
             raise PermissionError
         if path.startswith("/api/connect/"):
             authorize(home, Operation.PREPARE_STUDY)
@@ -466,20 +487,30 @@ def local_dispatch(root, identity=None, *, model=None, demo=False, owner=None, p
             options = {m.plugin_id: m.name for m in available_plugins(INSTALLED, scope)}
             return route(query, method, options, routing_rules, policy)
 
-        if action in {"plan-acquisition", "approve-acquisition", "close-acquisition"}:
+        if action in {
+            "plan-acquisition",
+            "approve-acquisition",
+            "close-acquisition",
+            "plan-probe",
+            "approve-probe",
+            "close-probe",
+        }:
+            operation, kind = action.split("-")
+            plugin = VISIBILITY if kind == "probe" else FIT
             if standalone:
                 raise PermissionError
 
             def authorize_collection():
                 scope = authorize(p, Operation.IMPORT_EVIDENCE)
-                if FIT not in available_plugins(INSTALLED, scope) or not all(
+                if plugin not in available_plugins(INSTALLED, scope) or not all(
                     scope.membership.allows(op)
                     for op in (Operation.VIEW_EVIDENCE, Operation.PREPARE_STUDY)
                 ):
                     raise PermissionError
                 return scope.membership.person_id
 
-            return acquisitions.dispatch(p, authorize_collection, action, payload)
+            service_reads = probes if kind == "probe" else acquisitions
+            return service_reads.dispatch(p, authorize_collection, operation, payload, credentials)
         if action in {"suggest", "review-match", "validate", *MEMORY_FIELDS}:
 
             def authorize_review():
@@ -545,13 +576,14 @@ def local_workspace(*, demo=False):
     from pathlib import Path
 
     from .commerce.adapters.http import serve
-    from .harness.adapters.live import development_key
+    from .harness.adapters.live import development_key, serpapi_key
 
     repo = Path(__file__).resolve().parents[1]
     port = 8767 if demo else 8765
     root = repo / ".local" / ("demo-projects" if demo else "projects")
     owner = None if demo else development_key(repo / ".env.local")
-    serve(local_dispatch(root, demo=demo, owner=owner, port=port), port)
+    search_key = None if demo else serpapi_key(repo / ".env.local")
+    serve(local_dispatch(root, demo=demo, owner=owner, search_key=search_key, port=port), port)
 
 
 def memory_experiment(mode="rules", model=None, *, transfer=None):

@@ -1,0 +1,318 @@
+"""Fictional research questions and provider doubles. No paid calls."""
+
+import json
+import unittest
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+from assurance_lab.bootstrap import local_dispatch
+from assurance_lab.commerce.adapters import probes, serpapi
+from assurance_lab.harness.adapters.live import serpapi_key
+from assurance_lab.workspace.domain import VerifiedIdentity
+from tests.test_commerce import overview as google_example
+
+BASE = "/api/p/Commerce/"
+OWNER = "sk-" + "z" * 40
+GUEST = "sk-" + "v" * 40
+SEARCH = "a" * 64
+QUERY = "Which decaf pods fit an Original machine?"
+
+
+def overview():
+    data = google_example()
+    data["search_parameters"]["q"] = QUERY
+    return data
+
+
+def response():
+    return {
+        "id": "resp_example",
+        "object": "response",
+        "status": "completed",
+        "model": "gpt-5-mini-snapshot",
+        "created_at": 1767225600,
+        "usage": {"input_tokens": 54, "output_tokens": 79},
+        "output": [
+            {"type": "web_search_call", "status": "completed"},
+            {
+                "type": "message",
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "output_text",
+                        "text": "Harbour pods. [1]",
+                        "annotations": [
+                            {
+                                "type": "url_citation",
+                                "start_index": 14,
+                                "end_index": 17,
+                                "url": "https://example.org/pods",
+                            }
+                        ],
+                    }
+                ],
+            },
+        ],
+    }
+
+
+class ProbeTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.openai = self.enterContext(patch.object(probes, "HTTPSConnection"))
+        self.http = self.openai.return_value
+        self.reply = self.http.getresponse.return_value
+        self.reply.status = 200
+        self.reply.read.return_value = json.dumps(response()).encode()
+        self.google = self.enterContext(patch.object(serpapi, "HTTPSConnection"))
+        self.search = self.google.return_value
+        self.greply = self.search.getresponse.return_value
+        self.greply.status = 200
+        self.greply.read.return_value = json.dumps(overview()).encode()
+        self.app = local_dispatch(self.root, owner=OWNER, search_key=SEARCH)
+
+    def state(self):
+        return self.app(BASE + "open", {})["state"]
+
+    def plan(self, channel="responses", chat=None, **fields):
+        self.revision = self.state()["revision"]
+        return self.app(
+            BASE + "plan-probe",
+            {
+                "revision": self.revision,
+                "chat": chat,
+                "probe": {
+                    "channel": channel,
+                    "question": QUERY,
+                    "target": "Harbour",
+                    "market": "UK",
+                    **fields,
+                },
+            },
+        )
+
+    def approve(self, plan, credentials=None, **extra):
+        return self.app(
+            BASE + "approve-probe",
+            {"id": plan["id"], "revision": self.revision, "approve": True, **extra},
+            credentials=credentials,
+        )
+
+    def test_public_prompt_only_bounded_required_web_search_and_replay(self):
+        plan = self.plan()
+        self.assertFalse(plan["target_in_prompt"])
+        self.assertEqual(plan["funding"], "personal")
+        self.openai.assert_not_called()
+        plan["question"] = "altered"
+        result = self.approve(plan)
+        self.openai.assert_called_once_with("api.openai.com", timeout=60)
+        method, path, body, headers = self.http.request.call_args.args
+        self.assertEqual((method, path), ("POST", "/v1/responses"))
+        self.assertNotIn("Harbour", body)
+        self.assertEqual(headers["Authorization"], "Bearer " + OWNER)
+        request = json.loads(body)
+        self.assertEqual(request["input"], QUERY)
+        self.assertIs(request["store"], False)
+        self.assertEqual(request["max_tool_calls"], 1)
+        self.assertEqual(request["max_output_tokens"], 1800)
+        self.assertEqual(request["tool_choice"], "required")
+        self.assertEqual(request["tools"][0]["user_location"]["country"], "GB")
+        row = result["receipt"]
+        self.assertEqual(row["status"], "observed")
+        self.assertEqual(row["usage"]["input_tokens"], 54)
+        self.assertEqual(row["usage"]["web_search_calls"], 1)
+        report = result["state"]["artefacts"][0]["data"]
+        self.assertEqual(report["capture"]["surface"], "OpenAI Responses API")
+        self.assertEqual(report["inline_citations"][0]["start"], 14)
+        self.assertTrue(report["mention"])
+        self.assertIsNone(report["candidate_inclusion"])
+        self.assertEqual(report["acquisition"]["origin"], "research_probe")
+        self.assertNotIn(OWNER, json.dumps(result))
+        self.app = local_dispatch(self.root, owner=OWNER)
+        self.assertTrue(self.approve(plan)["duplicate"])
+        self.http.request.assert_called_once()
+        self.assertEqual(self.state()["probes"], [row])
+
+    def test_overview_second_request_preserves_parent_but_no_secrets(self):
+        first = overview()
+        first["ai_overview"] = {"page_token": "short-lived-token"}
+        second = overview()
+        second["search_metadata"]["id"] = "detail-id"
+        self.greply.read.side_effect = [json.dumps(v).encode() for v in (first, second)]
+        result = self.approve(self.plan("overview"))
+        self.assertEqual(
+            result["receipt"]["usage"], {"requests": 2, "provider_ids": ["google-1", "detail-id"]}
+        )
+        self.assertEqual(self.search.request.call_count, 2)
+        initial, follow = [
+            parse_qs(urlsplit(c.args[1]).query) for c in self.search.request.call_args_list
+        ]
+        self.assertEqual(initial["q"], [QUERY])
+        self.assertEqual(initial["no_cache"], ["true"])
+        self.assertEqual(initial["gl"], ["gb"])
+        self.assertEqual(follow["engine"], ["google_ai_overview"])
+        self.assertNotIn("q", follow)
+        self.assertNotIn("short-lived-token", json.dumps(result))
+        self.assertNotIn(SEARCH, json.dumps(result))
+        self.assertEqual(result["state"]["observations"][0]["question"], QUERY)
+
+    def test_google_ai_mode_distinct_from_overview_and_organic_only(self):
+        data = overview()
+        data.update(data.pop("ai_overview"))
+        data["search_parameters"]["engine"] = "google_ai_mode"
+        self.greply.read.return_value = json.dumps(data).encode()
+        result = self.approve(self.plan("ai_mode"))
+        self.assertEqual(result["receipt"]["status"], "observed")
+        self.assertIn("engine=google_ai_mode", self.search.request.call_args.args[1])
+        self.assertEqual(result["state"]["observations"][0]["surface"], "Google AI Mode")
+        self.assertEqual(result["receipt"]["usage"]["requests"], 1)
+        self.assertTrue(result["state"]["artefacts"][0]["data"]["capture"]["citations"])
+        data.pop("text_blocks")
+        data["quick_results"] = [{"title": "Harbour"}]
+        self.greply.read.return_value = json.dumps(data).encode()
+        for channel in ("ai_mode", "overview"):
+            data["search_parameters"]["engine"] = (
+                "google_ai_mode" if channel == "ai_mode" else "google"
+            )
+            self.greply.read.return_value = json.dumps(data).encode()
+            result = self.approve(self.plan(channel))
+            self.assertEqual(result["receipt"]["status"], "unavailable")
+            self.assertIsNone(result["receipt"]["artefact"])
+            self.assertEqual(len(result["state"]["artefacts"]), 1)
+            self.assertEqual(result["receipt"]["usage"]["requests"], 1)
+
+    def test_repeated_runs_and_reused_provider_id_do_not_inflate_mentions(self):
+        first = self.approve(self.plan("overview"))
+        chat = first["state"]["chats"][0]["id"]
+        plan = self.plan("overview", chat=chat)
+        self.assertEqual(plan["repetition"], 2)
+        replay = self.approve(plan)
+        self.assertEqual(replay["receipt"]["status"], "failed")
+        second = overview()
+        second["search_metadata"]["id"] = "unique"
+        self.greply.read.return_value = json.dumps(second).encode()
+        final = self.approve(self.plan("overview", chat=chat))["state"]
+        self.assertEqual(len(final["chats"]), 1)
+        self.assertEqual(len(final["artefacts"]), 2)
+        self.assertEqual([r["repetition"] for r in final["observations"]], [1, 2, 3])
+
+    def test_no_search_incomplete_synthetic_and_provider_failures_preserve_unknown(self):
+        absent = response()
+        absent["output"].pop(0)
+        for document in (
+            absent,
+            response() | {"environment": "synthetic"},
+            response() | {"status": "incomplete"},
+        ):
+            self.reply.read.return_value = json.dumps(document).encode()
+            result = self.approve(self.plan())
+            self.assertEqual(result["receipt"]["status"], "failed")
+        for code, status in [(403, "denied"), (429, "failed"), (503, "failed")]:
+            self.greply.status = code
+            result = self.approve(self.plan("overview"))
+            self.assertEqual(result["receipt"]["status"], status)
+        self.http.request.side_effect = TimeoutError("secret")
+        result = self.approve(self.plan())
+        self.assertEqual(result["receipt"]["status"], "timed_out")
+        self.assertNotIn("secret", json.dumps(result))
+        self.assertEqual(result["state"]["chats"], [])
+        self.assertEqual(len(result["state"]["observations"]), 7)
+
+    def test_demo_keys_are_per_request_and_never_fall_back_to_owner(self):
+        self.app = local_dispatch(self.root, demo=True, owner=OWNER, search_key=SEARCH)
+        self.assertEqual(self.plan()["funding"], "own_key")
+        for creds in (
+            None,
+            ("personal", None, None),
+            ("serpapi", "Bearer " + SEARCH, None),
+            ("openrouter", "Bearer " + GUEST, None),
+        ):
+            with self.assertRaises(PermissionError):
+                self.approve(self.plan(), credentials=creds)
+        self.openai.assert_not_called()
+        result = self.approve(self.plan(), credentials=("openai", "Bearer " + GUEST, None))
+        self.assertEqual(self.http.request.call_args.args[3]["Authorization"], "Bearer " + GUEST)
+        self.assertNotIn(GUEST, json.dumps(result))
+        self.assertNotIn(OWNER, json.dumps(result))
+        self.assertEqual(self.plan("overview")["funding"], "own_key")
+        self.approve(self.plan("overview"), credentials=("serpapi", "Bearer " + SEARCH, None))
+        self.assertNotIn(SEARCH, json.dumps(self.state()))
+
+    def test_scope_permission_preview_expiry_and_fields_fail_closed(self):
+        for fields in (
+            {"model": "x"},
+            {"question": OWNER},
+            {"question": "test@example.org"},
+            {"target": " "},
+            {"market": "UK/path"},
+            {"origin": "shopper"},
+            {"channel": "chatgpt"},
+        ):
+            with self.assertRaises(ValueError):
+                self.plan(**fields)
+        with self.assertRaises(PermissionError):
+            self.app("/api/chats/plan-probe", {})
+        plan = self.plan()
+        with self.assertRaises(PermissionError):
+            self.approve(plan, approve=1)
+        with self.assertRaises(ValueError):
+            self.approve(plan, question="changed")
+        with (
+            patch("assurance_lab.projects.application.monotonic", return_value=float("inf")),
+            self.assertRaises(ValueError),
+        ):
+            self.approve(plan)
+        plan = self.plan()
+        with patch("assurance_lab.bootstrap.INSTALLED", ()), self.assertRaises(PermissionError):
+            self.approve(plan)
+        self.app(BASE + "settings", {"revision": 1, "name": "Revised", "instructions": ""})
+        with self.assertRaises(ValueError):
+            self.approve(plan)
+        self.openai.assert_not_called()
+
+    def test_revocation_between_search_and_followup_never_sends_second_request(self):
+        actor = VerifiedIdentity("local", "preview", datetime(2099, 1, 1, tzinfo=UTC))
+        self.app = local_dispatch(self.root, lambda: actor, search_key=SEARCH)
+
+        def revoke(size):
+            nonlocal actor
+            actor = None
+            return json.dumps(overview() | {"ai_overview": {"page_token": "pending"}}).encode()
+
+        self.greply.read.side_effect = revoke
+        plan = self.plan("overview")
+        with self.assertRaises(PermissionError):
+            self.approve(plan)
+        self.search.request.assert_called_once()
+        self.app = local_dispatch(self.root, search_key=SEARCH)
+        self.assertEqual(self.state()["probes"][0]["status"], "pending")
+        with self.assertRaises(ValueError):
+            self.plan("overview")
+        result = self.app(BASE + "close-probe", {"revision": 2, "id": plan["id"]})
+        self.assertEqual(result["receipt"]["status"], "unknown")
+        self.assertFalse(result["state"]["artefacts"])
+
+    def test_serpapi_key_only_from_private_file(self):
+        path = self.root / "config"
+        path.write_text("SERPAPI_API_KEY=" + SEARCH)
+        path.chmod(0o644)
+        self.assertIsNone(serpapi_key(path))
+        path.chmod(0o600)
+        self.assertEqual(serpapi_key(path), SEARCH)
+        path.write_text(("SERPAPI_API_KEY=" + SEARCH + "\n") * 2)
+        self.assertIsNone(serpapi_key(path))
+
+    def test_wrong_query_or_leaked_key_is_never_stored(self):
+        other = overview()
+        other["search_parameters"]["q"] = "Another question"
+        leaked = overview()
+        leaked["ai_overview"]["text_blocks"][0]["snippet"] = SEARCH
+        for data in (other, leaked):
+            self.greply.read.return_value = json.dumps(data).encode()
+            result = self.approve(self.plan("overview"))
+            self.assertEqual(result["receipt"]["status"], "failed")
+            self.assertNotIn(SEARCH, json.dumps(result))
+            self.assertFalse(result["state"]["artefacts"])
