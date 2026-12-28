@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Protocol
 
 from .domain import Capture, OfferSnapshot
 
@@ -28,3 +29,12 @@ class NoAnswer(Exception):
 
 
 RunProbe = Callable[[dict, Callable[[], None], dict], tuple["Capture", list[dict]]]
+
+
+# Consumer-owned interface for a single independent read. No search or action tools.
+
+
+class EvidenceReader(Protocol):
+    name: str
+
+    def complete(self, system: str, data: dict, schema: dict, tokens: int) -> dict: ...

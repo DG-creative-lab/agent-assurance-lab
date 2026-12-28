@@ -9,10 +9,9 @@ CHANNELS = {
     "overview": ("Google AI Overview", "serpapi", 2),
     "ai_mode": ("Google AI Mode", "serpapi", 1),
 }
-MODEL = "gpt-5-mini"
 
 
-def plan_probe(fields):
+def plan_probe(fields, *, openai_model: str):
     if not isinstance(fields, dict) or set(fields) != {"channel", "question", "market", "target"}:
         raise ValueError("Supply a surface, question, market and local target.")
     if any(not isinstance(v, str) or not v.strip() or not v.isprintable() for v in fields.values()):
@@ -47,11 +46,11 @@ def plan_probe(fields):
     if provider == "openai":
         return {
             **plan,
-            "model": MODEL,
+            "model": openai_model,
             "max_output_tokens": 1800,
             "max_tool_calls": 1,
             "conditions": "Fresh API response · approximate country · required web search",
-            "cost": "One Responses request with up to one web search and 1,800 output tokens. Input and search content may also incur charges.",
+            "cost": "One Responses request with a requested limit of one web search and 1,800 output tokens. A completed answer with one unresolved extra event stays outside scoring for review. Input and search content may also incur charges.",
         }
     return {
         **plan,
@@ -62,3 +61,13 @@ def plan_probe(fields):
         if limit == 2
         else "One SerpApi search.",
     }
+
+
+def search_disposition(usage):
+    """Retain a narrow class of uncertain results without relaxing the acceptance gate."""
+    if usage["completed_search_events"] == 1:
+        if usage["web_search_calls"] == 1:
+            return "observed"
+        if usage["web_search_calls"] == 2 and usage["unresolved_search_events"] == 1:
+            return "review"
+    return "failed"

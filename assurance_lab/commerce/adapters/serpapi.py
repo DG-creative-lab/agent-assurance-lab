@@ -13,6 +13,26 @@ class SearchError(ValueError):
         self.status = status
 
 
+def free_capacity(key, required):
+    """Read the free monthly balance only. Never expose the account response or extra credits."""
+    connection = HTTPSConnection("serpapi.com", timeout=10)
+    try:
+        connection.request("GET", "/account.json?" + urlencode({"api_key": key}))
+        response = connection.getresponse()
+        if response.status != 200:
+            return False
+        account = json.loads(response.read(65536))
+        return (
+            isinstance(account, dict)
+            and account.get("plan_id") == "free"
+            and account.get("account_status") == "Active"
+            and type(account.get("plan_searches_left")) is int
+            and account["plan_searches_left"] >= required
+        )
+    finally:
+        connection.close()
+
+
 def _get(parameters, key):
     connection = HTTPSConnection("serpapi.com", timeout=30)
     try:

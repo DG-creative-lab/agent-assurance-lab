@@ -29,11 +29,14 @@ from .domain import (
 from .domain import validation_memory as memory
 from .ports import (
     Authorize,
+    BindInvestigation,
+    BindReading,
     CheckClaim,
     Collect,
     Decide,
     FileSource,
     PlanCollection,
+    PrepareReading,
     ProjectStore,
     RunMethod,
     Search,
@@ -633,16 +636,21 @@ class ResearchProbes(_ApprovedReads):
         report = result.get("report")
         status = result["status"]
         reason = result.get("reason", "")
+        held = result.get("quarantine")
         if len(json.dumps(result).encode()) > 100_000:
-            status, reason, report = "failed", "Answer exceeded the project capture limit.", None
+            status, reason = "failed", "Answer exceeded the project capture limit."
+            report = held = None
         kind = "responses" if plan["provider"] == "openai" else "serpapi"
-        capture = report["capture"] if report else None
+        capture = (report or held or {}).get("capture")
         if capture and any(
             event["source_id"] == observations.digest([kind, capture["reference"]])
             for event in state.get("observations", [])
         ):
-            status, reason, report = "failed", "Provider returned an already recorded run.", None
-        if not report:
+            status, reason = "failed", "Provider returned an already recorded run."
+            report = held = capture = None
+        if held:
+            row["quarantine"] = held
+        if not capture:
             capture = {
                 "market": plan["market"],
                 "surface": plan["surface"],
@@ -677,3 +685,185 @@ class ResearchProbes(_ApprovedReads):
             chats.insert(0, chat)
         state.setdefault("observations", []).append(event)
         row.update(status=status, reason=reason, usage=result["usage"])
+
+
+def review_evidence(project, store, authorize, action, payload, check):
+    """Append local judgements. No provider request, change of capture or promotion."""
+    actor = authorize()
+    if not isinstance(payload, dict) or set(payload) != {"revision", "id", "review"}:
+        raise ValueError("Expected a review of one project item.")
+    state = store.read(project)
+    revision = payload["revision"]
+    if type(revision) is not int or revision != state["revision"]:
+        raise ValueError("Project changed. Reload before reviewing.")
+    identity = observations.identifier(payload["id"])
+    fields = payload["review"]
+    stamp = {"actor": actor, "recorded": now()}
+    if action == "resolve":
+        receipt = find(state.get("probes", []), identity)
+        if not receipt.get("quarantine") or receipt.get("resolution"):
+            raise ValueError("Only an outstanding held answer can be reviewed.")
+        if fields not in ("exclude", "retest"):
+            raise ValueError("Keep excluded or request a new test.")
+        receipt["resolution"] = {**stamp, "decision": fields}
+    elif action == "cite":
+        item = find(state["artefacts"], identity)
+        if item["kind"] != "investigation" or observations.superseded(state, identity):
+            raise ValueError("Review a current answer.")
+        result = check(item["data"]["capture"], state["files"], fields)
+        source = find(state["files"], result["file"])
+        state.setdefault("citation_reviews", []).append(
+            {
+                **result,
+                **stamp,
+                "artefact": identity,
+                "basis": observations.digest(item["data"]),
+                "file_revision": observations.digest(source["text"]),
+            }
+        )
+    else:
+        raise ValueError("Unknown review operation.")
+    if authorize() != actor:
+        raise PermissionError
+    _commit(project, store, state, revision)
+    return {"state": state}
+
+
+class _EvidenceReads(_ApprovedReads):
+    fields = frozenset({"revision", "artefact", "selection", "engine"})
+
+    def _item(self, state, identity):
+        item = find(state["artefacts"], identity)
+        if item["kind"] != "investigation" or observations.superseded(state, identity):
+            raise ValueError("Choose a current investigation.")
+        return item
+
+    def _preview(self, project, actor, state, payload):
+        if any(row["status"] == "pending" for row in state.get(self.ledger, [])):
+            raise ValueError("Resolve the pending evidence check first.")
+        identity = observations.identifier(payload["artefact"])
+        case, plan, basis = self._prepare(state, identity, payload["selection"], payload["engine"])
+        preview = self._issue(project, actor, state, identity, basis, plan)
+        return {**preview, "evidence": case}
+
+    def _apply(self, state, row, result):
+        try:
+            self._verify(state, row["artefact"], row["plan"], row["basis"])
+        except (ValueError, PermissionError):
+            row.update(
+                status="discarded",
+                reason="The source or answer changed during review.",
+                usage=result.get("usage"),
+            )
+            return
+        row.update(result)
+
+
+class CitationChecks(_EvidenceReads):
+    """Independent claim checks have their own receipts and never change evidence."""
+
+    ledger = "citation_checks"
+    schema = "citation-check/v1"
+    origin = "independent_reader"
+    permission = "check_approved"
+
+    def __init__(self, store: ProjectStore, plan: PrepareReading, collect: BindReading):
+        super().__init__(store, plan, collect)
+
+    def _prepare(self, state, identity, selection, engine):
+        item = self._item(state, identity)
+        case, config = self.plan(item["data"]["capture"], state["files"], selection, engine)
+        source = find(state["files"], selection["file"])
+        plan = {
+            **config,
+            "engine": engine,
+            "claim": case["claim"],
+            "product": case["product"],
+            "captured": case["captured"],
+            "market": case["market"],
+            "answer_revision": observations.digest(item["data"]),
+            "citation": selection["citation"],
+            "file": source["id"],
+            "file_revision": observations.digest(source["text"]),
+            "day": now()[:10],
+        }
+        basis = observations.digest(
+            [identity, item["data"], plan["file_revision"], plan["file"], plan["citation"], case]
+        )
+        return case, plan, basis
+
+    def _verify(self, state, identity, plan, basis):
+        selection = {k: plan[k] for k in ("claim", "file", "citation")}
+        case, current, digest = self._prepare(state, identity, selection, plan["engine"])
+        if digest != basis or current != plan:
+            raise ValueError("The source or policy changed. Preview again.")
+        return case
+
+    def _bind(self, state, preview, credentials):
+        case = self._verify(state, preview.artefact, preview.plan, preview.basis)
+        run = self.collect(preview.plan, case, credentials)
+
+        def execute(check):
+            check()
+            return run()
+
+        return execute
+
+
+class EvidenceInvestigations(_EvidenceReads):
+    """Reserve one scoped roster. Keep source digests in the receipt, not page copies."""
+
+    ledger = "evidence_runs"
+    schema = "evidence-run/v1"
+    origin = "evidence_investigator"
+    permission = "investigation_approved"
+
+    def __init__(self, store: ProjectStore, plan: PrepareReading, collect: BindInvestigation):
+        super().__init__(store, plan, collect)
+
+    def _prepare(self, state, identity, selection, engine):
+        item = self._item(state, identity)
+        evidence, config = self.plan(item["data"]["capture"], state["files"], selection, engine)
+        sources = []
+        for entry in evidence["sources"]:
+            source = {k: v for k, v in entry.items() if k != "passage"}
+            source["file_revision"] = observations.digest(
+                find(state["files"], entry["file"])["text"]
+            )
+            sources.append(source)
+        plan = {
+            **evidence,
+            **config,
+            "engine": engine,
+            "sources": sources,
+            "day": now()[:10],
+            "answer_revision": observations.digest(item["data"]),
+        }
+        return evidence, plan, observations.digest([identity, plan])
+
+    def _verify(self, state, identity, plan, basis):
+        selection = {k: plan[k] for k in ("claim", "product")}
+        evidence, current, digest = self._prepare(state, identity, selection, plan["engine"])
+        if basis != digest or current != plan:
+            raise ValueError("The evidence changed. Preview again.")
+        return evidence
+
+    def _bind(self, state, preview, credentials):
+        evidence = self._verify(state, preview.artefact, preview.plan, preview.basis)
+        run = self.collect(preview.plan, evidence, credentials)
+
+        def execute(check):
+            def check_step():
+                check()
+                latest = self.store.read(preview.project)
+                self._verify(latest, preview.artefact, preview.plan, preview.basis)
+
+            try:
+                return run(check_step)
+            except ValueError:
+                return {
+                    "status": "discarded",
+                    "reason": "Evidence changed. Check provider usage before restarting.",
+                }
+
+        return execute

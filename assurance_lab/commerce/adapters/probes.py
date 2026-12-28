@@ -35,6 +35,8 @@ def _openai(plan, key, before, usage):
             {"Content-Type": "application/json", "Authorization": "Bearer " + key},
         )
         response = client.getresponse()
+        if response.status == 404:
+            raise CollectionError("missing_endpoint")
         if response.status != 200:
             raise CollectionError(_failure(response.status))
         raw = response.read(512001)
@@ -56,12 +58,12 @@ def _openai(plan, key, before, usage):
             usage[field] = value
     searches = [t for t in data["output"] if t.get("type") == "web_search_call"]
     usage["web_search_calls"] = len(searches)
-    if (
-        len(searches) != 1
-        or searches[0].get("status") != "completed"
-        or data["status"] != "completed"
-    ):
-        raise CollectionError("failed")
+    usage["completed_search_events"] = sum(t.get("status") == "completed" for t in searches)
+    usage["unresolved_search_events"] = sum(
+        t.get("status") in ("searching", "in_progress") for t in searches
+    )
+    if data["status"] != "completed":
+        raise CollectionError("incomplete")
     capture = _responses(data, plan)
     links = []
     offset = 0
@@ -122,6 +124,14 @@ def _google(plan, key, before, usage):
         usage["provider_ids"].append(_text(result["search_metadata"]["id"], "search ID", 200))
         return result
 
+    if plan.get("free_only"):
+        usage["account_checks"] = 1
+        try:
+            allowed = serpapi.free_capacity(key, plan["max_requests"])
+        except (OSError, HTTPException, ValueError, RecursionError):
+            allowed = False
+        if not allowed:
+            raise CollectionError("free_quota")
     result = search(params)
     # If the provider echoes request settings, do not silently relabel a different query.
     echoed = result.get("search_parameters", {})

@@ -7,6 +7,9 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Evidence sufficiency](docs/evidence-sufficiency.md) checks up to two saved passages and includes a [real UK shopping study](http://127.0.0.1:8765/#lab/merchant).
+- [Independent validation](docs/independent-reader.md) checks a claim against a saved page, compares with prior analyst reviews and includes a [12-case replay](http://127.0.0.1:8765/#lab/reader).
+- [Evidence quality](docs/evidence-quality.md) separates uncertain captures from scored answers and checks individual claims against saved source passages.
 - [Research probes](docs/research-probes.md) collect an approved OpenAI Responses, Google AI Overview or Google AI Mode sample from a project question.
 - [Active acquisition](docs/active-acquisition.md) shows how Tess selects the next evidence and requests approval for a public Shopify variant check.
 - [Observation guide](docs/observations.md) explains how to record shopper interactions, research probes, failed attempts and dated merchant evidence.
@@ -23,7 +26,7 @@ npm --prefix web ci
 make workspace
 ```
 
-Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http://127.0.0.1:8765/#system). **A configured personal workspace defaults to billable OpenAI requests.** Choose **Rules** for offline planning. The visitor demo starts separately with `make demo` on port 8767. Both use local plaintext storage. Keep confidential data out of the pilot. See [billing and access](docs/identity-and-access.md).
+Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http://127.0.0.1:8765/#system). **A configured personal workspace defaults to billable OpenAI requests.** Standard OpenAI tests, research probes and chat share [GPT-6.1 Terra](assurance_lab/harness/adapters/live.py) as the default. Choose **Rules** for offline planning. The visitor demo starts separately with `make demo` on port 8767. Both use local plaintext storage. Keep confidential data out of the pilot. See [billing and access](docs/identity-and-access.md).
 
 1. **New chat** starts outside projects. Within a project, use **New chat in project** and **Find context** to inspect reusable sources. See [projects](docs/projects.md) and [planning](docs/investigation-workflow.md).
 2. **Sources → New probe** previews a new research question. **Run research probe** starts from a plan. Approval can incur provider charges even when chat uses Rules.

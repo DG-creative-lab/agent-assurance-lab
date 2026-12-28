@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from assurance_lab.bootstrap import local_dispatch
 from assurance_lab.commerce.adapters import probes, serpapi
-from assurance_lab.harness.adapters.live import serpapi_key
+from assurance_lab.harness.adapters.live import MODEL, serpapi_key
 from assurance_lab.workspace.domain import VerifiedIdentity
 from tests.test_commerce import overview as google_example
 
@@ -32,7 +32,7 @@ def response():
         "id": "resp_example",
         "object": "response",
         "status": "completed",
-        "model": "gpt-5-mini-snapshot",
+        "model": MODEL,
         "created_at": 1767225600,
         "usage": {"input_tokens": 54, "output_tokens": 79},
         "output": [
@@ -114,6 +114,8 @@ class ProbeTests(unittest.TestCase):
         self.assertNotIn("Harbour", body)
         self.assertEqual(headers["Authorization"], "Bearer " + OWNER)
         request = json.loads(body)
+        self.assertEqual(plan["model"], "gpt-6.1-terra")
+        self.assertEqual(request["model"], plan["model"])
         self.assertEqual(request["input"], QUERY)
         self.assertIs(request["store"], False)
         self.assertEqual(request["max_tool_calls"], 1)
@@ -135,6 +137,26 @@ class ProbeTests(unittest.TestCase):
         self.assertTrue(self.approve(plan)["duplicate"])
         self.http.request.assert_called_once()
         self.assertEqual(self.state()["probes"], [row])
+
+    def test_benchmark_records_incomplete_events_without_counting_a_brand_omission(self):
+        document = response()
+        document["output"].insert(1, {"type": "web_search_call", "status": "searching"})
+        self.reply.read.return_value = json.dumps(document).encode()
+        result = self.approve(self.plan())
+        receipt = result["receipt"]
+        self.assertEqual(receipt["status"], "failed")
+        self.assertIn("single completed", receipt["reason"])
+        self.assertEqual(receipt["usage"]["web_search_calls"], 2)
+        self.assertEqual(receipt["usage"]["completed_search_events"], 1)
+        self.assertFalse(result["state"]["artefacts"])
+        self.http.request.assert_called_once()
+
+    def test_unavailable_model_is_diagnosable_without_provider_error_text(self):
+        self.reply.status = 404
+        result = self.approve(self.plan())
+        self.assertEqual(result["receipt"]["status"], "failed")
+        self.assertIn("404", result["receipt"]["reason"])
+        self.reply.read.assert_not_called()
 
     def test_overview_second_request_preserves_parent_but_no_secrets(self):
         first = overview()
@@ -316,3 +338,40 @@ class ProbeTests(unittest.TestCase):
             self.assertEqual(result["receipt"]["status"], "failed")
             self.assertNotIn(SEARCH, json.dumps(result))
             self.assertFalse(result["state"]["artefacts"])
+
+    def test_free_only_workspace_checks_account_before_sending_any_question(self):
+        self.app = local_dispatch(self.root, search_key=SEARCH, free_search_only=True)
+        free = {"plan_id": "free", "account_status": "Active", "plan_searches_left": 2}
+        for account in (
+            free | {"plan_id": "starter"},
+            free | {"plan_searches_left": 1, "total_searches_left": 200},
+            free | {"account_status": "Inactive"},
+            {},
+        ):
+            self.search.request.reset_mock()
+            self.greply.read.return_value = json.dumps(account).encode()
+            plan = self.plan("overview")
+            self.assertTrue(plan["free_only"])
+            row = self.approve(plan)["receipt"]
+            self.assertEqual(row["status"], "failed")
+            self.assertEqual(row["usage"]["requests"], 0)
+            self.search.request.assert_called_once()
+            self.assertEqual(urlsplit(self.search.request.call_args.args[1]).path, "/account.json")
+            self.assertNotIn(SEARCH, json.dumps(row))
+        self.greply.read.side_effect = [
+            json.dumps(free | {"api_key": SEARCH, "account_email": "test@example.org"}).encode(),
+            json.dumps(overview()).encode(),
+        ]
+        row = self.approve(self.plan("overview"))["receipt"]
+        self.assertEqual(row["status"], "observed")
+        self.assertEqual(row["usage"]["account_checks"], 1)
+        self.assertEqual(row["usage"]["requests"], 1)
+        self.assertNotIn(SEARCH, json.dumps(row))
+        self.assertNotIn("test@example.org", json.dumps(row))
+
+    def test_free_only_check_stays_local_to_personal_search_funding(self):
+        self.app = local_dispatch(self.root, owner=OWNER, search_key=SEARCH, free_search_only=True)
+        self.assertNotIn("free_only", self.plan("responses"))
+        self.app = local_dispatch(self.root, demo=True, search_key=SEARCH, free_search_only=True)
+        self.assertNotIn("free_only", self.plan("ai_mode"))
+        self.search.request.assert_not_called()

@@ -1,3 +1,4 @@
+import { ReviewClaim } from "./Quality";
 import { ProbeDialog, ProbeHistory, Answer } from "./Probes";
 import {
   NextObservation,
@@ -8,6 +9,8 @@ import { Acquisition, ObservationHistory, Permission } from "./Observations";
 import { coverage, provenance } from "./observations.mjs";
 import Learning from "./Learning";
 import ValidationLab from "./ValidationLab";
+import MerchantLab from "./MerchantLab";
+import ReaderLab from "./ReaderLab";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -141,7 +144,8 @@ function exportBrief(r) {
       c.question,
       "",
       "Answer",
-      c.answer,
+      r.quality?.clean ?? c.answer,
+      ...(r.quality?.clean != null ? ["Original Google text", c.answer] : []),
       "",
       ...Object.entries(m)
         .filter(([, v]) => v)
@@ -183,11 +187,18 @@ function exportBrief(r) {
       "Retest",
       r.retest,
       r.stop,
+      ...(r.reviews || []).flatMap((v) => [
+        "Analyst review · " + v.verdict + " · " + v.recorded + " · " + v.actor,
+        "Claim · " + v.claim,
+        "Passage · " + v.quote,
+        "Source · " + v.source,
+        "Product · " + v.product + " · Review by " + v.review_by,
+      ]),
       ...exportChecks(r.receipts),
     ].join("\n"),
   );
 }
-function Evidence({ r, children }) {
+function Evidence({ r, children, files, change, api, revision }) {
   const c = r.capture,
     m = r.comparison,
     pub = isPublished(c);
@@ -220,18 +231,49 @@ function Evidence({ r, children }) {
           </b>
           <h3>{pub ? "Reported answer" : "Captured answer"}</h3>
           <Answer report={r} />
+          {r.quality?.clean != null && (
+            <details>
+              <summary>Original Google text</summary>
+              <p className="original-answer">{c.answer}</p>
+            </details>
+          )}
           {(c.model || c.reference) && (
             <small>
               {[c.model, c.reference, c.context].filter(Boolean).join(" · ")}
             </small>
           )}
-          {c.citations.map((link, i) => (
-            <a href={link} key={link} target="_blank" rel="noreferrer">
-              <Link2 />
-              {pub ? "Read the Which? test" : siteLabel(link)}
-              <ArrowUpRight />
-            </a>
-          ))}
+          {c.citations.map((link, i) =>
+            !r.quality || r.quality.sources[i].kind === "candidate" ? (
+              <a href={link} key={link} target="_blank" rel="noreferrer">
+                <Link2 />
+                {pub ? "Read the Which? test" : siteLabel(link)}
+                <ArrowUpRight />
+              </a>
+            ) : null,
+          )}
+          {r.quality?.sources.some((s) => s.kind !== "candidate") && (
+            <details>
+              <summary>Links set aside</summary>
+              {r.quality.sources.map((s, i) =>
+                s.kind === "candidate" ? null : (
+                  <p key={i} className="original-answer">
+                    {s.kind === "navigation" ? "Search link" : "Test host"} ·{" "}
+                    {c.citations[i]}
+                  </p>
+                ),
+              )}
+            </details>
+          )}
+          {r.quality && (
+            <ReviewClaim
+              key={r.key}
+              report={r}
+              files={files}
+              change={change}
+              api={api}
+              revision={revision}
+            />
+          )}
         </section>
         <section>
           <b className="dot">
@@ -950,16 +992,21 @@ function Lab({ api, initialStudy }) {
   return (
     <div className="wide lab">
       <div className="kicker">
-        <FlaskConical /> Synthetic only
+        <FlaskConical />{" "}
+        {study === "merchant" ? "Public research probes" : "Synthetic only"}
       </div>
       <h1>
-        {study === "validation"
-          ? "Validation and clarification"
-          : study === "retrieval"
-            ? "Retrieval and evidence"
-            : study === "memory"
-              ? "Memory evaluation"
-              : "Consideration Set Engineering Lab"}
+        {study === "merchant"
+          ? "Evidence sufficiency"
+          : study === "reader"
+            ? "Independent evidence checks"
+            : study === "validation"
+              ? "Validation and clarification"
+              : study === "retrieval"
+                ? "Retrieval and evidence"
+                : study === "memory"
+                  ? "Memory evaluation"
+                  : "Consideration Set Engineering Lab"}
       </h1>
       {["paired", "single"].includes(study) && (
         <p>
@@ -975,6 +1022,8 @@ function Lab({ api, initialStudy }) {
           ["memory", "Memory"],
           ["retrieval", "Retrieval"],
           ["validation", "Validation"],
+          ["reader", "Source reader"],
+          ["merchant", "Merchant study"],
         ].map(([k, label]) => (
           <button
             key={k}
@@ -985,7 +1034,11 @@ function Lab({ api, initialStudy }) {
           </button>
         ))}
       </div>
-      {study === "validation" ? (
+      {study === "merchant" ? (
+        <MerchantLab />
+      ) : study === "reader" ? (
+        <ReaderLab />
+      ) : study === "validation" ? (
         <ValidationLab save={save} />
       ) : study === "retrieval" ? (
         <RetrievalLab save={save} />
@@ -1109,9 +1162,13 @@ function App() {
       .then((items) => {
         list(items);
         if (
-          ["#lab/memory", "#lab/retrieval", "#lab/validation"].includes(
-            location.hash,
-          )
+          [
+            "#lab/memory",
+            "#lab/retrieval",
+            "#lab/validation",
+            "#lab/reader",
+            "#lab/merchant",
+          ].includes(location.hash)
         ) {
           activate({ id: "new", study: location.hash.split("/")[1] });
           return;
@@ -1238,6 +1295,17 @@ function Workspace({
       parent: a.parent,
       chat: a.chat,
       corrected: corrected.has(a.data.acquisition?.id),
+      quality: standalone ? undefined : state.quality?.[a.id],
+      runs: (state.evidence_runs || [])
+        .filter((v) => v.artefact === a.id)
+        .reverse(),
+      readings: (state.citation_checks || [])
+        .filter((v) => v.artefact === a.id)
+        .reverse()
+        .map((v) => ({ ...v, comparison: state.reader_comparisons[v.id] })),
+      reviews: (state.citation_reviews || []).filter(
+        (v) => v.artefact === a.id,
+      ),
       receipts: (state.collections || []).filter(
         (row) => row.artefact === a.id,
       ),
@@ -1543,7 +1611,13 @@ function Workspace({
           <div className="columns">
             <div className="story" key={mode}>
               {mode === "case" ? (
-                <Evidence r={r}>
+                <Evidence
+                  r={r}
+                  files={state.files}
+                  change={change}
+                  api={api}
+                  revision={state.revision}
+                >
                   {!standalone &&
                     r.key !== "published" &&
                     (!r.corrected || r.receipts.length > 0) && (

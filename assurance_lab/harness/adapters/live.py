@@ -7,6 +7,7 @@ import stat
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 
+# Shared by planning, OpenAI evaluations and the research probes wired in bootstrap.
 MODEL = "gpt-6.1-terra"
 LABEL = "GPT-6.1 Terra"
 
@@ -166,6 +167,14 @@ def serpapi_key(path: Path):
         return entries[0] if len(entries) == 1 else None
     except (OSError, UnicodeError):
         return None
+
+
+def serpapi_free_only(path: Path):
+    """An explicit local restriction applies only to the workspace's own search key."""
+    try:
+        return bool(re.search(r"^SERPAPI_FREE_ONLY=1$", _private(path), re.MULTILINE))
+    except (OSError, UnicodeError):
+        return True
 
 
 def probe_key(provider, configured, credentials):

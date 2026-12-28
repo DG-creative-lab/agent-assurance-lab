@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Search, X, ArrowUpRight } from "lucide-react";
 import { Tess } from "./Identity";
+import { HeldAnswer } from "./Quality";
 import "./probes.css";
 
 const surfaces = {
@@ -19,7 +20,8 @@ function sourceName(url) {
 
 export function Answer({ report }) {
   const { capture, inline_citations: links = [] } = report;
-  if (!links.length) return <p className="answer">{capture.answer}</p>;
+  if (!links.length)
+    return <p className="answer">{report.quality?.clean ?? capture.answer}</p>;
   const chars = Array.from(capture.answer);
   const parts = [];
   let cursor = 0;
@@ -194,7 +196,9 @@ export function ProbeDialog({ initial, close, api, revision, chat, execute }) {
               <p>
                 {plan.cost}{" "}
                 {plan.provider === "serpapi"
-                  ? "Your quota or paid balance may be used."
+                  ? plan.free_only
+                    ? "Free plan only. Tess checks your remaining quota before searching."
+                    : "Your quota or paid balance may be used."
                   : ""}
               </p>
               <p>
@@ -273,6 +277,22 @@ export function ProbeHistory({ state, openItem, start, change }) {
     }
   }
   const rows = (state.probes || []).slice().reverse();
+  const [filter, show] = useState("all");
+  const views = rows.map((r) => state.quality?.[r.artefact]).filter(Boolean);
+  const filtered = (v) =>
+    v?.sources.filter((s) => s.kind !== "candidate").length || 0;
+  const groups = {
+    all: rows,
+    flagged: rows.filter((r) => filtered(state.quality?.[r.artefact]) > 0),
+    review: rows.filter((r) => r.quarantine && !r.resolution),
+    retest: rows.filter((r) => r.resolution?.decision === "retest"),
+  };
+  const labels = {
+    all: "All probes",
+    flagged: "Flagged links",
+    review: "Needs review",
+    retest: "Marked for retest",
+  };
   return (
     <section className="probes">
       <div className="probe-heading">
@@ -288,7 +308,26 @@ export function ProbeHistory({ state, openItem, start, change }) {
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-      {rows.map((row) => {
+      {views.length > 0 && (
+        <p className="quality-counts">
+          Answers cleaned · {views.filter((v) => v.clean != null).length} &nbsp;
+          / &nbsp; Links set aside ·{" "}
+          {views.reduce((sum, v) => sum + filtered(v), 0)}
+        </p>
+      )}
+      {!!rows.length && (
+        <div className="quality-tabs">
+          {Object.entries(labels).map(([k, label]) => (
+            <button key={k} aria-pressed={filter === k} onClick={() => show(k)}>
+              {label} · {groups[k].length}
+            </button>
+          ))}
+        </div>
+      )}
+      {rows.length > 0 && !groups[filter].length && (
+        <p>No probes in this queue.</p>
+      )}
+      {groups[filter].map((row) => {
         const { plan, usage } = row,
           item = items.get(row.artefact);
         return (
@@ -303,10 +342,20 @@ export function ProbeHistory({ state, openItem, start, change }) {
                 ? item.data.mention
                   ? "Mentioned"
                   : "No mention in captured text"
-                : status[row.status]}
+                : row.quarantine
+                  ? row.resolution
+                    ? row.resolution.decision === "retest"
+                      ? "Marked for retest"
+                      : "Excluded after review"
+                    : "Needs review"
+                  : status[row.status]}
               {plan.target_in_prompt ? " · Named in question" : ""}
             </p>
+            {filtered(state.quality?.[row.artefact]) > 0 && (
+              <p>Links set aside · {filtered(state.quality[row.artefact])}</p>
+            )}
             {row.reason && <p>{row.reason}</p>}
+            {row.quarantine && <HeldAnswer row={row} change={change} />}
             <details>
               <summary>Probe receipt</summary>
               <p>
@@ -320,9 +369,16 @@ export function ProbeHistory({ state, openItem, start, change }) {
               <p>{plan.cost}</p>
               {usage && (
                 <p>
-                  {usage.requests} provider requests · {row.elapsed_ms} ms
+                  {usage.account_checks ? "1 free account check · " : ""}
+                  {usage.requests}{" "}
+                  {plan.provider === "serpapi"
+                    ? "search requests"
+                    : "provider requests"}{" "}
+                  · {row.elapsed_ms} ms
                   {usage.web_search_calls != null &&
-                    " · Web searches " + usage.web_search_calls}
+                    " · Search events " + usage.web_search_calls}
+                  {usage.completed_search_events != null &&
+                    " · Completed " + usage.completed_search_events}
                   {usage.input_tokens != null &&
                     " · Input tokens " + usage.input_tokens}
                   {usage.output_tokens != null &&

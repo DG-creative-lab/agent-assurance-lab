@@ -1,3 +1,4 @@
+import { ReaderHistory } from "./Reader";
 import React, { useEffect, useState } from "react";
 import { ArrowRight, RefreshCw, Workflow } from "lucide-react";
 import { fields, decisionLabels } from "./ClaimCheck";
@@ -275,11 +276,12 @@ export default function Learning({
           </button>
         </div>
       )}
+      {!map && <ReaderHistory state={state} openItem={openItem} />}
       {map ? (
         <SystemMap />
       ) : !item ? (
         <section className="systemText">
-          <h2>No saved checks yet</h2>
+          <h2>No saved merchant checks yet</h2>
           <p>
             Open Check a claim in this project. Save the decision and optionally
             link an observation and a prediction.

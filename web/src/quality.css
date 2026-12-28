@@ -1,0 +1,164 @@
+.quality {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid #404040;
+  background: #1c1c1c;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.quality h3 {
+  margin: 0 0 8px;
+}
+.quality summary {
+  cursor: pointer;
+  color: #eee;
+  font-weight: 550;
+  padding: 6px 0;
+}
+.quality p,
+.quality label,
+.quality small {
+  font-size: 14px;
+  color: #c1c1c1;
+  line-height: 1.55;
+}
+.quality label,
+.quality small {
+  display: block;
+  white-space: pre-line;
+  margin: 14px 0 6px;
+}
+.quality input,
+.quality textarea,
+.quality select {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  color: #eee;
+  padding: 10px;
+  border: 1px solid #484848;
+  background: #141414;
+  border-radius: 8px;
+  font: inherit;
+}
+.quality textarea[readonly] {
+  color: #ccc;
+  resize: vertical;
+}
+.quality button,
+.quality-tabs button {
+  border: 1px solid #444;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.quality a {
+  font-size: 14px;
+  display: block;
+  text-decoration: underline;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.quality .capture-page,
+.judgment {
+  border-top: 1px solid #444;
+  margin-top: 14px;
+  padding-top: 10px;
+}
+.quality blockquote,
+.original-answer {
+  white-space: pre-wrap;
+  max-height: 320px;
+  overflow: auto;
+  margin: 12px 0;
+  padding: 4px 12px;
+  border-left: 2px solid #777;
+  color: #ddd;
+  font-size: 14px;
+}
+.quality-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.quality-tabs button[aria-pressed="true"] {
+  background: #eee;
+  color: #161616;
+}
+.reader,
+.readings {
+  border-top: 1px solid #444;
+  padding: 14px 0;
+  margin: 14px 0;
+}
+.quality h4 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 550;
+}
+.quality .reader button,
+.quality .readings button {
+  white-space: normal;
+}
+.reader strong,
+.reader blockquote {
+  overflow-wrap: anywhere;
+}
+.reader [role="alert"],
+.readings [role="alert"] {
+  color: #fff;
+}
+.merchant-lab {
+  max-width: 820px;
+  line-height: 1.55;
+}
+.merchant-lab .quality {
+  margin: 12px 0;
+}
+.merchant-lab summary small {
+  margin: 6px 0 0;
+  font-weight: 400;
+}
+.evidence-step {
+  border-top: 1px solid #444;
+  margin-top: 16px;
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+}
+.evidence-step p {
+  margin: 8px 0 14px;
+}
+.evidence-step a {
+  font-size: 13px;
+}
+.source-search {
+  border-top: 1px solid #444;
+  margin: 14px 0;
+  padding: 10px 0;
+}
+.study-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 0;
+  color: #bebebe;
+  font-size: 13px;
+}
+.study-metrics strong {
+  display: block;
+  font-size: clamp(20px, 3.4vw, 30px);
+  color: #f5f5f5;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.merchant-lab .quality-tabs button {
+  white-space: normal;
+}

@@ -4,6 +4,8 @@
 
 Tess can collect a new answer for a question in an investigation plan. The analyst approves the exact wording and one surface. The result describes how that surface responded under the recorded conditions. Natural shopper demand, a hidden shortlist, an endorsement and a purchase each require separate evidence.
 
+See [evidence quality and the review queue](evidence-quality.md) for excluded answers, clean Google text, source eligibility and claim reviews. A completed OpenAI answer with one completed search and one unresolved extra event stays on a failed receipt for review. It contributes no mention score.
+
 ## Try a probe
 
 1. Open a project in the [personal workspace](http://127.0.0.1:8765). Choose **Plan investigation** and **Run research probe** under a proposed question, **Sources → New probe**, or **Probe this question** in a saved brief. Standalone chats and the published example have no probe button.
@@ -18,13 +20,15 @@ A new question contains only the analyst-approved text and public market setting
 
 | Channel | Acquisition and accounting | Evidence limits |
 | --- | --- | --- |
-| OpenAI Responses | One [Responses request](https://developers.openai.com/api/reference/resources/responses/methods/create) using [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini), low reasoning effort, store=false, at most 1,800 output tokens and one required [web search](https://developers.openai.com/api/docs/guides/tools-web-search). Retain returned model, source ID, time, text, URL annotations and available usage. | A model API sample. An incomplete response or missing completed search fails verification. No personal ChatGPT memory, UI or shopping controls are reproduced. |
+| OpenAI Responses | One [Responses request](https://developers.openai.com/api/reference/resources/responses/methods/create) using GPT-6.1 Terra (`gpt-6.1-terra`), low reasoning effort, store=false, at most 1,800 output tokens and one required [web search](https://developers.openai.com/api/docs/guides/tools-web-search). Retain returned model, source ID, time, text, URL annotations and available usage. | A model API sample. An incomplete response or missing completed search fails verification. No personal ChatGPT memory, UI or shopping controls are reproduced. |
 | Google AI Overview | One fresh Google search through SerpApi. If the result contains a [short-lived page token](https://serpapi.com/google-ai-overview-api) without text, use it immediately for one detail call. [Both calls can count](https://serpapi.com/blog/understanding-ai-overview-data-from-serpapi/). Preserve both IDs when returned. | A search snapshot with an optional generated section. Organic links, a token alone or absent supported text cannot establish a missing brand. |
 | Google AI Mode | One fresh [Google AI Mode](https://serpapi.com/google-ai-mode-api) search through SerpApi. No follow-up conversation. | A distinct generated-answer surface. Web-only quick results are unanswered for this study. |
 
 The Google adapters request a cache bypass and extract supported headings, snippets, lists and reference links. Tables, shopping widgets and source-to-claim associations may be missing. The target check is literal and case insensitive. Inspect the wording before interpreting a mention. A missing answer never receives a visibility score.
 
-At review time [OpenAI pricing](https://developers.openai.com/api/docs/pricing) lists standard web search at $10 per 1,000 calls, plus applicable tokens. At the [model rates](https://developers.openai.com/api/docs/models/gpt-5-mini), one search and 1,800 output tokens would cost about $0.0136 before input and search-content charges. This illustration is not a spending cap. Check actual account pricing, credit expiry, usage and retention terms before approval. Request counts reflect attempted calls. They cannot establish a charge.
+Chat, research probes and standard OpenAI evaluations share the [Terra default](../assurance_lab/harness/adapters/live.py). Bootstrap supplies the model when previewing a probe. The approved request keeps that model and the capture records the model returned by the provider. There is no automatic fallback to a different model.
+
+Check [OpenAI pricing](https://developers.openai.com/api/docs/pricing), credit expiry, usage and retention terms before approval. Account for model tokens and search charges. The first benchmark's cost estimates apply only to its original model. Request counts alone cannot establish a charge.
 
 ## Why direct SerpApi for the pilot
 
@@ -44,9 +48,11 @@ At review time [OpenAI pricing](https://developers.openai.com/api/docs/pricing) 
 
 | Environment | Account choice |
 | --- | --- |
-| Developer loopback | The personal server can use existing owner-only configuration. OPENAI_API_KEY funds Responses. Optional SERPAPI_API_KEY supplies the 64-character hexadecimal SerpApi key in the same private .env.local file. Restart after changes. No key is required for preview. |
+| Developer loopback | The personal server can use existing owner-only configuration. OPENAI_API_KEY funds Responses. Optional SERPAPI_API_KEY supplies the 64-character hexadecimal SerpApi key in the same private .env.local file. Set `SERPAPI_FREE_ONLY=1` alongside the personal search key for free-only operation. Restart after changes. No key is required for preview. |
 | Visitor on their own trusted machine | The demo ignores personal credentials. A one-run provider key can be entered at approval on a trusted local instance. A missing personal configuration also uses this path. The browser passes it to the local server in a header. Keys stay out of receipts. This is separate from the chat connection. For a shared or hosted demo, use offline replays until identity and per-visitor isolation are in place. |
 | Production proposal | Use dedicated server-side [API projects and service accounts](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) for the application, with separate environments, tenant quotas, a secrets manager and a charge ledger. Arrange licensed search access and redistribution rights. Use approved delegated connections where supported. Avoid collecting customers' raw keys on a hosted service. Review [key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety) and [service restrictions](https://openai.com/policies/services-agreement/). |
+
+With free-only mode on, the local server checks the [SerpApi Account API](https://serpapi.com/account-api) on approval before each Google probe. An active free plan must have enough monthly searches for the maximum number of requests, excluding extra credits. If the check fails, Tess sends no question. The receipt counts the account check separately. This is a point-in-time check, not a quota reservation. It does not govern visitor keys or standalone CLI tools.
 
 SerpApi receives the key in the server-to-provider query string. Keep request logs and intermediary tracing off or redacted. The loopback pilot has one fictional analyst and local plaintext storage. Other local processes can reach it. Approval here records a user interaction. Hosted proof of authority, budget reservation, contractual permissions and independent billing reconciliation remain open.
 
@@ -56,4 +62,4 @@ The [domain policy](../assurance_lab/commerce/domain/probes.py) fixes the channe
 
 The project routes plan-probe, approve-probe and close-probe use the current project revision. Preview binds actor, scope, question, target, chat, market, channel and funding for five minutes or until a revision, date or process change. Approval stores a pending probe/v1 receipt before dispatch. A repeated approval retrieves the same receipt. A completed attempt creates an observation/v1 research probe and, only for an answer, a normalised brief. No raw envelope or page token is retained. Repetitions count the same channel, country and exact question within one project. A new probe is a new assignment. Unresolved pending or closed-unknown receipts remain visible separately from completed observation counts.
 
-**Next comparison.** Freeze ten public questions including compatible and unsuitable variants, two repetitions each, one country and a matched time window. Randomise provider order. The SerpApi portion for both Google surfaces would require up to 60 searches. Pair a permitted human capture with each sampled consumer case. Have an independent reviewer label whether an answer exists, whether the correct variant is supported and which citations substantiate it. Compare coverage, false omissions, citation agreement, latency and cost per usable result. Keep unavailable cases in the denominator and report API-to-UI disagreements separately. This protocol is proposed and has not been run.
+The [first benchmark](uk-shopping-benchmark.md) used GPT-5.4 mini. The [matched follow-up](uk-shopping-comparison.md) repeated the ten questions twice with Terra and both Google surfaces. Keep the original model, collection window and rejected requests visible. Any later study of consumer UI agreement needs separate permitted captures and independent review.

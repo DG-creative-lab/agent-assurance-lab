@@ -316,7 +316,15 @@ def commerce_dispatch(identity: CurrentIdentity, access: MemoryProjectAccess, pr
 
 
 def local_dispatch(
-    root, identity=None, *, model=None, demo=False, owner=None, search_key=None, port=8765
+    root,
+    identity=None,
+    *,
+    model=None,
+    demo=False,
+    owner=None,
+    search_key=None,
+    free_search_only=False,
+    port=8765,
 ):
     """Compose project folders only for the local pilot. Scope is explicit on every request."""
     from functools import lru_cache
@@ -326,15 +334,21 @@ def local_dispatch(
     from .commerce.adapters.shopify import read_public_variant
     from .commerce.application.acquisition import collect_variant
     from .commerce.application.probes import run_probe
+    from .commerce.application.sufficiency import investigate_sources
+    from .commerce.application.validator import assess
     from .commerce.domain.acquisition import propose
     from .commerce.domain.probes import plan_probe
+    from .commerce.domain.quality import check_citation, inspect, snapshots
     from .commerce.domain.routing import EVIDENCE_CHECKS
     from .commerce.domain.routing import RULES as routing_rules
+    from .commerce.domain.sufficiency import prepare as prepare_investigation
     from .commerce.domain.validation import possible_decisions, record, validate
+    from .commerce.domain.validator import POLICY as READER_POLICY
+    from .commerce.domain.validator import prepare as prepare_reading
     from .commerce.domain.vocabulary import RELATED
     from .commerce.ports import Methods
     from .harness.adapters.connections import Connections
-    from .harness.adapters.live import LABEL, probe_key
+    from .harness.adapters.live import LABEL, MODEL, probe_key
     from .harness.adapters.ollama import Ollama
     from .harness.adapters.sqlite import SQLiteIndex
     from .harness.application import investigate, suggest
@@ -345,15 +359,19 @@ def local_dispatch(
         ACTIONS,
         MEMORY_FIELDS,
         Acquisitions,
+        CitationChecks,
+        EvidenceInvestigations,
         ResearchProbes,
         change,
         check_claim,
         create,
         preview,
+        review_evidence,
         review_match,
         validation_action,
     )
     from .projects.domain import key
+    from .projects.domain.reader import comparisons
     from .workspace.domain import available_plugins, require_scope
 
     policy = Policy()
@@ -369,8 +387,10 @@ def local_dispatch(
     configured = {"openai": connections.owner, "serpapi": None if demo else search_key}
 
     def propose_probe(fields):
-        plan = plan_probe(fields)
+        plan = plan_probe(fields, openai_model=MODEL)
         plan["funding"] = "personal" if configured[plan["provider"]] else "own_key"
+        if free_search_only and plan["provider"] == "serpapi" and configured["serpapi"]:
+            plan["free_only"] = True
         return plan
 
     def bind_probe(plan, credentials):
@@ -379,6 +399,70 @@ def local_dispatch(
         return lambda check: run_probe(plan, reader, Methods(mentioned, None, None), check)
 
     probes = ResearchProbes(store, propose_probe, bind_probe)
+
+    def reader_config(engine):
+        if engine not in ("literal", "terra"):
+            raise ValueError("Choose a supported reader.")
+        return {
+            "policy": READER_POLICY,
+            "model": MODEL if engine == "terra" else None,
+            "funding": ("personal" if configured["openai"] else "own_key")
+            if engine == "terra"
+            else "offline",
+        }
+
+    def plan_reading(capture, files, selection, engine):
+        case = prepare_reading(capture, files, selection, datetime.now(UTC).date())
+        return case, reader_config(engine)
+
+    def plan_investigation(capture, files, selection, engine):
+        evidence = prepare_investigation(capture, files, selection, datetime.now(UTC).date())
+        config = reader_config(engine)
+        config["reader_policy"] = config.pop("policy")
+        if not evidence["sources"]:
+            config.update(model=None, funding="offline")
+        return evidence, config
+
+    def reading_model(plan, credentials):
+        from .harness.adapters.live import LiveModel
+
+        model = None
+        if plan["model"]:
+            model = LiveModel("openai", probe_key("openai", configured["openai"], credentials))
+        elif credentials:
+            raise PermissionError
+
+        return model
+
+    def bind_investigation(plan, evidence, credentials):
+        model = reading_model(plan, credentials)
+
+        def execute(check):
+            result = investigate_sources(evidence, model, check)
+            result["usage"] = dict(model.usage) if model else {"requests": 0}
+            if model:
+                result["usage"]["requests"] = len(result["steps"])
+                result["served_models"] = sorted(model.served_models)
+            return result
+
+        return execute
+
+    investigations = EvidenceInvestigations(store, plan_investigation, bind_investigation)
+
+    def bind_reading(plan, case, credentials):
+        model = reading_model(plan, credentials)
+
+        def execute():
+            result = assess(case, model)
+            result["usage"] = dict(model.usage) if model else {"requests": 0}
+            if model:
+                result["usage"]["requests"] = 1
+                result["served_models"] = sorted(model.served_models)
+            return result
+
+        return execute
+
+    checks = CitationChecks(store, plan_reading, bind_reading)
     projects = set(store.list_projects(tenant))
     home = Project(tenant, "Commerce")
     if home not in projects:
@@ -405,8 +489,10 @@ def local_dispatch(
         actor = require_identity(current, p)
         return require_scope(p, access.resolve(actor.issuer, actor.subject, p), operation)
 
-    def dispatch(path, payload, *, credentials=None):
-        if credentials and not path.endswith(("/live", "/approve-probe")):
+    def route_project(path, payload, *, credentials=None):
+        if credentials and not path.endswith(
+            ("/live", "/approve-probe", "/approve-reader", "/approve-evidence")
+        ):
             raise PermissionError
         if path.startswith("/api/connect/"):
             authorize(home, Operation.PREPARE_STUDY)
@@ -494,9 +580,17 @@ def local_dispatch(
             "plan-probe",
             "approve-probe",
             "close-probe",
+            "resolve-probe",
+            "cite-probe",
+            "plan-evidence",
+            "approve-evidence",
+            "close-evidence",
+            "plan-reader",
+            "approve-reader",
+            "close-reader",
         }:
             operation, kind = action.split("-")
-            plugin = VISIBILITY if kind == "probe" else FIT
+            plugin = FIT if kind == "acquisition" else VISIBILITY
             if standalone:
                 raise PermissionError
 
@@ -509,7 +603,23 @@ def local_dispatch(
                     raise PermissionError
                 return scope.membership.person_id
 
-            service_reads = probes if kind == "probe" else acquisitions
+            if operation in {"resolve", "cite"}:
+                return review_evidence(
+                    p,
+                    store,
+                    authorize_collection,
+                    operation,
+                    payload,
+                    lambda capture, files, fields: check_citation(
+                        capture, files, fields, datetime.now(UTC).date()
+                    ),
+                )
+            service_reads = {
+                "probe": probes,
+                "acquisition": acquisitions,
+                "reader": checks,
+                "evidence": investigations,
+            }[kind]
             return service_reads.dispatch(p, authorize_collection, operation, payload, credentials)
         if action in {"suggest", "review-match", "validate", *MEMORY_FIELDS}:
 
@@ -569,6 +679,20 @@ def local_dispatch(
             return change(p, records, guard, execute, decide, action, payload)
         return run(action, payload)
 
+    def dispatch(path, payload, *, credentials=None):
+        result = route_project(path, payload, credentials=credentials)
+        # Project current source eligibility at read time, outside immutable evidence.
+        if isinstance(result, dict) and isinstance(result.get("state"), dict):
+            state = result["state"]
+            index = snapshots(state["files"], datetime.now(UTC).date())
+            state["quality"] = {
+                item["id"]: inspect(item["data"]["capture"], index)
+                for item in state["artefacts"]
+                if item["kind"] == "investigation"
+            }
+            state["reader_comparisons"] = comparisons(state)
+        return result
+
     return dispatch
 
 
@@ -576,14 +700,25 @@ def local_workspace(*, demo=False):
     from pathlib import Path
 
     from .commerce.adapters.http import serve
-    from .harness.adapters.live import development_key, serpapi_key
+    from .harness.adapters.live import development_key, serpapi_free_only, serpapi_key
 
     repo = Path(__file__).resolve().parents[1]
     port = 8767 if demo else 8765
     root = repo / ".local" / ("demo-projects" if demo else "projects")
     owner = None if demo else development_key(repo / ".env.local")
     search_key = None if demo else serpapi_key(repo / ".env.local")
-    serve(local_dispatch(root, demo=demo, owner=owner, search_key=search_key, port=port), port)
+    free_only = bool(search_key) and serpapi_free_only(repo / ".env.local")
+    serve(
+        local_dispatch(
+            root,
+            demo=demo,
+            owner=owner,
+            search_key=search_key,
+            free_search_only=free_only,
+            port=port,
+        ),
+        port,
+    )
 
 
 def memory_experiment(mode="rules", model=None, *, transfer=None):

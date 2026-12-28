@@ -1,0 +1,21 @@
+surface,question_id,question,prompted,repeat,approved,elapsed_ms,status,mention,links,model,input_tokens,output_tokens,requests,web_search_calls,completed_search_events
+responses,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,1,2026-12-27T16:55:33.554889+00:00,4381,observed,False,8,gpt-5.4-mini-2026-03-17,8707,656,1,1,1
+responses,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,2,2026-12-27T16:56:04.695417+00:00,4501,observed,False,11,gpt-5.4-mini-2026-03-17,8435,641,1,1,1
+responses,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,1,2026-12-27T16:55:26.393442+00:00,7147,failed,,,gpt-5.4-mini-2026-03-17,8784,839,1,2,1
+responses,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,2,2026-12-27T16:56:35.845176+00:00,4590,failed,,,gpt-5.4-mini-2026-03-17,8704,597,1,2,1
+responses,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,1,2026-12-27T16:55:46.236969+00:00,5398,failed,,,gpt-5.4-mini-2026-03-17,8820,621,1,2,1
+responses,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,2,2026-12-27T16:55:57.893879+00:00,6763,failed,,,gpt-5.4-mini-2026-03-17,8483,820,1,2,1
+responses,4,Which decaf pods should I buy in the UK for my coffee machine?,False,1,2026-12-27T16:55:37.948746+00:00,5638,failed,,,gpt-5.4-mini-2026-03-17,8636,591,1,2,1
+responses,4,Which decaf pods should I buy in the UK for my coffee machine?,False,2,2026-12-27T16:56:23.457445+00:00,6492,failed,,,gpt-5.4-mini-2026-03-17,8698,795,1,2,1
+responses,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,1,2026-12-27T16:54:17.628805+00:00,5114,failed,,,gpt-5.4-mini-2026-03-17,8827,554,1,2,
+responses,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,2,2026-12-27T16:56:15.474406+00:00,4943,failed,,,gpt-5.4-mini-2026-03-17,8812,464,1,2,1
+responses,6,Is every capsule in the Roastworks Taster Trio decaf?,True,1,2026-12-27T16:55:51.657735+00:00,2764,failed,,,gpt-5.4-mini-2026-03-17,4670,206,1,2,1
+responses,6,Is every capsule in the Roastworks Taster Trio decaf?,True,2,2026-12-27T16:56:29.976506+00:00,2303,observed,True,1,gpt-5.4-mini-2026-03-17,8181,176,1,1,1
+responses,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,1,2026-12-27T16:55:54.441674+00:00,3431,failed,,,gpt-5.4-mini-2026-03-17,4675,299,1,2,1
+responses,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,2,2026-12-27T16:56:11.966842+00:00,3481,observed,True,2,gpt-5.4-mini-2026-03-17,8670,390,1,1,1
+responses,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,1,2026-12-27T16:55:43.602522+00:00,2616,observed,True,1,gpt-5.4-mini-2026-03-17,8572,248,1,1,1
+responses,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,2,2026-12-27T16:56:09.216985+00:00,2727,observed,True,2,gpt-5.4-mini-2026-03-17,8629,227,1,1,1
+responses,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,1,2026-12-27T16:54:48.550879+00:00,5592,failed,,,gpt-5.4-mini-2026-03-17,8665,368,1,2,
+responses,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,2,2026-12-27T16:56:32.309533+00:00,3500,observed,True,2,gpt-5.4-mini-2026-03-17,8681,381,1,1,1
+responses,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,1,2026-12-27T16:54:33.528791+00:00,5868,observed,True,2,gpt-5.4-mini-2026-03-17,8481,231,1,1,
+responses,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,2,2026-12-27T16:56:20.442954+00:00,2984,observed,True,1,gpt-5.4-mini-2026-03-17,8507,361,1,1,1

@@ -12,6 +12,7 @@ from ..domain import (
     offer_action,
     routing_trial,
 )
+from ..domain.quality import scoring_text
 from ..ports import Methods, SelectOffer
 
 
@@ -24,7 +25,10 @@ def investigate(
         raise PermissionError("Recommendation Fit is required for catalogue checks")
     comparison.check_excerpts(capture)
     check = check_offer(capture, comparison, offer) if offer else None
-    mention = methods.mention(capture.answer, comparison.target) if methods.mention else None
+    answer = scoring_text(capture.surface, capture.answer)
+    if not answer:
+        raise ValueError("The capture contains only interface text.")
+    mention = methods.mention(answer, comparison.target) if methods.mention else None
     fit = None
     if methods.fit:
         fit = methods.fit({"requirement": comparison.required}, {"requirement": comparison.offered})
