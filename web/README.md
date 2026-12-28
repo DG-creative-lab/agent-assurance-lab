@@ -54,6 +54,12 @@ Use the [model picker](../docs/identity-and-access.md) to choose offline Rules o
 
 From a project, start a **New probe** in **Sources** or choose **Run research probe** under a planned question. Preview the exact question, surface, country, funding and request limit before authorising potentially billable use. [Provider comparison, credentials and evidence limits](../docs/research-probes.md) cover Responses, Google AI Overviews and Google AI Mode. The visitor demo uses a separate one-run key for probes and never uses a personal server key.
 
+## Review a claim
+
+Open a saved project answer and select **Review a claim**. Save a [dated source and your verdict](../docs/evidence-quality.md) before a blind [independent check](../docs/independent-reader.md). **Investigate across sources** can check up to two matching saved passages. Review the funding and the text before approving a model request. The text export includes analyst verdicts and merchant receipts. Read independent assessments and investigation results in the project.
+
+**Evaluation lab → Merchant study** replays selected public research claims. Switch between one and two passages to compare requests and time offline. See [study limits](../docs/evidence-sufficiency.md).
+
 ## Active observation acquisition
 
 Open a saved project brief and select **Review next step**. Preview missing merchant details locally. **Approve one read** authorises a single public Shopify catalogue request in the personal workspace. The visitor demo stops at preview. Inspect **Sources → Merchant checks** for results and interruptions. See [what leaves the project and how to recover](../docs/active-acquisition.md).

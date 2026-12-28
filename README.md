@@ -4,6 +4,8 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 
 **Current scope.** The local Agentic Commerce Assurance Lab pilot supports multiple projects under one fictional analyst per server. It can inspect supplied observations, check structured merchant facts, save analyst feedback and replay candidate regressions. The separate workspace, evidence and experiment modules have memory and PostgreSQL adapters. Hosted authentication, general belief revision, managed execution and automatic policy release remain open.
 
+**[What works today and what remains for the first MVP](docs/build-map.md)** · [How a project investigation runs](docs/architecture.md#how-a-project-investigation-runs)
+
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
@@ -32,7 +34,8 @@ Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http
 2. **Sources → New probe** previews a new research question. **Run research probe** starts from a plan. Approval can incur provider charges even when chat uses Rules.
 3. **Record observation** accepts supplied evidence or logs a missing result. Choose **Review next step** in a saved project brief to check the evidence gap. Open **Sources** to inspect receipts, retry or correct a record. Compare an answer with a dated offer and record any buyer feedback separately. See [supported imports](web/README.md) and [shopper outcomes](docs/shopper-outcomes.md).
 4. **Check a claim** reads [labelled files](docs/validation.md#in-a-project) offline. [Validation memory](docs/learning-system.md#working-validation-memory) connects saved checks to predictions, feedback and later retests.
-5. **Evaluation lab** separates synthetic work from client evidence. Explore [paired routing](docs/consideration-study.md), [memory](docs/openai-memory-study.md), [retrieval](docs/retrieval-study.md) and [validation](http://127.0.0.1:8765/#lab/validation).
+5. **Review a claim** in a saved answer to compare an analyst verdict with a reader or investigate across saved pages. See [source review](docs/evidence-quality.md).
+6. **Evaluation lab** keeps synthetic experiments and the [public merchant replay](docs/evidence-sufficiency.md) separate from project evidence. Explore [paired routing](docs/consideration-study.md), [memory](docs/openai-memory-study.md), [retrieval](docs/retrieval-study.md) and [validation](http://127.0.0.1:8765/#lab/validation).
 
 [Product brief](docs/product.md) · [Integration research](docs/market-and-integrations.md) · [Plugin guide](docs/plugins.md) · [Tess in motion](http://127.0.0.1:8765/?studio#new)
 
@@ -53,6 +56,8 @@ Run `make preview-evidence` to see Avery import a fictional decaf recommendation
 
 Run `make preview-experiment` to score that recorded shortlist. The target appears second, so it earns 1/1 for an exact mention and 0/1 for first position. A reviewer replays the original finding from the pinned revision. See the [experiment guide](assurance_lab/experiments/README.md) for retries, scoring and replay.
 
+With Node.js installed, run `node --test web/tests/*.test.mjs` for browser-side logic. Run `python3 -B -m tests.merchant_study` for the saved merchant comparison. Both checks run offline.
+
 ## Check PostgreSQL isolation
 
 With Python 3.12+, a local PostgreSQL server installation and a virtual environment, run the optional suite from the checkout. The tests initialise and remove their own cluster under `.local/`. They take no database URL. See [workspace access](docs/workspace.md) for the trust boundary and migration order.
@@ -71,7 +76,7 @@ One Python application, organised by responsibility. Each module owns its busine
 
 | Path | Responsibility | Today |
 | --- | --- | --- |
-| [bootstrap.py](assurance_lab/bootstrap.py) | Connect ports, adapters and installed plugins | Offline and PostgreSQL composition |
+| [bootstrap.py](assurance_lab/bootstrap.py) | Connect ports, adapters and installed plugins | Local web, offline and PostgreSQL composition |
 | [contracts.py](assurance_lab/contracts.py) | Small, shared descriptions crossing module boundaries | Plugin manifest, project scope and evidence reference |
 | [workspace/](assurance_lab/workspace/) | Client membership, projects and available methods | Catalogue policy, memory and PostgreSQL adapters |
 | [projects/](assurance_lab/projects/) | Project context, chats, outputs and validation memory | Local observation history, manifest and feedback replay |
@@ -81,8 +86,8 @@ One Python application, organised by responsibility. Each module owns its busine
 | [harness/](assurance_lab/harness/) | Method routing and project retrieval | Offline rules, SQLite FTS5, live drafts and synthetic Gemma/GEPA evaluation |
 | [governance/](assurance_lab/governance/) | Permissions, approvals, budgets and recovery | Design |
 | [evidence/](assurance_lab/evidence/) | Observations, provenance and limits of interpretation | Synthetic import and review |
-| [planning/](assurance_lab/planning/) | Question and brief intake, clarification and proposed scenarios | Local drafts only |
-| [commerce/](assurance_lab/commerce/) | Shared shopper, offer and merchant concepts | Investigation, imports and offline evaluation |
+| [planning/](assurance_lab/planning/) | Question and brief intake, clarification and proposed scenarios | Rules and model-assisted drafts |
+| [commerce/](assurance_lab/commerce/) | Shared shopper, offer and merchant concepts | Imports, approved probes, merchant checks and evaluation |
 | [web/](web/) | Project workspace and report views | Local React pilot |
 | [tests/](tests/) | Executable examples and import rules | Offline and opt-in PostgreSQL |
 

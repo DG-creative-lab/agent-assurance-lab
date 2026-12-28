@@ -4,6 +4,8 @@
 
 **Phase 0 defines the architecture. Phase 1 is in progress.** Phases describe learning capabilities. The earlier Step 0–6 sequence tracks product delivery and remains useful for interpreting code, studies and hosted readiness. The local commerce pilot is still at Step 4B. There is no one-to-one mapping between a phase and a step.
 
+The [first MVP plan](build-map.md#proposed-first-mvp) defines a narrower supervised pilot, its acceptance evidence and the additional requirements for hosted clients.
+
 ## Dependency order
 
 | Phase | Deliverable | Evidence needed to move on |
