@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { readerVersion } from "./readerVersions.mjs";
 
 export const outcomes = {
   ask: "Ask the shopper",
@@ -182,6 +183,7 @@ export function Investigate({
                 " billable OpenAI request(s). Each sends one displayed passage, its date, product, market and claim. Confirm permission to share these details."
               : "Offline · No provider request"}
           </p>
+          {plan.tool && <small>{readerVersion(plan)}</small>}
           {plan.funding === "own_key" && (
             <label>
               OpenAI key for this investigation
@@ -238,6 +240,7 @@ export function Investigations({ report, change }) {
               {plan.model || "Offline"} · {usage?.requests ?? "—"} requests ·{" "}
               {elapsed_ms ?? "—"} ms
             </small>
+            {plan.sources.length > 0 && <small>{readerVersion(plan)}</small>}
             <p>{decision?.reason || reason}</p>
             <Trace sources={plan.sources} steps={steps || []} />
             <small>

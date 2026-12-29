@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { readerGroups, readerVersion } from "./readerVersions.mjs";
 import { ArrowRight, ScanText } from "lucide-react";
 
 const decisions = {
@@ -108,6 +109,7 @@ export function Reader({ selection, report, api, change, revision }) {
                   : "Your key")
               : "Literal match · Offline · No provider request"}
           </p>
+          <small>{readerVersion(plan)}</small>
           <strong>{plan.evidence.claim}</strong>
           <small>
             {plan.evidence.product} · {plan.evidence.market} ·{" "}
@@ -180,6 +182,7 @@ export function Readings({ report, change }) {
                 {plan.product} · {plan.market} · Captured {plan.captured}
               </small>
               <small>{plan.citation}</small>
+              <small>{readerVersion(plan)}</small>
               <small>
                 {plan.policy} · {plan.funding} · {elapsed_ms ?? "—"} ms ·{" "}
                 {usage?.requests ?? "—"} requests
@@ -226,18 +229,18 @@ export function ReaderHistory({ state, openItem }) {
         count toward agreement. Repeated checks and historical sources stay
         separate.
       </p>
-      {["terra", "literal"].map((engine) => {
-        const group = rows.filter((r) => r.plan.engine === engine);
-        if (!group.length) return null;
+      {[...readerGroups(rows)].map(([id, group]) => {
+        const { plan } = group[0];
         const same = group.filter((r) => status(r) === "agrees").length;
         const different = group.filter((r) => status(r) === "disagrees").length;
         return (
-          <p key={engine}>
-            <strong>{engine === "terra" ? "Terra" : "Literal match"}</strong> ·{" "}
+          <p key={id}>
+            <strong>{plan.model || "Literal match"}</strong> ·{" "}
             {same + different
               ? same + " of " + (same + different) + " agree"
               : "No eligible comparisons"}{" "}
-            · {group.length} checks
+            · {group.length} {group.length === 1 ? "check" : "checks"}
+            <small>{plan.policy} · {readerVersion(plan)}</small>
           </p>
         );
       })}
@@ -246,7 +249,8 @@ export function ReaderHistory({ state, openItem }) {
         {[...rows].reverse().map((row) => (
           <div key={row.id} className="judgment">
             <small>
-              {row.plan.model || "Literal match"} · {labels[status(row)]}
+              {row.plan.model || "Literal match"} · {readerVersion(row.plan)} ·{" "}
+              {labels[status(row)]}
             </small>
             <p>{row.plan.claim}</p>
             <button

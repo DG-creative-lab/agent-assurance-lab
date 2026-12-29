@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Literal, Protocol, TypedDict
 
 from .domain import Capture, OfferSnapshot
 
@@ -31,10 +31,35 @@ class NoAnswer(Exception):
 RunProbe = Callable[[dict, Callable[[], None], dict], tuple["Capture", list[dict]]]
 
 
-# Consumer-owned interface for a single independent read. No search or action tools.
-
-
 class EvidenceReader(Protocol):
-    name: str
+    """One independent model completion without search or action tools."""
 
     def complete(self, system: str, data: dict, schema: dict, tokens: int) -> dict: ...
+
+
+class Passage(TypedDict):
+    product: str
+    market: str
+    captured: str
+    claim: str
+    passage: str
+
+
+class Assessment(TypedDict):
+    verdict: str
+    reason: str
+    message: str
+    quote: str
+
+
+class Assessed(TypedDict):
+    status: Literal["assessed"]
+    assessment: Assessment
+
+
+class FailedRead(TypedDict):
+    status: Literal["failed"]
+    reason: str
+
+
+ReadPassage = Callable[[Passage], Assessed | FailedRead]

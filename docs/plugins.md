@@ -1,32 +1,84 @@
-# Adding an investigation method
+# How Tess uses plugins, skills and tools
 
-[Home](../README.md) / Plugins
+[Home](../README.md) / [Architecture](architecture.md) / [Decision 0005](decisions/0005-agent-extensions.md)
 
-An intelligence area describes a question. A plugin implements a method that can be enabled, versioned and tested independently. A product bundles several methods into a user journey. A skill is guidance used within a method. A tool is a capability mediated by the host.
+Start with the decision an analyst needs to make. **A plugin answers a business question. A skill teaches a procedure. A tool performs an operation. Policy decides whether that operation can run. An evaluator tests how well the procedure works.**
 
-## What you can do today
+For example, an analyst asks whether the source behind an AI answer supports a product claim. AI Visibility gives access to this workflow. The host selects the procedure, limits the evidence and requests approval. The analyst can run a literal check entirely offline.
 
-1. Create `assurance_lab/plugins/<id>/` with `__init__.py` and `manifest.py`. Use [Recommendation Fit](../assurance_lab/plugins/recommendation_fit/manifest.py) as an example.
-2. Declare a stable plugin ID, version, display name and the question the method answers. The current registry accepts one version per ID.
-3. Register the manifest in [bootstrap.py](../assurance_lab/bootstrap.py). In the preview data, add the plugin ID to the client's entitlements and the project's enabled settings. Registration alone gives no project access.
-4. Extend [the catalogue tests](../tests/test_workspace.py). Verify enabled, disabled and unknown scopes. Run `make check`, `make preview` and the optional `make check-postgres` suite. No workspace policy change should be necessary.
+## Follow one claim through the system
 
-## Local commerce methods
+In [UK shopping question 8](evidence-sufficiency.md#results), the shopper asked whether the Roastworks Taster Trio fits a Vertuo machine. The saved answer also asserted compatibility with Original machines. These are two propositions. Treating the answer as one claim matters here.
 
-Bootstrap injects [AI Visibility](../assurance_lab/plugins/ai_visibility/domain.py) and [Recommendation Fit](../assurance_lab/plugins/recommendation_fit/domain.py) through [ports owned by commerce](../assurance_lab/commerce/ports.py). The first checks supplied text or complete delivered candidate sets. The second checks the provided wording or explicit catalogue attributes. The same investigation can run with either method disabled. [Tests](../tests/test_commerce.py) exercise both configurations. Server-side authority is checked on each request. The local brief is a download of information already shown in the browser.
+```mermaid
+flowchart TD
+    Analyst["Analyst selects claim and product"] --> Scope["Host checks project, role and AI Visibility"]
+    Scope --> Plan["Policy selects eligible dated passages"]
+    Plan -->|Missing scope or evidence| Stop["Ask or request evidence offline"]
+    Plan -->|Eligible| Consent["Preview exact inputs, funding and limit"]
+    Consent -->|Approve| Host["Reserve receipt and check access"]
+    Host --> Tool["read-passage/v1 · one passage"]
+    Skill["assess-passage · model instructions"] --> Model["Isolated model reader"]
+    Tool --> Model
+    Tool --> Local["Literal reader"]
+    Model --> Judge["Check reason and exact quote"]
+    Local --> Decision["Apply stopping rules"]
+    Judge --> Decision
+    Decision -->|One more authorised source| Recheck["Recheck scope and sources"]
+    Recheck --> Tool
+    Decision -->|Stop| Record["Save assessment or uncertainty"]
+    Record -.-> Eval["Separate evaluation against withheld judgements"]
+```
 
-## What a hosted executable plugin will need
+1. **Knowledge.** The [frozen case](../web/src/merchant-cases.json) includes a cited Trio note and an additional note reporting a range-wide warning. The notes were prepared separately from the shopping probe. Their relevance and completeness need scrutiny.
+2. **Policy.** The [roster](../assurance_lab/commerce/domain/sufficiency.py) checks product, market, dates and page scope. It orders cited material first, deduplicates passages and allows at most two reads. A single [citation check](../assurance_lab/commerce/domain/validator.py) stays on the selected citation.
+3. **Tool and skill.** Each call reads one passage in isolation. The [skill](../assurance_lab/commerce/skills/assess-passage/SKILL.md) asks for every material qualification and an exact quote for decisive outcomes. The tool validates the response. A second source may support the claim while leaving the original citation insufficient.
+4. **Result.** In the [recorded run](../web/src/merchant-run.json), the first note lacked machine details. The second excluded Vertuo and referred to classic machines. Terra returned `missing` twice. Tess requested evidence (`collect`). The provisional label was `supports`. The trace cannot identify the reason for the disagreement more precisely.
+5. **Learning.** Preserve the disagreement. Test the Vertuo exclusion and Original compatibility separately on new, independently labelled cases. Changing the label, teaching the reader that “classic” always means “Original”, or promoting a new skill from this example alone would confound the experiment.
 
-| Contract | Owner | Required behaviour |
+## Decide where a change belongs
+
+| Change | Owner and current example | Boundary |
 | --- | --- | --- |
-| Method definition | Plugin | Declare versioned input and output formats, evidence needs, requested capabilities and supported evaluators |
-| Authorised run | Host | Bind actor, tenant, project, trial, plugin version, allowed operations, limits and expiry |
-| Observation | Evidence module | Preserve source, time, input revision, completeness and raw evidence reference |
-| Assessment | Evaluator | Return finding, limitations, evidence references, rule version and recommended next test |
-| Presentation | Web host | Resolve a registered view for that version or show a safe historical summary |
+| Enable a new kind of investigation separately | [Plugin manifest](../assurance_lab/contracts.py) and plugin domain. [AI Visibility](../assurance_lab/plugins/ai_visibility/domain.py) checks mentions and supplied candidate sets. [Recommendation Fit](../assurance_lab/plugins/recommendation_fit/domain.py) checks explicit constraints. | Stable ID, version, name and question. Installation, entitlement, project enablement and actor permission are separate. |
+| Teach a reusable reasoning procedure | Reviewed skill under its owning module, starting with [assess-passage](../assurance_lab/commerce/skills/assess-passage/SKILL.md) | Text and version only. No client data, credentials, tool grants or release thresholds. |
+| Perform an operation or change provider | Consumer [ports](../assurance_lab/commerce/ports.py), application use case and adapter | Declare inputs, validated output, effects, limits, authority, failure behaviour and an audit reference. Provider details stay behind the port. |
+| Change evidence sufficiency, budget or permissions | [Commerce decisions](../assurance_lab/commerce/domain/sufficiency.py), [harness limits](../assurance_lab/harness/domain.py) or [workspace policy](../assurance_lab/workspace/domain.py) | Version the affected rule. Recheck authority at execution. Model instructions cannot override it. |
+| Correct a product fact or client instruction | [Project knowledge and revisions](knowledge-contracts.md) | Preserve scope, provenance and earlier records. Client policies can constrain work within platform grants. |
+| Change how success is measured | [Evaluation design](evaluation.md), independent fixtures and scorer | Freeze evaluation criteria and hold out labels. Keep operating decisions separate from release approval. |
 
-**Example handoff.** AI Visibility records an observed shortlist. The analyst selects that observation for Recommendation Fit. The host resolves its scoped, versioned reference, verifies access and passes only the permitted facts. Recommendation Fit must also accept an independently imported answer. It has no dependency on Visibility's database, prompts or chat history.
+### Current capabilities
 
-Disabling a method stops new runs and automatic recall. Existing records remain readable for authorised reviewers. Never reinterpret old data with new rules silently. Unknown versions require an explicit compatible reader or an unsupported-version message.
+| Workflow | Binding today | Effects and authority |
+| --- | --- | --- |
+| Plan and retrieve | [Planner](../assurance_lab/planning/application.py), [local search](../assurance_lab/harness/adapters/sqlite.py), [suggested checks](../assurance_lab/commerce/domain/routing.py) | Search is local. A live draft can cost money. A suggested check key only proposes a next step. |
+| Import and assess | [Commerce](../assurance_lab/commerce/application/__init__.py) receives enabled methods via `Methods` | Supplied evidence can be analysed with either method disabled. Preserve unknowns where candidate evidence is incomplete. |
+| Check a public variant | Recommendation Fit gates [Shopify acquisition](active-acquisition.md) | One approved lookup in the personal workspace. It cannot establish the earlier purchase outcome. |
+| Generate a research observation | AI Visibility gates [OpenAI Responses and Google probes](research-probes.md) | Approved provider requests with bounded follow-up. The Responses API measures a research probe. Consumer ChatGPT sessions remain a separate surface. |
+| Verify a saved claim | AI Visibility gates both [citation checks](independent-reader.md) and [investigations](evidence-sufficiency.md) | Only these two paths currently bind the packaged skill and versioned passage tool. Neither needs a new plugin. |
+| Review, replay and improve | [Validation memory](learning-system.md#working-validation-memory), [merchant replay](../tests/merchant_study.py) and [synthetic GEPA experiments](openai-memory-study.md) | Feedback is local and scoped. Offline replays and optimisation experiments have no authority to change a running procedure. |
 
-Permissions, provenance and cost accounting apply to every method. A later Security plugin can evaluate the behaviour of a simulated agent. It cannot grant itself additional platform privileges.
+## Reference contract for reading a passage
+
+- **Registration.** [Bootstrap](../assurance_lab/bootstrap.py) pairs each approved collection service with its required plugin. The project service checks the actor, project revision and five-minute approval. Only an enabled method and an authorised project user can proceed. Standalone chats cannot run these commands.
+- **Input.** The [ReadPassage port](../assurance_lab/commerce/ports.py) accepts product, market, capture date, exact claim and one passage. The model receives those fields, the skill body and the response schema. The host withholds the broader answer, analyst verdict, other passages, prior assessments and evaluation labels.
+- **Effect.** [read-passage/v1](../assurance_lab/commerce/application/validator.py) offers a local literal implementation and a model implementation with one request per invocation. Only the latter uses the skill. No web tools or automatic provider retries. Each passage is limited to 8,000 characters. A plan with no sources uses neither tool nor skill.
+- **Output.** The model supplies a reason and quote. The domain validates them, requires an anchored quote for support or contradiction and returns an assessment or a failed read. [Continuation](../assurance_lab/commerce/application/sufficiency.py) consumes only this result. Conflict, ambiguity, excess evidence and failure have distinct stopping paths.
+- **Receipt.** The [project service](../assurance_lab/projects/application.py) binds plugin, tool, applicable skill name, version and SHA-256 of the instruction text, policy, funding, model and evidence revisions to the plan. It revalidates before execution and on completion. A changed plan requires a new preview. Duplicate approval returns the existing receipt. Check provider usage before closing an interrupted run as unknown.
+- **Comparison.** [Reader comparisons](../assurance_lab/projects/domain/reader.py) separate tool, procedure, policy and model revisions. The original exposure cutoff still applies across revisions. An old receipt without a recorded tool version remains in its own group. A digest identifies text but cannot recover it. Retain the matching release in source control.
+
+## Sharing evidence across methods
+
+An analyst can select an observed shortlist for Recommendation Fit or supply an independently imported answer. Resolve scoped, versioned facts under current access. Keep sibling plugin code, private prompts and chat histories out of the handoff. Disabling a method must prevent new runs while preserving authorised access to historical records.
+
+For hosted execution, extend the current catalogue with versioned input and output formats, evidence requirements, requested capabilities and supported evaluators. The host will need a scoped run record with actor, trial, grants, limits and expiry, plus a compatible historical view or an explicit unsupported-version message. These remain requirements for later work.
+
+## Add or revise an extension
+
+1. For a new business method, follow [Recommendation Fit](../assurance_lab/plugins/recommendation_fit/manifest.py). Add a manifest and domain implementation under `assurance_lab/plugins/<id>/`. Register one version per ID in bootstrap, wire the consumer's port and explicitly configure entitlement, project settings and permitted operations. Test disabled, revoked and foreign scopes in the [catalogue](../tests/test_workspace.py) and [commerce](../tests/test_commerce.py) suites. Plugins communicate through scoped evidence references or supplied facts.
+2. For reusable instructions, follow the [Agent Skills specification](https://agentskills.io/specification) and the existing example. The [bundled reader](../assurance_lab/harness/adapters/skills.py) accepts a matching directory name, one-line description, quoted three-part `metadata.version` and a nonempty body in that order. Register a fixed resource in bootstrap and include it in [package data](../pyproject.toml). Only the body goes to the model. Project uploads, executable scripts and dynamic discovery are outside this mechanism.
+3. For a new operation, define the narrowest typed port at the caller, enforce domain decisions in the use case and inject an implementation at bootstrap. Record whether it reads, transmits, spends or writes. Set the approval, per-run limits, timeout, retry and recovery behaviour before exposing it. Test forged inputs, revocation, malformed results and interrupted execution.
+4. For a proposed improvement, preserve the released skill and its replay inputs. Give the candidate a new version. Use historical failures for development and unseen adjudicated cases for selection. Hold scope, evidence, model and budgets fixed when testing the skill. Compare recall, precision, abstention, latency and cost against agreed limits. A replay of recorded responses checks policy and grounding only.
+5. Require a reviewer to approve the candidate before changing the binding. Monitor the same measures by version. Roll back by restoring the prior reviewed binding and package, restarting the host and issuing fresh previews. Preserve historical receipts. This is a manual release procedure today.
+
+Run `make check`, `node --test web/tests/*.test.mjs` and `python -B -m tests.merchant_study` offline. The [reader](../tests/test_independent_reader.py) and [investigation](../tests/test_sufficiency.py) tests exercise both paths. Use `make check-postgres` with a disposable cluster for workspace changes.

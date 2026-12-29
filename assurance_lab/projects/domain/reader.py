@@ -24,7 +24,15 @@ def comparisons(state):
         source = files.get(plan["file"])
         info = state["quality"].get(aid)
         match = (aid, plan["file"], plan["citation"], plan["claim"])
-        key = (row["basis"], plan["policy"], plan["model"])
+        # Older receipts have no tool or skill revision. Never assign them today's version.
+        key = (
+            row["basis"],
+            plan["policy"],
+            plan["model"],
+            plan.get("tool"),
+            plan.get("skill"),
+            plan.get("skill_sha256"),
+        )
         if row["status"] != "assessed":
             output[row["id"]] = row["status"]
             continue

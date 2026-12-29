@@ -1,10 +1,10 @@
 """Bounded investigation. Only one passage at a time crosses the reader boundary."""
 
 from ..domain.sufficiency import decide
-from .validator import assess
+from ..ports import Passage, ReadPassage
 
 
-def investigate_sources(plan, reader, check_access):
+def investigate_sources(plan, read: ReadPassage, check_access):
     steps = []
     while True:
         decision = decide(plan, steps)
@@ -17,7 +17,12 @@ def investigate_sources(plan, reader, check_access):
                 "decision": decision,
             }
         source = plan["sources"][len(steps)]
-        case = {k: plan[k] for k in ("claim", "product", "market")}
-        case.update(captured=source["captured"], passage=source["passage"])
+        case = Passage(
+            claim=plan["claim"],
+            product=plan["product"],
+            market=plan["market"],
+            captured=source["captured"],
+            passage=source["passage"],
+        )
         check_access()
-        steps.append({"file": source["file"], "action": decision["action"], **assess(case, reader)})
+        steps.append({"file": source["file"], "action": decision["action"], **read(case)})
