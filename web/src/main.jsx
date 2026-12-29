@@ -1,7 +1,16 @@
+import { ReviewClaim } from "./Quality";
+import { ProbeDialog, ProbeHistory, Answer } from "./Probes";
+import {
+  NextObservation,
+  CollectionReceipts,
+  exportChecks,
+} from "./Acquisition";
 import { Acquisition, ObservationHistory, Permission } from "./Observations";
 import { coverage, provenance } from "./observations.mjs";
 import Learning from "./Learning";
 import ValidationLab from "./ValidationLab";
+import MerchantLab from "./MerchantLab";
+import ReaderLab from "./ReaderLab";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -135,7 +144,8 @@ function exportBrief(r) {
       c.question,
       "",
       "Answer",
-      c.answer,
+      r.quality?.clean ?? c.answer,
+      ...(r.quality?.clean != null ? ["Original Google text", c.answer] : []),
       "",
       ...Object.entries(m)
         .filter(([, v]) => v)
@@ -177,10 +187,18 @@ function exportBrief(r) {
       "Retest",
       r.retest,
       r.stop,
+      ...(r.reviews || []).flatMap((v) => [
+        "Analyst review · " + v.verdict + " · " + v.recorded + " · " + v.actor,
+        "Claim · " + v.claim,
+        "Passage · " + v.quote,
+        "Source · " + v.source,
+        "Product · " + v.product + " · Review by " + v.review_by,
+      ]),
+      ...exportChecks(r.receipts),
     ].join("\n"),
   );
 }
-function Evidence({ r }) {
+function Evidence({ r, children, files, change, api, revision }) {
   const c = r.capture,
     m = r.comparison,
     pub = isPublished(c);
@@ -212,19 +230,50 @@ function Evidence({ r }) {
             <MessageSquareText />
           </b>
           <h3>{pub ? "Reported answer" : "Captured answer"}</h3>
-          <p className="answer">{c.answer}</p>
+          <Answer report={r} />
+          {r.quality?.clean != null && (
+            <details>
+              <summary>Original Google text</summary>
+              <p className="original-answer">{c.answer}</p>
+            </details>
+          )}
           {(c.model || c.reference) && (
             <small>
               {[c.model, c.reference, c.context].filter(Boolean).join(" · ")}
             </small>
           )}
-          {c.citations.map((link, i) => (
-            <a href={link} key={link} target="_blank" rel="noreferrer">
-              <Link2 />
-              {pub ? "Read the Which? test" : siteLabel(link)}
-              <ArrowUpRight />
-            </a>
-          ))}
+          {c.citations.map((link, i) =>
+            !r.quality || r.quality.sources[i].kind === "candidate" ? (
+              <a href={link} key={link} target="_blank" rel="noreferrer">
+                <Link2 />
+                {pub ? "Read the Which? test" : siteLabel(link)}
+                <ArrowUpRight />
+              </a>
+            ) : null,
+          )}
+          {r.quality?.sources.some((s) => s.kind !== "candidate") && (
+            <details>
+              <summary>Links set aside</summary>
+              {r.quality.sources.map((s, i) =>
+                s.kind === "candidate" ? null : (
+                  <p key={i} className="original-answer">
+                    {s.kind === "navigation" ? "Search link" : "Test host"} ·{" "}
+                    {c.citations[i]}
+                  </p>
+                ),
+              )}
+            </details>
+          )}
+          {r.quality && (
+            <ReviewClaim
+              key={r.key}
+              report={r}
+              files={files}
+              change={change}
+              api={api}
+              revision={revision}
+            />
+          )}
         </section>
         <section>
           <b className="dot">
@@ -292,14 +341,19 @@ function Evidence({ r }) {
           </section>
         )}
       </div>
+      {children}
       <div className="note">
         <BookOpen />
         <span>
           {pub
             ? "This summary comes from a published test. The original session and listing were not independently captured."
-            : c.source === "SerpApi export"
-              ? "Extracted headings and snippets only. Tables and other content may be missing. This export is unverified."
-              : "Imported evidence is unverified. Hidden candidates and purchase outcomes are unknown."}
+            : r.acquisition?.probe
+              ? c.surface === "OpenAI Responses API"
+                ? "API research probe. This result cannot establish what a shopper saw in ChatGPT."
+                : "SerpApi research probe. The captured text may omit product cards, tables and other Google interface elements."
+              : c.source === "SerpApi export"
+                ? "Extracted headings and snippets only. Tables and other content may be missing. This export is unverified."
+                : "Imported evidence is unverified. Hidden candidates and purchase outcomes are unknown."}
         </span>
       </div>
     </>
@@ -605,7 +659,9 @@ function Import({ close, add, initial, retest, proposed, event, retry }) {
                   }}
                 >
                   <option value="manual">Manual capture</option>
-                  <option value="serpapi">SerpApi · Google AI Overview</option>
+                  <option value="serpapi">
+                    SerpApi · AI Overview or AI Mode
+                  </option>
                   <option value="profound">Profound · Tracked answer</option>
                   <option value="responses">OpenAI · Responses API</option>
                 </select>
@@ -800,7 +856,7 @@ function Import({ close, add, initial, retest, proposed, event, retry }) {
     </dialog>
   );
 }
-function Sources({ start, api, state, openItem, link }) {
+function Sources({ start, api, state, openItem, link, probe, change }) {
   const [data, setData] = useState(null),
     [error, setError] = useState("");
   async function upload(e) {
@@ -819,9 +875,11 @@ function Sources({ start, api, state, openItem, link }) {
       </div>
       <h1>Sources</h1>
       <p>
-        Bring a capture into an investigation or inspect search traffic
-        separately. Files stay on this computer.
+        Review research probes, supplied answers, merchant checks and aggregate
+        traffic separately.
       </p>
+      {probe && <ProbeHistory {...{ state, openItem, change }} start={probe} />}
+      <CollectionReceipts {...{ state, openItem }} />
       <ObservationHistory {...{ state, openItem, link }} />
       {[
         [
@@ -841,8 +899,8 @@ function Sources({ start, api, state, openItem, link }) {
         ],
         [
           "serpapi",
-          "Google AI Overview",
-          "Import a SerpApi Google result with overview text and reference links.",
+          "Google AI Overview and AI Mode",
+          "Import one SerpApi result with answer text and reference links.",
         ],
       ].map(([k, title, help]) => (
         <div className="source" key={k}>
@@ -934,16 +992,21 @@ function Lab({ api, initialStudy }) {
   return (
     <div className="wide lab">
       <div className="kicker">
-        <FlaskConical /> Synthetic only
+        <FlaskConical />{" "}
+        {study === "merchant" ? "Public research probes" : "Synthetic only"}
       </div>
       <h1>
-        {study === "validation"
-          ? "Validation and clarification"
-          : study === "retrieval"
-            ? "Retrieval and evidence"
-            : study === "memory"
-              ? "Memory evaluation"
-              : "Consideration Set Engineering Lab"}
+        {study === "merchant"
+          ? "Evidence sufficiency"
+          : study === "reader"
+            ? "Independent evidence checks"
+            : study === "validation"
+              ? "Validation and clarification"
+              : study === "retrieval"
+                ? "Retrieval and evidence"
+                : study === "memory"
+                  ? "Memory evaluation"
+                  : "Consideration Set Engineering Lab"}
       </h1>
       {["paired", "single"].includes(study) && (
         <p>
@@ -959,6 +1022,8 @@ function Lab({ api, initialStudy }) {
           ["memory", "Memory"],
           ["retrieval", "Retrieval"],
           ["validation", "Validation"],
+          ["reader", "Source reader"],
+          ["merchant", "Merchant study"],
         ].map(([k, label]) => (
           <button
             key={k}
@@ -969,7 +1034,11 @@ function Lab({ api, initialStudy }) {
           </button>
         ))}
       </div>
-      {study === "validation" ? (
+      {study === "merchant" ? (
+        <MerchantLab />
+      ) : study === "reader" ? (
+        <ReaderLab />
+      ) : study === "validation" ? (
         <ValidationLab save={save} />
       ) : study === "retrieval" ? (
         <RetrievalLab save={save} />
@@ -1093,9 +1162,13 @@ function App() {
       .then((items) => {
         list(items);
         if (
-          ["#lab/memory", "#lab/retrieval", "#lab/validation"].includes(
-            location.hash,
-          )
+          [
+            "#lab/memory",
+            "#lab/retrieval",
+            "#lab/validation",
+            "#lab/reader",
+            "#lab/merchant",
+          ].includes(location.hash)
         ) {
           activate({ id: "new", study: location.hash.split("/")[1] });
           return;
@@ -1222,8 +1295,23 @@ function Workspace({
       parent: a.parent,
       chat: a.chat,
       corrected: corrected.has(a.data.acquisition?.id),
+      quality: standalone ? undefined : state.quality?.[a.id],
+      runs: (state.evidence_runs || [])
+        .filter((v) => v.artefact === a.id)
+        .reverse(),
+      readings: (state.citation_checks || [])
+        .filter((v) => v.artefact === a.id)
+        .reverse()
+        .map((v) => ({ ...v, comparison: state.reader_comparisons[v.id] })),
+      reviews: (state.citation_reviews || []).filter(
+        (v) => v.artefact === a.id,
+      ),
+      receipts: (state.collections || []).filter(
+        (row) => row.artefact === a.id,
+      ),
     }));
-  if (published) cases.unshift({ ...workspace.case, key: "published" });
+  if (published)
+    cases.unshift({ ...workspace.case, key: "published", receipts: [] });
   cases.forEach((item) => {
     const parent = cases.findIndex((x) => x.key === item.parent);
     if (parent >= 0) addNote(item, cases[parent], parent);
@@ -1276,6 +1364,28 @@ function Workspace({
     setModal({ kind, retest });
     setMenu(false);
   };
+  const beginProbe = standalone
+    ? null
+    : (initial) => {
+        setMenu(false);
+        setModal({ probe: initial });
+      };
+  async function executeProbe(id, headers) {
+    const result = await change(
+      "approve-probe",
+      { id, approve: true },
+      headers,
+    );
+    setModal(null);
+    const briefs = result.state.artefacts.filter(
+      (a) => a.kind === "investigation",
+    );
+    const pos = briefs.findIndex((item) => item.id === result.receipt.artefact);
+    if (pos < 0) return go("sources");
+    select(pos + (published ? 1 : 0));
+    setChat(briefs[pos].chat);
+    go("case");
+  }
   async function add(observation) {
     const saved = await change("observe", {
       chat: modal.event?.parent
@@ -1501,7 +1611,39 @@ function Workspace({
           <div className="columns">
             <div className="story" key={mode}>
               {mode === "case" ? (
-                <Evidence r={r} />
+                <Evidence
+                  r={r}
+                  files={state.files}
+                  change={change}
+                  api={api}
+                  revision={state.revision}
+                >
+                  {!standalone &&
+                    r.key !== "published" &&
+                    (!r.corrected || r.receipts.length > 0) && (
+                      <NextObservation
+                        key={r.key + state.revision}
+                        report={r}
+                        revision={state.revision}
+                        rows={r.receipts}
+                        {...{ api, change }}
+                      />
+                    )}
+                  {beginProbe && r.key !== "published" && !r.corrected && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        beginProbe({
+                          question: r.capture.question,
+                          market: r.capture.market,
+                          target: r.comparison.target,
+                        })
+                      }
+                    >
+                      Probe this question <ArrowRight />
+                    </button>
+                  )}
+                </Evidence>
               ) : (
                 <Retest
                   r={r}
@@ -1538,6 +1680,7 @@ function Workspace({
         {mode === "plan" && (
           <Planner
             {...{ draft, update, workspace, api, fileData, save, savePlan }}
+            probe={beginProbe}
             capture={(plan, q) =>
               setModal({
                 kind: "manual",
@@ -1562,7 +1705,8 @@ function Workspace({
         )}
         {mode === "sources" && (
           <Sources
-            {...{ start, api, state, openItem }}
+            {...{ start, api, state, openItem, change }}
+            probe={beginProbe}
             link={(event, retry) =>
               setModal({ kind: event.kind, event, retry })
             }
@@ -1572,7 +1716,17 @@ function Workspace({
           <Lab api={api} initialStudy={active.study || "paired"} />
         )}
       </main>
-      {modal && (
+      {modal?.probe && (
+        <ProbeDialog
+          initial={modal.probe}
+          close={() => setModal(null)}
+          api={api}
+          revision={state.revision}
+          chat={chatId}
+          execute={executeProbe}
+        />
+      )}
+      {modal && !modal.probe && (
         <Import
           close={() => setModal(null)}
           add={add}

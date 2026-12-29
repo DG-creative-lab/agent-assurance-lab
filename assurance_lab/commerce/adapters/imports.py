@@ -62,16 +62,21 @@ def _blocks(items):
 def _serp(data, fields):
     meta = data["search_metadata"]
     params = data["search_parameters"]
-    if meta["status"] != "Success" or params["engine"] not in {"google", "google_ai_overview"}:
+    if meta["status"] != "Success" or params["engine"] not in {
+        "google",
+        "google_ai_overview",
+        "google_ai_mode",
+    }:
         raise ValueError("Use a successful Google Search or AI Overview result from SerpApi")
-    section = data.get("ai_overview") or {}
+    mode = params["engine"] == "google_ai_mode"
+    section = data if mode and "text_blocks" in data else data.get("ai_overview") or {}
     if not section.get("text_blocks"):
         raise ValueError(
             "No overview text captured. A page token or an ordinary SERP is insufficient."
         )
     created = datetime.strptime(meta["created_at"], "%Y-%m-%d %H:%M:%S UTC").replace(tzinfo=UTC)
     return Capture(
-        "Google AI Overview",
+        "Google AI Mode" if mode else "Google AI Overview",
         "SerpApi export",
         created.date().isoformat(),
         fields["market"],

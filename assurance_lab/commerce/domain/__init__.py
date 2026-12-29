@@ -219,12 +219,16 @@ class OfferSnapshot:
             raise ValueError("Expected a dated Shopify observation with time zone")
 
 
+def market_code(value: str) -> str:
+    market = {"uk": "gb", "united kingdom": "gb", "united states": "us", "canada": "ca"}
+    country = value.strip().casefold()
+    return market.get(country, country)
+
+
 def check_offer(capture: Capture, comparison: Comparison, offer: OfferSnapshot) -> dict:
     """Match independent observations before checking only the stated constraints."""
-    market = {"uk": "gb", "united kingdom": "gb", "united states": "us", "canada": "ca"}
-    country = capture.market.strip().casefold()
     if (
-        market.get(country, country) != offer.country.lower()
+        market_code(capture.market) != offer.country.lower()
         or comparison.currency != offer.currency
     ):
         raise ValueError("Check the market and currency against the Shopify file")

@@ -176,6 +176,7 @@ class FundingTests(unittest.TestCase):
 
         def response(host, path, body, key, *, organization):
             self.assertEqual((host, path), ("api.openai.com", "/v1/responses"))
+            self.assertEqual(body["model"], "gpt-6.1-terra")
             self.assertEqual(organization, "org-personal")
             self.assertTrue(key == OWNER)
             self.assertFalse(body["store"])

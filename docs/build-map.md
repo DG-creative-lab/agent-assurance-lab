@@ -1,70 +1,53 @@
-# Tess · Product delivery map
+# Tess · From local pilot to first release
 
-[Home](../README.md) · [Delivery criteria](roadmap.md) · [Architecture](architecture.md) · [Product brief](product.md)
+[Home](../README.md) · [Product objective](product.md) · [How the modules connect](architecture.md#how-a-project-investigation-runs) · [Longer-term roadmap](roadmap.md)
 
-**Step 4B is in progress.** This page tracks the original product milestones. The [architecture roadmap](roadmap.md) tracks Phase 1, first-order observability. The [observation history](observations.md) is available locally. [Phase 0](learning-system.md) defines the three orders and how to evaluate change.
+**Checkpoint · 28 December 2026.** Tess can help one analyst investigate a questionable AI shopping answer, check claims against saved evidence and plan a retest. The current build is suitable for a supervised walkthrough using public or sanitised data. We still need to show that a merchant can use it independently and that a reviewer can reproduce a decision.
 
-[Shopper outcomes](shopper-outcomes.md) now guide the merchant checks and controlled experiments. The [local investigation workspace](../web/README.md) accepts supplied observations and keeps evaluation fixtures separate. Next, verify the full journey with a permitted answer, a contemporaneous merchant record and an independent reviewer. See [market research and integration priorities](market-and-integrations.md).
+The product goal is a better decision for the shopper and a better response from the brand. A brand missing from a shortlist may be the right outcome when its product cannot meet the need.
 
-## What the first product will do
+## What works together today
 
-A shopper asks for decaf. The assistant recommends a decaf pack. The buying link may open a regular blend. An analyst needs to distinguish a discovery problem, a poor recommendation and a broken handoff. A reviewer needs to see the evidence for each claim.
-
-```mermaid
-flowchart TD
-    A["0 · Application scaffold"] --> B["1 · Client and project access"]
-    B --> C["2 · Saved answer and source revisions"]
-    C --> D["3 · Offline experiment and replay"]
-    D --> E["4 · Commerce pilot and retest"]
-    E --> F["5 · Supervised provider runs"]
-    F --> G["6 · Permission checks and attribution"]
-    B -.-> H["Before client data · hosted identity, isolation and recovery"]
-    H -.-> E
-    style E fill:#176052,stroke:#176052,color:#fff
-```
-
-The solid path is the product sequence. Hosted readiness is a separate workstream. The pilot can use public or sanitised inputs locally while that work proceeds.
-
-| Step | What a user can do | Status and boundary |
+| Analyst's question | Working path | What remains unknown |
 | --- | --- | --- |
-| 0 · [Scaffold](decisions/0001-modular-monolith.md) | Start one local application and discover registered methods. | Built. Two first-party plugin descriptions. |
-| 1 · [Workspace](workspace.md) | Switch clients and see only the projects and methods allowed by membership. | Local access rules and database checks work. Hosted identity and provisioning remain open. |
-| 2 · [Evidence](../assurance_lab/evidence/README.md) | Import a synthetic answer, preserve corrections and see what is missing. | Built for sanitised synthetic recordings. No automated removal of private data. |
-| 3 · [Experiment engine](../assurance_lab/experiments/README.md) | Freeze a test, run it offline, retry a missing result, replay a score and compare another rule. | Built for recorded shortlists. No model calls or live transactions. |
-| 4 · [Commerce pilot](commerce-pilot.md) | Investigate a supplied answer, compare seller and variant evidence and plan a retest. | Local UI and separate two-category evaluation fixtures built. Live provider validation and merchant review remain open. |
-| 5 · [Supervised execution](../assurance_lab/governance/README.md) | Authorise a bounded provider run and reconcile its cost and outcome. | Planned. Requires budgets, expiry, cancellation, receipts and safe recovery after uncertain effects. |
-| 6 · [Additional assurance](product.md) | Test changed terms and permission boundaries, then connect claims to verified merchant evidence where available. | Planned. Simulations and verified outcomes must remain distinguishable. |
+| What is the shopper trying to do? | Start with a question, brief or recorded answer. [Projects](projects.md) keep chats, files and plans. [Planning](investigation-workflow.md) uses selected context and can ask for missing details. | Whether a draft accurately represents the shopper or a brand policy. The analyst confirms scope. |
+| What did an assistant show? | [Import evidence](../web/README.md) or approve a [research probe](research-probes.md) through OpenAI Responses, Google AI Overview or AI Mode. Keep missing attempts, corrections and original references. | A probe cannot establish what a particular shopper saw. Hidden candidates and reasons for omission remain unknown. |
+| Did the proposed offer fit? | [Visibility and Fit](plugins.md) check mentions and selected wording. A [Shopify check](active-acquisition.md) can inspect the specified variant in the personal workspace. | A mention may be a warning. A later price cannot prove the historical offer, the page the shopper reached or a purchase. |
+| Can we defend the finding? | Save a dated web passage and a human verdict. The [independent reader](independent-reader.md) checks a citation. A separate [investigation](evidence-sufficiency.md) can inspect up to two eligible passages and stop, ask or escalate. | The analyst supplies the claim and product scope. Page text is supplied manually. Reader isolation does not guarantee a different underlying model or an independent human judgement. |
+| What should the brand do next? | The brief proposes an owner, alternative explanation, retest and stopping rule. A follow-up can link back to the observation. [Validation memory](learning-system.md#working-validation-memory) separately records structured checks, predictions and feedback. | The exported brief omits independent reader and multi-source results. We have no demonstrated chain from recommendation to a verified shopper outcome. |
+| Is Tess improving? | [Evaluation studies](evaluation.md) compare methods offline and expose regressions. The lab includes synthetic fixtures and a separately labelled public merchant replay. | Evidence for generalisation, controlled deployment and rollback. Replays do not update production behaviour. |
 
-## Where the first useful pilot ends
+### What the coffee study tells us
 
-**Tess** is the workspace and assistant. Agentic Commerce Assurance Lab is the first product domain. It adds shopper missions, offers and variants to a reusable platform for workspace access, evidence, experiments and supervision.
+[Ten UK questions](uk-shopping-comparison.md) produced 65 retained answers from 80 attempts. The other 15 remain unknown. The [merchant replay](evidence-sufficiency.md) used 14 selected cases from 12 retained answers and short merchant notes prepared afterwards. Thirteen routes matched provisional labels. The seven additional reads changed no decisions. The set contained no labelled contradiction, and the missing-machine case supplied an empty product field explicitly.
 
-| Workstream | Built locally | Remaining proof |
+This shows that we can measure the cost of a second read. It does not show how often Tess detects an unstated need, whether second reads protect against conflicting evidence, or whether the shopper was better served.
+
+## Proposed first MVP
+
+**One analyst and one reviewer should be able to decide whether to correct an offer, repair a buying link, investigate discovery or withhold judgement.** Start with one UK merchant, one product family and one shopping need. Use a supervised local pilot to qualify that workflow. Treat shared, hosted access as a separate release decision.
+
+| Order | Work before the first pilot release | Evidence that closes the gap |
 | --- | --- | --- |
-| [Projects and chats](projects.md) | Local directories, project context, file selection, multiple chats and reusable saved plans and briefs | Check repeat use with merchants. Specify hosted storage, access and retention. |
-| [Investigation agent and memory lab](investigation-agent.md) | Standalone chats, [personal and visitor-funded drafts](identity-and-access.md), held-out evidence selection and two GEPA proposals | Check hallucinated sources and numerical reasoning on a larger frozen sample. |
-| [Project intelligence](memory-research.md) | Scoped keyword search, optional source selection, automatic method choice and structured context | Measure paraphrase recall, dropped restrictions and unsupported claims before automatic reuse. |
-| [Planning](investigation-workflow.md) | Direct observation, question or brief. Guided questions, draft queries, optional listing check and editable export | Test with analysts. Check source revisions and authority before promoting a draft to reusable knowledge. |
-| Customer investigation | Published example, manual entry, provider JSON imports, aggregate traffic view, Shopify variant and budget checks, direct feedback labels, brief export and linked retest | Check a permitted answer against dated merchant evidence. Confirm a lead can act without coaching. |
-| [Validation memory](learning-system.md#working-validation-memory) | Explicit check snapshots, predictions, feedback, linked retests and scoped replay | Independently adjudicate candidate regressions and track revision history across knowledge and harness changes. |
-| Evaluation lab | [Paired routing study](consideration-study.md) with fitted threshold, stage traces, replay and two handoff fixtures | Register the protocol in the experiment engine, review labels independently and run repeated trials before estimating performance. |
-| Data supply | Optional Search Console, SerpApi and Shopify commands. Public Ajax records checked for Grind and Roastworks. Storefront GraphQL checked against a fictional store | Validate actual payloads, coverage, terms, pricing, provenance and the merchant connection. |
+| 1 · Verify a real journey | Collect an authorised answer, actual destination and contemporaneous merchant record for the same market, seller and variant. Record timing, conditions and permission. Include a mismatch and a missing result alongside a valid match. | A second person can trace every material claim to its dated source and explain where the evidence ends. No unsupported conversion claim. |
+| 2 · Make the decision portable | Combine the original observation, individual claims, citations, additional evidence, counterexamples and uncertainty in one reviewable brief. Include decision, responsible person, retest and stopping rule. Check exports for sensitive information. | An unfamiliar reviewer can reconstruct the finding from the exported material, dispute it and identify what would change the decision without opening the developer workspace. |
+| 3 · Close the feedback loop | Have a merchant use a fresh case without coaching. Record the action taken, time to decision and points of confusion. Repeat under matched conditions, logging changes and unknowns. | The team can distinguish a better answer, a corrected destination and a measured shopper outcome. Keep both attempts and explain any regression. |
+| 4 · Qualify the pilot | Have reviewers label fresh examples before seeing Tess's decisions. Include contradictions, compound claims, outdated prices, ambiguous variants and legitimate exclusions. Agree acceptable precision, recall, latency and cost before assessing the holdout. | Compare the single-read and bounded policies on the same cases. Report false assurances, missed conflicts, abstentions, coverage and cost. Verify interrupted requests and recovery with test providers. |
 
-### Remaining Step 4 decisions
+**For a hosted or confidential MVP, add these gates before inviting clients.** Verify sign-in and membership revocation. Enforce tenant and project boundaries on files, indexes, receipts and exports. Confirm reviewer visibility, retention, deletion, backups and tenant restore. Before delegated spend, add budget reservations, cancellation and reconciliation for uncertain outcomes. Demonstrate these controls on the deployed path, including visitor-funded sessions. The local BYOK demo shares a fictional identity across visitors.
 
-- **4B · Data validation.** Match one permitted search or assistant answer to the actual merchant variant and destination at the same time. Confirm the catalogue fields and the buyer requirement with a second reviewer. The public Shopify demo proves only that the test service responds.
-- **4C · Product validation.** Observe a merchant investigating an unfamiliar case. Compare their decision, time to action and interpretation of uncertainty. Run a controlled change with a comparison group and capture regressions. Confirm demand before expanding coverage.
+**Defer until there is evidence of need.** Broader provider coverage, continuous monitoring, automatic policy promotion, purchasing and merchant publishing can wait. Claim decomposition and selective second reads are candidates to evaluate against the failure cases above. They do not need to block the first supervised walkthrough.
 
-## Before confidential data or managed execution
+## How this relates to the original plan
 
-- Verify hosted sessions and tenant onboarding. Confirm whether external reviewers can see every project in a client workspace.
-- Test deployment privileges, database pooling, tenant restore and protected exports. Decide how private evidence is sanitised, retained and deleted.
-- Explicit live chat drafts can already bill the connected account. Introduce budgets, approvals and recovery before delegated operations. The separate optional SerpApi command can incur charges with explicit operator opt-in. The current retry policy assumes local work without external effects.
+The [roadmap](roadmap.md) describes learning capabilities. Phase 1 remains open because field provenance and independent review are incomplete. The numbered product steps track delivery.
 
-Live purchasing, publishing merchant changes, general-purpose security testing and a public plugin marketplace are outside the first release. The steps describe dependencies and acceptance criteria. No dates or staffing estimates have been set.
+| Step | Current state |
+| --- | --- |
+| 0–1 · [Scaffold](decisions/0001-modular-monolith.md) and [workspace](workspace.md) | Modular application and permission policy implemented. Memory and PostgreSQL catalogue adapters share behavioural checks. |
+| 2–3 · [Evidence](../assurance_lab/evidence/README.md) and [experiments](../assurance_lab/experiments/README.md) | Synthetic revisions and recorded-shortlist scoring support replay. These stores are separate from the web project's local data. |
+| 4B–4C · [Commerce pilot](commerce-pilot.md) | Real research probes and local validation work. End-to-end merchant evidence and usability testing remain open. |
+| 5 · [Supervised execution](../assurance_lab/governance/README.md) | Partial. Explicit previews, scoped approvals and pending receipts cover selected reads. Shared budgets, reconciliation and managed execution remain open. |
+| 6 · [Additional assurance](product.md) | Planned. Verify authority under changed terms and connect results to measurable outcomes. |
 
-## Try the current build
-
-From the repository root with Python 3.12 or newer, run `make preview`, `make preview-evidence` and `make preview-experiment` in order. The three previews show access, evidence and scoring. Each uses a fresh in-memory workspace.
-
-For Step 4, install the web dependencies with `npm --prefix web ci`, then run `make workspace`. The [workspace guide](../web/README.md) covers importing and exporting.
+[Run the local workspace](../web/README.md) · [Explore the merchant replay locally](http://127.0.0.1:8765/#lab/merchant) · [Run the offline previews](../README.md#try-the-architecture-preview)

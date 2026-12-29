@@ -28,3 +28,14 @@ class ValidationStore(ProjectStore, FileSource, Protocol):
 
 
 CheckClaim = Callable[[dict, int, Iterable[dict]], dict]
+
+
+PlanCollection = Callable[[dict, list[dict], dict, str, str], dict]
+Collect = Callable[[dict, dict], dict]
+
+# The project selects immutable inputs. Only the isolated case reaches the reader.
+PrepareReading = Callable[[dict, list[dict], dict, str], tuple[dict, dict]]
+BindReading = Callable[[dict, dict, tuple | None], Callable[[], dict]]
+
+
+BindInvestigation = Callable[[dict, dict, tuple | None], Callable[[Callable[[], None]], dict]]

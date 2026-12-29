@@ -24,6 +24,7 @@ export default function Planner({
   save,
   savePlan,
   capture,
+  probe,
 }) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -413,6 +414,21 @@ export default function Planner({
                       onClick={() => capture(plan, q)}
                     >
                       Record an observed answer <ArrowRight />
+                    </button>
+                  )}
+                  {plan.ready && probe && (
+                    <button
+                      className="bare"
+                      disabled={!q.text.trim()}
+                      onClick={() =>
+                        probe({
+                          question: q.text,
+                          target: plan.inputs.product,
+                          market: plan.inputs.market,
+                        })
+                      }
+                    >
+                      Run research probe <ArrowRight />
                     </button>
                   )}
                 </div>

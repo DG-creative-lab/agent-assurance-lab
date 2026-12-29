@@ -1,0 +1,63 @@
+.probe-dialog header h3,
+.probe-heading,
+.probe-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.probe-dialog .accent,
+.probe-heading .accent {
+  margin: 0;
+}
+.probe-dialog blockquote {
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 16px 0;
+}
+.probe-dialog .body,
+.probes {
+  overflow-wrap: anywhere;
+}
+.probes {
+  margin-bottom: 32px;
+}
+.probe-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.probe-heading h2 {
+  font-size: 20px;
+}
+.probes article {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.probes h3 {
+  font-weight: 500;
+  margin-top: 8px;
+}
+.probes p,
+.probes details {
+  font-size: 14px;
+  margin: 7px 0;
+  color: #bdbdbd;
+}
+.probe-actions {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.probe-actions button {
+  border: 1px solid #444;
+}
+.probe-dialog [role="alert"],
+.probes [role="alert"] {
+  color: white;
+  font-weight: 600;
+}
+.timeline .answer a {
+  display: inline-flex;
+  margin: 0 3px;
+  text-decoration: underline;
+  vertical-align: baseline;
+}

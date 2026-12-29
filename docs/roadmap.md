@@ -4,6 +4,8 @@
 
 **Phase 0 defines the architecture. Phase 1 is in progress.** Phases describe learning capabilities. The earlier Step 0–6 sequence tracks product delivery and remains useful for interpreting code, studies and hosted readiness. The local commerce pilot is still at Step 4B. There is no one-to-one mapping between a phase and a step.
 
+The [first MVP plan](build-map.md#proposed-first-mvp) defines a narrower supervised pilot, its acceptance evidence and the additional requirements for hosted clients.
+
 ## Dependency order
 
 | Phase | Deliverable | Evidence needed to move on |
@@ -20,7 +22,7 @@ Existing checks and labs supply regression baselines at multiple phases. Preserv
 
 ## Phase 1 acceptance cases
 
-The [local acquisition workflow](observations.md) implements the first slice. Offline tests cover origins, attempts, corrections, scoped references and missing results. A permitted field comparison and independent review remain open. The ledger covers logged attempts only.
+The [local acquisition workflow](observations.md) implements the first slice. Offline tests cover origins, attempts, corrections, scoped references and missing results. A permitted field comparison and independent review remain open. The ledger covers logged attempts only. [Active acquisition](active-acquisition.md) now supports local guidance and one approved public Shopify read per preview. The [first AI probes](research-probes.md) support individually approved, potentially billable requests. The [first matched comparison](uk-shopping-comparison.md) and [offline evidence review](evidence-quality.md) cover two Google surfaces and two OpenAI models. The [independent source reader](independent-reader.md) now checks one claim against a dated passage in shadow mode. The [bounded investigation](evidence-sufficiency.md) searches saved project evidence and compares one and two reads on selected UK shopping claims. Managed scheduling, billing reconciliation and evaluation against independent merchant judgements remain open.
 
 Start with one decaf variant and a shopper who requires compatibility with an Original machine. Use authorised public or sanitised input in the existing importer and project flow. Default to offline fixtures for repeatable checks.
 

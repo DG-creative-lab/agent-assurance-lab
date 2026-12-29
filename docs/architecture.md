@@ -13,13 +13,50 @@ A first-order event occurs outside Tess. Every stored capture is a representatio
 | External inputs → knowledge and commercial evidence | [Capture, Comparison and OfferSnapshot](../assurance_lab/commerce/domain/__init__.py), [import adapters](../assurance_lab/commerce/adapters/), supplied answers, dated variants, aggregate reports and optional collection commands | **Partial.** Source text and date cannot alone distinguish a real shopper from a research probe. The [local ledger](observations.md) records declared origin, sampling and missing attempts. Independent provenance checks, unattempted strata and managed collection remain open. |
 | Knowledge → commercial assessment | [Commerce investigation](../assurance_lab/commerce/application/__init__.py), [Visibility and Fit](plugins.md), handoff and buyer feedback, linked retests | **Partial.** A mention is weaker than an endorsement. No inferred hidden shortlist, controlled field intervention or verified fulfilment. |
 | Knowledge → revision | [Project context](../assurance_lab/projects/domain/), [directory storage](../assurance_lab/projects/adapters/directory.py), artefacts, dated [property checks](../assurance_lab/commerce/domain/validation.py) and [validation history](../assurance_lab/projects/domain/validation_memory.py) | **Partial.** Exact scoped replay works. Stable cross-source entity resolution, relationship versions and a general belief lifecycle are missing. |
-| 3A → investigation | [Planner](../assurance_lab/planning/application.py), [harness](../assurance_lab/harness/), method routing, FTS5 retrieval, context budgets, model drafts and explicit evidence checks | **Partial.** Tool acquisition plans, evaluated next-action selection and full run manifests are missing. |
+| 3A → investigation | [Planner](../assurance_lab/planning/application.py), [harness](../assurance_lab/harness/), method routing, FTS5 retrieval, context budgets, model drafts and explicit evidence checks | **Partial.** The [acquisition policy](active-acquisition.md) handles one merchant lookup. [Bounded investigation](evidence-sufficiency.md) checks up to two saved passages. Cross-source selection quality and full run manifests remain open. |
 | 3B → independent evaluation | [Evidence revisions](../assurance_lab/evidence/), [study assignments, attempts and rescoring](../assurance_lab/experiments/), [paired commerce study](consideration-study.md), [memory](openai-memory-study.md), [retrieval](retrieval-study.md) and [validation](validation.md) studies | **Working in bounded experiments.** The generic engine uses synthetic recorded shortlists. Project replay uses analyst labels. Neither supplies independent field outcomes. |
 | 3B → release authority | [Workspace](workspace.md) permissions, scoped access, explicit live draft selection and offline candidate comparison | **Planned for managed changes.** [Governance](../assurance_lab/governance/README.md) needs separated approval, spend reservation, reconciliation, monitoring and rollback. |
 
 **Storage boundary.** The [local project decision](decisions/0003-project-memory.md) covers files, manifest, SQLite cache and working context. The [workspace decision](decisions/0002-workspace-storage.md) and [migrations](../migrations/) cover the catalogue, synthetic evidence and experiments. They do not put the local web project's files or validation feedback behind PostgreSQL row policies.
 
-## The running example
+## How a project investigation runs
+
+The web application uses the local path below. [Bootstrap](../assurance_lab/bootstrap.py) wires the loopback HTTP adapter to application services and supplies the identity, enabled methods, storage and provider adapters. An analyst can skip planning and start with evidence.
+
+```mermaid
+flowchart TD
+    User["Analyst in a project"] --> Access["Workspace checks identity, scope and enabled methods"]
+    Access --> Plan["Planning and harness · brief, question and selected context"]
+    Access --> Import["Import an answer or log a missing attempt"]
+    Plan --> Probe["Approved research probe"]
+    Import --> History["Projects · observation history and original references"]
+    Probe --> History
+    History -->|usable answer| Case["Commerce · Visibility and Fit"]
+    History -->|missing or held| Queue["Sources · inspect or plan a fresh attempt"]
+    Case --> Offer["Approved Shopify read or supplied offer"]
+    Case --> Claim["Analyst selects an exact claim"]
+    Files["Project files · dated passages"] --> Claim
+    Files -->|SQLite search and analyst selection| Plan
+    Claim --> Reader["Independent citation check or bounded investigation"]
+    Reader --> Review["Analyst reviews findings in project"]
+    Offer --> Review
+    Review -->|manual decision and linked retest| History
+    History -->|optional link| Memory["Structured checks, predictions and feedback"]
+    Memory --> Replay["Local replay and review"]
+```
+
+### Where state changes hands
+
+| Operation | Authoritative write and consumer | Failure or recovery boundary |
+| --- | --- | --- |
+| [Projects](../assurance_lab/projects/application.py) and [planning](../assurance_lab/planning/application.py) | A project directory holds files and artefacts. The manifest links chats, revisions and history. [SQLite](../assurance_lab/harness/adapters/sqlite.py) provides a search index. Standalone chats use a separate store. | [Directory commits](../assurance_lab/projects/adapters/directory.py) check the revision and replace a local manifest. The lock is process-local. A live planning turn can incur charges outside the approved-read receipt flow. |
+| [Probe](research-probes.md), [variant lookup](active-acquisition.md), [reader](independent-reader.md) or [investigation](evidence-sufficiency.md) | A server-held preview binds inputs to the actor and project. Approval reserves a pending receipt before provider work. The project records the outcome, including unsuccessful attempts. | Replaying the same approval returns its recorded receipt. After interruption, check provider usage before closing as unknown. Closing never retries. This mechanism has no shared spend ledger. |
+| [Review](evidence-quality.md) and [validation memory](learning-system.md#working-validation-memory) | Human citation reviews, reader results and investigation traces are separate records. Structured property checks can link to a prediction, later feedback and a retest. | A later human opinion cannot serve as a blind baseline for the same exposed claim. A changed source can invalidate a comparison. Neither path silently rewrites the original answer. |
+| [Brief export](../web/src/main.jsx) and [lab replay](../web/src/MerchantLab.jsx) | The browser assembles a text brief with human reviews and merchant receipts. The lab reads bundled case data separately. | Reader and investigation traces stay in the project. An export alone cannot reproduce all conclusions. Lab results grant no permission to change project knowledge or policy. |
+
+The catalogue, synthetic evidence and recorded-shortlist services below are separate compositions. Passing their database tests does not demonstrate isolation of the web project store. See the [first-release checks](build-map.md#proposed-first-mvp).
+
+## The offline catalogue example
 
 ```mermaid
 flowchart LR
@@ -45,9 +82,9 @@ The offline preview injects a fictional session. The PostgreSQL composition take
 
 The [commerce pilot](../assurance_lab/commerce/README.md) accepts supplied observations through the loopback HTTP adapter. Bootstrap injects a fictional analyst, project access, installed methods and concrete adapters. Projects own local files, chats, saved plans, normalised briefs, collection attempts and opt-in validation history. The [planner](investigation-workflow.md) uses structured inputs. Explicit live turns may send planning fields to a provider and incur charges. They do not collect a shopper interaction.
 
-The [local claim checker](validation.md) reads eligible project files independently of search rank. Project feedback appears after validation. It cannot alter a fact or grant a capability. The [synthetic lab](consideration-study.md) accepts bounded controls and synthetic replay records. It has no automatic promotion path into project evidence. Aggregate traffic uses a separate endpoint.
+The [local claim checker](validation.md) reads eligible project files independently of search rank. Project feedback appears after validation. It cannot alter a fact or grant a capability. The [paired lab](consideration-study.md) uses synthetic replay records. A separate [merchant study](evidence-sufficiency.md) replays selected public claims. It has no automatic promotion path into project evidence. Aggregate traffic uses a separate endpoint.
 
-The optional one-shot collection commands create user-held files. They are separate from the application server and the future governed execution path. Production requires verified identity, scoped storage and export authorisation, provider governance and evidence retention.
+[Research probes](research-probes.md) and merchant checks share scoped approval, pending receipts and recovery. Probes add separate research assignments and may use paid quota. The project server can also perform one approved [public variant check](active-acquisition.md) and retain a separate receipt. The optional one-shot collection commands create user-held files. They are separate from the application server and the future governed execution path. Production requires verified identity, scoped storage and export authorisation, provider governance and evidence retention.
 
 ## Target module map
 

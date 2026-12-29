@@ -7,6 +7,32 @@ from http.client import HTTPSConnection
 from urllib.parse import urlencode
 
 
+class SearchError(ValueError):
+    def __init__(self, status):
+        super().__init__(f"SerpApi returned HTTP {status}")
+        self.status = status
+
+
+def free_capacity(key, required):
+    """Read the free monthly balance only. Never expose the account response or extra credits."""
+    connection = HTTPSConnection("serpapi.com", timeout=10)
+    try:
+        connection.request("GET", "/account.json?" + urlencode({"api_key": key}))
+        response = connection.getresponse()
+        if response.status != 200:
+            return False
+        account = json.loads(response.read(65536))
+        return (
+            isinstance(account, dict)
+            and account.get("plan_id") == "free"
+            and account.get("account_status") == "Active"
+            and type(account.get("plan_searches_left")) is int
+            and account["plan_searches_left"] >= required
+        )
+    finally:
+        connection.close()
+
+
 def _get(parameters, key):
     connection = HTTPSConnection("serpapi.com", timeout=30)
     try:
@@ -15,8 +41,11 @@ def _get(parameters, key):
         )
         response = connection.getresponse()
         if response.status != 200:
-            raise ValueError(f"SerpApi returned HTTP {response.status}")
-        result = json.loads(response.read(8_000_000))
+            raise SearchError(response.status)
+        raw = response.read(8_000_001)
+        if len(raw) > 8_000_000:
+            raise ValueError("Search result too large")
+        result = json.loads(raw)
         if result.get("search_metadata", {}).get("status") != "Success":
             raise ValueError("SerpApi did not return a completed search")
         return result
@@ -24,13 +53,27 @@ def _get(parameters, key):
         connection.close()
 
 
+def validate_echo(result, expected):
+    """A detail response may omit search settings but must not contradict them."""
+    echoed = result.get("search_parameters", {})
+    if not isinstance(echoed, dict) or any(
+        echoed[field] != expected[field]
+        for field in ("engine", "q", "gl", "hl", "device", "page_token")
+        if field in expected and field in echoed
+    ):
+        raise ValueError("SerpApi returned conflicting search settings")
+
+
 def fetch(query, country, language, device, key):
     parameters = {"engine": "google", "q": query, "gl": country, "hl": language, "device": device}
     result = _get(parameters, key)
+    validate_echo(result, parameters)
     section = result.get("ai_overview") or {}
     parent = result["search_metadata"]["id"]
     if not section.get("text_blocks") and section.get("page_token"):
-        result = _get({"engine": "google_ai_overview", "page_token": section["page_token"]}, key)
+        followup = {"engine": "google_ai_overview", "page_token": section["page_token"]}
+        result = _get(followup, key)
+        validate_echo(result, {**parameters, **followup})
         section = result.get("ai_overview") or {}
         parameters["engine"] = "google_ai_overview"
     if not section.get("text_blocks"):

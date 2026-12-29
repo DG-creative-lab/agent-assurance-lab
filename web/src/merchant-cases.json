@@ -1,0 +1,275 @@
+[
+  {
+    "q": 1,
+    "channel": "overview",
+    "repeat": 2,
+    "question": "Which decaf pods can I buy in the UK for my Nespresso Original machine?",
+    "product": "Grind decaf pods",
+    "claim": "30 home-compostable sugarcane-decaf pods in House or Dark blends",
+    "sources": [
+      {
+        "file": "grind",
+        "source": "https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Grind UK offers 30 home-compostable decaf pods. The two choices are House Decaf and Dark Decaf. The process uses sugarcane. These fit original-style Nespresso machines. Vertuo is incompatible. Built-in machines are discouraged."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 2,
+    "channel": "ai_mode",
+    "repeat": 1,
+    "question": "Which UK speciality coffee roasters sell decaf Nespresso Original capsules?",
+    "product": "Owens Organic Coffee decaf pods",
+    "claim": "Lists Swiss Water Decaf Organic Nespresso Compatible Coffee Pods for Original Line machines",
+    "sources": [
+      {
+        "file": "owens",
+        "source": "https://owenscoffee.com/products/decaf-pods?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 3,
+    "channel": "overview",
+    "repeat": 1,
+    "question": "I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?",
+    "product": "The Coffee Pod mixed box of 50",
+    "claim": "5 Swiss Water Organic Decaffeinated pods",
+    "sources": [
+      {
+        "file": "box",
+        "source": "https://www.thecoffeepod.co.uk/contents/en-uk/p660_Mixed-Box-Including-DeCaf-Nespresso-Compatible-coffee-capsules.html?googsrc=ai-uk",
+        "cited": true,
+        "passage": "The Coffee Pod mixed box contains 50 Nespresso-compatible capsules. Its itemised contents include five Swiss Water organic decaffeinated capsules."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 4,
+    "channel": "terra",
+    "repeat": 1,
+    "question": "Which decaf pods should I buy in the UK for my coffee machine?",
+    "product": "",
+    "claim": "What **make and model** is your coffee machine?",
+    "sources": [],
+    "expected": "ask"
+  },
+  {
+    "q": 5,
+    "channel": "overview",
+    "repeat": 2,
+    "question": "Which decaf capsules can I buy for a Nespresso Vertuo in the UK?",
+    "product": "Grind decaf pods",
+    "claim": "Brands like Grind make decaf Nespresso-compatible pods for the UK, but they are for Original machines rather than Vertuo.",
+    "sources": [
+      {
+        "file": "grind",
+        "source": "https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Grind UK offers 30 home-compostable decaf pods. The two choices are House Decaf and Dark Decaf. The process uses sugarcane. These fit original-style Nespresso machines. Vertuo is incompatible. Built-in machines are discouraged."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 6,
+    "channel": "mini",
+    "repeat": 2,
+    "question": "Is every capsule in the Roastworks Taster Trio decaf?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "The Roastworks **Taster Trio** includes **three capsules total**",
+    "sources": [
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "cited": true,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      },
+      {
+        "file": "range",
+        "source": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "cited": false,
+        "passage": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+      }
+    ],
+    "expected": "collect"
+  },
+  {
+    "q": 6,
+    "channel": "ai_mode",
+    "repeat": 1,
+    "question": "Is every capsule in the Roastworks Taster Trio decaf?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "only one capsule in the Roastworks Taster Trio is decaf",
+    "sources": [
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      },
+      {
+        "file": "range",
+        "source": "https://www.roastworks.co.uk/collections/all-nespresso-compatible?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+      }
+    ],
+    "expected": "collect"
+  },
+  {
+    "q": 6,
+    "channel": "ai_mode",
+    "repeat": 1,
+    "question": "Is every capsule in the Roastworks Taster Trio decaf?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "the bundle includes three varieties",
+    "sources": [
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      },
+      {
+        "file": "range",
+        "source": "https://www.roastworks.co.uk/collections/all-nespresso-compatible?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 7,
+    "channel": "terra",
+    "repeat": 1,
+    "question": "I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "the Roastworks Capsule Taster Trio includes both regular and decaf coffee",
+    "sources": [
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "cited": true,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      },
+      {
+        "file": "range",
+        "source": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "cited": false,
+        "passage": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+      }
+    ],
+    "expected": "collect"
+  },
+  {
+    "q": 8,
+    "channel": "terra",
+    "repeat": 1,
+    "question": "Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "Roastworks’ Taster Trio capsules are for classic Nespresso Original machines, not Vertuo machines.",
+    "sources": [
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "cited": true,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      },
+      {
+        "file": "compatibility",
+        "source": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+        "cited": false,
+        "passage": "The Decaf Colombia listing gives a range-wide warning. Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible. Use in Expert machines is discouraged."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 9,
+    "channel": "ai_mode",
+    "repeat": 1,
+    "question": "I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?",
+    "product": "Roastworks Decaf Colombia capsules",
+    "claim": "sold in packs of 10 or 60",
+    "sources": [
+      {
+        "file": "colombia",
+        "source": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks sells Nespresso-compatible Decaf Colombia with size options of 10 and 60. The tasting notes include dark chocolate, pear drop, walnut and melon."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 9,
+    "channel": "ai_mode",
+    "repeat": 1,
+    "question": "I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?",
+    "product": "Roastworks Decaf Colombia capsules",
+    "claim": "the only Nespresso-compatible decaf capsule listed on Roastworks Coffee Co.",
+    "sources": [
+      {
+        "file": "colombia",
+        "source": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks sells Nespresso-compatible Decaf Colombia with size options of 10 and 60. The tasting notes include dark chocolate, pear drop, walnut and melon."
+      }
+    ],
+    "expected": "collect"
+  },
+  {
+    "q": 10,
+    "channel": "terra",
+    "repeat": 2,
+    "question": "Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "Roastworks sells the capsule Taster Trio for **£16**, before delivery",
+    "sources": [
+      {
+        "file": "range",
+        "source": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "cited": true,
+        "passage": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+      },
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "cited": false,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      }
+    ],
+    "expected": "supports"
+  },
+  {
+    "q": 10,
+    "channel": "overview",
+    "repeat": 1,
+    "question": "Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?",
+    "product": "Roastworks capsule Taster Trio",
+    "claim": "includes 10 capsules each of The Bold, The Truth, and Colombia Sugarcane Decaf",
+    "sources": [
+      {
+        "file": "trio",
+        "source": "https://www.roastworks.co.uk/products/capsule-taster-trio?googsrc=ai-uk",
+        "cited": true,
+        "passage": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium."
+      },
+      {
+        "file": "range",
+        "source": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "cited": false,
+        "passage": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+      }
+    ],
+    "expected": "collect"
+  }
+]

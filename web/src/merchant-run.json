@@ -1,0 +1,664 @@
+[
+  {
+    "index": 0,
+    "calls": [
+      {
+        "elapsed_ms": 2152,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 333,
+          "output_tokens": 72
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "grind",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Grind UK offers 30 home-compostable decaf pods. The two choices are House Decaf and Dark Decaf. The process uses sugarcane."
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 1,
+    "calls": [
+      {
+        "elapsed_ms": 2092,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 306,
+          "output_tokens": 60
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "owens",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines."
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 2,
+    "calls": [
+      {
+        "elapsed_ms": 2804,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 303,
+          "output_tokens": 46
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "box",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Its itemised contents include five Swiss Water organic decaffeinated capsules."
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 3,
+    "calls": [],
+    "status": "completed",
+    "steps": [],
+    "decision": {
+      "action": "ask",
+      "reason": "Which product, variant or machine should I check? A merchant page cannot tell me what the shopper owns."
+    },
+    "first_pass": {
+      "action": "ask",
+      "reason": "Which product, variant or machine should I check? A merchant page cannot tell me what the shopper owns."
+    }
+  },
+  {
+    "index": 4,
+    "calls": [
+      {
+        "elapsed_ms": 2065,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 341,
+          "output_tokens": 84
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "grind",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Grind UK offers 30 home-compostable decaf pods. The two choices are House Decaf and Dark Decaf. The process uses sugarcane. These fit original-style Nespresso machines. Vertuo is incompatible."
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 5,
+    "calls": [
+      {
+        "elapsed_ms": 1690,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 338,
+          "output_tokens": 36
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 1586,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 320,
+          "output_tokens": 36
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "trio",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      },
+      {
+        "file": "range",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    },
+    "first_pass": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    }
+  },
+  {
+    "index": 6,
+    "calls": [
+      {
+        "elapsed_ms": 1782,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 337,
+          "output_tokens": 60
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 1195,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 319,
+          "output_tokens": 17
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "trio",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      },
+      {
+        "file": "range",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    },
+    "first_pass": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    }
+  },
+  {
+    "index": 7,
+    "calls": [
+      {
+        "elapsed_ms": 1881,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 329,
+          "output_tokens": 99
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 2115,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 311,
+          "output_tokens": 51
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "trio",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf."
+        }
+      },
+      {
+        "file": "range",
+        "action": "challenge",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 8,
+    "calls": [
+      {
+        "elapsed_ms": 1978,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 338,
+          "output_tokens": 58
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 1860,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 320,
+          "output_tokens": 33
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "trio",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      },
+      {
+        "file": "range",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    },
+    "first_pass": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    }
+  },
+  {
+    "index": 9,
+    "calls": [
+      {
+        "elapsed_ms": 1537,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 344,
+          "output_tokens": 38
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 4495,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 322,
+          "output_tokens": 171
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "trio",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      },
+      {
+        "file": "compatibility",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    },
+    "first_pass": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    }
+  },
+  {
+    "index": 10,
+    "calls": [
+      {
+        "elapsed_ms": 3734,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 310,
+          "output_tokens": 59
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "colombia",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Roastworks sells Nespresso-compatible Decaf Colombia with size options of 10 and 60."
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 11,
+    "calls": [
+      {
+        "elapsed_ms": 1476,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 315,
+          "output_tokens": 33
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "colombia",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    },
+    "first_pass": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    }
+  },
+  {
+    "index": 12,
+    "calls": [
+      {
+        "elapsed_ms": 2399,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 322,
+          "output_tokens": 95
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 2073,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 340,
+          "output_tokens": 65
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "range",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop."
+        }
+      },
+      {
+        "file": "trio",
+        "action": "challenge",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "supports",
+          "reason": "direct",
+          "message": "The passage states the claim for the selected product.",
+          "quote": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00."
+        }
+      }
+    ],
+    "decision": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    },
+    "first_pass": {
+      "action": "supports",
+      "reason": "The checked evidence gives a direct answer within this scope."
+    }
+  },
+  {
+    "index": 13,
+    "calls": [
+      {
+        "elapsed_ms": 1585,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 343,
+          "output_tokens": 28
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      },
+      {
+        "elapsed_ms": 1271,
+        "usage": {
+          "requests": 1,
+          "input_tokens": 325,
+          "output_tokens": 17
+        },
+        "served": [
+          "gpt-6.1-terra"
+        ]
+      }
+    ],
+    "status": "completed",
+    "steps": [
+      {
+        "file": "trio",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      },
+      {
+        "file": "range",
+        "action": "read",
+        "status": "assessed",
+        "assessment": {
+          "verdict": "insufficient",
+          "reason": "missing",
+          "message": "Look for a source that states the missing fact.",
+          "quote": ""
+        }
+      }
+    ],
+    "decision": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    },
+    "first_pass": {
+      "action": "collect",
+      "reason": "Save a dated merchant passage that addresses this claim, including any exceptions."
+    }
+  }
+]

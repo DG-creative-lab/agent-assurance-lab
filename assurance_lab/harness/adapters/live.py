@@ -7,6 +7,7 @@ import stat
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 
+# Shared by planning, OpenAI evaluations and the research probes wired in bootstrap.
 MODEL = "gpt-6.1-terra"
 LABEL = "GPT-6.1 Terra"
 
@@ -157,3 +158,36 @@ class LiveModel:
             raise ValueError(
                 "Live draft unavailable. Check model access and usage before retrying, or choose Rules."
             ) from None
+
+
+def serpapi_key(path: Path):
+    """Server-side personal configuration only. Never follow OPENAI_KEY_FILE for SerpApi."""
+    try:
+        entries = re.findall(r"^SERPAPI_API_KEY=([a-fA-F0-9]{64})$", _private(path), re.MULTILINE)
+        return entries[0] if len(entries) == 1 else None
+    except (OSError, UnicodeError):
+        return None
+
+
+def serpapi_free_only(path: Path):
+    """An explicit local restriction applies only to the workspace's own search key."""
+    try:
+        return bool(re.search(r"^SERPAPI_FREE_ONLY=1$", _private(path), re.MULTILINE))
+    except (OSError, UnicodeError):
+        return True
+
+
+def probe_key(provider, configured, credentials):
+    if configured:
+        if credentials:
+            raise PermissionError
+        return configured
+    route, auth, handle = credentials or (None, None, None)
+    if route != provider or handle or not auth or not auth.startswith("Bearer "):
+        raise PermissionError
+    key = auth[7:]
+    if (provider == "openai" and valid(key, "openai")) or (
+        provider == "serpapi" and re.fullmatch("[a-fA-F0-9]{64}", key)
+    ):
+        return key
+    raise PermissionError

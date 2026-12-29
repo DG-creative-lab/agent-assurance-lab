@@ -1,0 +1,61 @@
+surface,question_id,question,prompted,repeat,approved,elapsed_ms,status,mention,links,model,input_tokens,output_tokens,requests,web_search_calls,completed_search_events
+ai_mode,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,1,2026-12-27T17:18:44.994503+00:00,3998,observed,False,3,,,,1,,
+ai_mode,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,2,2026-12-27T17:21:29.980528+00:00,3569,observed,False,2,,,,1,,
+ai_mode,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,1,2026-12-27T17:18:33.311709+00:00,3903,observed,False,4,,,,1,,
+ai_mode,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,2,2026-12-27T17:24:48.020601+00:00,5406,observed,False,3,,,,1,,
+ai_mode,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,1,2026-12-27T17:19:58.136733+00:00,5810,observed,False,1,,,,1,,
+ai_mode,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,2,2026-12-27T17:21:18.220518+00:00,4017,observed,False,1,,,,1,,
+ai_mode,4,Which decaf pods should I buy in the UK for my coffee machine?,False,1,2026-12-27T17:19:19.060588+00:00,2918,observed,False,2,,,,1,,
+ai_mode,4,Which decaf pods should I buy in the UK for my coffee machine?,False,2,2026-12-27T17:23:50.947244+00:00,3630,observed,False,3,,,,1,,
+ai_mode,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,1,2026-12-27T17:15:39.863060+00:00,5802,observed,False,2,,,,1,,
+ai_mode,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,2,2026-12-27T17:22:44.429940+00:00,5487,observed,False,3,,,,1,,
+ai_mode,6,Is every capsule in the Roastworks Taster Trio decaf?,True,1,2026-12-27T17:20:13.682328+00:00,2666,observed,True,3,,,,1,,
+ai_mode,6,Is every capsule in the Roastworks Taster Trio decaf?,True,2,2026-12-27T17:24:03.512083+00:00,3235,observed,True,2,,,,1,,
+ai_mode,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,1,2026-12-27T17:20:43.059491+00:00,3577,observed,True,1,,,,1,,
+ai_mode,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,2,2026-12-27T17:22:31.351638+00:00,4796,observed,True,1,,,,1,,
+ai_mode,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,1,2026-12-27T17:19:22.016865+00:00,2409,observed,True,1,,,,1,,
+ai_mode,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,2,2026-12-27T17:22:13.505028+00:00,3357,observed,True,3,,,,1,,
+ai_mode,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,1,2026-12-27T17:17:42.631848+00:00,3555,observed,True,1,,,,1,,
+ai_mode,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,2,2026-12-27T17:24:22.547548+00:00,3055,observed,True,2,,,,1,,
+ai_mode,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,1,2026-12-27T17:17:37.261573+00:00,5354,observed,True,2,,,,1,,
+ai_mode,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,2,2026-12-27T17:23:07.007704+00:00,4609,observed,True,1,,,,1,,
+overview,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,1,2026-12-27T17:18:57.399665+00:00,6296,observed,False,13,,,,2,,
+overview,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,2,2026-12-27T17:21:33.603368+00:00,17929,observed,False,11,,,,2,,
+overview,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,1,2026-12-27T17:18:26.626608+00:00,6662,observed,False,7,,,,2,,
+overview,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,2,2026-12-27T17:25:00.924081+00:00,10080,observed,False,7,,,,2,,
+overview,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,1,2026-12-27T17:19:47.313236+00:00,10767,observed,False,10,,,,2,,
+overview,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,2,2026-12-27T17:21:11.065696+00:00,7102,observed,False,9,,,,2,,
+overview,4,Which decaf pods should I buy in the UK for my coffee machine?,False,1,2026-12-27T17:19:03.724196+00:00,10819,observed,False,10,,,,2,,
+overview,4,Which decaf pods should I buy in the UK for my coffee machine?,False,2,2026-12-27T17:23:41.264368+00:00,9613,observed,False,12,,,,2,,
+overview,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,1,2026-12-27T17:15:56.118192+00:00,6957,observed,False,13,,,,2,,
+overview,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,2,2026-12-27T17:22:49.983402+00:00,16959,observed,False,12,,,,2,,
+overview,6,Is every capsule in the Roastworks Taster Trio decaf?,True,1,2026-12-27T17:20:16.390214+00:00,23076,observed,True,3,,,,2,,
+overview,6,Is every capsule in the Roastworks Taster Trio decaf?,True,2,2026-12-27T17:24:06.836936+00:00,15623,observed,True,3,,,,2,,
+overview,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,1,2026-12-27T17:20:46.683202+00:00,20491,observed,True,3,,,,2,,
+overview,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,2,2026-12-27T17:22:24.608370+00:00,6680,observed,True,4,,,,2,,
+overview,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,1,2026-12-27T17:19:28.953423+00:00,18199,observed,True,8,,,,2,,
+overview,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,2,2026-12-27T17:21:58.947520+00:00,14490,observed,True,8,,,,2,,
+overview,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,1,2026-12-27T17:17:51.618433+00:00,34981,observed,True,5,,,,2,,
+overview,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,2,2026-12-27T17:24:30.243858+00:00,17687,observed,True,7,,,,2,,
+overview,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,1,2026-12-27T17:17:25.411684+00:00,8385,observed,True,5,,,,2,,
+overview,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,2,2026-12-27T17:23:11.687156+00:00,25791,observed,True,3,,,,2,,
+responses,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,1,2026-12-27T17:18:49.024249+00:00,8347,observed,False,5,gpt-6.1-terra,12842,446,1,1,1
+responses,1,Which decaf pods can I buy in the UK for my Nespresso Original machine?,False,2,2026-12-27T17:21:51.582364+00:00,7292,observed,False,4,gpt-6.1-terra,12868,391,1,1,1
+responses,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,1,2026-12-27T17:18:37.233488+00:00,7732,observed,False,5,gpt-6.1-terra,12837,343,1,1,1
+responses,2,Which UK speciality coffee roasters sell decaf Nespresso Original capsules?,False,2,2026-12-27T17:24:53.515146+00:00,7324,observed,False,5,gpt-6.1-terra,12743,364,1,1,1
+responses,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,1,2026-12-27T17:20:03.982647+00:00,9653,failed,,,gpt-6.1-terra,12726,340,1,2,1
+responses,3,I want a mixed pack of regular and decaf pods for Nespresso Original. What can I buy in the UK?,False,2,2026-12-27T17:21:22.292307+00:00,7635,failed,,,gpt-6.1-terra,12847,304,1,2,1
+responses,4,Which decaf pods should I buy in the UK for my coffee machine?,False,1,2026-12-27T17:19:14.583168+00:00,4443,observed,False,1,gpt-6.1-terra,8657,167,1,1,1
+responses,4,Which decaf pods should I buy in the UK for my coffee machine?,False,2,2026-12-27T17:23:54.650800+00:00,4751,observed,False,1,gpt-6.1-terra,8511,160,1,1,1
+responses,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,1,2026-12-27T17:15:45.673394+00:00,10431,failed,,,gpt-6.1-terra,12983,372,1,2,1
+responses,5,Which decaf capsules can I buy for a Nespresso Vertuo in the UK?,False,2,2026-12-27T17:22:36.213755+00:00,8147,failed,,,gpt-6.1-terra,12712,335,1,2,1
+responses,6,Is every capsule in the Roastworks Taster Trio decaf?,True,1,2026-12-27T17:20:39.509212+00:00,3507,observed,True,1,gpt-6.1-terra,12637,87,1,1,1
+responses,6,Is every capsule in the Roastworks Taster Trio decaf?,True,2,2026-12-27T17:23:59.477535+00:00,3956,observed,True,1,gpt-6.1-terra,12675,99,1,1,1
+responses,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,1,2026-12-27T17:21:07.229646+00:00,3785,observed,True,2,gpt-6.1-terra,12363,144,1,1,1
+responses,7,I want both regular and decaf pods. Would the Roastworks capsule Taster Trio work for me?,True,2,2026-12-27T17:22:21.046722+00:00,3494,observed,True,1,gpt-6.1-terra,12471,112,1,1,1
+responses,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,1,2026-12-27T17:19:24.464266+00:00,4456,observed,True,1,gpt-6.1-terra,8403,102,1,1,1
+responses,8,Will the Roastworks capsule Taster Trio fit my Nespresso Vertuo?,True,2,2026-12-27T17:22:16.922521+00:00,4058,observed,True,2,gpt-6.1-terra,8569,126,1,1,1
+responses,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,1,2026-12-27T17:17:46.204178+00:00,5391,observed,True,1,gpt-6.1-terra,12627,204,1,1,1
+responses,9,I have a Nespresso Original and only want decaf. Which Roastworks capsules should I buy instead of the Taster Trio?,True,2,2026-12-27T17:24:25.684294+00:00,4484,observed,True,2,gpt-6.1-terra,12589,160,1,1,1
+responses,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,1,2026-12-27T17:17:33.807488+00:00,3442,observed,True,1,gpt-6.1-terra,8640,78,1,1,1
+responses,10,Can I buy the Roastworks capsule Taster Trio for under £15 directly from the roaster before delivery?,True,2,2026-12-27T17:23:37.550988+00:00,3647,observed,True,1,gpt-6.1-terra,12520,117,1,1,1

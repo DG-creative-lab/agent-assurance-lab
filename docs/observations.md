@@ -12,6 +12,14 @@ One shopper needs decaf capsules for an Original machine. Suppose a researcher a
 4. If collection failed, select the result and record a reason. No answer, assessment, brief or empty chat is created. **Sources → Collection history** shows what happened. **Retry** records the result of another attempt you made. **Correct** appends a replacement for a recording error. Re-enter the complete corrected evidence, including any merchant file. Neither action contacts a provider.
 5. To test a change after an observed answer, open the brief and use **Plan a retest**. This creates another assignment linked to the baseline. Keep the question and conditions comparable. A before-and-after pair alone cannot attribute an effect.
 
+## Generate a new observation
+
+The [research probe workflow](research-probes.md) can collect an approved question directly from a project plan. Successful runs create a separate brief. Failed or unanswered attempts keep their own receipts. Inspect provider IDs, timing and usage in Sources. A rerun needs fresh approval.
+
+## Follow up on a saved answer
+
+**Review next step** checks for a gap in the saved evidence and may request a [single approved merchant read](active-acquisition.md). Its receipts appear in **Sources → Merchant checks** and never increase the number of assistant answers.
+
 ## Local contract
 
 The project action is `POST /api/p/{project}/observe`. Supply the current project revision, chat ID or null, parent brief ID or null and an observation object. The existing [importers](../assurance_lab/commerce/adapters/imports.py) normalise an answer. The [collection policy](../assurance_lab/projects/domain/observations.py) validates its acquisition metadata. The [application](../assurance_lab/projects/application.py) checks current import authority again before committing.
