@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import cases from "./merchant-cases.json";
-import runs from "./merchant-run.json";
 import { Trace, outcomes } from "./Investigation";
 
 const channels = {
@@ -9,7 +7,6 @@ const channels = {
   mini: "GPT-5.4 mini",
   terra: "GPT-6.1 Terra",
 };
-const trials = cases.map((item, i) => ({ ...item, ...runs[i] }));
 function firstPass(r) {
   return {
     ...r,
@@ -18,7 +15,9 @@ function firstPass(r) {
     decision: r.first_pass,
   };
 }
-export default function MerchantLab() {
+export default function MerchantLab({ cases, runs }) {
+  const trials = cases.map((item, i) => ({ ...item, ...runs[i] }));
+
   const [filter, setFilter] = useState("all");
   const [single, setSingle] = useState(false);
   const sample = single ? trials.map(firstPass) : trials;

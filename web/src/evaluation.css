@@ -1,0 +1,306 @@
+.evShell {
+  background: #161616;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+.evShell aside {
+  background: #0e0e0e;
+  overflow: auto;
+}
+.evShell .brand {
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+.evShell .brand span {
+  font-weight: 400;
+  color: #aaa;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.evShell nav button {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.evShell nav button span,
+.evRole {
+  margin-left: auto;
+}
+.evShell nav svg,
+.evShell .evExit svg {
+  width: 16px;
+  height: 16px;
+}
+.evShell nav {
+  padding-bottom: 25px;
+}
+.evShell .evExit {
+  margin-top: auto;
+  margin-bottom: 18px;
+}
+.evShell select {
+  border: 1px solid #444;
+  background: #1d1d1d;
+  border-radius: 7px;
+  max-width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.evShell nav select {
+  width: 100%;
+  margin-bottom: 13px;
+}
+.evShell nav .label {
+  margin: 26px 8px 8px;
+}
+.evShell .top button:not(.hamburger) {
+  padding: 0;
+}
+.evBody {
+  padding: clamp(30px, 3vw, 54px) clamp(24px, 4vw, 80px);
+  max-width: 1410px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.evBody h1 {
+  font-size: clamp(32px, 3vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+  margin: 10px 0 11px;
+}
+.evBody > p,
+.evDetail p,
+.evNotice p {
+  color: #c0c0c0;
+  line-height: 1.56;
+  font-size: 14px;
+}
+.evMeta {
+  font-size: 10.5px;
+  letter-spacing: 1.45px;
+  color: #aaa;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.evGrid,
+.evNotice {
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  padding-top: 19px;
+}
+.evGrid {
+  display: grid;
+  grid-template-columns: minmax(230px, 33%) minmax(0, 1fr);
+  align-items: start;
+}
+.evChoices {
+  padding-right: 20px;
+  max-height: calc(100dvh - 285px);
+  min-height: 130px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.evChoices .evMeta {
+  margin: 22px 0 10px;
+}
+.evChoices .evMeta:first-child {
+  margin-top: 0;
+}
+.evChoices button {
+  display: grid;
+  justify-content: stretch;
+  gap: 6px;
+  width: 100%;
+  border-radius: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid #333;
+  padding: 15px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.evChoices button[aria-pressed="true"] {
+  background: #242424;
+  border-left-color: #eee;
+}
+.evChoices strong,
+.evChoices small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+}
+.evChoices strong {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.25px;
+}
+.evChoices small {
+  color: #b4b4b4;
+  font-size: 12px;
+}
+.evDetail {
+  padding: 12px 0 24px clamp(22px, 3vw, 55px);
+  border-left: 1px solid #333;
+  min-height: 340px;
+}
+.evDetail h2,
+.evNotice h2 {
+  font-size: clamp(23px, 2vw, 31px);
+  letter-spacing: -0.04em;
+  line-height: 1.24;
+  margin: 10px 0 16px;
+}
+.evNotice {
+  max-width: 710px;
+  padding-top: 28px;
+}
+.evNotice p {
+  margin: 10px 0 20px;
+}
+.evNotice select {
+  margin-right: 12px;
+}
+.evSteps {
+  margin: 25px 0 24px 4px;
+  border-left: 1px solid #484848;
+  font-size: 14px;
+}
+.evSteps > div {
+  padding: 0 0 19px 22px;
+  position: relative;
+}
+.evSteps > div:last-child {
+  padding-bottom: 0;
+}
+.evSteps > div:before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  background: #161616;
+  border-radius: 50%;
+  border: 1px solid #bbb;
+}
+.evSteps > div:last-child:before {
+  background: #eee;
+}
+.evSteps p,
+.evNext p {
+  margin-top: 5px;
+}
+.evNext {
+  background: #242424;
+  padding: 17px 19px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.evNext .evMeta {
+  margin-bottom: 7px;
+}
+.evActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 17px 0;
+}
+.evActions button,
+.evBody button.evPrimary {
+  font-size: 14px;
+  font-weight: 550;
+  border: 1px solid #484848;
+  padding: 10px 14px;
+  border-radius: 7px;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.evBody button.evPrimary {
+  background: #eee;
+  color: #171717;
+  border-color: #eee;
+}
+.evBody button.evPrimary:hover {
+  background: #ccc;
+}
+.evDetail details,
+.evNotice details {
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 0;
+  font-size: 13px;
+  min-width: 0;
+}
+.evDetail summary,
+.evNotice summary {
+  display: list-item;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.evDetail pre,
+.evNotice pre {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: #ccc;
+  background: #101010;
+  padding: 14px;
+}
+.evBody .evBack {
+  padding: 5px 0;
+  margin-bottom: 22px;
+  color: #bbb;
+}
+.evBody .lab > .evMeta {
+  margin-bottom: 21px;
+}
+@media (max-width: 740px) {
+  .evBody {
+    padding: 27px 18px;
+  }
+  .evGrid {
+    display: block;
+    margin-top: 22px;
+    padding-top: 12px;
+  }
+  .evChoices {
+    max-height: 220px;
+    padding: 0;
+    min-height: 0;
+  }
+  .evChoices button {
+    padding: 11px 10px;
+  }
+  .evDetail {
+    border: 0;
+    padding: 25px 0 12px;
+  }
+  .evNotice select {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+  }
+  .evRole {
+    font-size: 11px;
+  }
+}
+.evDiff {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 2px solid #666;
+}
+.evDiff small {
+  color: var(--soft);
+}
+.evDiff p {
+  color: #eee;
+}
+.evShell .evBody > .lab {
+  max-width: 1080px;
+}
+.evShell .evBody button:focus-visible {
+  outline: 2px solid #eee;
+  outline-offset: -2px;
+}

@@ -1,6 +1,6 @@
 # Evaluating and releasing a reading skill
 
-[Evaluation lab → Skills](http://127.0.0.1:8765/#lab/skills) · [Recorded comparison](../web/src/skill-run.json) · [Procedure](../assurance_lab/commerce/skills/assess-passage/SKILL.md) · [Tests](../tests/test_skill_lifecycle.py)
+[Evaluations → Skill governance](http://127.0.0.1:8765/#lab/skills) · [Recorded comparison](../web/src/skill-run.json) · [Procedure](../assurance_lab/commerce/skills/assess-passage/SKILL.md) · [Tests](../tests/test_skill_lifecycle.py)
 
 See the [cycle map and intervention guide](evidence-completeness.md) for the steps surrounding the reader, including when to test a retrieval change or resolve a missing definition before editing skill instructions.
 

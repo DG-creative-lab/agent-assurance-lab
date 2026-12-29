@@ -1,25 +1,6 @@
 import React, { useState } from "react";
-import panel from "./reader-challenges.json";
-import recorded from "./reader-challenge-run.json";
 
-const { report, analysis } = recorded;
-const { total, outcomes } = analysis;
-const results = new Map(report.rows.map((r) => [r.id, r.result]));
-const names = {
-  merchant: "Merchant notes",
-  fictional: "Changed evidence",
-  control: "Stable controls",
-};
-const mismatch = (g) => g.variants.some((v) => !outcomes[v.id].match);
-const flagged = (g) =>
-  g.variants.some((v) => outcomes[v.id].missing_anchors.length);
-const groups = [...panel.groups].sort(
-  (a, b) =>
-    Number(mismatch(b)) - Number(mismatch(a)) ||
-    Number(flagged(b)) - Number(flagged(a)),
-);
-
-function Family({ group }) {
+function Family({ names, flagged, outcomes, results, group }) {
   const { topic, product, claim, passage, source, kind, variants } = group;
   const count = variants.filter((v) => outcomes[v.id].match).length;
   return (
@@ -87,7 +68,24 @@ function Family({ group }) {
   );
 }
 
-export default function ChallengeLab() {
+export default function ChallengeLab({ panel, recorded }) {
+  const { report, analysis } = recorded;
+  const { total, outcomes } = analysis;
+  const results = new Map(report.rows.map((r) => [r.id, r.result]));
+  const names = {
+    merchant: "Merchant notes",
+    fictional: "Changed evidence",
+    control: "Stable controls",
+  };
+  const mismatch = (g) => g.variants.some((v) => !outcomes[v.id].match);
+  const flagged = (g) =>
+    g.variants.some((v) => outcomes[v.id].missing_anchors.length);
+  const groups = [...panel.groups].sort(
+    (a, b) =>
+      Number(mismatch(b)) - Number(mismatch(a)) ||
+      Number(flagged(b)) - Number(flagged(a)),
+  );
+
   const [filter, setFilter] = useState("all");
   const visible = groups.filter(
     (g) =>
@@ -125,7 +123,8 @@ export default function ChallengeLab() {
         </div>
         <p>
           Disagreements include {total.wrong_decisive} decisive and{" "}
-          {total.missed_decisive} insufficient verdicts · {total.failures} failed reads
+          {total.missed_decisive} insufficient verdicts · {total.failures}{" "}
+          failed reads
         </p>
         <details>
           <summary>How to read these results</summary>
@@ -168,7 +167,11 @@ export default function ChallengeLab() {
         {visible.length} groups · All three cases stay together
       </small>
       {visible.map((g) => (
-        <Family key={g.id} group={g} />
+        <Family
+          {...{ names, flagged, outcomes, results }}
+          key={g.id}
+          group={g}
+        />
       ))}
     </section>
   );

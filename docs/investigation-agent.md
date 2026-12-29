@@ -49,7 +49,7 @@ For a headless run choose one mode. The model and GEPA modes below require local
 
 ## Controlled memory evaluation
 
-Open [Evaluation lab → Memory](http://127.0.0.1:8765/#lab/memory). Switch between the [two OpenAI recordings](openai-memory-study.md) and the earlier Gemma run. Expand **Run an offline comparison** for the local controls. Inspect the passages, decisions and selected instruction, then export the results before leaving. A run can take a few minutes and continues on the server if the view closes.
+Open [Evaluations → Which memories support the answer?](http://127.0.0.1:8765/#lab/memory). Switch between the [two OpenAI recordings](openai-memory-study.md) and the earlier Gemma run. Expand **Run an offline comparison** for the local controls. Inspect the passages, decisions and selected instruction, then export the results before leaving. A run can take a few minutes and continues on the server if the view closes.
 
 The question is whether a reader should use a retrieved passage to answer a specific question. The earlier `make check-memory` probe separately tests document discovery. This experiment freezes the first SQLite result for each question. The deterministic comparison accepts any hit. The selected model reads the question and passage and returns USE or SKIP. The third arm uses the policy retained by GEPA. The optimiser can change only that reading instruction.
 

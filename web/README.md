@@ -25,16 +25,22 @@ Open [How Tess learns](http://127.0.0.1:8765/#system) outside projects or choose
 
 In a project, open **Check a claim**, supply a product and market and check the [dated file format](../docs/validation.md#in-a-project). **Save to validation memory** can link an observation and a prediction. Add a provisional label under **Project checks**. **Replay checks** highlights changed evidence and possible regressions. [See the workflow and limits](../docs/learning-system.md#working-validation-memory).
 
+## Evaluation Lab
+
+Choose a project in the [review inbox](http://127.0.0.1:8765/#lab/inbox). **Cases** opens the original evidence. **Knowledge** shows the dated merchant file format. Upload a new copy of a cited page to start an offline source check. See **Activity** for results and skipped events. **Acknowledge** clears a reminder without changing a decision.
+
+Only the local operator sees [platform evaluations](http://127.0.0.1:8765/#lab/evaluations). Browse by question, inspect a recording or explicitly start a simulation. The visitor server has no platform grant. See the [access and event contracts](../docs/evaluation-lab-design.md).
+
 ## Chat model and memory study
 
-Use the [model picker](../docs/identity-and-access.md) to choose offline Rules or GPT-6.1 Terra. Start the separate visitor workspace with `make demo`. **Evaluation lab → Memory** contains a recorded run and controls for new synthetic comparisons. See [setup, boundaries and first GEPA results](../docs/investigation-agent.md).
+Use the [model picker](../docs/identity-and-access.md) to choose offline Rules or GPT-6.1 Terra. Start the separate visitor workspace with `make demo`. **Evaluations → Which memories support the answer?** contains a recorded run and controls for new synthetic comparisons. See [setup, boundaries and first GEPA results](../docs/investigation-agent.md).
 
 ## Plan or start directly
 
 - **Plan investigation** accepts a question or a campaign brief. Choose guided questions, a draft test plan or one query. An exact shopper question stays intact. Labelled lines such as `Market: UK` prefill empty fields. Explicit values take priority. Review all proposed fields, especially after editing a brief. See the [human involvement model](../docs/investigation-workflow.md).
 - Try **Load example brief**, open **Check a public Shopify listing**, select **Load Roastworks observation** and click **Review plan**. The hypothetical shopper wants only decaf. The dated public record has no SKU. Review the merchant page for the composition. For a different product, supply the public product page URL without tracking parameters, observation date and saved [Ajax Product JSON](https://shopify.dev/docs/api/ajax/reference/product). The planner never fetches the supplied URL.
 - Edit a proposed query and select **Record an observed answer** only after you have a real observation. The question, market and product carry over. The answer must be supplied separately. The method chosen for planning sets the emphasis. The investigation still runs the currently enabled checks. Use **Record observation** to bypass planning.
-- **Evaluation lab → Paired study** compares three routes. Change access, delivery capacity or the selection rule. Inspect a regression, export the protocol and trials, then use **Replay file** to reproduce the results locally. [Study design and public merchant checks](../docs/consideration-study.md) explains the denominators and data limits. **Single cases** contains the original interactive examples.
+- **Evaluations → How do search routes change a recommendation?** compares three routes. Change access, delivery capacity or the selection rule. Inspect a regression, export the protocol and trials, then use **Replay file** to reproduce the results locally. [Study design and public merchant checks](../docs/consideration-study.md) explains the denominators and data limits. **Single cases** contains the original interactive examples.
 
 ## Try the workflow
 
@@ -42,7 +48,7 @@ Use the [model picker](../docs/identity-and-access.md) to choose offline Rules o
 2. Choose **Sources** or **Record observation**. Record the origin and permitted use. Supply a product name and one observed answer, or log an unsuccessful attempt with its reason. The [observation guide](../docs/observations.md) covers sampling, corrections and retries. Each JSON file must be under 1.9 MB. Large or malformed reports may require a smaller export.
 3. Optionally copy a requirement from the question and corresponding words from the answer. Compare the same seller and currency. Use a leading £, $ or € or a GBP, USD or EUR prefix in the original answer for a price check. Enter amounts as plain decimal numbers. Record the landing date, seller, URL and exact SKU when available. Leave unknowns blank.
 4. Inspect the brief and citations. **Plan a retest** opens a checklist. **Record a new observation** creates a linked follow-up. Changes to recorded inputs such as market, seller, intended SKU or model flag a separate comparison. Inspect the timing, terms, actual seller and variant yourself. A match cannot close a case automatically.
-5. **Evaluation lab → Single cases** includes two deliberately imperfect simulated journeys. These do not appear in case history or exports.
+5. **Evaluations → Where did a single journey break down?** includes two deliberately imperfect simulated journeys. These do not appear in case history or exports.
 
 ## Accepted answer files
 
@@ -58,7 +64,7 @@ From a project, start a **New probe** in **Sources** or choose **Run research pr
 
 Open a saved project answer and select **Review a claim**. Save a [dated source and your verdict](../docs/evidence-quality.md) before a blind [independent check](../docs/independent-reader.md). **Investigate across sources** can check up to two matching saved passages. Review the funding and the text before approving a model request. The text export includes analyst verdicts and merchant receipts. Read independent assessments and investigation results in the project.
 
-**Evaluation lab → Merchant study** replays selected public research claims. Switch between one and two passages to compare requests and time offline. See [study limits](../docs/evidence-sufficiency.md).
+**Evaluations → When is the merchant evidence sufficient?** replays selected public research claims. Switch between one and two passages to compare requests and time offline. See [study limits](../docs/evidence-sufficiency.md).
 
 ## Active observation acquisition
 
@@ -104,4 +110,4 @@ To check transport without merchant credentials, run the following against [Shop
 python3 -B -m assurance_lab.commerce.adapters.shopify mock.shop slides 43695710371862 CA
 ```
 
-For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evaluation lab → Single cases** and change the headphone budget from £80 to £45. No network access is needed for that experiment.
+For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evaluations → Where did a single journey break down?** and change the headphone budget from £80 to £45. No network access is needed for that experiment.

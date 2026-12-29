@@ -14,6 +14,7 @@ from .domain import (
     find,
     key,
     knowledge,
+    lab,
     labels,
     new_chat,
     now,
@@ -40,6 +41,7 @@ from .ports import (
     ProjectStore,
     RunMethod,
     Search,
+    SourceMonitor,
     ValidationStore,
 )
 
@@ -62,6 +64,7 @@ def create(store: ProjectStore, project: Project, name: str, instructions: str):
 
 ACTIONS = {
     "settings": ("prepare", {"name", "instructions"}),
+    "acknowledge-source": ("prepare", {"event", "case"}),
     "upload": ("import", {"name", "text"}),
     "rename": ("prepare", {"chat", "name"}),
     "message": ("prepare", {"chat", "text", "file", "basis", "entry", "method"}),
@@ -216,6 +219,8 @@ def change(
     decide: Decide,
     action: str,
     payload: dict,
+    *,
+    monitor: SourceMonitor | None = None,
 ):
     permission, keys = ACTIONS[action]
     actor = authorize(permission)
@@ -236,7 +241,26 @@ def change(
             instructions=text(payload["instructions"], 4000, blank=True),
         )
     elif action == "upload":
-        state["files"].append(knowledge(payload["name"], payload["text"]))
+        incoming = knowledge(payload["name"], payload["text"])
+        if monitor:
+            result = monitor.check(state["files"], incoming, lab.current_cases(state))
+            state.setdefault("source_checks", []).append(
+                dict(
+                    result,
+                    id=key(),
+                    actor=actor,
+                    file=incoming["id"],
+                    recorded=now(),
+                    revision=revision + 1,
+                )
+            )
+        state["files"].append(incoming)
+    elif action == "acknowledge-source":
+        if not monitor:
+            raise PermissionError
+        lab.acknowledge(
+            state, monitor.eligible(state["files"]), actor, payload["event"], payload["case"]
+        )
     else:
         if payload["chat"] is None and action != "rename":
             chat = new_chat("")
@@ -315,7 +339,8 @@ def change(
             _attach(state, chat, saved, activity=action == "save-plan")
         chat["updated"] = now()
         chats.insert(0, chat)
-    authorize(permission)
+    if authorize(permission) != actor:
+        raise PermissionError
     _commit(project, store, state, revision)
     return {
         "state": state,

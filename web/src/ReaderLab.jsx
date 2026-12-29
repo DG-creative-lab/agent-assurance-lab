@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import run from "./reader-run.json";
 
-export default function ReaderLab() {
+export default function ReaderLab({ run }) {
   const [misses, filter] = useState(false);
   const correct = run.filter((r) => r.assessment.verdict === r.expected).length;
   const offline = run.filter((r) => r.literal === r.expected).length;
