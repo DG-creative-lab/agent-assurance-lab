@@ -9,6 +9,7 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Plugins, skills and tools](docs/plugins.md) follows one Roastworks claim from method selection to independent evaluation. [Decision 0005](docs/decisions/0005-agent-extensions.md) explains where each responsibility belongs.
 - [Evidence sufficiency](docs/evidence-sufficiency.md) checks up to two saved passages and includes a [real UK shopping study](http://127.0.0.1:8765/#lab/merchant).
 - [Independent validation](docs/independent-reader.md) checks a claim against a saved page, compares with prior analyst reviews and includes a [12-case replay](http://127.0.0.1:8765/#lab/reader).
 - [Evidence quality](docs/evidence-quality.md) separates uncertain captures from scored answers and checks individual claims against saved source passages.

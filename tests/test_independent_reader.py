@@ -6,8 +6,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from assurance_lab.bootstrap import local_dispatch
+from assurance_lab.bootstrap import local_dispatch, passage_skill
 from assurance_lab.commerce.domain.validator import judge
+from assurance_lab.harness.adapters.skills import Skill, packaged_skill
+from assurance_lab.projects.domain.reader import comparisons
 from tests.test_evidence_quality import BODY, CHECK, CLAIM, LINK, SOURCE
 from tests.test_probes import BASE, GUEST, OWNER, overview
 
@@ -98,6 +100,13 @@ class IndependentReaderTests(unittest.TestCase):
         self.assertTrue(self.app(BASE + "approve-reader", request)["duplicate"])
         self.post.assert_called_once()
         _, _, body, key = self.post.call_args.args
+        plan = result["receipt"]["plan"]
+        self.assertEqual((plan["plugin_id"], plan["plugin_version"]), ("ai_visibility", "0.1.0"))
+        self.assertEqual(plan["tool"], "read-passage/v1")
+        self.assertEqual(plan["skill"], "assess-passage@1.0.0")
+        self.assertEqual(plan["skill_sha256"], passage_skill().digest)
+        self.assertEqual(body["instructions"], passage_skill().instructions)
+        self.assertNotIn(body["instructions"], json.dumps(result))
         self.assertTrue(key == OWNER)
         self.assertFalse(body["store"])
         self.assertEqual(
@@ -119,6 +128,9 @@ class IndependentReaderTests(unittest.TestCase):
     def test_no_live_fallback_or_quote_fabrication(self):
         check = self.run_check("literal")
         self.assertEqual(check["receipt"]["assessment"]["verdict"], "insufficient")
+        self.assertEqual(check["receipt"]["plan"]["tool"], "read-passage/v1")
+        self.assertNotIn("skill", check["receipt"]["plan"])
+        self.assertNotIn("skill_sha256", check["receipt"]["plan"])
         self.post.assert_not_called()
         self.review("supports")
         self.post.return_value["output"][0]["content"][0]["text"] = json.dumps(
@@ -132,6 +144,30 @@ class IndependentReaderTests(unittest.TestCase):
         )
         self.post.assert_called_once()
 
+    def test_changed_procedure_requires_a_new_preview(self):
+        request = self.plan()
+        with patch.object(Skill, "digest", "different"), self.assertRaises(ValueError):
+            self.app(BASE + "approve-reader", request)
+        self.post.assert_not_called()
+        self.assertFalse(self.state().get("citation_checks"))
+
+    def test_comparisons_separate_revisions_without_resetting_blind_cutoff(self):
+        self.run_check()
+        self.review("contradicts")
+        result = self.run_check()
+        state = result["state"]
+        first, second = state["citation_checks"]
+        self.assertEqual(comparisons(state)[second["id"]], "repeat")
+        original = first["plan"]
+        for field in ("tool", "skill", "skill_sha256"):
+            with self.subTest(field=field):
+                first["plan"] = original | {field: "previous"}
+                self.assertEqual(comparisons(state)[second["id"]], "later_review")
+        first["plan"] = {
+            k: v for k, v in original.items() if k not in {"tool", "skill", "skill_sha256"}
+        }
+        self.assertEqual(set(comparisons(state).values()), {"later_review"})
+
     def test_conflicting_judgements_do_not_vote(self):
         self.review("supports")
         self.review("contradicts")
@@ -144,6 +180,9 @@ class IndependentReaderTests(unittest.TestCase):
             {"claim": "unseen"},
             {"citation": "https://example.org/else"},
             {"verdict": "supports"},
+            {"skill": "override"},
+            {"tool": "fetch-url"},
+            {"plugin_id": "recommendation_fit"},
         ):
             with self.assertRaises(ValueError):
                 self.plan(**selection)
@@ -216,6 +255,21 @@ class IndependentReaderTests(unittest.TestCase):
         path = self.root / "local/Commerce/files" / (self.selection["file"] + ".txt")
         path.write_text(SOURCE.replace("2099", "2020"))
         self.assertEqual(self.state()["reader_comparisons"][row["id"]], "historical")
+
+
+class PackagedSkillTests(unittest.TestCase):
+    def test_reject_unexpected_name_authority_or_empty_body(self):
+        root = Path(self.enterContext(TemporaryDirectory())) / "assess-passage"
+        root.mkdir()
+        header = '---\nname: assess-passage\ndescription: Check claims\nmetadata:\n  version: "1.0.0"\n---\n'
+        for text in (
+            header.replace("assess-passage", "other") + "Read",
+            header.replace("metadata:", "allowed-tools: fetch\nmetadata:") + "Read",
+            header + "    ",
+        ):
+            (root / "SKILL.md").write_text(text, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                packaged_skill(root)
 
 
 class RecordedTrialTests(unittest.TestCase):

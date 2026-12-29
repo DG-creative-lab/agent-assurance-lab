@@ -6,8 +6,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from assurance_lab.bootstrap import local_dispatch
+from assurance_lab.bootstrap import local_dispatch, passage_skill
 from assurance_lab.commerce.application.sufficiency import investigate_sources
+from assurance_lab.commerce.application.validator import literal_reader, model_reader
 from assurance_lab.commerce.domain.sufficiency import prepare
 from tests.merchant_study import CASES, coverage, replay
 from tests.shopping_comparison import read_study
@@ -63,7 +64,7 @@ class SufficiencyTests(unittest.TestCase):
 
     def test_offline_second_source_fills_a_gap(self):
         access = Mock()
-        result = investigate_sources(plan(SOURCE, OTHER), None, access)
+        result = investigate_sources(plan(SOURCE, OTHER), literal_reader, access)
         self.assertEqual(access.call_count, 2)
         self.assertEqual([s["action"] for s in result["steps"]], ["read", "read"])
         self.assertEqual(result["decision"]["action"], "supports")
@@ -80,7 +81,8 @@ class SufficiencyTests(unittest.TestCase):
         ]:
             reader = Mock()
             reader.complete.side_effect = replies
-            result = investigate_sources(plan(SOURCE, OTHER), reader, lambda: None)
+            read = model_reader(reader, passage_skill().instructions)
+            result = investigate_sources(plan(SOURCE, OTHER), read, lambda: None)
             self.assertEqual(reader.complete.call_count, count)
             self.assertEqual(result["decision"]["action"], expected)
             if replies[0] == direct:
@@ -89,16 +91,16 @@ class SufficiencyTests(unittest.TestCase):
                 self.assertEqual(result["status"], "failed")
 
     def test_no_guessing_or_silent_truncation(self):
-        reader = Mock()
+        read = Mock()
         for selection, action in [(SELECTION, "collect"), (SELECTION | {"product": ""}, "ask")]:
             p = prepare(CAPTURE, [], selection, TODAY)
             self.assertEqual(
-                investigate_sources(p, reader, lambda: None)["decision"]["action"], action
+                investigate_sources(p, read, lambda: None)["decision"]["action"], action
             )
-        reader.complete.assert_not_called()
+        read.assert_not_called()
         for extra in ("Additional conditions", "x" * 8001):
             p = plan(SOURCE, OTHER, OTHER.replace(CLAIM, extra))
-            result = investigate_sources(p, None, lambda: None)
+            result = investigate_sources(p, literal_reader, lambda: None)
             self.assertEqual(len(result["steps"]), 2)
             self.assertEqual(result["decision"]["action"], "review")
 
@@ -176,12 +178,17 @@ class ProjectInvestigationTests(unittest.TestCase):
         row = self.approve(preview)["receipt"]
         self.assertEqual(row["decision"]["action"], "review")
         self.assertEqual(row["usage"]["requests"], 2)
+        for field in ("tool", "skill", "skill_sha256", "reader_policy", "policy"):
+            self.assertEqual(row["plan"][field], preview[field])
+        self.assertEqual(preview["tool"], "read-passage/v1")
+        self.assertEqual(preview["skill_sha256"], passage_skill().digest)
         self.assertTrue(self.approve(preview)["duplicate"])
         self.assertEqual(self.post.call_count, 2)
         self.assertNotIn("passage", row["plan"]["sources"][0])
         for call, passage in zip(self.post.call_args_list, [BODY, CLAIM], strict=True):
             request = call.args[2]
             self.assertNotIn("tools", request)
+            self.assertEqual(request["instructions"], passage_skill().instructions)
             self.assertEqual(
                 json.loads(request["input"]),
                 SELECTION | {"passage": passage, "market": "GB", "captured": "2026-01-01"},
@@ -198,6 +205,7 @@ class ProjectInvestigationTests(unittest.TestCase):
     def test_unknown_product_needs_no_payment(self):
         result = self.approve(self.preview(product=""))
         self.assertEqual(result["receipt"]["decision"]["action"], "ask")
+        self.assertFalse({"tool", "skill", "skill_sha256"} & result["receipt"]["plan"].keys())
         self.post.assert_not_called()
 
     def test_change_between_steps_blocks_next_request(self):

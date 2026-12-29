@@ -18,6 +18,8 @@ Tess searches only saved project web records. She checks product, market, captur
 | Ambiguous claim | Ask the analyst to separate the conditions. |
 | Conflicting evidence, failed read or unexamined material over budget | Withhold a conclusion for review. |
 
+The [worked example](plugins.md#follow-one-claim-through-the-system) traces the Roastworks claim through both the reading procedure and the stopping rules. Each approved investigation uses the same version of the passage reader throughout. The receipt records the tool and any model skill separately from the sufficiency policy.
+
 The two-passage cap and 8,000 characters per passage are pilot choices. Each reader starts afresh. A five-minute preview binds the approved roster, actor, funding, answer and file revisions. The service checks access and evidence before each read, then verifies the result against current state. An interrupted run can be closed after checking usage. Replaying an approval returns its receipt. Results remain dated records in the project. They never update scores, policies or knowledge automatically. An investigation removes later opinions about the same claim and answer revision from blind reader comparisons.
 
 The analyst selects the claim and scope and authorises use of the proposed passages. Tess controls continuation and stopping within that scope. A request for evidence remains a handoff. No arbitrary web fetching, new shopping probes or messages to shoppers run in the loop. File labels are analyst assertions. They cannot guarantee product identity or source authority.

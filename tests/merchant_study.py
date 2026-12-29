@@ -2,6 +2,7 @@
 
 import json
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
 
 from assurance_lab.commerce.domain.sufficiency import prepare
@@ -60,14 +61,24 @@ def coverage():
 def replay():
     from statistics import median
 
+    from assurance_lab.bootstrap import passage_skill
     from assurance_lab.commerce.application.sufficiency import investigate_sources
+    from assurance_lab.commerce.application.validator import model_reader
     from assurance_lab.commerce.domain.sufficiency import decide
+
+    skill = passage_skill()
 
     class Recorded:
         def __init__(self, steps):
             self.steps = iter(steps)
 
         def complete(self, system, evidence, schema, tokens):
+            # Hash of the original instructions before extraction into SKILL.md.
+            if (
+                sha256(system.encode()).hexdigest()
+                != "45b66502c0bbac5012cf124e49e9e25633783ebcd60cfda0470bb0a10dc33c08"
+            ):
+                raise AssertionError("Recorded responses belong to a different reader procedure.")
             assessment = next(self.steps)["assessment"]
             return {k: assessment[k] for k in ("reason", "quote")}
 
@@ -77,7 +88,8 @@ def replay():
     matched = 0
     for i, (case, row) in enumerate(zip(CASES, rows, strict=True)):
         plan = plan_for(case)
-        result = investigate_sources(plan, Recorded(row["steps"]), lambda: None)
+        read = model_reader(Recorded(row["steps"]), skill.instructions)
+        result = investigate_sources(plan, read, lambda: None)
         if row["index"] != i or result != {k: row[k] for k in result}:
             raise ValueError("Recorded decision or anchored excerpt changed")
         if len(result["steps"]) != len(row["calls"]):

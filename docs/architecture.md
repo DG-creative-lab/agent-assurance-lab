@@ -125,6 +125,12 @@ For collaboration across modules, define a consumer-owned port. Wire the supplyi
 
 [Import tests](../tests/test_architecture.py) check static Python imports and include deliberately invalid examples. They do not isolate untrusted code or exercise database access. Only reviewed first-party plugins belong in this process.
 
+### Plugins, skills and tools
+
+The layers above define which code can depend on which implementation. [Decision 0005](decisions/0005-agent-extensions.md) defines who can select a method, supply instructions, run an operation and judge the result. The [extension guide](plugins.md) maps current capabilities to these roles and follows the Roastworks example through the system.
+
+For the two saved-passage workflows, the host checks **AI Visibility**, selects the [assess-passage skill](../assurance_lab/commerce/skills/assess-passage/SKILL.md) for model reads and binds a [typed reader](../assurance_lab/commerce/ports.py). The [investigation loop](../assurance_lab/commerce/application/sufficiency.py) receives only a callable that can read one passage. Commerce controls continuation. Projects owns the approval and receipt. A separate [offline replay](../tests/merchant_study.py) can check the recorded decisions without running the model.
+
 ### Tenant and authority model
 
 A tenant is a client workspace. A person can be an analyst for one client and a reviewer for another. A project belongs to exactly one tenant. Project names and resource identifiers can repeat across clients.

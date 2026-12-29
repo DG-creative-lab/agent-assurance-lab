@@ -32,6 +32,12 @@ if TYPE_CHECKING:
 INSTALLED = (VISIBILITY, FIT)
 
 
+def passage_skill():
+    from .harness.adapters.skills import packaged_skill
+
+    return packaged_skill(files("assurance_lab.commerce").joinpath("skills", "assess-passage"))
+
+
 def _preview_workspace() -> tuple[VerifiedIdentity, MemoryProjectAccess]:
     avery = VerifiedIdentity("preview", "avery", datetime.now(UTC) + timedelta(hours=1))
     north, south = Project("north", "pilot"), Project("south", "pilot")
@@ -335,7 +341,7 @@ def local_dispatch(
     from .commerce.application.acquisition import collect_variant
     from .commerce.application.probes import run_probe
     from .commerce.application.sufficiency import investigate_sources
-    from .commerce.application.validator import assess
+    from .commerce.application.validator import TOOL, literal_reader, model_reader
     from .commerce.domain.acquisition import propose
     from .commerce.domain.probes import plan_probe
     from .commerce.domain.quality import check_citation, inspect, snapshots
@@ -400,16 +406,28 @@ def local_dispatch(
 
     probes = ResearchProbes(store, propose_probe, bind_probe)
 
-    def reader_config(engine):
+    skill = passage_skill()
+
+    def reader_config(engine, *, has_sources=True):
         if engine not in ("literal", "terra"):
             raise ValueError("Choose a supported reader.")
-        return {
+        live = engine == "terra" and has_sources
+        config = {
+            "plugin_id": VISIBILITY.plugin_id,
+            "plugin_version": VISIBILITY.version,
             "policy": READER_POLICY,
-            "model": MODEL if engine == "terra" else None,
-            "funding": ("personal" if configured["openai"] else "own_key")
-            if engine == "terra"
-            else "offline",
+            "model": MODEL if live else None,
+            "funding": "offline",
         }
+        if has_sources:
+            config["tool"] = TOOL
+        if live:
+            config.update(
+                funding="personal" if configured["openai"] else "own_key",
+                skill=f"{skill.name}@{skill.version}",
+                skill_sha256=skill.digest,
+            )
+        return config
 
     def plan_reading(capture, files, selection, engine):
         case = prepare_reading(capture, files, selection, datetime.now(UTC).date())
@@ -417,28 +435,25 @@ def local_dispatch(
 
     def plan_investigation(capture, files, selection, engine):
         evidence = prepare_investigation(capture, files, selection, datetime.now(UTC).date())
-        config = reader_config(engine)
+        config = reader_config(engine, has_sources=bool(evidence["sources"]))
         config["reader_policy"] = config.pop("policy")
-        if not evidence["sources"]:
-            config.update(model=None, funding="offline")
         return evidence, config
 
-    def reading_model(plan, credentials):
+    def bind_passage(plan, credentials):
         from .harness.adapters.live import LiveModel
 
-        model = None
         if plan["model"]:
             model = LiveModel("openai", probe_key("openai", configured["openai"], credentials))
-        elif credentials:
+            return model_reader(model, skill.instructions), model
+        if credentials:
             raise PermissionError
-
-        return model
+        return literal_reader, None
 
     def bind_investigation(plan, evidence, credentials):
-        model = reading_model(plan, credentials)
+        read, model = bind_passage(plan, credentials)
 
         def execute(check):
-            result = investigate_sources(evidence, model, check)
+            result = investigate_sources(evidence, read, check)
             result["usage"] = dict(model.usage) if model else {"requests": 0}
             if model:
                 result["usage"]["requests"] = len(result["steps"])
@@ -450,10 +465,10 @@ def local_dispatch(
     investigations = EvidenceInvestigations(store, plan_investigation, bind_investigation)
 
     def bind_reading(plan, case, credentials):
-        model = reading_model(plan, credentials)
+        read, model = bind_passage(plan, credentials)
 
         def execute():
-            result = assess(case, model)
+            result = read(case)
             result["usage"] = dict(model.usage) if model else {"requests": 0}
             if model:
                 result["usage"]["requests"] = 1
@@ -463,6 +478,13 @@ def local_dispatch(
         return execute
 
     checks = CitationChecks(store, plan_reading, bind_reading)
+    # A service and its required method are registered together. No default grant.
+    collection_services = {
+        "acquisition": (FIT, acquisitions),
+        "probe": (VISIBILITY, probes),
+        "reader": (VISIBILITY, checks),
+        "evidence": (VISIBILITY, investigations),
+    }
     projects = set(store.list_projects(tenant))
     home = Project(tenant, "Commerce")
     if home not in projects:
@@ -590,7 +612,7 @@ def local_dispatch(
             "close-reader",
         }:
             operation, kind = action.split("-")
-            plugin = FIT if kind == "acquisition" else VISIBILITY
+            plugin, service_reads = collection_services[kind]
             if standalone:
                 raise PermissionError
 
@@ -614,12 +636,6 @@ def local_dispatch(
                         capture, files, fields, datetime.now(UTC).date()
                     ),
                 )
-            service_reads = {
-                "probe": probes,
-                "acquisition": acquisitions,
-                "reader": checks,
-                "evidence": investigations,
-            }[kind]
             return service_reads.dispatch(p, authorize_collection, operation, payload, credentials)
         if action in {"suggest", "review-match", "validate", *MEMORY_FIELDS}:
 
