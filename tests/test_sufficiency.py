@@ -45,6 +45,22 @@ class SufficiencyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare(CAPTURE, [], SELECTION | bad, TODAY)
 
+    def test_market_aliases_include_cited_and_additional_pages_only_in_scope(self):
+        files = [
+            {"id": "cited", "text": SOURCE.replace("GB", "UK")},
+            {"id": "extra", "text": OTHER},
+            {
+                "id": "foreign",
+                "text": OTHER.replace("GB", "United States").replace(CLAIM, "US terms"),
+            },
+        ]
+        for market in ("GB", "UK", "United Kingdom"):
+            with self.subTest(market=market):
+                evidence = prepare(CAPTURE | {"market": market}, files, SELECTION, TODAY)
+                self.assertEqual(evidence["market"], "GB")
+                self.assertEqual([s["file"] for s in evidence["sources"]], ["cited", "extra"])
+                self.assertEqual(evidence["remaining"], 0)
+
     def test_offline_second_source_fills_a_gap(self):
         access = Mock()
         result = investigate_sources(plan(SOURCE, OTHER), None, access)

@@ -85,6 +85,22 @@ class QualityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_citation(CAPTURE, files, CHECK | edit, TODAY)
 
+    def test_market_aliases_match_saved_pages_in_both_directions(self):
+        for observed, saved in (
+            ("GB", "UK"),
+            ("UK", "GB"),
+            ("United Kingdom", "uk"),
+            ("CA", "Canada"),
+        ):
+            with self.subTest(observed=observed, saved=saved):
+                capture = CAPTURE | {"market": observed}
+                files = [{"id": "a", "text": SOURCE.replace("GB", saved)}]
+                review = check_citation(capture, files, CHECK, TODAY)
+                self.assertEqual(review["verdict"], "contradicts")
+                info = inspect(capture, snapshots(files, TODAY))
+                self.assertEqual(info["sources"][0]["files"], ["a"])
+                self.assertEqual(capture["market"], observed)
+
     def test_expiry_market_variant_and_duplicate_headers_fail_closed(self):
         for old, new in (
             ("GB", "US"),

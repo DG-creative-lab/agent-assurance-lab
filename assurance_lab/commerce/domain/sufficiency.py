@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from . import market_code
 from .quality import page, reference_kind, scoring_text, snapshots
 
 POLICY = "evidence-sufficiency/v1"
@@ -22,7 +23,7 @@ def prepare(capture, files, selection, today):
         capture["surface"], capture["answer"]
     ):
         raise ValueError("Choose exact words from the answer.")
-    market = capture["market"].upper()
+    market = market_code(capture["market"]).upper()
     cited = [page(u) for u in capture["citations"] if reference_kind(u) == "candidate"]
     pool = []
     for (country, url), matches in snapshots(files, today).items():

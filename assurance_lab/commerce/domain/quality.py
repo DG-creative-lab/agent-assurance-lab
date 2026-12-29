@@ -4,7 +4,7 @@ import re
 from datetime import date
 from urllib.parse import unquote, urlsplit
 
-from . import public_link
+from . import market_code, public_link
 
 VERSION = "citation-review/v1"
 GOOGLE = {"Google AI Overview", "Google AI Mode"}
@@ -67,7 +67,7 @@ def snapshots(files, today):
                     <= date.fromisoformat(fields["review_by"])
                 ):
                     continue
-                key = (fields["market"].upper(), page(fields["source"]))
+                key = (market_code(fields["market"]).upper(), page(fields["source"]))
             except (ValueError, KeyError, UnicodeError):
                 continue
             index.setdefault(key, []).append((item, fields, passage))
@@ -81,7 +81,9 @@ def inspect(capture, index):
     for url in capture["citations"]:
         kind = reference_kind(url)
         matches = (
-            index.get((capture["market"].upper(), page(url)), []) if kind == "candidate" else []
+            index.get((market_code(capture["market"]).upper(), page(url)), [])
+            if kind == "candidate"
+            else []
         )
         sources.append({"kind": kind, "files": [item["id"] for item, _, _ in matches]})
     return {
@@ -132,7 +134,7 @@ def select_source(capture, files, fields, today):
     url = fields["citation"]
     if url not in capture["citations"] or reference_kind(url) != "candidate":
         raise ValueError("Choose a direct reference from this answer.")
-    key = capture["market"].upper(), page(url)
+    key = market_code(capture["market"]).upper(), page(url)
     for item, meta, passage in snapshots(files, today).get(key, []):
         if item["id"] == fields["file"]:
             return item, meta, passage, claim
