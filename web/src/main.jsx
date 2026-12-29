@@ -11,6 +11,11 @@ import Learning from "./Learning";
 import ValidationLab from "./ValidationLab";
 import MerchantLab from "./MerchantLab";
 import ReaderLab from "./ReaderLab";
+import SkillLab from "./SkillLab";
+import CycleLab from "./CycleLab";
+import CompletenessLab from "./CompletenessLab";
+import RepeatLab from "./RepeatLab";
+import ChallengeLab from "./ChallengeLab";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -980,8 +985,20 @@ function Sources({ start, api, state, openItem, link, probe, change }) {
     </div>
   );
 }
+const skillStudies = {
+  cycle: "Improvement cycle",
+  skills: "Version comparison",
+  challenges: "Challenge cases",
+  repeats: "Repeatability",
+  completeness: "Completeness",
+};
 function Lab({ api, initialStudy }) {
   const [study, setStudy] = useState(initialStudy);
+  const labStart = useRef(null);
+  function openStudy(key) {
+    setStudy(key);
+    labStart.current?.scrollIntoView({ block: "start" });
+  }
   const [rows, setRows] = useState([]),
     [error, setError] = useState("");
   useEffect(() => {
@@ -990,23 +1007,33 @@ function Lab({ api, initialStudy }) {
       .catch((e) => setError(e.message));
   }, []);
   return (
-    <div className="wide lab">
+    <div className="wide lab" ref={labStart}>
       <div className="kicker">
         <FlaskConical />{" "}
-        {study === "merchant" ? "Public research probes" : "Synthetic only"}
+        {study === "cycle"
+          ? "Current and proposed workflows"
+          : ["repeats", "completeness"].includes(study)
+            ? "Public merchant evidence"
+            : study === "challenges"
+              ? "Merchant notes and fictional cases"
+              : study === "merchant"
+                ? "Public research probes"
+                : "Synthetic only"}
       </div>
       <h1>
-        {study === "merchant"
-          ? "Evidence sufficiency"
-          : study === "reader"
-            ? "Independent evidence checks"
-            : study === "validation"
-              ? "Validation and clarification"
-              : study === "retrieval"
-                ? "Retrieval and evidence"
-                : study === "memory"
-                  ? "Memory evaluation"
-                  : "Consideration Set Engineering Lab"}
+        {Object.hasOwn(skillStudies, study)
+          ? "Skill evaluation"
+          : study === "merchant"
+            ? "Evidence sufficiency"
+            : study === "reader"
+              ? "Independent evidence checks"
+              : study === "validation"
+                ? "Validation and clarification"
+                : study === "retrieval"
+                  ? "Retrieval and evidence"
+                  : study === "memory"
+                    ? "Memory evaluation"
+                    : "Consideration Set Engineering Lab"}
       </h1>
       {["paired", "single"].includes(study) && (
         <p>
@@ -1024,17 +1051,44 @@ function Lab({ api, initialStudy }) {
           ["validation", "Validation"],
           ["reader", "Source reader"],
           ["merchant", "Merchant study"],
+          ["skills", "Skills"],
         ].map(([k, label]) => (
           <button
             key={k}
-            aria-pressed={study === k}
+            aria-pressed={
+              study === k ||
+              (k === "skills" && Object.hasOwn(skillStudies, study))
+            }
             onClick={() => setStudy(k)}
           >
             {label}
           </button>
         ))}
       </div>
-      {study === "merchant" ? (
+      {Object.hasOwn(skillStudies, study) && (
+        <div className="quality-tabs" role="group" aria-label="Skill studies">
+          {Object.entries(skillStudies).map(([key, name]) => (
+            <button
+              key={key}
+              aria-pressed={key === study}
+              onClick={() => setStudy(key)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {study === "cycle" ? (
+        <CycleLab setStudy={openStudy} />
+      ) : study === "completeness" ? (
+        <CompletenessLab setStudy={openStudy} />
+      ) : study === "repeats" ? (
+        <RepeatLab save={save} />
+      ) : study === "challenges" ? (
+        <ChallengeLab />
+      ) : study === "skills" ? (
+        <SkillLab save={save} />
+      ) : study === "merchant" ? (
         <MerchantLab />
       ) : study === "reader" ? (
         <ReaderLab />
@@ -1168,6 +1222,7 @@ function App() {
             "#lab/validation",
             "#lab/reader",
             "#lab/merchant",
+            ...Object.keys(skillStudies).map((k) => "#lab/" + k),
           ].includes(location.hash)
         ) {
           activate({ id: "new", study: location.hash.split("/")[1] });

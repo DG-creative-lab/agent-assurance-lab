@@ -1,5 +1,11 @@
 import React, { useRef, useState } from "react";
-import { readerGroups, readerVersion } from "./readerVersions.mjs";
+import study from "./skill-run.json";
+import {
+  readerGroups,
+  readerVersion,
+  readerHealth,
+  tokenCount,
+} from "./readerVersions.mjs";
 import { ArrowRight, ScanText } from "lucide-react";
 
 const decisions = {
@@ -187,10 +193,10 @@ export function Readings({ report, change }) {
                 {plan.policy} · {plan.funding} · {elapsed_ms ?? "—"} ms ·{" "}
                 {usage?.requests ?? "—"} requests
               </small>
-              {usage?.input_tokens != null && (
+              {plan.model && usage?.requests > 0 && (
                 <small>
-                  {usage.input_tokens} input · {usage.output_tokens} output
-                  tokens
+                  {tokenCount(usage.input_tokens) ?? "unknown"} input ·{" "}
+                  {tokenCount(usage.output_tokens) ?? "unknown"} output tokens
                 </small>
               )}
             </details>
@@ -231,6 +237,7 @@ export function ReaderHistory({ state, openItem }) {
       </p>
       {[...readerGroups(rows)].map(([id, group]) => {
         const { plan } = group[0];
+        const health = readerHealth(group, study.report.limits);
         const same = group.filter((r) => status(r) === "agrees").length;
         const different = group.filter((r) => status(r) === "disagrees").length;
         return (
@@ -240,7 +247,20 @@ export function ReaderHistory({ state, openItem }) {
               ? same + " of " + (same + different) + " agree"
               : "No eligible comparisons"}{" "}
             · {group.length} {group.length === 1 ? "check" : "checks"}
-            <small>{plan.policy} · {readerVersion(plan)}</small>
+            <small>
+              {plan.policy} · {readerVersion(plan)}
+            </small>
+            {plan.skill && (
+              <small>
+                Project p95{" "}
+                {health.p95 == null ? "unknown" : health.p95 + " ms"} · Mean
+                tokens{" "}
+                {health.mean == null ? "unknown" : Math.round(health.mean)} ·
+                Unsuccessful {health.failures}
+                {(health.inspect || different > 0) &&
+                  " · Inspect this revision before further use."}
+              </small>
+            )}
           </p>
         );
       })}

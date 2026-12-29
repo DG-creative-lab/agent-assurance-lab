@@ -330,6 +330,7 @@ def local_dispatch(
     owner=None,
     search_key=None,
     free_search_only=False,
+    skill_source=None,
     port=8765,
 ):
     """Compose project folders only for the local pilot. Scope is explicit on every request."""
@@ -406,7 +407,7 @@ def local_dispatch(
 
     probes = ResearchProbes(store, propose_probe, bind_probe)
 
-    skill = passage_skill()
+    current_skill = passage_skill if demo or skill_source is None else skill_source
 
     def reader_config(engine, *, has_sources=True):
         if engine not in ("literal", "terra"):
@@ -422,6 +423,7 @@ def local_dispatch(
         if has_sources:
             config["tool"] = TOOL
         if live:
+            skill = current_skill()
             config.update(
                 funding="personal" if configured["openai"] else "own_key",
                 skill=f"{skill.name}@{skill.version}",
@@ -443,6 +445,12 @@ def local_dispatch(
         from .harness.adapters.live import LiveModel
 
         if plan["model"]:
+            skill = current_skill()
+            if (plan["skill"], plan["skill_sha256"]) != (
+                f"{skill.name}@{skill.version}",
+                skill.digest,
+            ):
+                raise ValueError("Reader changed. Preview again.")
             model = LiveModel("openai", probe_key("openai", configured["openai"], credentials))
             return model_reader(model, skill.instructions), model
         if credentials:
@@ -731,6 +739,7 @@ def local_workspace(*, demo=False):
             owner=owner,
             search_key=search_key,
             free_search_only=free_only,
+            skill_source=active_passage_skill,
             port=port,
         ),
         port,
@@ -773,3 +782,306 @@ def openai_memory_experiment(organization: str):
     report["usage"] = model.usage
     report["served_models"] = sorted(model.served_models)
     return report
+
+
+def passage_protocol():
+    from .commerce.application.validator import TOOL
+    from .commerce.domain.validator import POLICY
+    from .harness.adapters.live import MODEL
+
+    skill = passage_skill()
+    return {
+        "name": skill.name,
+        "version": skill.version,
+        "digest": skill.digest,
+        "tool": TOOL,
+        "policy": POLICY,
+        "model": MODEL,
+    }
+
+
+def _study_meter(model, binding):
+    from time import monotonic
+
+    interrupted = False
+
+    def measured(call):
+        nonlocal interrupted
+        if interrupted:
+            raise RuntimeError("Interrupted provider call. No retry.")
+        interrupted = True
+        before = model.usage.copy()
+        start = monotonic()
+        value = call()
+        delta = {key: n - before[key] for key, n in model.usage.items()}
+        if (
+            delta.pop("requests", None) != 1
+            or model.last_served_model != binding["model"]
+            or any(
+                type(delta.get(k)) is not int or delta[k] <= 0
+                for k in ("input_tokens", "output_tokens")
+            )
+        ):
+            raise RuntimeError("Missing response, invalid usage or unexpected served model.")
+        interrupted = False
+        return value, {**delta, "ms": round((monotonic() - start) * 1000)}
+
+    return measured
+
+
+def run_passage_study(model, record, *, optimise=None):
+    from .commerce.application.validator import model_reader
+    from .commerce.domain.reader_study import MANUAL, cases
+    from .governance.application import compare
+    from .harness.adapters.gepa import optimise as gepa
+    from .harness.adapters.gepa import require_gepa
+    from .harness.application import structured
+
+    if optimise is None:
+        require_gepa()
+    binding = passage_protocol()
+
+    measured = _study_meter(model, binding)
+
+    def read(text, evidence):
+        return measured(lambda: model_reader(model, text)(evidence))
+
+    def reflect(prompt):
+        return measured(
+            lambda: structured(
+                model,
+                "Propose one concise additional rule for independently checking a product claim. "
+                "Address the training errors without changing the output format or using outside knowledge. "
+                "No product names or examples. Up to 60 words. Return JSON with key instruction.",
+                {"training": prompt},
+                ("instruction",),
+                tokens=180,
+                limit=500,
+            )["instruction"]
+        )
+
+    return compare(
+        baseline=passage_skill().instructions,
+        manual=MANUAL,
+        cases=cases(),
+        binding=binding,
+        read=read,
+        reflect=reflect,
+        optimise=optimise or gepa,
+        record=record,
+    )
+
+
+def passage_ledger():
+    from pathlib import Path
+
+    return Path(__file__).resolve().parents[1] / ".local" / "passage-study-v1.sqlite"
+
+
+def passage_release(action, *, study_id=None, reviewer=None, reason=None, path=None):
+    from .commerce.domain.reader_study import cases, published_material
+    from .commerce.domain.validator import judge
+    from .governance.adapters.ledger import transact_review
+    from .governance.application import review
+
+    def exposed():
+        yield from published_material()
+        for case in challenge_cases() + merchant_repeats():
+            yield case["input"]["claim"]
+            yield case["input"]["passage"]
+
+    def decide(events, command):
+        return review(
+            events,
+            cases(),
+            passage_protocol(),
+            judge,
+            published=exposed(),
+            action=command,
+            study_id=study_id,
+            reviewer=reviewer,
+            reason=reason,
+        )
+
+    return transact_review(path or passage_ledger(), decide, action)
+
+
+def active_passage_skill(path=None):
+    from .harness.adapters.skills import Skill
+
+    path = path or passage_ledger()
+    base = passage_skill()
+    if not path.exists():
+        return base
+    status = passage_release("status", path=path)
+    if status["state"] != "active":
+        return base
+    return Skill(base.name, status["active_version"], status["instructions"])
+
+
+def replay_passage_study():
+    import json
+    from pathlib import Path
+
+    from .commerce.domain.reader_study import cases
+    from .commerce.domain.validator import judge
+    from .governance.application import replay
+
+    path = Path(__file__).resolve().parents[1] / "web/src/skill-run.json"
+    run = json.loads(path.read_text(encoding="utf-8"))
+    if run["cases"] != cases():
+        raise ValueError("Recorded cases changed.")
+    return replay(run["report"], cases(), passage_protocol(), judge)
+
+
+def live_passage_study(organization):
+    from pathlib import Path
+
+    from .commerce.domain.reader_study import cases
+    from .commerce.domain.validator import judge
+    from .governance.adapters.ledger import journal
+    from .governance.application import replay
+    from .harness.adapters.live import LiveModel, development_key
+
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization)
+    record = journal(passage_ledger())
+    report = run_passage_study(model, record)
+    replay(report, cases(), passage_protocol(), judge)
+    record("evaluated", report)
+    return report
+
+
+def challenge_cases():
+    import json
+    from pathlib import Path
+
+    from .commerce.domain.challenges import expand
+
+    root = Path(__file__).resolve().parents[1] / "web/src"
+    return expand(
+        json.loads((root / "reader-challenges.json").read_text(encoding="utf-8")),
+        json.loads((root / "merchant-cases.json").read_text(encoding="utf-8")),
+    )
+
+
+def merchant_repeats():
+    import json
+    from pathlib import Path
+
+    from .commerce.domain.repeatability import schedule
+
+    path = Path(__file__).resolve().parents[1] / "web/src/merchant-repeats.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    schedule(rows)
+    return rows
+
+
+def live_challenges(organization, *, repeat=False):
+    from pathlib import Path
+
+    from .commerce.application.challenges import run, run_repeats
+    from .commerce.application.validator import model_reader
+    from .governance.adapters.ledger import journal
+    from .harness.adapters.live import LiveModel, development_key
+
+    rows = merchant_repeats() if repeat else challenge_cases()
+    execute = run_repeats if repeat else run
+    ledger = "merchant-repeats-v1.sqlite" if repeat else "reader-challenges-v1.sqlite"
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization)
+    binding = passage_protocol()
+    measure = _study_meter(model, binding)
+    reader = model_reader(model, passage_skill().instructions)
+    return execute(
+        rows,
+        binding,
+        lambda evidence: measure(lambda: reader(evidence)),
+        journal(repo / ".local" / ledger),
+    )
+
+
+def challenge_report(command, packets=None):
+    import json
+
+    from .commerce.domain.challenges import compare_reviews, review_packet
+
+    rows = challenge_cases()
+    if command == "blind":
+        return review_packet(rows)
+    if command == "form":
+        return _review_form(review_packet(rows))
+    if command == "compare":
+        return compare_reviews(rows, *(json.loads(p.read_text(encoding="utf-8")) for p in packets))
+    if command != "replay":
+        raise ValueError("Unknown challenge operation.")
+    summary = _verified_recording(rows, repeat=False)["analysis"]
+    return {k: summary[k] for k in ("total", "by_kind")}
+
+
+def _review_form(packet):
+    import json
+    from pathlib import Path
+
+    template = Path(__file__).resolve().parents[1] / "web/challenge-review.html"
+    encoded = json.dumps(packet).replace("<", "\\u003c")
+    return template.read_text(encoding="utf-8").replace("__BLIND_PANEL__", encoded)
+
+
+def merchant_report(command):
+    from .commerce.domain.challenges import review_packet
+
+    if command == "form":
+        return _review_form(review_packet(merchant_repeats()))
+    if command == "replay":
+        return _verified_recording(merchant_repeats(), repeat=True)["analysis"]["total"]
+    raise ValueError("Unknown merchant study operation.")
+
+
+def _verified_recording(rows, *, repeat):
+    import json
+    from pathlib import Path
+
+    from .commerce.application.challenges import replay, replay_repeats
+
+    filename = "merchant-repeat-run.json" if repeat else "reader-challenge-run.json"
+    path = Path(__file__).resolve().parents[1] / "web/src" / filename
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    verify = replay_repeats if repeat else replay
+    if saved["analysis"] != verify(rows, saved["report"], passage_protocol()):
+        raise ValueError("Scores differ from recorded decisions.")
+    return saved
+
+
+def adjudication_report(paths):
+    import json
+
+    from .commerce.domain.adjudication import adjudicate, adjudication_packet, score
+    from .commerce.domain.challenges import CORPUS, fingerprint
+
+    packets = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    repeat = packets[0]["corpus"] != CORPUS
+    rows = merchant_repeats() if repeat else challenge_cases()
+    if len(packets) == 2:
+        return _review_form(adjudication_packet(rows, *packets))
+    decision = adjudicate(rows, *packets)
+    report = _verified_recording(rows, repeat=repeat)["report"]
+    return {
+        **decision,
+        "recording": fingerprint(report),
+        "comparison": score(decision, report["rows"]),
+    }
+
+
+def completeness_report():
+    from .commerce.application.completeness import evaluate
+
+    rows = merchant_repeats()
+    saved = _verified_recording(rows, repeat=True)
+    return evaluate(rows, saved["report"])

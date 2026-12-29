@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --minify --outdir=dist --define:process.env.NODE_ENV='\"production\"'"
+    "build": "esbuild src/main.jsx --bundle --loader:.html=text --minify --outdir=dist --define:process.env.NODE_ENV='\"production\"'"
   },
   "dependencies": {
     "react": "^19.2.0",

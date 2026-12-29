@@ -13,6 +13,7 @@ class SelectionTests(unittest.TestCase):
             (["web/src/Reader.jsx"], ["web"]),
             (["web/package-lock.json"], ["web"]),
             (["docs/uk-shopping-quality.csv"], ["python"]),
+            (["web/challenge-review.html"], ["python", "web"]),
             (["web/src/merchant-cases.json"], ["python", "web"]),
             (["assurance_lab/commerce/skills/assess-passage/SKILL.md"], ["python"]),
             (["assurance_lab/projects/application.py"], ["python"]),

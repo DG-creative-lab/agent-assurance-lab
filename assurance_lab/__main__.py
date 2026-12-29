@@ -5,12 +5,20 @@ import json
 from pathlib import Path
 
 from .bootstrap import (
+    adjudication_report,
+    challenge_report,
+    completeness_report,
+    live_challenges,
+    live_passage_study,
     local_workspace,
     memory_experiment,
+    merchant_report,
     openai_memory_experiment,
+    passage_release,
     preview_catalogue,
     preview_evidence,
     preview_experiment,
+    replay_passage_study,
 )
 from .workspace.domain import Project
 
@@ -39,8 +47,131 @@ def main() -> None:
         metavar="ORG_ID",
         help="Run synthetic GEPA with the personal OpenAI key (billable, up to 54 requests)",
     )
+    modes.add_argument(
+        "--skill-study-openai",
+        metavar="ORG_ID",
+        help="One fictional passage study with Terra and GEPA (billable, up to 60 requests)",
+    )
+    modes.add_argument(
+        "--skill-replay", action="store_true", help="Verify the frozen passage comparison offline"
+    )
+    modes.add_argument(
+        "--skill-release",
+        choices=["status", "approve", "rollback"],
+        help="Inspect or change the local personal reader",
+    )
+    modes.add_argument(
+        "--reader-challenges",
+        choices=["replay", "blind", "form"],
+        help="Verify the diagnostic replay or export an unlabelled review packet",
+    )
+    modes.add_argument(
+        "--compare-reviews",
+        nargs=2,
+        type=Path,
+        metavar="FILE",
+        help="Compare two completed blind review packets offline",
+    )
+    modes.add_argument(
+        "--challenge-openai",
+        metavar="ORG_ID",
+        help="Run the frozen diagnostic panel once (billable, up to 60 calls)",
+    )
+    modes.add_argument(
+        "--repeat-openai",
+        metavar="ORG_ID",
+        help="Four rounds on public merchant evidence (billable, 64 calls)",
+    )
+    modes.add_argument(
+        "--merchant-repeats",
+        choices=["replay", "form"],
+        help="Verify the repeat study or prepare its blind form",
+    )
+    modes.add_argument(
+        "--adjudication-form",
+        type=Path,
+        nargs=2,
+        metavar="REVIEW",
+        help="Create an offline adjudication form from two complete reviews",
+    )
+    modes.add_argument(
+        "--adjudicate",
+        type=Path,
+        nargs=3,
+        metavar="FILE",
+        help="Verify two reviews and a separate adjudicator export, then score offline",
+    )
+    modes.add_argument(
+        "--evidence-completeness",
+        action="store_true",
+        help="Replay merchant evidence completeness offline",
+    )
+    parser.add_argument("--study-id")
+    parser.add_argument("--reviewer")
+    parser.add_argument("--reason")
     modes.add_argument("--demo", action="store_true", help="Run isolated BYOK demo on port 8767")
     args = parser.parse_args()
+    if any([args.study_id, args.reviewer, args.reason]) and args.skill_release not in (
+        "approve",
+        "rollback",
+    ):
+        parser.error("Review metadata requires a release decision.")
+    if (
+        args.reader_challenges
+        or args.evidence_completeness
+        or args.merchant_repeats
+        or args.adjudication_form
+        or args.adjudicate
+        or args.compare_reviews
+        or args.challenge_openai
+        or args.repeat_openai
+    ):
+        try:
+            if args.evidence_completeness:
+                result = completeness_report()
+            elif args.merchant_repeats:
+                result = merchant_report(args.merchant_repeats)
+            elif args.adjudication_form or args.adjudicate:
+                result = adjudication_report(args.adjudication_form or args.adjudicate)
+            elif args.challenge_openai or args.repeat_openai:
+                result = live_challenges(
+                    args.challenge_openai or args.repeat_openai, repeat=bool(args.repeat_openai)
+                )
+            else:
+                result = challenge_report(args.reader_challenges or "compare", args.compare_reviews)
+        except (KeyError, ValueError, TypeError, AttributeError, OSError, RuntimeError) as exc:
+            parser.error(str(exc))
+        print(
+            result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=2)
+        )
+        return
+    if args.skill_replay or args.skill_release:
+        try:
+            result = (
+                replay_passage_study()
+                if args.skill_replay
+                else passage_release(
+                    args.skill_release,
+                    study_id=args.study_id,
+                    reviewer=args.reviewer,
+                    reason=args.reason,
+                )
+            )
+        except (KeyError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
+    if args.skill_study_openai:
+        import sys
+        from contextlib import redirect_stdout
+
+        try:
+            with redirect_stdout(sys.stderr):
+                report = live_passage_study(args.skill_study_openai)
+        except (ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(report, indent=2))
+        return
     if args.memory or args.memory_openai:
         import sys
         from contextlib import redirect_stdout

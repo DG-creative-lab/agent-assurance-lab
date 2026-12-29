@@ -45,7 +45,9 @@ For each task predeclare the evaluation unit, reference set and matching rule. P
 
 Report unsupported endorsements, helpful exclusions, abstentions, needless questions, correct clarification and resolution after asking separately. Show assigned, observed, adjudicated and unresolved counts by merchant, source, market, risk and time. Include failed attempts and retries in cost and elapsed time. Use assigned trials for denominators. Report the measurement boundary for latency. Distinguish total elapsed time from active computation and waiting for the user. Include uncertainty and repeated samples before generalising.
 
-## Release rule for future adaptations
+## Release rule for adaptations
+
+The [assess-passage comparison](skill-lifecycle.md) implements a first local example with synthetic references, bounded optimisation and explicit operator review. The [reader challenge study](reader-challenges.md) measures whether the same reader responds to decisive details and ignores distractions. The [merchant repeatability study](merchant-repeatability.md) separates agreement across reads from human adjudication. The [completeness replay](evidence-completeness.md) tests evidence loss and the effect of skipping repeated text. Independent field decisions remain open.
 
 1. Enforce access, source provenance, business restrictions, truthful representation and shopper safety independently of the optimisation objective. Withhold unsupported claims. Reject a change that violates a hard constraint.
 2. Set task-specific precision and recall floors, latency ceilings and a minimum coverage requirement before selection. Among feasible candidates minimise expected inference, tool, retrieval, review and interruption cost per resolved mission. Report unresolved missions and net new harm. If none qualify, retain the incumbent. The [validation lab limits](validation.md) are exploratory defaults for one decision task.

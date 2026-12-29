@@ -535,6 +535,15 @@ aside .projectList .current svg {
   flex-wrap: wrap;
   gap: 10px;
 }
+.lab .labTabs {
+  gap: 5px;
+}
+.lab .labTabs button {
+  padding-inline: 9px;
+}
+.lab .memoryLab .quality h3 {
+  margin-top: 0;
+}
 .memoryLab {
   max-width: 890px;
   overflow-wrap: anywhere;
@@ -756,4 +765,35 @@ aside .projectList .current svg {
 }
 .validationLab .scoreWrap th:last-child {
   padding-right: 4px;
+}
+
+@media (max-width: 640px) {
+  .skillScores thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .skillScores tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tableWrap.skillScores :is(td, th) {
+    text-align: left;
+    padding: 5px 0;
+    border: 0;
+  }
+  .skillScores td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--soft);
+  }
+  .skillScores tbody th {
+    align-self: center;
+    white-space: normal;
+  }
 }

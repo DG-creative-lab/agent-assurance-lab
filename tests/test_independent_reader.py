@@ -9,6 +9,7 @@ from unittest.mock import patch
 from assurance_lab.bootstrap import local_dispatch, passage_skill
 from assurance_lab.commerce.domain.validator import judge
 from assurance_lab.harness.adapters.skills import Skill, packaged_skill
+from assurance_lab.projects import application
 from assurance_lab.projects.domain.reader import comparisons
 from tests.test_evidence_quality import BODY, CHECK, CLAIM, LINK, SOURCE
 from tests.test_probes import BASE, GUEST, OWNER, overview
@@ -142,6 +143,52 @@ class IndependentReaderTests(unittest.TestCase):
         self.assertEqual(
             result["state"]["reader_comparisons"][check["receipt"]["id"]], "later_review"
         )
+        self.post.assert_called_once()
+
+    def test_release_or_rollback_invalidates_previews_and_demo_pins_packaged_reader(self):
+        base = passage_skill()
+        candidate = Skill(base.name, "1.1.0", base.instructions + " Check scope.")
+        current = base
+        self.app = local_dispatch(self.root, owner=OWNER, skill_source=lambda: current)
+        request = self.plan()
+        current = candidate
+        with self.assertRaises(ValueError):
+            self.app(BASE + "approve-reader", request)
+        request = self.plan()
+        current = base
+        with self.assertRaises(ValueError):
+            self.app(BASE + "approve-reader", request)
+        self.post.assert_not_called()
+        current = candidate
+        self.assertEqual(self.run_check()["receipt"]["plan"]["skill_sha256"], candidate.digest)
+        self.assertEqual(self.post.call_args.args[2]["instructions"], candidate.instructions)
+        self.app = local_dispatch(self.root, demo=True, skill_source=lambda: candidate)
+        result = self.app(
+            BASE + "approve-reader", self.plan(), credentials=("openai", "Bearer " + GUEST, None)
+        )
+        self.assertEqual(result["receipt"]["plan"]["skill_sha256"], base.digest)
+
+    def test_rollback_after_pending_commit_closes_receipt_without_dispatch(self):
+        base = passage_skill()
+        current = Skill(base.name, "1.1.0", base.instructions + " Check scope.")
+        self.app = local_dispatch(self.root, owner=OWNER, skill_source=lambda: current)
+        request = self.plan()
+        commit = application._commit
+
+        def rollback_after_commit(project, store, state, revision):
+            nonlocal current
+            commit(project, store, state, revision)
+            if state["citation_checks"][-1]["status"] == "pending":
+                current = base
+
+        with patch.object(application, "_commit", rollback_after_commit):
+            receipt = self.app(BASE + "approve-reader", request)["receipt"]
+        self.post.assert_not_called()
+        self.assertEqual(receipt["status"], "discarded")
+        self.assertEqual(receipt["usage"]["requests"], 0)
+        self.assertIn("finished", receipt)
+        self.assertTrue(self.app(BASE + "approve-reader", request)["duplicate"])
+        self.assertEqual(self.run_check()["receipt"]["plan"]["skill_sha256"], base.digest)
         self.post.assert_called_once()
 
     def test_changed_procedure_requires_a_new_preview(self):

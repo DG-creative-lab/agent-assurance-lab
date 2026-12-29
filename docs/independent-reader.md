@@ -16,7 +16,7 @@ For a second passage or a check beyond the original citations, use the [evidence
 
 ## Execution limits
 
-The [shared reading procedure](plugins.md#reference-contract-for-reading-a-passage) is loaded from the reviewed application package at startup. The preview and receipt identify the tool and, for Terra, the skill version and instruction digest. The short digest shown in the workspace identifies the text sent as instructions. Comparisons use the full digest.
+The [shared reading procedure](plugins.md#reference-contract-for-reading-a-passage) defaults to the reviewed package. A personal workspace can resolve an [operator-approved revision](skill-lifecycle.md) for a new preview. The demo stays on the package. The preview and receipt identify the tool and, for Terra, the skill version and instruction digest. The short digest shown in the workspace identifies the text sent as instructions. Comparisons use the full digest.
 
 The [project service](../assurance_lab/projects/application.py) issues a five-minute preview bound to the actor, project, revision, evidence and current day. The app verifies access on approval and during execution. The personal workspace uses the private configured OpenAI key when available. The demo uses a one-run key. Preview and literal checks are local. Model approval permits one request without web tools or automatic retry. Replaying the same approved request returns its original receipt. Inspect provider usage before closing an interrupted check.
 

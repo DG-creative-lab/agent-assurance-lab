@@ -1,0 +1,151 @@
+.lab .memoryLab .addition {
+  color: #fff;
+}
+.memoryLab .skillScores th small {
+  display: block;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.rounds {
+  margin: 20px 0 14px;
+}
+.trace {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 10px;
+}
+.traceTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.traceTitle small,
+.trace p,
+.trace small {
+  margin: 3px 0;
+}
+.trace summary {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.cycleStages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cycleStages li {
+  border-top: 1px solid var(--line);
+}
+.cycleStages .cycleStep {
+  background: transparent;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  padding: 17px 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+}
+.cycleStages .cycleStep:hover {
+  background: #ffffff05;
+}
+.cycleStages .stepNumber {
+  flex: none;
+  width: 42px;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #aaa;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+}
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+.stepBody strong,
+.cycleBack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stepBody strong {
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+.cycleStep[aria-expanded="true"] .stepBody svg {
+  transform: rotate(90deg);
+}
+.cycleHead,
+.stepColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #c7c7c7;
+  font-weight: 400;
+}
+.cycleHead {
+  margin: 28px 0 12px 42px;
+  color: #fff;
+  font-weight: 600;
+}
+.stepColumns span + span,
+.cycleHead span + span {
+  border-left: 1px dashed #555;
+  padding-left: 20px;
+}
+.stepColumns small {
+  display: none;
+}
+.stageNote {
+  margin: 0 0 18px 42px;
+  border-left: 2px solid #ccc;
+  padding: 2px 18px;
+  background: #ffffff06;
+}
+.lab .stageNote p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.stageNote button,
+.cycleBack {
+  font-size: 14px;
+  background: none;
+  padding: 8px 0 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cycleBack {
+  white-space: normal;
+  text-align: left;
+}
+@media (max-width: 650px) {
+  .cycleHead {
+    display: none;
+  }
+  .cycleStages .stepNumber {
+    width: 32px;
+  }
+  .stepColumns {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stepColumns span + span {
+    border: 0;
+    padding: 0;
+  }
+  .stepColumns small {
+    display: block;
+    font-weight: 600;
+    color: #fff;
+  }
+  .stageNote {
+    margin-left: 32px;
+  }
+}

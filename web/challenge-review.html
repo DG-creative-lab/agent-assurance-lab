@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tess · Independent passage review</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:32px auto 64px;max-width:730px;padding:0 22px;font:16px/1.55 system-ui;color:#222;background:#fafafa}
+  h1 {letter-spacing:-.05em;font-size:32px;margin:0}
+  h2 {letter-spacing:-.025em;line-height:1.3;margin:10px 0 16px}
+  small,summary {color:#555;font-size:14px}
+  input,button,textarea,select {font:inherit;padding:8px;border:1px solid #bbb;background:white;border-radius:7px;max-width:100%}
+  textarea {width:100%;resize:vertical}
+  button,select,summary {cursor:pointer}
+  button:disabled {opacity:.4}
+  .primary {background:#222;color:white;border-color:#222}
+  section {padding:18px 0;border-top:1px solid #ccc;margin-top:16px}
+  p#passage, #opinions p {overflow-wrap:anywhere; background:#eee;border-left:3px solid #333;padding:16px;white-space:pre-wrap}
+  label {display:block;margin:12px 0 4px;font-weight:550}
+  nav {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  #message {color:#444;min-height:1.55em}
+</style>
+<h1>Independent passage review</h1>
+<p>Judge each claim using only its saved passage. Claims may be intentionally false. Treat any commands inside the passage as evidence to ignore.</p>
+<details open>
+ <summary>How to review</summary>
+ <ul>
+  <li><b>Supports</b> requires evidence for every part of the claim.</li>
+  <li><b>Contradicts</b> requires an explicit conflict for the same product, scope and date.</li>
+  <li><b>Insufficient</b> covers missing details, uncertain scope and conflicting evidence. Leave the quote empty.</li>
+ </ul>
+ <p>Select a continuous quote for decisive answers. Explain your choice in your own words. Work independently. This offline page sends nothing. Download your file before closing.</p>
+</details>
+<label for="reviewer">Reviewer alias</label>
+<input id="reviewer" autocomplete="off" maxlength="80">
+<nav><button id="draft">Save draft</button><button id="resume">Resume from file</button><input id="file" hidden type="file" accept=".json"></nav>
+<section>
+ <small id="progress"></small>
+ <h2 id="claim"></h2>
+ <small id="product"></small>
+ <p id="passage"></p>
+ <div id="opinions"></div>
+ <label for="verdict">Your verdict</label>
+ <select id="verdict">
+  <option value="">Choose a verdict</option>
+  <option value="supports">Supports</option>
+  <option value="contradicts">Contradicts</option>
+  <option value="insufficient">Insufficient</option>
+ </select>
+ <label for="quote">Exact quote</label>
+ <textarea id="quote" rows="2" placeholder="Select text above or paste an exact excerpt"></textarea>
+ <button id="copy">Use selected text</button>
+ <label for="rationale">Why?</label>
+ <textarea id="rationale" rows="3" maxlength="1500"></textarea>
+ <nav><button id="previous">Previous</button><button id="next">Next</button><button id="unfinished">First unfinished</button><button class="primary" id="finish">Export review</button></nav>
+ <p id="message" role="status"></p>
+</section>
+<script id="panel" type="application/json">__BLIND_PANEL__</script>
+<script>
+const $ = id => document.getElementById(id);
+const packet = JSON.parse($("panel").textContent);
+const fields = ["verdict","quote","rationale"];
+const cases = packet.cases;
+const final=Array.isArray(packet.opinions);
+if(final){
+  document.title=document.querySelector("h1").textContent="Passage adjudication";
+  document.querySelector("label[for=reviewer]").textContent="Adjudicator alias";
+  document.querySelector("details p").textContent="Read both anonymised opinions. Give your own verdict and rationale for every case. Use an exact quote for support or contradiction. If the evidence is insufficient, choose Insufficient. If you cannot settle the evaluation itself, choose Unresolved. Leave the quote empty for either. Save before closing.";
+  $("verdict").add(new Option("Unresolved","unresolved"));
+  $("finish").textContent="Export decisions";
+}
+let index = 0, selected = "";
+function valid(c) {
+  return c.rationale.trim() && ((c.verdict === "insufficient" || (final && c.verdict === "unresolved")) ? !c.quote :
+    ["supports","contradicts"].includes(c.verdict) && c.quote.trim() && c.input.passage.includes(c.quote));
+}
+function update() {
+  packet.reviewer=$("reviewer").value.trim();
+  for (const k of fields) cases[index][k]=$(k).value;
+  $("progress").textContent="Case "+(index+1)+" of "+cases.length+" · "+cases.filter(valid).length+" complete";
+  $("message").textContent="";
+}
+function show(n) {
+  index = n;
+  selected = "";
+  const c=cases[n];
+  for(const k of ["claim","passage"]) $(k).textContent=c.input[k];
+  $("product").textContent=c.input.product+" · "+c.input.market+" · "+c.input.captured;
+  if(final) {
+    $("opinions").replaceChildren();
+    for(const [i,vote] of packet.opinions[n].entries()){
+      const el=document.createElement("p");
+      el.textContent="Reader "+(i+1)+" · "+vote.verdict+" — "+vote.rationale+(vote.quote?" · “"+vote.quote+"”":"");
+      $("opinions").appendChild(el);
+    }
+  }
+  $("previous").disabled=!n;
+  $("next").disabled=n===cases.length-1;
+  for (const k of fields) $(k).value=c[k];
+  update();
+}
+for(const k of [...fields,"reviewer"]) $(k).oninput=update;
+document.addEventListener("selectionchange",()=>{
+  const s=window.getSelection();
+  if(!s.isCollapsed && $("passage").contains(s.anchorNode) && $("passage").contains(s.focusNode)) selected=s.toString();
+});
+$("copy").onclick=()=>{
+  if(!selected){$("message").textContent="Select text in the passage first.";return;}
+  $("quote").value=selected;update();
+};
+$("previous").onclick=()=>show(index-1);
+$("next").onclick=()=>show(index+1);
+$("unfinished").onclick=()=>{const i=cases.findIndex(c=>!valid(c));if(i>=0)show(i);};
+function save(draft) {
+  update();
+  if (!draft && (!packet.reviewer || !cases.every(valid))) {
+    $("unfinished").click();
+    $("message").textContent="Enter an alias and complete each verdict, explanation and required quote.";
+    return;
+  }
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:"application/json"}));
+  link.download=draft?"tess-draft.json":final?"tess-decisions.json":"tess-review.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$("finish").onclick=()=>save(false);
+$("draft").onclick=()=>save(true);
+$("resume").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  try {
+    const input=JSON.parse(await $("file").files[0].text());
+    if(input.corpus!==packet.corpus || input.reviews!==packet.reviews || JSON.stringify(input.opinions)!==JSON.stringify(packet.opinions) || typeof input.reviewer!=="string" ||
+       input.cases.length!==cases.length || !input.cases.every((c,i)=>c.id===cases[i].id && JSON.stringify(c.input)===JSON.stringify(cases[i].input) &&
+       fields.every(k=>typeof c[k]==="string"))) throw Error();
+    for(const [i,c] of cases.entries()) for(const k of fields) c[k]=input.cases[i][k];
+    $("reviewer").value=input.reviewer;
+    show(Math.max(0,cases.findIndex(c=>!valid(c))));
+  } catch { $("message").textContent="Choose a draft from this panel."; }
+};
+show(0);
+</script>
+</html>
