@@ -42,6 +42,8 @@ Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http
 
 ## Try the architecture preview
 
+[Pull request checks](docs/ci.md) maps changes to the system guarantees tested before merge and explains how to reproduce them locally.
+
 With Python 3.12 or newer, run from this directory. No packages, database, credentials or network access are needed.
 
 ```sh
