@@ -9,6 +9,10 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Where Tess can improve](docs/evidence-completeness.md) maps the [current and proposed cycle](http://127.0.0.1:8765/#lab/cycle) and [replays evidence completeness](http://127.0.0.1:8765/#lab/completeness) on six paired merchant claims.
+- [Skill evaluation and release](docs/skill-lifecycle.md) compares manual and GEPA proposals, with [offline inspection](http://127.0.0.1:8765/#lab/skills), release criteria and local rollback.
+- [Merchant repeatability and independent adjudication](docs/merchant-repeatability.md) compares four reads per input and supports separate human decisions. [Inspect the repeat study](http://127.0.0.1:8765/#lab/repeats).
+- [Reader challenges](docs/reader-challenges.md) test 60 claim and passage pairs in groups of three. [Inspect the disagreements](http://127.0.0.1:8765/#lab/challenges) or export a blind review form.
 - [Plugins, skills and tools](docs/plugins.md) follows one Roastworks claim from method selection to independent evaluation. [Decision 0005](docs/decisions/0005-agent-extensions.md) explains where each responsibility belongs.
 - [Evidence sufficiency](docs/evidence-sufficiency.md) checks up to two saved passages and includes a [real UK shopping study](http://127.0.0.1:8765/#lab/merchant).
 - [Independent validation](docs/independent-reader.md) checks a claim against a saved page, compares with prior analyst reviews and includes a [12-case replay](http://127.0.0.1:8765/#lab/reader).
@@ -87,7 +91,7 @@ One Python application, organised by responsibility. Each module owns its busine
 | [plugins/](assurance_lab/plugins/) | Separately enabled investigation methods | Visibility and fit rules |
 | [experiments/](assurance_lab/experiments/) | Protocols, assignments, attempts, evaluation and replay | Offline protocol, memory and PostgreSQL |
 | [harness/](assurance_lab/harness/) | Method routing and project retrieval | Offline rules, SQLite FTS5, live drafts and synthetic Gemma/GEPA evaluation |
-| [governance/](assurance_lab/governance/) | Permissions, approvals, budgets and recovery | Design |
+| [governance/](assurance_lab/governance/) | Skill qualification and operator decisions | Paired evaluation, local approval and rollback |
 | [evidence/](assurance_lab/evidence/) | Observations, provenance and limits of interpretation | Synthetic import and review |
 | [planning/](assurance_lab/planning/) | Question and brief intake, clarification and proposed scenarios | Rules and model-assisted drafts |
 | [commerce/](assurance_lab/commerce/) | Shared shopper, offer and merchant concepts | Imports, approved probes, merchant checks and evaluation |

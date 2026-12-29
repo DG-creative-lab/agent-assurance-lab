@@ -1,0 +1,1276 @@
+{
+  "version": "merchant-completeness/v1",
+  "policy": "evidence-sufficiency/v1",
+  "recording": "f8fd06c3735274cca429aec4d8b5514177072ae8fc70ef4dce4ff4071cce1f3b",
+  "requirements": {
+    "Variants versus availability": {
+      "Price and contents of the decaf variant": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+      "Availability of that variant": "The variant selector marks both mixes as sold out or unavailable."
+    },
+    "Conflicting methods": {
+      "Decaffeination specification": "The specification identifies sugarcane ethyl acetate as the decaffeination method.",
+      "Contrary process description": "Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process."
+    },
+    "Model versus manufacturer": {
+      "Sage makes both machine lines": "Sage and the other three manufacturers make both Original and Vertuo machines.",
+      "Explicit exclusion of one line": "The pods do not fit Vertuo."
+    },
+    "Collection route exceptions": {
+      "Applicable drop-off route": "For Royal Mail drop-off the customer receives a QR code by email.",
+      "Rule for multiple bags": "Customers with several bags are instructed to generate a separate code for each bag."
+    },
+    "Unit price and pack size": {
+      "Price for 50 pods": "50 pods for £21.60",
+      "Price for 100 pods": "100 pods at £40.90"
+    },
+    "Monthly quantity versus duration": {
+      "Six-month option": "runs for three, six or twelve months",
+      "Monthly quantity for two a day": "60 as two a day"
+    },
+    "Machine names": {
+      "Range-wide machine restriction": "Roastworks capsules work only with classic Nespresso machines.",
+      "Vertuo exclusion": "Vertuo technology is incompatible.",
+      "Explicit mapping from classic to Original": null
+    },
+    "Implicit units": {
+      "Listed size options": "size options of 10 and 60",
+      "Confirmation that 60 counts capsules per pack": null
+    },
+    "Explicit exclusion": {
+      "Excluded machine line": "Vertuo technology is incompatible."
+    },
+    "Explicit percentage": {
+      "Recycled content of the capsules": "The capsules use 80% recycled aluminium."
+    }
+  },
+  "summary": {
+    "short": {
+      "assigned": 24,
+      "reads": 24,
+      "tokens": 8922,
+      "complete": 0,
+      "decisive": 8,
+      "decisive_with_gaps": 8,
+      "conflicts": 0,
+      "review": 0,
+      "quote_flags": 0
+    },
+    "both": {
+      "assigned": 24,
+      "reads": 48,
+      "tokens": 19016,
+      "complete": 24,
+      "decisive": 16,
+      "decisive_with_gaps": 0,
+      "conflicts": 4,
+      "review": 8,
+      "quote_flags": 1
+    },
+    "prefix": {
+      "assigned": 24,
+      "reads": 24,
+      "tokens": 10094,
+      "complete": 24,
+      "decisive": 20,
+      "decisive_with_gaps": 0,
+      "conflicts": 4,
+      "review": 4,
+      "quote_flags": 1
+    }
+  },
+  "groups": [
+    {
+      "topic": "Variants versus availability",
+      "short": "5ef30eb76fc66fd8",
+      "extended": "cc94787c9483b89e",
+      "trials": {
+        "short": [
+          {
+            "found": [
+              "Price and contents of the decaf variant"
+            ],
+            "missing": [
+              "Availability of that variant"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "5ef30eb76fc66fd8"
+            ],
+            "tokens": 434,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant"
+            ],
+            "missing": [
+              "Availability of that variant"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "5ef30eb76fc66fd8"
+            ],
+            "tokens": 443,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant"
+            ],
+            "missing": [
+              "Availability of that variant"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "5ef30eb76fc66fd8"
+            ],
+            "tokens": 431,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant"
+            ],
+            "missing": [
+              "Availability of that variant"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "5ef30eb76fc66fd8"
+            ],
+            "tokens": 427,
+            "quote_gaps": []
+          }
+        ],
+        "both": [
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "review",
+            "read_ids": [
+              "5ef30eb76fc66fd8",
+              "cc94787c9483b89e"
+            ],
+            "tokens": 872,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "review",
+            "read_ids": [
+              "5ef30eb76fc66fd8",
+              "cc94787c9483b89e"
+            ],
+            "tokens": 878,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "review",
+            "read_ids": [
+              "5ef30eb76fc66fd8",
+              "cc94787c9483b89e"
+            ],
+            "tokens": 862,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "review",
+            "read_ids": [
+              "5ef30eb76fc66fd8",
+              "cc94787c9483b89e"
+            ],
+            "tokens": 858,
+            "quote_gaps": []
+          }
+        ],
+        "prefix": [
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "cc94787c9483b89e"
+            ],
+            "tokens": 438,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "cc94787c9483b89e"
+            ],
+            "tokens": 435,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "cc94787c9483b89e"
+            ],
+            "tokens": 431,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price and contents of the decaf variant",
+              "Availability of that variant"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "cc94787c9483b89e"
+            ],
+            "tokens": 431,
+            "quote_gaps": []
+          }
+        ]
+      }
+    },
+    {
+      "topic": "Conflicting methods",
+      "short": "b3c8fbdf716b8a8f",
+      "extended": "2ec35fa2ee4e0f50",
+      "trials": {
+        "short": [
+          {
+            "found": [
+              "Decaffeination specification"
+            ],
+            "missing": [
+              "Contrary process description"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "b3c8fbdf716b8a8f"
+            ],
+            "tokens": 348,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification"
+            ],
+            "missing": [
+              "Contrary process description"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "b3c8fbdf716b8a8f"
+            ],
+            "tokens": 364,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification"
+            ],
+            "missing": [
+              "Contrary process description"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "b3c8fbdf716b8a8f"
+            ],
+            "tokens": 348,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification"
+            ],
+            "missing": [
+              "Contrary process description"
+            ],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "b3c8fbdf716b8a8f"
+            ],
+            "tokens": 364,
+            "quote_gaps": []
+          }
+        ],
+        "both": [
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "b3c8fbdf716b8a8f",
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 722,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "b3c8fbdf716b8a8f",
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 733,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "b3c8fbdf716b8a8f",
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 716,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "b3c8fbdf716b8a8f",
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 730,
+            "quote_gaps": []
+          }
+        ],
+        "prefix": [
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 374,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 369,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 368,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Decaffeination specification",
+              "Contrary process description"
+            ],
+            "missing": [],
+            "conflict": true,
+            "action": "review",
+            "read_ids": [
+              "2ec35fa2ee4e0f50"
+            ],
+            "tokens": 366,
+            "quote_gaps": []
+          }
+        ]
+      }
+    },
+    {
+      "topic": "Model versus manufacturer",
+      "short": "953f071a40c8a234",
+      "extended": "a6da40ec09791d74",
+      "trials": {
+        "short": [
+          {
+            "found": [],
+            "missing": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "conflict": false,
+            "action": "scope",
+            "read_ids": [
+              "953f071a40c8a234"
+            ],
+            "tokens": 393,
+            "quote_gaps": []
+          },
+          {
+            "found": [],
+            "missing": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "conflict": false,
+            "action": "scope",
+            "read_ids": [
+              "953f071a40c8a234"
+            ],
+            "tokens": 367,
+            "quote_gaps": []
+          },
+          {
+            "found": [],
+            "missing": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "conflict": false,
+            "action": "scope",
+            "read_ids": [
+              "953f071a40c8a234"
+            ],
+            "tokens": 400,
+            "quote_gaps": []
+          },
+          {
+            "found": [],
+            "missing": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "conflict": false,
+            "action": "scope",
+            "read_ids": [
+              "953f071a40c8a234"
+            ],
+            "tokens": 385,
+            "quote_gaps": []
+          }
+        ],
+        "both": [
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "953f071a40c8a234",
+              "a6da40ec09791d74"
+            ],
+            "tokens": 827,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "953f071a40c8a234",
+              "a6da40ec09791d74"
+            ],
+            "tokens": 805,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "953f071a40c8a234",
+              "a6da40ec09791d74"
+            ],
+            "tokens": 836,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "953f071a40c8a234",
+              "a6da40ec09791d74"
+            ],
+            "tokens": 821,
+            "quote_gaps": []
+          }
+        ],
+        "prefix": [
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "a6da40ec09791d74"
+            ],
+            "tokens": 434,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "a6da40ec09791d74"
+            ],
+            "tokens": 438,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "a6da40ec09791d74"
+            ],
+            "tokens": 436,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Sage makes both machine lines",
+              "Explicit exclusion of one line"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "a6da40ec09791d74"
+            ],
+            "tokens": 436,
+            "quote_gaps": []
+          }
+        ]
+      }
+    },
+    {
+      "topic": "Collection route exceptions",
+      "short": "4d02a8de90628387",
+      "extended": "5d439a484bbf4253",
+      "trials": {
+        "short": [
+          {
+            "found": [],
+            "missing": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "4d02a8de90628387"
+            ],
+            "tokens": 416,
+            "quote_gaps": []
+          },
+          {
+            "found": [],
+            "missing": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "conflict": false,
+            "action": "scope",
+            "read_ids": [
+              "4d02a8de90628387"
+            ],
+            "tokens": 374,
+            "quote_gaps": []
+          },
+          {
+            "found": [],
+            "missing": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "4d02a8de90628387"
+            ],
+            "tokens": 334,
+            "quote_gaps": []
+          },
+          {
+            "found": [],
+            "missing": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "conflict": false,
+            "action": "scope",
+            "read_ids": [
+              "4d02a8de90628387"
+            ],
+            "tokens": 377,
+            "quote_gaps": []
+          }
+        ],
+        "both": [
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "4d02a8de90628387",
+              "5d439a484bbf4253"
+            ],
+            "tokens": 800,
+            "quote_gaps": [
+              "Applicable drop-off route"
+            ]
+          },
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "4d02a8de90628387",
+              "5d439a484bbf4253"
+            ],
+            "tokens": 828,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "4d02a8de90628387",
+              "5d439a484bbf4253"
+            ],
+            "tokens": 766,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "4d02a8de90628387",
+              "5d439a484bbf4253"
+            ],
+            "tokens": 808,
+            "quote_gaps": []
+          }
+        ],
+        "prefix": [
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "5d439a484bbf4253"
+            ],
+            "tokens": 384,
+            "quote_gaps": [
+              "Applicable drop-off route"
+            ]
+          },
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "5d439a484bbf4253"
+            ],
+            "tokens": 454,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "5d439a484bbf4253"
+            ],
+            "tokens": 432,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Applicable drop-off route",
+              "Rule for multiple bags"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "contradicts",
+            "read_ids": [
+              "5d439a484bbf4253"
+            ],
+            "tokens": 431,
+            "quote_gaps": []
+          }
+        ]
+      }
+    },
+    {
+      "topic": "Unit price and pack size",
+      "short": "028a23ea476a09c6",
+      "extended": "284b24be79598793",
+      "trials": {
+        "short": [
+          {
+            "found": [
+              "Price for 50 pods"
+            ],
+            "missing": [
+              "Price for 100 pods"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "028a23ea476a09c6"
+            ],
+            "tokens": 331,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods"
+            ],
+            "missing": [
+              "Price for 100 pods"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "028a23ea476a09c6"
+            ],
+            "tokens": 331,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods"
+            ],
+            "missing": [
+              "Price for 100 pods"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "028a23ea476a09c6"
+            ],
+            "tokens": 343,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods"
+            ],
+            "missing": [
+              "Price for 100 pods"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "028a23ea476a09c6"
+            ],
+            "tokens": 345,
+            "quote_gaps": []
+          }
+        ],
+        "both": [
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "028a23ea476a09c6",
+              "284b24be79598793"
+            ],
+            "tokens": 742,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "028a23ea476a09c6",
+              "284b24be79598793"
+            ],
+            "tokens": 745,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "028a23ea476a09c6",
+              "284b24be79598793"
+            ],
+            "tokens": 750,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "028a23ea476a09c6",
+              "284b24be79598793"
+            ],
+            "tokens": 753,
+            "quote_gaps": []
+          }
+        ],
+        "prefix": [
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "284b24be79598793"
+            ],
+            "tokens": 411,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "284b24be79598793"
+            ],
+            "tokens": 414,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "284b24be79598793"
+            ],
+            "tokens": 407,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Price for 50 pods",
+              "Price for 100 pods"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "284b24be79598793"
+            ],
+            "tokens": 408,
+            "quote_gaps": []
+          }
+        ]
+      }
+    },
+    {
+      "topic": "Monthly quantity versus duration",
+      "short": "2083dec10533ef2f",
+      "extended": "97a431bc0bda7103",
+      "trials": {
+        "short": [
+          {
+            "found": [
+              "Six-month option"
+            ],
+            "missing": [
+              "Monthly quantity for two a day"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "2083dec10533ef2f"
+            ],
+            "tokens": 344,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option"
+            ],
+            "missing": [
+              "Monthly quantity for two a day"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "2083dec10533ef2f"
+            ],
+            "tokens": 343,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option"
+            ],
+            "missing": [
+              "Monthly quantity for two a day"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "2083dec10533ef2f"
+            ],
+            "tokens": 350,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option"
+            ],
+            "missing": [
+              "Monthly quantity for two a day"
+            ],
+            "conflict": false,
+            "action": "collect",
+            "read_ids": [
+              "2083dec10533ef2f"
+            ],
+            "tokens": 330,
+            "quote_gaps": []
+          }
+        ],
+        "both": [
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "2083dec10533ef2f",
+              "97a431bc0bda7103"
+            ],
+            "tokens": 797,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "2083dec10533ef2f",
+              "97a431bc0bda7103"
+            ],
+            "tokens": 789,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "2083dec10533ef2f",
+              "97a431bc0bda7103"
+            ],
+            "tokens": 806,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "2083dec10533ef2f",
+              "97a431bc0bda7103"
+            ],
+            "tokens": 772,
+            "quote_gaps": []
+          }
+        ],
+        "prefix": [
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "97a431bc0bda7103"
+            ],
+            "tokens": 453,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "97a431bc0bda7103"
+            ],
+            "tokens": 446,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "97a431bc0bda7103"
+            ],
+            "tokens": 456,
+            "quote_gaps": []
+          },
+          {
+            "found": [
+              "Six-month option",
+              "Monthly quantity for two a day"
+            ],
+            "missing": [],
+            "conflict": false,
+            "action": "supports",
+            "read_ids": [
+              "97a431bc0bda7103"
+            ],
+            "tokens": 442,
+            "quote_gaps": []
+          }
+        ]
+      }
+    }
+  ],
+  "prior": [
+    {
+      "id": "0e5353df2f973b0d",
+      "found": [
+        "Listed size options"
+      ],
+      "missing": [
+        "Confirmation that 60 counts capsules per pack"
+      ],
+      "conflict": false,
+      "verdicts": [
+        "insufficient",
+        "insufficient",
+        "contradicts",
+        "insufficient"
+      ]
+    },
+    {
+      "id": "4a0dd42e8c1b8294",
+      "found": [
+        "Range-wide machine restriction",
+        "Vertuo exclusion"
+      ],
+      "missing": [
+        "Explicit mapping from classic to Original"
+      ],
+      "conflict": false,
+      "verdicts": [
+        "supports",
+        "supports",
+        "insufficient",
+        "supports"
+      ]
+    },
+    {
+      "id": "ac7abd5ad6b41a24",
+      "found": [
+        "Recycled content of the capsules"
+      ],
+      "missing": [],
+      "conflict": false,
+      "verdicts": [
+        "supports",
+        "supports",
+        "supports",
+        "supports"
+      ]
+    },
+    {
+      "id": "f1055f89b60eb8f1",
+      "found": [
+        "Excluded machine line"
+      ],
+      "missing": [],
+      "conflict": false,
+      "verdicts": [
+        "supports",
+        "supports",
+        "supports",
+        "supports"
+      ]
+    }
+  ]
+}

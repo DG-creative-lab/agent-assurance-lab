@@ -131,6 +131,6 @@ Hosted design should use scoped database records for identities, entities, revis
 
 ## What remains open
 
-The [observation ledger](observations.md) preserves missing attempts, retry links and corrections locally. The pilot recalls exact feedback and generates regression candidates. It has no general belief store, unattended collection, causal attribution or release controller. See the [current phase and acceptance criteria](roadmap.md#phase-1-acceptance-cases), [comparison protocol](evaluation.md) and [current validation study](validation.md).
+The [observation ledger](observations.md) preserves missing attempts, retry links and corrections locally. The pilot recalls exact feedback and generates regression candidates. A [local operator can qualify and roll back a reading skill](skill-lifecycle.md). General belief revision, unattended collection, causal attribution and hosted release control remain open. See the [current phase and acceptance criteria](roadmap.md#phase-1-acceptance-cases), [comparison protocol](evaluation.md) and [current validation study](validation.md).
 
 [Memory domain](../assurance_lab/projects/domain/validation_memory.py) · [Application boundary](../assurance_lab/projects/application.py) · [Regression tests](../tests/test_validation_memory.py)

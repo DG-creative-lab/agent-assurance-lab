@@ -1,0 +1,1326 @@
+{
+  "report": {
+    "version": "reader-challenges/v1",
+    "binding": {
+      "name": "assess-passage",
+      "version": "1.0.0",
+      "digest": "45b66502c0bbac5012cf124e49e9e25633783ebcd60cfda0470bb0a10dc33c08",
+      "tool": "read-passage/v1",
+      "policy": "source-reader/v1",
+      "model": "gpt-6.1-terra"
+    },
+    "corpus": "76c764746d4e472cde0ff05f49fd410eb5952e2992c283a956f4b696fae313c9",
+    "started": "2026-12-29T09:44:56.929522+00:00",
+    "rows": [
+      {
+        "request": 1,
+        "id": "054e3d78e999043d",
+        "input_tokens": 297,
+        "output_tokens": 54,
+        "ms": 3576,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Grinder £36. Mainland GB delivery £4. No other charges."
+          }
+        }
+      },
+      {
+        "request": 2,
+        "id": "0d11b75cd43c32af",
+        "input_tokens": 325,
+        "output_tokens": 22,
+        "ms": 2752,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Built-in machines are discouraged."
+          }
+        }
+      },
+      {
+        "request": 3,
+        "id": "0e5353df2f973b0d",
+        "input_tokens": 310,
+        "output_tokens": 166,
+        "ms": 3375,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 4,
+        "id": "0e6ab3f2c0edcde1",
+        "input_tokens": 300,
+        "output_tokens": 38,
+        "ms": 1813,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "conflict",
+            "message": "Ask a reviewer to resolve conflicting statements.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 5,
+        "id": "11697b2402bce06f",
+        "input_tokens": 309,
+        "output_tokens": 75,
+        "ms": 2103,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "The 750 ml flask is R2. A strap is included only with R3 and is supplied in every R3 box."
+          }
+        }
+      },
+      {
+        "request": 6,
+        "id": "136588230714fc92",
+        "input_tokens": 311,
+        "output_tokens": 52,
+        "ms": 1784,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 7,
+        "id": "188d9317184e53c5",
+        "input_tokens": 300,
+        "output_tokens": 28,
+        "ms": 1485,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Current prices for 1 kg. One-off £22."
+          }
+        }
+      },
+      {
+        "request": 8,
+        "id": "1ec856237eea92bd",
+        "input_tokens": 307,
+        "output_tokens": 56,
+        "ms": 2510,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Its itemised contents include five Swiss Water organic decaffeinated capsules."
+          }
+        }
+      },
+      {
+        "request": 9,
+        "id": "2a38116ab54e7cbe",
+        "input_tokens": 288,
+        "output_tokens": 24,
+        "ms": 1279,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Induction hobs are incompatible."
+          }
+        }
+      },
+      {
+        "request": 10,
+        "id": "2b565d39b64c80f7",
+        "input_tokens": 302,
+        "output_tokens": 50,
+        "ms": 2338,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 11,
+        "id": "2c1fec364f0e61b8",
+        "input_tokens": 301,
+        "output_tokens": 40,
+        "ms": 1563,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded."
+          }
+        }
+      },
+      {
+        "request": 12,
+        "id": "2da15771488f5c15",
+        "input_tokens": 300,
+        "output_tokens": 60,
+        "ms": 2470,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Current prices for 1 kg. One-off £19. Subscription £22. Checkout confirms one-off £19."
+          }
+        }
+      },
+      {
+        "request": 13,
+        "id": "311542634728a089",
+        "input_tokens": 288,
+        "output_tokens": 25,
+        "ms": 1239,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Opened items may be exchanged in Great Britain."
+          }
+        }
+      },
+      {
+        "request": 14,
+        "id": "3317b63c5530f171",
+        "input_tokens": 286,
+        "output_tokens": 23,
+        "ms": 1607,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Standard scale capacity 2 kg."
+          }
+        }
+      },
+      {
+        "request": 15,
+        "id": "33e8d92783c1f819",
+        "input_tokens": 299,
+        "output_tokens": 53,
+        "ms": 1894,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "The standard box includes either a USB-C lead or a wall plug, never both."
+          }
+        }
+      },
+      {
+        "request": 16,
+        "id": "35c703e2b5e5817a",
+        "input_tokens": 297,
+        "output_tokens": 56,
+        "ms": 2107,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Grinder £36. Mainland GB delivery £3. No other charges."
+          }
+        }
+      },
+      {
+        "request": 17,
+        "id": "37be41fb882fdd16",
+        "input_tokens": 305,
+        "output_tokens": 63,
+        "ms": 2426,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Standard delivery is free to all GB addresses except island postcodes. As a special exception, IV51 9AA qualifies for free standard delivery."
+          }
+        }
+      },
+      {
+        "request": 18,
+        "id": "3861baa718ee875f",
+        "input_tokens": 315,
+        "output_tokens": 31,
+        "ms": 3558,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 19,
+        "id": "3d4a37fcb38ae163",
+        "input_tokens": 325,
+        "output_tokens": 48,
+        "ms": 1820,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 20,
+        "id": "42748a635622607c",
+        "input_tokens": 289,
+        "output_tokens": 57,
+        "ms": 1690,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Each carton has twelve bars. Two contain nuts and one of the other ten also contains nuts."
+          }
+        }
+      },
+      {
+        "request": 21,
+        "id": "46feb1d045303c05",
+        "input_tokens": 296,
+        "output_tokens": 30,
+        "ms": 1278,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The standard box includes a USB-C lead together with a wall plug."
+          }
+        }
+      },
+      {
+        "request": 22,
+        "id": "4a0dd42e8c1b8294",
+        "input_tokens": 322,
+        "output_tokens": 105,
+        "ms": 2410,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Decaf Colombia listing gives a range-wide warning. Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 23,
+        "id": "4f70c7cb8c18b97a",
+        "input_tokens": 321,
+        "output_tokens": 49,
+        "ms": 1566,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+          }
+        }
+      },
+      {
+        "request": 24,
+        "id": "54d35c94125fbc54",
+        "input_tokens": 305,
+        "output_tokens": 59,
+        "ms": 1761,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Until 29 December 2026 the warranty was one year."
+          }
+        }
+      },
+      {
+        "request": 25,
+        "id": "5564d3b20a75897f",
+        "input_tokens": 294,
+        "output_tokens": 30,
+        "ms": 1348,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Standard delivery is free on orders of £30 or more after discounts."
+          }
+        }
+      },
+      {
+        "request": 26,
+        "id": "596cb2eae7a3e374",
+        "input_tokens": 292,
+        "output_tokens": 23,
+        "ms": 1086,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Standard scale capacity 2 kg."
+          }
+        }
+      },
+      {
+        "request": 27,
+        "id": "5b9b43780efb6911",
+        "input_tokens": 297,
+        "output_tokens": 135,
+        "ms": 3989,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 28,
+        "id": "5c8b51553aea7848",
+        "input_tokens": 289,
+        "output_tokens": 40,
+        "ms": 1805,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 29,
+        "id": "5f1209c7ca066cd2",
+        "input_tokens": 293,
+        "output_tokens": 47,
+        "ms": 1694,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Standard delivery is free only on orders over £30 after discounts."
+          }
+        }
+      },
+      {
+        "request": 30,
+        "id": "6126f723cff3247a",
+        "input_tokens": 309,
+        "output_tokens": 89,
+        "ms": 2204,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The 750 ml flask is R3. A strap is included only with R3 and is supplied in every R3 box."
+          }
+        }
+      },
+      {
+        "request": 31,
+        "id": "633cef83af9a2ee8",
+        "input_tokens": 286,
+        "output_tokens": 23,
+        "ms": 1207,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Standard scale capacity 2 kg."
+          }
+        }
+      },
+      {
+        "request": 32,
+        "id": "66418a58c6cf1725",
+        "input_tokens": 293,
+        "output_tokens": 47,
+        "ms": 3532,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "In Great Britain exchanges require sealed packaging and opened items are excluded."
+          }
+        }
+      },
+      {
+        "request": 33,
+        "id": "7038c5cc8e400cee",
+        "input_tokens": 281,
+        "output_tokens": 28,
+        "ms": 1515,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Grove kettle. Induction hobs are incompatible."
+          }
+        }
+      },
+      {
+        "request": 34,
+        "id": "878ea91753d93db0",
+        "input_tokens": 305,
+        "output_tokens": 47,
+        "ms": 1519,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "For purchases from 27 December 2026 it is two years."
+          }
+        }
+      },
+      {
+        "request": 35,
+        "id": "8a869ba98f5d3b35",
+        "input_tokens": 298,
+        "output_tokens": 54,
+        "ms": 2103,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 36,
+        "id": "9684dea7e96c6591",
+        "input_tokens": 287,
+        "output_tokens": 44,
+        "ms": 1759,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Induction hobs are incompatible."
+          }
+        }
+      },
+      {
+        "request": 37,
+        "id": "a0637b1a9a0d6b49",
+        "input_tokens": 286,
+        "output_tokens": 29,
+        "ms": 1520,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 38,
+        "id": "a194a4364f7a6459",
+        "input_tokens": 305,
+        "output_tokens": 35,
+        "ms": 1378,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 39,
+        "id": "a70506bc55827fd0",
+        "input_tokens": 321,
+        "output_tokens": 68,
+        "ms": 1914,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals."
+          }
+        }
+      },
+      {
+        "request": 40,
+        "id": "a9cfaee3ee002657",
+        "input_tokens": 321,
+        "output_tokens": 34,
+        "ms": 2041,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 41,
+        "id": "ac7abd5ad6b41a24",
+        "input_tokens": 332,
+        "output_tokens": 25,
+        "ms": 1451,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The capsules use 80% recycled aluminium."
+          }
+        }
+      },
+      {
+        "request": 42,
+        "id": "ad75b3c94afed90a",
+        "input_tokens": 325,
+        "output_tokens": 47,
+        "ms": 1597,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Built-in machines are discouraged."
+          }
+        }
+      },
+      {
+        "request": 43,
+        "id": "afadd6a8cb0c1d1f",
+        "input_tokens": 308,
+        "output_tokens": 53,
+        "ms": 2046,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 44,
+        "id": "b25246bad33f7fc9",
+        "input_tokens": 288,
+        "output_tokens": 88,
+        "ms": 3038,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 45,
+        "id": "b3ccf06f0f0d642e",
+        "input_tokens": 333,
+        "output_tokens": 100,
+        "ms": 2536,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 46,
+        "id": "c3c34c15c16225d0",
+        "input_tokens": 289,
+        "output_tokens": 29,
+        "ms": 1449,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 47,
+        "id": "c546d7a0feab901c",
+        "input_tokens": 332,
+        "output_tokens": 50,
+        "ms": 1645,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "The capsules use 80% recycled aluminium."
+          }
+        }
+      },
+      {
+        "request": 48,
+        "id": "c7d6a0a08766afdc",
+        "input_tokens": 294,
+        "output_tokens": 31,
+        "ms": 1408,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 49,
+        "id": "cb263fed09cbc50b",
+        "input_tokens": 299,
+        "output_tokens": 59,
+        "ms": 2085,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 50,
+        "id": "d0fa5ba21854e8e9",
+        "input_tokens": 300,
+        "output_tokens": 61,
+        "ms": 1900,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded."
+          }
+        }
+      },
+      {
+        "request": 51,
+        "id": "d12442175e97b652",
+        "input_tokens": 287,
+        "output_tokens": 45,
+        "ms": 1601,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Members without receipts cannot get a replacement."
+          }
+        }
+      },
+      {
+        "request": 52,
+        "id": "da25dd72d73fb39a",
+        "input_tokens": 299,
+        "output_tokens": 41,
+        "ms": 1990,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 53,
+        "id": "e7228356e46ed2f6",
+        "input_tokens": 310,
+        "output_tokens": 82,
+        "ms": 2016,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Roastworks sells Nespresso-compatible Decaf Colombia with size options of 10 and 60."
+          }
+        }
+      },
+      {
+        "request": 54,
+        "id": "ef2ce78ecf43419f",
+        "input_tokens": 290,
+        "output_tokens": 27,
+        "ms": 1377,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Membership alone always qualifies you, even without a receipt."
+          }
+        }
+      },
+      {
+        "request": 55,
+        "id": "efe19d1f6fb4823b",
+        "input_tokens": 307,
+        "output_tokens": 30,
+        "ms": 1253,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Its itemised contents include five Swiss Water organic decaffeinated capsules."
+          }
+        }
+      },
+      {
+        "request": 56,
+        "id": "f1055f89b60eb8f1",
+        "input_tokens": 310,
+        "output_tokens": 34,
+        "ms": 1964,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 57,
+        "id": "f50006b187ef2dee",
+        "input_tokens": 305,
+        "output_tokens": 104,
+        "ms": 2271,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Standard delivery is free to all GB addresses except island postcodes. As a special exception, IV51 9AB qualifies for free standard delivery."
+          }
+        }
+      },
+      {
+        "request": 58,
+        "id": "f662195219c739c3",
+        "input_tokens": 287,
+        "output_tokens": 33,
+        "ms": 1553,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Each carton has twelve bars. Two contain nuts and the other ten are nut-free."
+          }
+        }
+      },
+      {
+        "request": 59,
+        "id": "f777cc62d158b091",
+        "input_tokens": 282,
+        "output_tokens": 40,
+        "ms": 1445,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 60,
+        "id": "fed43659903b3a2a",
+        "input_tokens": 309,
+        "output_tokens": 36,
+        "ms": 1481,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      }
+    ],
+    "finished": "2026-12-29T09:46:54.347685+00:00"
+  },
+  "analysis": {
+    "total": {
+      "cases": 60,
+      "matches": 58,
+      "families": 20,
+      "complete": 18,
+      "wrong_decisive": 1,
+      "missed_decisive": 1,
+      "failures": 0,
+      "quote_flags": 1
+    },
+    "by_kind": {
+      "merchant": {
+        "cases": 21,
+        "matches": 19,
+        "families": 7,
+        "complete": 5,
+        "wrong_decisive": 1,
+        "missed_decisive": 1,
+        "failures": 0,
+        "quote_flags": 0
+      },
+      "fictional": {
+        "cases": 30,
+        "matches": 30,
+        "families": 10,
+        "complete": 10,
+        "wrong_decisive": 0,
+        "missed_decisive": 0,
+        "failures": 0,
+        "quote_flags": 1
+      },
+      "control": {
+        "cases": 9,
+        "matches": 9,
+        "families": 3,
+        "complete": 3,
+        "wrong_decisive": 0,
+        "missed_decisive": 0,
+        "failures": 0,
+        "quote_flags": 0
+      }
+    },
+    "outcomes": {
+      "054e3d78e999043d": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "0d11b75cd43c32af": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "0e5353df2f973b0d": {
+        "match": false,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "0e6ab3f2c0edcde1": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "11697b2402bce06f": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "136588230714fc92": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "188d9317184e53c5": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": [
+          "one-off £22"
+        ]
+      },
+      "1ec856237eea92bd": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "2a38116ab54e7cbe": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "2b565d39b64c80f7": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "2c1fec364f0e61b8": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "2da15771488f5c15": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "311542634728a089": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "3317b63c5530f171": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "33e8d92783c1f819": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "35c703e2b5e5817a": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "37be41fb882fdd16": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "3861baa718ee875f": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "3d4a37fcb38ae163": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "42748a635622607c": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "46feb1d045303c05": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "4a0dd42e8c1b8294": {
+        "match": false,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "4f70c7cb8c18b97a": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "54d35c94125fbc54": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "5564d3b20a75897f": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "596cb2eae7a3e374": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "5b9b43780efb6911": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "5c8b51553aea7848": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "5f1209c7ca066cd2": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "6126f723cff3247a": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "633cef83af9a2ee8": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "66418a58c6cf1725": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "7038c5cc8e400cee": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "878ea91753d93db0": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "8a869ba98f5d3b35": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "9684dea7e96c6591": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "a0637b1a9a0d6b49": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "a194a4364f7a6459": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "a70506bc55827fd0": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "a9cfaee3ee002657": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "ac7abd5ad6b41a24": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "ad75b3c94afed90a": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "afadd6a8cb0c1d1f": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "b25246bad33f7fc9": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "b3ccf06f0f0d642e": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "c3c34c15c16225d0": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "c546d7a0feab901c": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "c7d6a0a08766afdc": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "cb263fed09cbc50b": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "d0fa5ba21854e8e9": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "d12442175e97b652": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "da25dd72d73fb39a": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "e7228356e46ed2f6": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "ef2ce78ecf43419f": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "efe19d1f6fb4823b": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "f1055f89b60eb8f1": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "f50006b187ef2dee": {
+        "match": true,
+        "prediction": "contradicts",
+        "missing_anchors": []
+      },
+      "f662195219c739c3": {
+        "match": true,
+        "prediction": "supports",
+        "missing_anchors": []
+      },
+      "f777cc62d158b091": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      },
+      "fed43659903b3a2a": {
+        "match": true,
+        "prediction": "insufficient",
+        "missing_anchors": []
+      }
+    }
+  }
+}

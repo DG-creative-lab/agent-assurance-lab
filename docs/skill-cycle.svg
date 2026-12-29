@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1040" width="1160" height="1040" role="img" aria-labelledby="title desc">
+  <title id="title">Tess · The skill improvement cycle</title>
+  <desc id="desc">Compare six stages of the operator-led pilot with the proposed workflow. Trace problems to evidence, interpretation or evaluation before changing a component. Release requires human approval and monitoring.</desc>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#222;font-size:17px}
+    .title{font-weight:700;font-size:37px;letter-spacing:-1px}
+    .caption{font-weight:700;font-size:13px;letter-spacing:2px;fill:#555}
+    .head{font-weight:700;font-size:20px}
+    .num{font:15px monospace;fill:#fff;text-anchor:middle}
+    .stage{font-weight:700;font-size:17px}
+    .rule{stroke:#d5d5d5;stroke-width:1}
+    .flow{fill:none;stroke:#555;stroke-width:1.6;marker-end:url(#arrow)}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#555"/></marker>
+    <g id="next"><path class="flow" d="M0 21v72"/></g>
+    <g id="dot"><circle r="17" fill="#222"/></g>
+  </defs>
+  <rect width="1160" height="1040" fill="#fafafa"/>
+  <g transform="translate(48 39)" fill="none" stroke="#222" stroke-width="2.6">
+    <rect width="44" height="44" rx="10"/><rect x="6" y="6" width="32" height="32" rx="8" transform="rotate(8 22 22)"/>
+    <rect x="12" y="12" width="20" height="20" rx="5" transform="rotate(16 22 22)"/><rect x="17" y="17" width="10" height="10" rx="3" transform="rotate(24 22 22)"/>
+  </g>
+  <text x="112" y="54" class="caption">TESS  /  EVALUATION LAB</text>
+  <text x="110" y="94" class="title">Where should Tess improve?</text>
+  <text x="48" y="135">Trace a disputed claim through the cycle. Change one component and check what happens to the shopper.</text>
+  <rect x="675" y="166" width="421" height="734" rx="12" fill="#eee"/>
+  <text x="48" y="199" class="caption">STAGE</text>
+  <text x="281" y="199" class="head">Today · operator-led pilot</text>
+  <text x="696" y="199" class="head">Proposed · connected workflow</text>
+  <path class="rule" d="M48 217H1096 M104 331H1096 M104 445H1096 M104 559H1096 M104 673H1096 M104 787H1096"/>
+  <g transform="translate(66 267)">
+    <use href="#dot"/><text class="num" y="5">01</text><use href="#next"/>
+    <text class="stage" x="38" y="6">Observe</text>
+    <text x="215" y="-10">Record the shopper’s question, response,<tspan x="215" dy="23">citations and dated merchant notes.</tspan></text>
+    <text x="630" y="-10">Track the exact variant, market and time.<tspan x="630" dy="23">Link recommendations to real outcomes.</tspan></text>
+  </g>
+  <g transform="translate(66 381)">
+    <use href="#dot"/><text class="num" y="5">02</text><use href="#next"/>
+    <text class="stage" x="38" y="6">Check evidence</text>
+    <text x="215" y="-10">Read up to two eligible passages. Check<tspan x="215" dy="23">for missing facts in an offline replay.</tspan></text>
+    <text x="630" y="-21">Define required facts before deciding.<tspan x="630" dy="23">If a fact is missing, retrieve it within</tspan><tspan x="630" dy="23">budget, ask the user or abstain.</tspan></text>
+  </g>
+  <g transform="translate(66 495)">
+    <use href="#dot"/><text class="num" y="5">03</text><use href="#next"/>
+    <text class="stage" x="38" y="6">Decide</text>
+    <text x="215" y="-21">A skill guides the reader. Rules check<tspan x="215" dy="23">the quote and decide whether to read</tspan><tspan x="215" dy="23">again, ask, conclude or seek review.</tspan></text>
+    <text x="630" y="-21">Separate a missing fact from a genuine<tspan x="630" dy="23">conflict. Repeat uncertain readings and</tspan><tspan x="630" dy="23">escalate high-risk claims.</tspan></text>
+  </g>
+  <g transform="translate(66 609)">
+    <use href="#dot"/><text class="num" y="5">04</text><use href="#next"/>
+    <text class="stage" x="38" y="6">Adjudicate</text>
+    <text x="215" y="-21">Two blind reviews and a third decision<tspan x="215" dy="23">are supported offline. Merchant labels</tspan><tspan x="215" dy="23">still await independent review.</tspan></text>
+    <text x="630" y="-21">Verify reviewer independence. Version<tspan x="630" dy="23">decisions and keep unresolved cases</tspan><tspan x="630" dy="23">out of accuracy scoring.</tspan></text>
+  </g>
+  <g transform="translate(66 723)">
+    <use href="#dot"/><text class="num" y="5">05</text><use href="#next"/>
+    <text class="stage" x="38" y="6">Test a change</text>
+    <text x="215" y="-21">Compare manual and GEPA instructions.<tspan x="215" dy="23">Select on development cases. Freeze one</tspan><tspan x="215" dy="23">challenger for the paired holdout.</tspan></text>
+    <text x="630" y="-21">Test the suspected cause in isolation.<tspan x="630" dy="23">Repeat on unseen merchants. Check</tspan><tspan x="630" dy="23">quality, cost, latency and regressions.</tspan></text>
+  </g>
+  <g transform="translate(66 837)">
+    <use href="#dot"/><text class="num" y="5">06</text>
+    <text class="stage" x="38" y="6">Release or hold</text>
+    <text x="215" y="-21">Rules block unsafe revisions. An operator<tspan x="215" dy="23">approves or rolls back eligible changes.</tspan><tspan x="215" dy="23">The current challenger stayed on hold.</tspan></text>
+    <text x="630" y="-21">After approval, roll out in stages. Monitor<tspan x="630" dy="23">shopper outcomes, roll back harm and</tspan><tspan x="630" dy="23">feed new failures into observation.</tspan></text>
+  </g>
+  <path class="flow" stroke-dasharray="5 5" d="M1096 837h20q10 0 10-10V277q0-10-10-10h-18"/>
+  <rect x="48" y="926" width="1064" height="81" rx="10" fill="#222"/>
+  <text x="70" y="957" style="fill:white;font-weight:bold">Where to intervene first</text>
+  <text x="70" y="985" style="fill:white">Missing stock status → capture or retrieval     ·     Unclear units → definitions     ·     Conflicting sources → review</text>
+</svg>

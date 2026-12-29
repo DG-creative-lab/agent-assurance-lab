@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Tess · Lab walkthrough</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --line: #343434;
+      --sub: #b4b4b4;
+      --page: #161616;
+      --white: #f4f4f4;
+    }
+    body {
+      margin: 0;
+      font:
+        14px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: var(--white);
+      background: var(--page);
+    }
+    button,
+    select {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+    button:hover {
+      background: #292929;
+    }
+    select {
+      border: 1px solid #424242;
+      border-radius: 7px;
+      padding: 7px 10px;
+      background: #191919;
+      max-width: 100%;
+    }
+    svg {
+      display: block;
+      flex: none;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    #app {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      background: #0e0e0e;
+      border-right: 1px solid var(--line);
+      padding: 24px 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      margin: 0 9px 31px;
+    }
+    .logo span {
+      font-size: 14px;
+      color: var(--sub);
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+    .cap,
+    nav label,
+    .meta {
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    nav label {
+      display: block;
+      margin: 0 9px 8px;
+    }
+    nav select {
+      width: 100%;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    nav button {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      width: 100%;
+      padding: 10px;
+      border-radius: 7px;
+      color: #cacaca;
+      text-align: left;
+      margin: 2px 0;
+    }
+    nav button[aria-current="page"] {
+      background: #2a2a2a;
+      color: white;
+      font-weight: 550;
+    }
+    nav .cap {
+      margin: 26px 9px 9px;
+    }
+    nav em {
+      font-size: 12px;
+      font-style: normal;
+      margin-left: auto;
+      color: #c7c7c7;
+    }
+    aside footer {
+      padding: 24px 9px 1px;
+      margin-top: auto;
+      color: #999;
+      font-size: 12px;
+    }
+    main {
+      min-width: 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 30px;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    header label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header select {
+      color: #eee;
+      padding: 5px 8px;
+    }
+    b {
+      font-weight: 580;
+      color: #f3f3f3;
+    }
+    article {
+      padding: 38px clamp(24px, 4vw, 72px) 48px;
+      max-width: 1550px;
+      margin: auto;
+    }
+    h1 {
+      font-size: clamp(29px, 2.8vw, 44px);
+      letter-spacing: -0.05em;
+      font-weight: 560;
+      line-height: 1.2;
+      margin: 7px 0 10px;
+    }
+    h2 {
+      font-size: clamp(22px, 2vw, 31px);
+      font-weight: 560;
+      line-height: 1.2;
+      letter-spacing: -0.034em;
+      margin: 10px 0 15px;
+      text-wrap: balance;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    p {
+      color: #bcbcbc;
+      max-width: 70ch;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(220px, 33%) minmax(0, 1fr);
+      margin-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    .choices {
+      padding: 19px 20px 0 0;
+    }
+    .choices button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 15px;
+      border-bottom: 1px solid var(--line);
+      border-left: 2px solid transparent;
+    }
+    .choices button[aria-pressed="true"] {
+      background: #232323;
+      border-left-color: #ededed;
+    }
+    .choices span,
+    .choices small {
+      display: block;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .choices span {
+      margin-bottom: 6px;
+    }
+    .choices small {
+      margin-top: 6px;
+    }
+    .choices b {
+      display: block;
+      line-height: 1.42;
+      font-size: 15px;
+    }
+    .detail {
+      border-left: 1px solid var(--line);
+      padding: 30px 0 12px clamp(24px, 3vw, 48px);
+      min-width: 0;
+      animation: show 0.16s ease-out;
+    }
+    @keyframes show {
+      from {
+        opacity: 0.3;
+        transform: translateY(3px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .detail {
+        animation: none;
+      }
+    }
+    .meta {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+    .meta:before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+    .line {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    .timeline {
+      margin: 23px 0 0 4px;
+    }
+    .step {
+      position: relative;
+      padding: 0 0 20px 22px;
+      border-left: 1px solid #484848;
+    }
+    .step:last-child {
+      border: 0;
+      padding-bottom: 0;
+    }
+    .step:before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 5px;
+      width: 7px;
+      height: 7px;
+      background: var(--page);
+      border: 1px solid #aaa;
+      border-radius: 50%;
+    }
+    .step:last-child:before {
+      background: white;
+    }
+    .step p {
+      margin-top: 3px;
+    }
+    .next {
+      margin: 22px 0 15px;
+      padding: 17px 19px;
+      background: #222;
+      border-radius: 9px;
+    }
+    .next b {
+      display: block;
+      margin: 5px 0;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 16px;
+    }
+    .buttons button {
+      padding: 9px 14px;
+      font-weight: 550;
+      border-radius: 7px;
+      border: 1px solid #454545;
+    }
+    .buttons .primary {
+      background: #eee;
+      color: #151515;
+      border-color: #eee;
+    }
+    .buttons .primary:hover {
+      background: white;
+    }
+    dl {
+      margin: 14px 0 0;
+      display: grid;
+      grid-template-columns: minmax(88px, 28%) 1fr;
+      gap: 9px 18px;
+      font-size: 13px;
+    }
+    dt {
+      color: var(--sub);
+    }
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      background: #101010;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 17px;
+      font-size: 12px;
+      line-height: 1.65;
+      max-width: 100%;
+    }
+    summary {
+      cursor: pointer;
+      padding: 9px 0;
+      font-size: 13px;
+    }
+    details {
+      margin-top: 16px;
+    }
+    .foot {
+      color: #aaa;
+      font-size: 12px;
+      margin-top: 28px;
+      display: block;
+    }
+    .mobile {
+      display: none;
+    }
+    @media (max-width: 970px) {
+      #app {
+        grid-template-columns: 185px minmax(0, 1fr);
+      }
+      .choices {
+        padding-right: 12px;
+      }
+      .choices button {
+        padding: 12px;
+      }
+      article {
+        padding: 28px 22px;
+      }
+      .detail {
+        padding-left: 20px;
+      }
+    }
+    @media (max-width: 800px) {
+      #app {
+        display: block;
+      }
+      aside {
+        padding: 15px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        margin: 0 0 15px;
+        font-size: 20px;
+      }
+      .logo svg {
+        width: 25px;
+        height: 25px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      nav .cap,
+      nav label,
+      nav em,
+      aside footer,
+      nav button svg {
+        display: none;
+      }
+      nav select {
+        margin: 0 0 6px;
+      }
+      nav button {
+        width: auto;
+        padding: 6px 10px;
+        font-size: 13px;
+        margin: 0;
+      }
+      .mobile {
+        display: inline;
+        font-size: 11px;
+        letter-spacing: 0;
+        margin-left: auto;
+        color: var(--sub);
+        font-weight: 400;
+      }
+      header {
+        padding: 10px 15px;
+        gap: 8px;
+      }
+      header label {
+        font-size: 12px;
+      }
+      article {
+        padding: 21px 15px;
+      }
+      .split {
+        display: block;
+        margin-top: 22px;
+      }
+      .choices {
+        padding: 10px 0 2px;
+        display: flex;
+        overflow: auto;
+      }
+      .choices button {
+        min-width: 169px;
+        max-width: 210px;
+        padding: 10px 12px;
+        flex: none;
+      }
+      .choices b {
+        font-size: 13px;
+      }
+      .choices small {
+        display: none;
+      }
+      .choices span {
+        font-size: 11px;
+      }
+      .detail {
+        border: 0;
+        padding: 20px 0 0;
+      }
+      .next {
+        padding: 14px;
+      }
+      .buttons button {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <div id="app"></div>
+  <script>
+    const iconPaths = {
+      inbox: "M3 13 6 4h12l3 9v7H3z M3 13h5l2 3h4l2-3h5",
+      cases: "M3 6V4h7l2 3h9v13H3z",
+      knowledge: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+      activity: "M2 12h5l3-8 4 16 3-8h5",
+      patterns: "M4 5h6v6H4z M14 5h6v6h-6z M9 15h6v6H9z M7 11v2h10v-2 M12 13v2",
+      evals: "M8 3h8 M10 3v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3 M8 14h8",
+      releases: "M4 6h10l7 7-8 8-9-9z M8 10h1",
+    };
+    const icon = (name) =>
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+      iconPaths[name] +
+      '"/></svg>';
+    const mark =
+      '<svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+      [0, 1, 2, 3]
+        .map(
+          (i) =>
+            '<rect x="' +
+            (4 + i * 5) +
+            '" y="' +
+            (4 + i * 5) +
+            '" rx="' +
+            (9 - i * 2) +
+            '" width="' +
+            (40 - 10 * i) +
+            '" height="' +
+            (40 - 10 * i) +
+            '" transform="rotate(' +
+            i * 8 +
+            ' 24 24)"/>',
+        )
+        .join("") +
+      "</svg>";
+    const clients = [
+      {
+        id: "north",
+        name: "North Coffee",
+        project: "UK retail",
+        cases: [
+          {
+            id: "C-17",
+            name: "Decaf box availability",
+            status: "Decision needed",
+            title: "Can we recommend the £31 decaf box?",
+            need: "A shopper needs a mixed box containing decaf that they can buy today.",
+            trigger: "Source changed",
+            by: "Stock feed · revision 8",
+            initiator: "event",
+            origin: "Saved assistant reply and variant feed",
+            owner: "Mira · commerce analyst",
+            observed:
+              "The assistant recommended the £31 box. The page showed a cart button. The latest feed marks variant D60 unavailable.",
+            assessment:
+              "Withhold the recommendation. The cart button alone cannot confirm stock. The newer feed cannot establish what the shopper could buy at the time of the answer.",
+            gap: "Current stock for D60 in the UK",
+            proposal: "Request one public variant lookup",
+            value:
+              "A current lookup could settle today’s offer. It cannot prove earlier availability.",
+            effect: "One external read · no purchase",
+            approval: "One-time approval from the authorised operator",
+            knowledge: "Current variant state",
+            rule: "Use the seller, market, SKU and time together. An earlier price remains historical evidence.",
+            scope: "Project only",
+            review: "Recheck on the next stock revision",
+            code: "stock_unverified",
+            mode: "Offline comparison",
+            rev: 8,
+          },
+          {
+            id: "C-21",
+            name: "Meaning of Classic",
+            status: "Needs evidence",
+            title: "Does Classic include Original machines?",
+            need: "A shopper owns an Original machine and wants compatible capsules.",
+            trigger: "Analyst request",
+            by: "Mira · exact-fit investigation",
+            initiator: "human",
+            origin: "Uploaded machine guide",
+            owner: "Mira · commerce analyst",
+            observed:
+              "The guide excludes Vertuo. It never maps Classic to Original.",
+            assessment:
+              "Compatibility is unresolved. Repeating the same question would leave the naming gap.",
+            gap: "An explicit manufacturer mapping",
+            proposal: "Draft an evidence request",
+            value:
+              "A manufacturer reference could resolve the mapping for this product line.",
+            effect: "Local draft · no message sent",
+            approval: "Separate approval to send a message",
+            knowledge: "Machine terminology",
+            rule: "Keep Classic and Original distinct until a manufacturer mapping is verified.",
+            scope: "Project candidate",
+            review: "Review with the next product guide",
+            code: "mapping_missing",
+            mode: "Saved evidence check",
+            rev: 4,
+          },
+          {
+            id: "C-25",
+            name: "Delivery exception",
+            status: "Watching",
+            title: "Do island postcodes qualify for next-day delivery?",
+            need: "A shopper needs delivery to an island address tomorrow.",
+            trigger: "Scheduled review",
+            by: "Weekly delivery policy check",
+            initiator: "schedule",
+            origin: "Merchant delivery policy",
+            owner: "Delivery team",
+            observed:
+              "The mainland policy is unchanged. The delivery exception for island postcodes still applies.",
+            assessment:
+              "The saved exception still applies. Keep monitoring without another alert.",
+            gap: "No material change",
+            proposal: "Inspect the monitoring rule",
+            value:
+              "Notify only on a change to the applicable region or deadline.",
+            effect: "Read saved rule · no new check",
+            approval: "Changing the schedule needs its owner",
+            knowledge: "Brand delivery promise",
+            rule: "North’s next-day promise excludes island postcodes. Do not infer this for another merchant.",
+            scope: "Tenant policy",
+            review: "Approved by policy owner · review next month",
+            code: "unchanged",
+            mode: "Offline comparison",
+            rev: 7,
+          },
+        ],
+      },
+      {
+        id: "larch",
+        name: "Larch Audio",
+        project: "UK retail",
+        cases: [
+          {
+            id: "C-17",
+            name: "Headphone battery life",
+            status: "Decision needed",
+            title: "Do the headphones last 40 hours with noise cancellation?",
+            need: "A traveller needs 40 hours with active noise cancellation.",
+            trigger: "Source changed",
+            by: "Product sheet · revision 3",
+            initiator: "event",
+            origin: "Manufacturer specification",
+            owner: "Leo · product analyst",
+            observed:
+              "The listing advertises 40 hours. The test sheet describes playback with noise cancellation switched off.",
+            assessment:
+              "The 40-hour claim cannot be extended to the shopper’s use case.",
+            gap: "Battery test with noise cancellation on",
+            proposal: "Draft an evidence request",
+            value:
+              "Only a test under the requested condition can resolve the claim.",
+            effect: "Local draft · no message sent",
+            approval: "Separate approval to send a message",
+            knowledge: "Battery test conditions",
+            rule: "Preserve the noise cancellation setting alongside the headline duration.",
+            scope: "Project candidate",
+            review: "Review on the next test revision",
+            code: "condition_missing",
+            mode: "Offline comparison",
+            rev: 3,
+          },
+        ],
+      },
+    ];
+    const studies = [
+      [
+        "Missing facts",
+        "Completeness",
+        "Public notes · replay",
+        "Did Tess see the deciding detail?",
+        "Six merchant claims, four rounds each. Eight short-note decisions were decisive despite missing details. Both-note replay escalated all eight.",
+        "Inspect availability and conflicting descriptions before changing the reader.",
+      ],
+      [
+        "Stability",
+        "Repeatability",
+        "Public notes · recording",
+        "Does the same evidence lead to the same verdict?",
+        "Four reads on each of 16 inputs. Fourteen were unanimous and two split. Human decisions remain pending.",
+        "Resolve units and machine terminology before choosing a change.",
+      ],
+      [
+        "Case library",
+        "Challenge cases",
+        "Mixed · recording",
+        "Does a small change matter?",
+        "Seven merchant groups and thirteen fictional or control groups. Labels are provisional.",
+        "Give reviewers a blind packet. Keep related examples together.",
+      ],
+      [
+        "Reading evidence",
+        "Merchant study",
+        "Public notes · recording",
+        "Was the original recommendation supported?",
+        "An operator saved public shopping observations and curated merchant notes. This study replays evidence available to the reader.",
+        "Keep a new current lookup separate from the historical claim.",
+      ],
+      [
+        "Reading evidence",
+        "Source reader",
+        "Fictional · recording",
+        "Can the reader cite the passage?",
+        "Twelve fictional cases compare literal checks with a recorded model run.",
+        "Inspect the deciding quote alongside its conditions.",
+      ],
+      [
+        "Context selection",
+        "Retrieval",
+        "Fictional · recording",
+        "Which document did Tess select?",
+        "Passage selection and clarification experiments vary the question and available passages.",
+        "Distinguish an absent source from a ranking error.",
+      ],
+      [
+        "Context selection",
+        "Memory",
+        "Fictional · local or recorded",
+        "What should enter the working context?",
+        "Compare saved studies or request a bounded local experiment. Opening a record should never start a run.",
+        "Check whether an exception survived compaction.",
+      ],
+      [
+        "Investigation policy",
+        "Validation",
+        "Fictional · rescore",
+        "When should Tess investigate or ask?",
+        "Saved choices are rescored against different constraints. This does not collect new answers.",
+        "Check the quality of clarification separately from latency.",
+      ],
+      [
+        "Shopper simulation",
+        "Paired study",
+        "Fictional · simulation",
+        "Does a different search route help?",
+        "A deterministic headphone simulation compares search routes on matched missions.",
+        "Inspect missed suitable offers and regressions.",
+      ],
+      [
+        "Shopper simulation",
+        "Single cases",
+        "Fictional · simulation",
+        "What happened on a single mission?",
+        "Follow the available, returned, evaluated and selected offers.",
+        "Locate the first stage at which the suitable item disappeared.",
+      ],
+      [
+        "Skill versions",
+        "Version comparison",
+        "Fictional · recording",
+        "Should a candidate replace the reader?",
+        "Manual and GEPA proposals were compared on development cases. One frozen challenger faced the packaged skill on holdout.",
+        "Open the release decision and inspect its blockers.",
+      ],
+    ];
+    const titles = {
+      inbox: "Review inbox",
+      cases: "Cases",
+      knowledge: "Knowledge",
+      activity: "Activity",
+      evals: "Evaluations",
+      patterns: "Pattern review",
+      releases: "Releases",
+    };
+    const roles = ["Platform admin", "Project analyst", "Delegated agent"];
+    let role = 0,
+      tenant = 0,
+      section = "inbox",
+      selected = 0,
+      study = 0,
+      pattern = 0,
+      showPlan = false,
+      contract = false;
+    const buttons = (items) =>
+      '<div class="buttons">' +
+      items
+        .map(
+          ([k, v], i) =>
+            '<button class="' +
+            (!i ? "primary" : "") +
+            '" data-action="' +
+            k +
+            '">' +
+            v +
+            "</button>",
+        )
+        .join("") +
+      "</div>";
+    const fields = (pairs) =>
+      "<dl>" +
+      pairs
+        .map(([label, value]) => "<dt>" + label + "</dt><dd>" + value + "</dd>")
+        .join("") +
+      "</dl>";
+    const entry = (id, active, top, main, bottom) =>
+      '<button data-id="' +
+      id +
+      '" aria-pressed="' +
+      active +
+      '"><span>' +
+      top +
+      "</span><b>" +
+      main +
+      "</b><small>" +
+      bottom +
+      "</small></button>";
+    const patterns = [
+      [
+        "Evidence standard",
+        "Variation in stock by SKU",
+        "What would establish that an offer is orderable?",
+        "A page-level purchase button may coexist with a sold-out variant.",
+        "A new fictional product with two sizes, one unavailable, and a shared purchase control. No client records are used.",
+        "Repeat on independently sourced stores. Include a store where the button is variant-specific. Measure unsupported endorsements, correct recommendations and needless abstentions.",
+        "A reusable test of evidence completeness. Changing Tess’s decision rule still requires release evaluation.",
+      ],
+      [
+        "Audience hypothesis",
+        "Tolerance for delayed dispatch",
+        "Will shoppers accept a backorder?",
+        "People with flexible deadlines might accept later dispatch more often than people with a fixed event date.",
+        "No authorised cohort yet. A product listing cannot establish shopper preferences.",
+        "Define deadlines, market and fulfilment terms. Compare eligible shopper outcomes across independent merchants. Test exceptions and report missing outcomes.",
+        "A bounded, expiring hypothesis for a defined population. It cannot override an individual shopper’s deadline.",
+      ],
+      [
+        "Tenant boundary",
+        "Delivery policy",
+        "Can one brand’s delivery terms transfer?",
+        "A promise to deliver by tomorrow is tied to a specific seller, place and time.",
+        "Illustrative policy type only. No merchant terms or identifiers have been copied.",
+        "Stop here. A different tenant needs its own applicable delivery terms.",
+        "The policy stays with its owner. Only a generic test for missing delivery terms could enter evaluation.",
+      ],
+    ];
+    function patternDetail(i) {
+      const [kind, name, q, idea, basis, test, outcome] = patterns[i];
+      return (
+        '<div class="meta">' +
+        (i === 2 ? "Local only" : "Proposal · no release") +
+        "</div><h2>" +
+        q +
+        "</h2><p>" +
+        idea +
+        '</p><div class="timeline">' +
+        [
+          ["Permitted basis", basis],
+          ["What would challenge it?", test],
+          ["Allowed use", outcome],
+        ]
+          .map(
+            ([a, b]) =>
+              '<div class="step"><b>' + a + "</b><p>" + b + "</p></div>",
+          )
+          .join("") +
+        '</div><div class="next"><div class="cap">Reuse boundary</div><p>Project evidence stays in its original scope. A separate reviewer must check reuse rights, population limits, contrary evidence and expiry.</p></div>' +
+        (i === 0 ? buttons([["benchmark", "Compare completeness study"]]) : "")
+      );
+    }
+    function projectDetail(t, c) {
+      let receipt = fields([
+        ["Initiator", c.by],
+        ["Execution", c.mode + " · Tess"],
+        ["Evidence", c.origin],
+        ["Accountable", c.owner],
+        ["Cost", "No provider calls"],
+        ["Record", t.id + " / uk-retail / " + c.id + " · r" + c.rev],
+      ]);
+      if (section === "activity")
+        return (
+          '<div class="meta">Recorded check</div><h2>' +
+          c.trigger +
+          "</h2><p>" +
+          c.name +
+          "</p>" +
+          receipt +
+          '<div class="line"><b>Result</b><p>' +
+          c.assessment +
+          "</p></div>" +
+          buttons([["cases", "Open case"]])
+        );
+      if (section === "knowledge")
+        return (
+          '<div class="meta">' +
+          c.scope +
+          "</div><h2>" +
+          c.knowledge +
+          "</h2><p>" +
+          c.rule +
+          "</p>" +
+          fields([
+            ["Source", c.origin],
+            ["Scope", c.scope],
+            ["Revision", c.rev],
+            ["Validity", c.review],
+            ["Evidence gap", c.gap],
+          ]) +
+          '<div class="next"><div class="cap">Reuse boundary</div><p>These details remain in ' +
+          t.name +
+          ". A general rule needs a separate permitted example, tests on other merchants and review.</p></div>" +
+          buttons([
+            ["cases", "Trace to case"],
+            ["activity", "View activity"],
+            ...(!role ? [["patterns", "Explore reuse rules"]] : []),
+          ])
+        );
+      let result =
+        '<div class="meta">' +
+        c.id +
+        " · " +
+        c.status +
+        "</div><h2>" +
+        c.title +
+        "</h2><p>" +
+        c.need +
+        "</p>" +
+        '<div class="timeline"><div class="step"><b>What changed</b><p>' +
+        c.observed +
+        '</p></div><div class="step"><b>Tess’s assessment</b><p>' +
+        c.assessment +
+        '</p></div><div class="step"><b>Evidence gap</b><p>' +
+        c.gap +
+        "</p></div></div>";
+      if (section === "cases")
+        result +=
+          '<div class="line"><h3>Evidence and responsibility</h3>' +
+          receipt +
+          "</div>";
+      result +=
+        '<div class="next"><div class="cap">' +
+        (c.code === "unchanged" ? "Monitor quietly" : "Proposed next step") +
+        "</div><b>" +
+        c.proposal +
+        "</b><p>" +
+        c.value +
+        "</p>";
+      if (showPlan)
+        result += fields([
+          ["Effect", c.effect],
+          ["Authority", c.approval],
+          ["Status", "Preview only · nothing executed"],
+        ]);
+      result +=
+        "</div>" +
+        buttons([
+          ["preview", showPlan ? "Close preview" : "Preview action"],
+          [
+            section === "cases" ? "knowledge" : "cases",
+            section === "cases" ? "Linked knowledge" : "Open case",
+          ],
+          ["contract", contract ? "Close contract" : "Agent contract"],
+        ]);
+      if (contract) {
+        const packet = {
+          schema: "case/v1-proposed",
+          scope: {
+            tenant: t.id,
+            project: "uk-retail",
+            case: c.id,
+            revision: c.rev,
+          },
+          trigger: { kind: c.initiator, source: c.by },
+          status: c.code === "unchanged" ? "monitor" : "needs_evidence",
+          question: c.title,
+          assessment: c.assessment,
+          mode: "offline",
+          purpose: "review_case",
+          actor: "delegated-reader",
+          delegated_by: c.owner,
+          grant: {
+            id: "example-read-propose",
+            valid_until: "2026-12-29T17:00:00Z",
+          },
+          reason: c.code,
+          missing: c.code === "unchanged" ? [] : [c.gap],
+          evidence_refs: [t.id + "/uk-retail/" + c.id + "/source/" + c.rev],
+          allowed: ["case.read", "action.propose"],
+          proposed: {
+            action: c.proposal,
+            expected_revision: c.rev,
+            idempotency_key: [t.id, "uk-retail", c.id, c.rev, c.code].join("/"),
+          },
+          approval: c.approval,
+          external_calls_allowed: 0,
+          provider_budget_gbp: 0,
+        };
+        result +=
+          '<h3 class="line">Example delegated view</h3><p>Proposed response for a read and propose grant. Authority is resolved by the service.</p><pre>' +
+          JSON.stringify(packet, null, 2) +
+          "</pre>";
+      }
+      if (section !== "cases")
+        result +=
+          "<details><summary>Why this appeared · " +
+          c.trigger +
+          "</summary>" +
+          receipt +
+          "</details>";
+      return result;
+    }
+    function render() {
+      const t = clients[tenant],
+        c = t.cases[selected],
+        platform = ["evals", "patterns", "releases"].includes(section);
+      const nav = (key) =>
+        '<button data-action="' +
+        key +
+        '" ' +
+        (key === section ? 'aria-current="page"' : "") +
+        ">" +
+        icon(key) +
+        titles[key] +
+        (key === "inbox"
+          ? "<em>" +
+            t.cases.filter((x) => x.code !== "unchanged").length +
+            "</em>"
+          : "") +
+        "</button>";
+      let desc = "",
+        detail = "",
+        choices = "";
+      if (section === "patterns") {
+        desc =
+          "Decide whether a proposed lesson can travel beyond its original context.";
+        choices = patterns
+          .map(([type, name], i) =>
+            entry(
+              i,
+              pattern === i,
+              type,
+              name,
+              i === 2 ? "Keep local" : "Needs independent testing",
+            ),
+          )
+          .join("");
+        detail = patternDetail(pattern);
+      } else if (section === "evals") {
+        desc =
+          "Inspect a test definition and where its evidence came from. Opening a result costs nothing.";
+        choices = studies
+          .map(([type, name, origin], i) =>
+            entry(i, study === i, type, name, origin),
+          )
+          .join("");
+        const [type, name, origin, q, measure, next] = studies[study];
+        detail =
+          '<div class="meta">' +
+          type +
+          "</div><h2>" +
+          q +
+          "</h2><p>" +
+          measure +
+          "</p>" +
+          fields([
+            ["Study", name],
+            ["Origin", origin],
+            ["Initiator", "Study operator"],
+            ["Use", "Diagnostic only · no client records"],
+          ]) +
+          '<div class="next"><div class="cap">Review question</div><p>' +
+          next +
+          "</p></div><details><summary>How improvement works</summary><p>Observe → check evidence → decide → adjudicate → test one change → release or hold. Verified outcomes feed the next investigation.</p></details>" +
+          buttons([["releases", "Inspect release decision"]]);
+      } else if (section === "releases") {
+        desc = "Only a reviewed candidate can change how Tess works.";
+        choices = entry(
+          0,
+          true,
+          "Reading skill",
+          "assess-passage",
+          "1.0.0 · packaged",
+        );
+        detail =
+          '<div class="meta">Hold · operator decision</div><h2>Keep the current reader</h2><p>The frozen challenger matched the packaged reader on all 12 fictional holdout cases and used 8.3% more tokens.</p>' +
+          fields([
+            ["Candidate", "GEPA proposal 2"],
+            ["Blocker", "No accuracy gain or material token saving"],
+            ["Authority", "Local operator after a passing study"],
+            ["Activation", "No change"],
+          ]) +
+          '<div class="next"><div class="cap">Requirements for a new comparison</div><p>Define the failure and select fresh cases. Freeze the evaluation before testing. These examples are already published.</p></div>' +
+          buttons([["version", "See version comparison"]]);
+      } else {
+        desc = {
+          inbox: "Decide what needs attention and what can wait.",
+          cases:
+            "Follow the shopper’s need from observation to the next decision.",
+          knowledge:
+            "Inspect what Tess may reuse, where it came from and when to revisit it.",
+          activity:
+            "Trace the trigger, execution, owner and result of each check.",
+        }[section];
+        choices = t.cases
+          .map((item, i) => ({ item, i }))
+          .filter(
+            ({ item }) => section !== "inbox" || item.code !== "unchanged",
+          )
+          .map(({ item: v, i }) =>
+            section === "knowledge"
+              ? entry(i, i === selected, v.scope, v.knowledge, v.id)
+              : entry(
+                  i,
+                  i === selected,
+                  section === "activity" ? v.mode : v.status,
+                  v.name,
+                  v.trigger,
+                ),
+          )
+          .join("");
+        detail = projectDetail(t, c);
+      }
+      document.getElementById("app").innerHTML =
+        '<aside><div class="logo">' +
+        mark +
+        'Tess <span>/ Lab</span><span class="mobile">Design preview</span></div><nav aria-label="Lab"><label for="tenant">Client project</label><select aria-label="Client project" id="tenant" ' +
+        (role ? "disabled" : "") +
+        ">" +
+        clients
+          .map((a, i) =>
+            role && i !== tenant
+              ? ""
+              : '<option value="' +
+                i +
+                '" ' +
+                (i === tenant ? "selected" : "") +
+                ">" +
+                a.name +
+                " · UK</option>",
+          )
+          .join("") +
+        "</select>" +
+        ["inbox", "cases", "knowledge", "activity"].map(nav).join("") +
+        (!role
+          ? '<div class="cap">Platform</div>' +
+            nav("patterns") +
+            nav("evals") +
+            nav("releases")
+          : "") +
+        "</nav><footer>Design preview<br>Local interaction only</footer></aside>" +
+        "<main><header><span>" +
+        (platform
+          ? "Platform / <b>Operator access</b>"
+          : t.name + " / <b>" + t.project + "</b>") +
+        '</span><label>Preview as <select id="role">' +
+        roles
+          .map(
+            (v, i) =>
+              '<option value="' +
+              i +
+              '" ' +
+              (i === role ? "selected" : "") +
+              ">" +
+              v +
+              "</option>",
+          )
+          .join("") +
+        '</select></label></header><article><div class="cap">' +
+        (platform
+          ? section === "patterns"
+            ? "Illustrative hypotheses"
+            : "Study archive · read only"
+          : "Fictional project · " + t.name) +
+        "</div><h1>" +
+        titles[section] +
+        "</h1><p>" +
+        desc +
+        '</p><div class="split"><div class="choices">' +
+        choices +
+        '</div><section class="detail" aria-live="polite">' +
+        detail +
+        '</section></div><small class="foot">Illustrative permissions only. This preview never calls a provider, saves decisions or changes a release.</small></article></main>';
+    }
+    function reset() {
+      showPlan = false;
+      contract = role === 2;
+    }
+    document.addEventListener("change", (e) => {
+      if (e.target.id === "role") role = Number(e.target.value);
+      else if (e.target.id === "tenant" && !role)
+        tenant = Number(e.target.value);
+      else return;
+      section = "inbox";
+      selected = 0;
+      reset();
+      render();
+      document.getElementById(e.target.id).focus();
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const action = b.dataset.action,
+        id = b.dataset.id;
+      if (id != null) {
+        if (section === "evals") study = Number(id);
+        else if (section === "patterns") pattern = Number(id);
+        else selected = Number(id);
+        reset();
+      } else if (action === "preview") showPlan = !showPlan;
+      else if (action === "contract") contract = !contract;
+      else if (action === "benchmark" && !role) {
+        section = "evals";
+        study = 0;
+        reset();
+      } else if (action === "version" && !role) {
+        section = "evals";
+        study = studies.length - 1;
+        reset();
+      } else if (Object.hasOwn(titles, action)) {
+        if (role && ["evals", "patterns", "releases"].includes(action)) return;
+        if (action === "patterns") pattern = 0;
+        section = action;
+        if (
+          section === "inbox" &&
+          clients[tenant].cases[selected].code === "unchanged"
+        )
+          selected = 0;
+        reset();
+      } else return;
+      render();
+      const target =
+        document.querySelector(
+          id != null
+            ? '[data-id="' + id + '"]'
+            : '[data-action="' + action + '"]',
+        ) || document.querySelector('[aria-current="page"]');
+      if (target) target.focus({ preventScroll: true });
+      document
+        .querySelector(".choices [aria-pressed=true]")
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (action === "contract" && contract)
+        document.querySelector("pre").scrollIntoView({ block: "nearest" });
+      if (action === "preview")
+        document.querySelector(".next").scrollIntoView({ block: "nearest" });
+      if (id != null && window.innerWidth > 800) window.scrollTo(0, 0);
+      if (action && action !== "preview" && action !== "contract")
+        window.scrollTo(0, 0);
+    });
+    render();
+  </script>
+</html>

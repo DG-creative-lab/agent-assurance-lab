@@ -144,6 +144,29 @@ class IndependentReaderTests(unittest.TestCase):
         )
         self.post.assert_called_once()
 
+    def test_release_or_rollback_invalidates_previews_and_demo_pins_packaged_reader(self):
+        base = passage_skill()
+        candidate = Skill(base.name, "1.1.0", base.instructions + " Check scope.")
+        current = base
+        self.app = local_dispatch(self.root, owner=OWNER, skill_source=lambda: current)
+        request = self.plan()
+        current = candidate
+        with self.assertRaises(ValueError):
+            self.app(BASE + "approve-reader", request)
+        request = self.plan()
+        current = base
+        with self.assertRaises(ValueError):
+            self.app(BASE + "approve-reader", request)
+        self.post.assert_not_called()
+        current = candidate
+        self.assertEqual(self.run_check()["receipt"]["plan"]["skill_sha256"], candidate.digest)
+        self.assertEqual(self.post.call_args.args[2]["instructions"], candidate.instructions)
+        self.app = local_dispatch(self.root, demo=True, skill_source=lambda: candidate)
+        result = self.app(
+            BASE + "approve-reader", self.plan(), credentials=("openai", "Bearer " + GUEST, None)
+        )
+        self.assertEqual(result["receipt"]["plan"]["skill_sha256"], base.digest)
+
     def test_changed_procedure_requires_a_new_preview(self):
         request = self.plan()
         with patch.object(Skill, "digest", "different"), self.assertRaises(ValueError):

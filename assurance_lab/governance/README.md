@@ -1,9 +1,7 @@
-# Governance · planned
+# Governance · skill qualification pilot
 
-In the [three-order architecture](../../docs/learning-system.md), operational execution (3A) consumes scoped authority. Evaluation and governance (3B) decide whether changes to that authority or operating policy can be released. The release process must remain independent of the agent under test.
+[Study and release guide](../../docs/skill-lifecycle.md) · [Three orders](../../docs/learning-system.md) · [Behavioural tests](../../tests/test_skill_lifecycle.py)
 
-Own policy decisions, approvals, reservations and effect reconciliation. Workspace membership determines who may request an action. Governance determines whether that exact action can proceed now.
+The [domain](domain.py) scores paired reader decisions and enforces release thresholds. The [application](application.py) separates proposal, development selection, held-out evaluation and operator review. It receives [bounded dependencies](ports.py) from [bootstrap](../bootstrap.py). The [SQLite journal](adapters/ledger.py) reserves attempts, preserves the frozen candidate and serialises approvals and rollback.
 
-Start with a synthetic changed-price case. An approval bound to a specific offer and price cannot authorise changed terms. Preserve evidence of attempted execution and require reconciliation when the effect is unknown.
-
-[Implementation order](../../docs/roadmap.md)
+The personal pilot can switch one text-only reader. The demo stays on the packaged version. This mechanism grants no workspace permissions. Shared spend reservation, authenticated separation of duties and recovery for commerce actions remain open. In particular, approval of an offer at one price must never authorise changed terms.

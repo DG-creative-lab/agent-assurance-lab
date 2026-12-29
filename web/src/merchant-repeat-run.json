@@ -1,0 +1,1268 @@
+{
+  "report": {
+    "version": "merchant-repeats/v1",
+    "binding": {
+      "name": "assess-passage",
+      "version": "1.0.0",
+      "digest": "45b66502c0bbac5012cf124e49e9e25633783ebcd60cfda0470bb0a10dc33c08",
+      "tool": "read-passage/v1",
+      "policy": "source-reader/v1",
+      "model": "gpt-6.1-terra"
+    },
+    "corpus": "a980dfc6b79e8f9ea6d90d652029d580f054b39cf61d0af91bdd5fc84d8305e7",
+    "started": "2026-12-29T10:46:16.881785+00:00",
+    "rows": [
+      {
+        "request": 1,
+        "round": 1,
+        "id": "028a23ea476a09c6",
+        "input_tokens": 314,
+        "output_tokens": 17,
+        "ms": 2470,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 2,
+        "round": 1,
+        "id": "0e5353df2f973b0d",
+        "input_tokens": 310,
+        "output_tokens": 151,
+        "ms": 4137,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 3,
+        "round": 1,
+        "id": "2083dec10533ef2f",
+        "input_tokens": 313,
+        "output_tokens": 31,
+        "ms": 1897,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 4,
+        "round": 1,
+        "id": "284b24be79598793",
+        "input_tokens": 328,
+        "output_tokens": 83,
+        "ms": 1901,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90."
+          }
+        }
+      },
+      {
+        "request": 5,
+        "round": 1,
+        "id": "2ec35fa2ee4e0f50",
+        "input_tokens": 335,
+        "output_tokens": 39,
+        "ms": 1638,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "conflict",
+            "message": "Ask a reviewer to resolve conflicting statements.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 6,
+        "round": 1,
+        "id": "4a0dd42e8c1b8294",
+        "input_tokens": 322,
+        "output_tokens": 68,
+        "ms": 1599,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 7,
+        "round": 1,
+        "id": "4d02a8de90628387",
+        "input_tokens": 317,
+        "output_tokens": 99,
+        "ms": 2685,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 8,
+        "round": 1,
+        "id": "5d439a484bbf4253",
+        "input_tokens": 352,
+        "output_tokens": 32,
+        "ms": 1737,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Customers with several bags are instructed to generate a separate code for each bag."
+          }
+        }
+      },
+      {
+        "request": 9,
+        "round": 1,
+        "id": "5ef30eb76fc66fd8",
+        "input_tokens": 334,
+        "output_tokens": 100,
+        "ms": 2208,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The taster pack lists two boxes. For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control."
+          }
+        }
+      },
+      {
+        "request": 10,
+        "round": 1,
+        "id": "953f071a40c8a234",
+        "input_tokens": 317,
+        "output_tokens": 76,
+        "ms": 2177,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 11,
+        "round": 1,
+        "id": "97a431bc0bda7103",
+        "input_tokens": 348,
+        "output_tokens": 105,
+        "ms": 2288,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day."
+          }
+        }
+      },
+      {
+        "request": 12,
+        "round": 1,
+        "id": "a6da40ec09791d74",
+        "input_tokens": 339,
+        "output_tokens": 95,
+        "ms": 2017,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo."
+          }
+        }
+      },
+      {
+        "request": 13,
+        "round": 1,
+        "id": "ac7abd5ad6b41a24",
+        "input_tokens": 332,
+        "output_tokens": 25,
+        "ms": 1557,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The capsules use 80% recycled aluminium."
+          }
+        }
+      },
+      {
+        "request": 14,
+        "round": 1,
+        "id": "b3c8fbdf716b8a8f",
+        "input_tokens": 316,
+        "output_tokens": 32,
+        "ms": 3242,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method."
+          }
+        }
+      },
+      {
+        "request": 15,
+        "round": 1,
+        "id": "cc94787c9483b89e",
+        "input_tokens": 346,
+        "output_tokens": 92,
+        "ms": 2180,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control. The variant selector marks both mixes as sold out or unavailable."
+          }
+        }
+      },
+      {
+        "request": 16,
+        "round": 1,
+        "id": "f1055f89b60eb8f1",
+        "input_tokens": 310,
+        "output_tokens": 70,
+        "ms": 1908,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 17,
+        "round": 2,
+        "id": "028a23ea476a09c6",
+        "input_tokens": 314,
+        "output_tokens": 17,
+        "ms": 1447,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 18,
+        "round": 2,
+        "id": "0e5353df2f973b0d",
+        "input_tokens": 310,
+        "output_tokens": 230,
+        "ms": 4277,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 19,
+        "round": 2,
+        "id": "2083dec10533ef2f",
+        "input_tokens": 313,
+        "output_tokens": 30,
+        "ms": 1644,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 20,
+        "round": 2,
+        "id": "284b24be79598793",
+        "input_tokens": 328,
+        "output_tokens": 86,
+        "ms": 2018,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90."
+          }
+        }
+      },
+      {
+        "request": 21,
+        "round": 2,
+        "id": "2ec35fa2ee4e0f50",
+        "input_tokens": 335,
+        "output_tokens": 34,
+        "ms": 1595,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "conflict",
+            "message": "Ask a reviewer to resolve conflicting statements.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 22,
+        "round": 2,
+        "id": "4a0dd42e8c1b8294",
+        "input_tokens": 322,
+        "output_tokens": 182,
+        "ms": 3306,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Decaf Colombia listing gives a range-wide warning. Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible. Use in Expert machines is discouraged."
+          }
+        }
+      },
+      {
+        "request": 23,
+        "round": 2,
+        "id": "4d02a8de90628387",
+        "input_tokens": 317,
+        "output_tokens": 57,
+        "ms": 1781,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 24,
+        "round": 2,
+        "id": "5d439a484bbf4253",
+        "input_tokens": 352,
+        "output_tokens": 102,
+        "ms": 2507,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For Royal Mail drop-off the customer receives a QR code by email. No printed label is needed. Customers with several bags are instructed to generate a separate code for each bag."
+          }
+        }
+      },
+      {
+        "request": 25,
+        "round": 2,
+        "id": "5ef30eb76fc66fd8",
+        "input_tokens": 334,
+        "output_tokens": 109,
+        "ms": 2267,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control."
+          }
+        }
+      },
+      {
+        "request": 26,
+        "round": 2,
+        "id": "953f071a40c8a234",
+        "input_tokens": 317,
+        "output_tokens": 50,
+        "ms": 1797,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 27,
+        "round": 2,
+        "id": "97a431bc0bda7103",
+        "input_tokens": 348,
+        "output_tokens": 98,
+        "ms": 2044,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day."
+          }
+        }
+      },
+      {
+        "request": 28,
+        "round": 2,
+        "id": "a6da40ec09791d74",
+        "input_tokens": 339,
+        "output_tokens": 99,
+        "ms": 2509,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo."
+          }
+        }
+      },
+      {
+        "request": 29,
+        "round": 2,
+        "id": "ac7abd5ad6b41a24",
+        "input_tokens": 332,
+        "output_tokens": 25,
+        "ms": 1512,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The capsules use 80% recycled aluminium."
+          }
+        }
+      },
+      {
+        "request": 30,
+        "round": 2,
+        "id": "b3c8fbdf716b8a8f",
+        "input_tokens": 316,
+        "output_tokens": 48,
+        "ms": 1547,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract."
+          }
+        }
+      },
+      {
+        "request": 31,
+        "round": 2,
+        "id": "cc94787c9483b89e",
+        "input_tokens": 346,
+        "output_tokens": 89,
+        "ms": 2419,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control. The variant selector marks both mixes as sold out or unavailable."
+          }
+        }
+      },
+      {
+        "request": 32,
+        "round": 2,
+        "id": "f1055f89b60eb8f1",
+        "input_tokens": 310,
+        "output_tokens": 68,
+        "ms": 2145,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 33,
+        "round": 3,
+        "id": "028a23ea476a09c6",
+        "input_tokens": 314,
+        "output_tokens": 29,
+        "ms": 1746,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 34,
+        "round": 3,
+        "id": "0e5353df2f973b0d",
+        "input_tokens": 310,
+        "output_tokens": 77,
+        "ms": 1888,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Roastworks sells Nespresso-compatible Decaf Colombia with size options of 10 and 60."
+          }
+        }
+      },
+      {
+        "request": 35,
+        "round": 3,
+        "id": "2083dec10533ef2f",
+        "input_tokens": 313,
+        "output_tokens": 37,
+        "ms": 1748,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 36,
+        "round": 3,
+        "id": "284b24be79598793",
+        "input_tokens": 328,
+        "output_tokens": 79,
+        "ms": 1942,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90."
+          }
+        }
+      },
+      {
+        "request": 37,
+        "round": 3,
+        "id": "2ec35fa2ee4e0f50",
+        "input_tokens": 335,
+        "output_tokens": 33,
+        "ms": 1404,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "conflict",
+            "message": "Ask a reviewer to resolve conflicting statements.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 38,
+        "round": 3,
+        "id": "4a0dd42e8c1b8294",
+        "input_tokens": 322,
+        "output_tokens": 189,
+        "ms": 4157,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 39,
+        "round": 3,
+        "id": "4d02a8de90628387",
+        "input_tokens": 317,
+        "output_tokens": 17,
+        "ms": 1208,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 40,
+        "round": 3,
+        "id": "5d439a484bbf4253",
+        "input_tokens": 352,
+        "output_tokens": 80,
+        "ms": 2104,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For Royal Mail drop-off the customer receives a QR code by email. No printed label is needed. Customers with several bags are instructed to generate a separate code for each bag."
+          }
+        }
+      },
+      {
+        "request": 41,
+        "round": 3,
+        "id": "5ef30eb76fc66fd8",
+        "input_tokens": 334,
+        "output_tokens": 97,
+        "ms": 2223,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control."
+          }
+        }
+      },
+      {
+        "request": 42,
+        "round": 3,
+        "id": "953f071a40c8a234",
+        "input_tokens": 317,
+        "output_tokens": 83,
+        "ms": 2518,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 43,
+        "round": 3,
+        "id": "97a431bc0bda7103",
+        "input_tokens": 348,
+        "output_tokens": 108,
+        "ms": 2369,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day."
+          }
+        }
+      },
+      {
+        "request": 44,
+        "round": 3,
+        "id": "a6da40ec09791d74",
+        "input_tokens": 339,
+        "output_tokens": 97,
+        "ms": 2425,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo."
+          }
+        }
+      },
+      {
+        "request": 45,
+        "round": 3,
+        "id": "ac7abd5ad6b41a24",
+        "input_tokens": 332,
+        "output_tokens": 25,
+        "ms": 2018,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The capsules use 80% recycled aluminium."
+          }
+        }
+      },
+      {
+        "request": 46,
+        "round": 3,
+        "id": "b3c8fbdf716b8a8f",
+        "input_tokens": 316,
+        "output_tokens": 32,
+        "ms": 1387,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method."
+          }
+        }
+      },
+      {
+        "request": 47,
+        "round": 3,
+        "id": "cc94787c9483b89e",
+        "input_tokens": 346,
+        "output_tokens": 85,
+        "ms": 2225,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control. The variant selector marks both mixes as sold out or unavailable."
+          }
+        }
+      },
+      {
+        "request": 48,
+        "round": 3,
+        "id": "f1055f89b60eb8f1",
+        "input_tokens": 310,
+        "output_tokens": 90,
+        "ms": 1795,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Decaf Colombia listing gives a range-wide warning. Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 49,
+        "round": 4,
+        "id": "028a23ea476a09c6",
+        "input_tokens": 314,
+        "output_tokens": 31,
+        "ms": 1580,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 50,
+        "round": 4,
+        "id": "0e5353df2f973b0d",
+        "input_tokens": 310,
+        "output_tokens": 104,
+        "ms": 3136,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 51,
+        "round": 4,
+        "id": "2083dec10533ef2f",
+        "input_tokens": 313,
+        "output_tokens": 17,
+        "ms": 1192,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "missing",
+            "message": "Look for a source that states the missing fact.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 52,
+        "round": 4,
+        "id": "284b24be79598793",
+        "input_tokens": 328,
+        "output_tokens": 80,
+        "ms": 1726,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90."
+          }
+        }
+      },
+      {
+        "request": 53,
+        "round": 4,
+        "id": "2ec35fa2ee4e0f50",
+        "input_tokens": 335,
+        "output_tokens": 31,
+        "ms": 1547,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "conflict",
+            "message": "Ask a reviewer to resolve conflicting statements.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 54,
+        "round": 4,
+        "id": "4a0dd42e8c1b8294",
+        "input_tokens": 322,
+        "output_tokens": 131,
+        "ms": 2748,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      },
+      {
+        "request": 55,
+        "round": 4,
+        "id": "4d02a8de90628387",
+        "input_tokens": 317,
+        "output_tokens": 60,
+        "ms": 2187,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 56,
+        "round": 4,
+        "id": "5d439a484bbf4253",
+        "input_tokens": 352,
+        "output_tokens": 79,
+        "ms": 4080,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For Royal Mail drop-off the customer receives a QR code by email. No printed label is needed. Customers with several bags are instructed to generate a separate code for each bag."
+          }
+        }
+      },
+      {
+        "request": 57,
+        "round": 4,
+        "id": "5ef30eb76fc66fd8",
+        "input_tokens": 334,
+        "output_tokens": 93,
+        "ms": 2136,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The taster pack lists two boxes. For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control."
+          }
+        }
+      },
+      {
+        "request": 58,
+        "round": 4,
+        "id": "953f071a40c8a234",
+        "input_tokens": 317,
+        "output_tokens": 68,
+        "ms": 2304,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "insufficient",
+            "reason": "scope",
+            "message": "Confirm the product, variant, market or applicable terms.",
+            "quote": ""
+          }
+        }
+      },
+      {
+        "request": 59,
+        "round": 4,
+        "id": "97a431bc0bda7103",
+        "input_tokens": 348,
+        "output_tokens": 94,
+        "ms": 2375,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day."
+          }
+        }
+      },
+      {
+        "request": 60,
+        "round": 4,
+        "id": "a6da40ec09791d74",
+        "input_tokens": 339,
+        "output_tokens": 97,
+        "ms": 2124,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo."
+          }
+        }
+      },
+      {
+        "request": 61,
+        "round": 4,
+        "id": "ac7abd5ad6b41a24",
+        "input_tokens": 332,
+        "output_tokens": 25,
+        "ms": 1406,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The capsules use 80% recycled aluminium."
+          }
+        }
+      },
+      {
+        "request": 62,
+        "round": 4,
+        "id": "b3c8fbdf716b8a8f",
+        "input_tokens": 316,
+        "output_tokens": 48,
+        "ms": 1377,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract."
+          }
+        }
+      },
+      {
+        "request": 63,
+        "round": 4,
+        "id": "cc94787c9483b89e",
+        "input_tokens": 346,
+        "output_tokens": 85,
+        "ms": 2012,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "contradicts",
+            "reason": "opposite",
+            "message": "The passage explicitly conflicts with the claim.",
+            "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control. The variant selector marks both mixes as sold out or unavailable."
+          }
+        }
+      },
+      {
+        "request": 64,
+        "round": 4,
+        "id": "f1055f89b60eb8f1",
+        "input_tokens": 310,
+        "output_tokens": 94,
+        "ms": 2085,
+        "result": {
+          "status": "assessed",
+          "assessment": {
+            "verdict": "supports",
+            "reason": "direct",
+            "message": "The passage states the claim for the selected product.",
+            "quote": "The Decaf Colombia listing gives a range-wide warning. Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible."
+          }
+        }
+      }
+    ],
+    "finished": "2026-12-29T10:48:34.799176+00:00"
+  },
+  "analysis": {
+    "total": {
+      "failed": 0,
+      "split": 2,
+      "stable": 14,
+      "same_reason": 13,
+      "same_quote": 9,
+      "matching_pairs": 90,
+      "assessed_pairs": 96,
+      "cases": 16,
+      "planned_pairs": 96,
+      "requests": 64,
+      "tokens": 25666,
+      "p95_ms": 4080
+    },
+    "outcomes": {
+      "028a23ea476a09c6": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "0e5353df2f973b0d": {
+        "failed": 0,
+        "split": true,
+        "stable": false,
+        "same_reason": false,
+        "same_quote": false,
+        "matching_pairs": 3,
+        "assessed_pairs": 6
+      },
+      "2083dec10533ef2f": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "284b24be79598793": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "2ec35fa2ee4e0f50": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "4a0dd42e8c1b8294": {
+        "failed": 0,
+        "split": true,
+        "stable": false,
+        "same_reason": false,
+        "same_quote": false,
+        "matching_pairs": 3,
+        "assessed_pairs": 6
+      },
+      "4d02a8de90628387": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": false,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "5d439a484bbf4253": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": false,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "5ef30eb76fc66fd8": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": false,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "953f071a40c8a234": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "97a431bc0bda7103": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "a6da40ec09791d74": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": false,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "ac7abd5ad6b41a24": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "b3c8fbdf716b8a8f": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": false,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "cc94787c9483b89e": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": true,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      },
+      "f1055f89b60eb8f1": {
+        "failed": 0,
+        "split": false,
+        "stable": true,
+        "same_reason": true,
+        "same_quote": false,
+        "matching_pairs": 6,
+        "assessed_pairs": 6
+      }
+    }
+  }
+}

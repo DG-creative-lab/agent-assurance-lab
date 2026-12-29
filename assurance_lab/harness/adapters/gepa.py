@@ -1,7 +1,8 @@
 """Optional GEPA bridge. Only the injected reflection callable can propose policy text."""
 
 
-def optimise(evaluate, train, validation, seed, reflect):
+def require_gepa():
+    """Check the optional dependency before a one-shot study is reserved."""
     try:
         from gepa.optimize_anything import (
             EngineConfig,
@@ -11,6 +12,11 @@ def optimise(evaluate, train, validation, seed, reflect):
         )
     except ImportError as exc:
         raise ValueError("Install the optional memory extra to run GEPA.") from exc
+    return EngineConfig, GEPAConfig, ReflectionConfig, optimize_anything
+
+
+def optimise(evaluate, train, validation, seed, reflect):
+    EngineConfig, GEPAConfig, ReflectionConfig, optimize_anything = require_gepa()
     result = optimize_anything(
         seed_candidate=seed,
         evaluator=evaluate,
