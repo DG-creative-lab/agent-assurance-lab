@@ -11,6 +11,12 @@ RUNS = {"paired": ("study", "replay"), "single": ("lab", "routes"), "memory": ("
 
 # Subject, decision question, data origin, execution mode
 STUDIES = {
+    "sources": (
+        "Project review",
+        "Which source changes deserve a review?",
+        "UK shopping citations and merchant notes",
+        "Recorded replay",
+    ),
     "completeness": (
         "Reading evidence",
         "Did we see all the facts that matter?",

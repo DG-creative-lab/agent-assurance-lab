@@ -16,6 +16,8 @@ The personal server grants the local operator platform access. The visitor demo 
 4. Inspect **Activity** for submissions, approvals, results, corrections, saved feedback, skipped matches and acknowledgements. It projects the project manifest, including requests and latency when recorded. Viewing a recording creates no project event. Platform simulation runs are session results and do not have a durable activity ledger yet.
 5. The operator can browse **Evaluations** by question. Each view identifies origin and mode. Opening a study never starts a simulation. Choosing **Run simulation** starts local calculations including recalculation on setting changes. Release status is read-only. Pattern review is an empty state pending governed intake.
 
+The [first source-change benchmark](source-change-benchmark.md) separates missed case links from unnecessary reviews. [Inspect the operator replay](http://127.0.0.1:8765/#lab/sources).
+
 ### Contracts and boundaries
 
 Use the existing same-origin JSON POST transport. Prefix project operations with `/api/p/{project}/`. Standalone `/api/chats/` can return the platform catalogue and recordings for an authorised operator but cannot address project history.

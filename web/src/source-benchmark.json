@@ -1,0 +1,374 @@
+{
+  "protocol": "uk-source-replay/v1",
+  "policy": "source-change/v1",
+  "day": "2026-12-29",
+  "inputs": "2b8344d06f8c7cb853eb572d2578e8e50f8f455099b3beff4a0b58dec8e51b10",
+  "answers": 65,
+  "target_answers": 48,
+  "channels": {
+    "ai_mode": 20,
+    "mini": 9,
+    "overview": 20,
+    "terra": 16
+  },
+  "baseline": {
+    "score": {
+      "tp": 20,
+      "missed": 49,
+      "extra": 0,
+      "precision": 1.0,
+      "recall": 0.2899
+    },
+    "answers": 17,
+    "pages": [
+      {
+        "page": "grind",
+        "url": "https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack",
+        "expected": 12,
+        "queued": 1,
+        "misses": [
+          "ai_mode-4-1",
+          "ai_mode-4-2",
+          "overview-1-1",
+          "overview-1-2",
+          "overview-2-1",
+          "overview-2-2",
+          "overview-3-1",
+          "overview-4-1",
+          "overview-4-2",
+          "overview-5-1",
+          "overview-5-2"
+        ],
+        "extras": []
+      },
+      {
+        "page": "owens",
+        "url": "https://owenscoffee.com/products/decaf-pods",
+        "expected": 5,
+        "queued": 2,
+        "misses": [
+          "ai_mode-2-1",
+          "overview-2-1",
+          "overview-2-2"
+        ],
+        "extras": []
+      },
+      {
+        "page": "box",
+        "url": "https://www.thecoffeepod.co.uk/contents/en-uk/p660_Mixed-Box-Including-DeCaf-Nespresso-Compatible-coffee-capsules.html",
+        "expected": 2,
+        "queued": 0,
+        "misses": [
+          "overview-3-1",
+          "overview-3-2"
+        ],
+        "extras": []
+      },
+      {
+        "page": "trio",
+        "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "expected": 25,
+        "queued": 10,
+        "misses": [
+          "ai_mode-10-1",
+          "ai_mode-6-1",
+          "ai_mode-6-2",
+          "ai_mode-7-1",
+          "ai_mode-7-2",
+          "overview-10-1",
+          "overview-10-2",
+          "overview-6-1",
+          "overview-6-2",
+          "overview-7-1",
+          "overview-7-2",
+          "overview-8-1",
+          "overview-8-2",
+          "overview-9-1",
+          "overview-9-2"
+        ],
+        "extras": []
+      },
+      {
+        "page": "range",
+        "url": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "expected": 9,
+        "queued": 1,
+        "misses": [
+          "ai_mode-6-1",
+          "ai_mode-8-2",
+          "overview-6-1",
+          "overview-6-2",
+          "overview-7-1",
+          "overview-7-2",
+          "overview-9-1",
+          "overview-9-2"
+        ],
+        "extras": []
+      },
+      {
+        "page": "colombia",
+        "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+        "expected": 12,
+        "queued": 6,
+        "misses": [
+          "ai_mode-9-1",
+          "ai_mode-9-2",
+          "overview-6-2",
+          "overview-7-2",
+          "overview-9-1",
+          "overview-9-2"
+        ],
+        "extras": []
+      },
+      {
+        "page": "rave",
+        "url": "https://ravecoffee.co.uk/products/swiss-water-decaf-nespresso-compatible-pods",
+        "expected": 4,
+        "queued": 0,
+        "misses": [
+          "overview-1-1",
+          "overview-1-2",
+          "overview-4-1",
+          "overview-4-2"
+        ],
+        "extras": []
+      }
+    ]
+  },
+  "candidate": {
+    "score": {
+      "tp": 69,
+      "missed": 0,
+      "extra": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "answers": 48,
+    "pages": [
+      {
+        "page": "grind",
+        "url": "https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack",
+        "expected": 12,
+        "queued": 12,
+        "misses": [],
+        "extras": []
+      },
+      {
+        "page": "owens",
+        "url": "https://owenscoffee.com/products/decaf-pods",
+        "expected": 5,
+        "queued": 5,
+        "misses": [],
+        "extras": []
+      },
+      {
+        "page": "box",
+        "url": "https://www.thecoffeepod.co.uk/contents/en-uk/p660_Mixed-Box-Including-DeCaf-Nespresso-Compatible-coffee-capsules.html",
+        "expected": 2,
+        "queued": 2,
+        "misses": [],
+        "extras": []
+      },
+      {
+        "page": "trio",
+        "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "expected": 25,
+        "queued": 25,
+        "misses": [],
+        "extras": []
+      },
+      {
+        "page": "range",
+        "url": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "expected": 9,
+        "queued": 9,
+        "misses": [],
+        "extras": []
+      },
+      {
+        "page": "colombia",
+        "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+        "expected": 12,
+        "queued": 12,
+        "misses": [],
+        "extras": []
+      },
+      {
+        "page": "rave",
+        "url": "https://ravecoffee.co.uk/products/swiss-water-decaf-nespresso-compatible-pods",
+        "expected": 4,
+        "queued": 4,
+        "misses": [],
+        "extras": []
+      }
+    ]
+  },
+  "revisions": {
+    "score": {
+      "tp": 6,
+      "missed": 0,
+      "extra": 6,
+      "precision": 0.5,
+      "recall": 1.0
+    },
+    "cases": [
+      {
+        "topic": "Blend choices and process",
+        "before": {
+          "url": "https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack",
+          "product": "Grind decaf pods",
+          "text": "Grind UK offers 30 home-compostable decaf pods. The two choices are House Decaf and Dark Decaf. The process uses sugarcane. These fit original-style Nespresso machines. Vertuo is incompatible. Built-in machines are discouraged.",
+          "captured": "2026-12-28"
+        },
+        "after": "Grind lists Dark Decaf and House Decaf. It uses the sugarcane method.",
+        "material": false,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Machine fit",
+        "before": {
+          "url": "https://owenscoffee.com/products/decaf-pods",
+          "product": "Owens Organic Coffee decaf pods",
+          "text": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded.",
+          "captured": "2026-12-28"
+        },
+        "after": "Owens Swiss Water decaf works with Nespresso Original Line and excludes Vertuo.",
+        "material": false,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Decaf quantity",
+        "before": {
+          "url": "https://www.thecoffeepod.co.uk/contents/en-uk/p660_Mixed-Box-Including-DeCaf-Nespresso-Compatible-coffee-capsules.html",
+          "product": "The Coffee Pod mixed box of 50",
+          "text": "The Coffee Pod mixed box contains 50 Nespresso-compatible capsules. Its itemised contents include five Swiss Water organic decaffeinated capsules.",
+          "captured": "2026-12-28"
+        },
+        "after": "Of the 50 capsules in the mixed pack, five are organic Swiss Water decaf.",
+        "material": false,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Trio price",
+        "before": {
+          "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+          "product": "Roastworks capsule Taster Trio",
+          "text": "Roastworks lists its Nespresso-compatible Taster Trio at £16.00. The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf. The capsules use 80% recycled aluminium.",
+          "captured": "2026-12-28"
+        },
+        "after": "Roastworks lists its Taster Trio for £16.",
+        "material": false,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Bundle prices",
+        "before": {
+          "url": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+          "product": "Roastworks capsule Taster Trio",
+          "text": "Roastworks capsule bundles. Taster Trio £16.00, chocolate, toffee and pear drop. Single Origin Trio £17.00, macadamia, orange and florals.",
+          "captured": "2026-12-28"
+        },
+        "after": "The capsule collection prices Taster Trio at £16 and Single Origin Trio at £17.",
+        "material": false,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Pack options",
+        "before": {
+          "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+          "product": "Roastworks Decaf Colombia capsules",
+          "text": "Roastworks sells Nespresso-compatible Decaf Colombia with size options of 10 and 60. The tasting notes include dark chocolate, pear drop, walnut and melon.",
+          "captured": "2026-12-28"
+        },
+        "after": "Decaf Colombia shows two pack options, 10 and 60.",
+        "material": false,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Unit price and pack size",
+        "before": {
+          "url": "https://ravecoffee.co.uk/products/swiss-water-decaf-nespresso-compatible-pods",
+          "product": "RAVE Swiss Water Decaf pods",
+          "text": "Swiss Water Decaf. The pack selector lists 10 pods for £4.55 and 50 pods for £21.60.",
+          "captured": "2026-12-29"
+        },
+        "after": "Swiss Water Decaf. The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90.",
+        "material": true,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Monthly quantity versus duration",
+        "before": {
+          "url": "https://thedecafcoffeeclub.com/products/the-original-one-pod-gift-subscription",
+          "product": "Decaf Coffee Club Original One pod gift subscription",
+          "text": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month.",
+          "captured": "2026-12-29"
+        },
+        "after": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day. It also offers 10 for occasional use.",
+        "material": true,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Conflicting methods",
+        "before": {
+          "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+          "product": "Roastworks Decaf Colombia capsules",
+          "text": "Decaf Colombia capsules. The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract.",
+          "captured": "2026-12-29"
+        },
+        "after": "Decaf Colombia capsules. The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "material": true,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Collection route exceptions",
+        "before": {
+          "url": "https://www.nespresso.com/uk/en/sustainability/recycling",
+          "product": "Nespresso UK recycling bags",
+          "text": "For boutique drop-off, Nespresso says a bag holds roughly 150 Original or 65 Vertuo pods. Customers can bring bags to a boutique without labelling them.",
+          "captured": "2026-12-29"
+        },
+        "after": "For boutique drop-off, Nespresso says a bag holds roughly 150 Original or 65 Vertuo pods. Customers can bring bags to a boutique without labelling them. For Royal Mail drop-off the customer receives a QR code by email. No printed label is needed. Customers with several bags are instructed to generate a separate code for each bag.",
+        "material": true,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Variants versus availability",
+        "before": {
+          "url": "https://www.lostsheepcoffee.com/products/experience-pack-60-compostable-nespresso-capsules",
+          "product": "Lost Sheep Coffee 60-pod taster pack",
+          "text": "The taster pack lists two boxes. For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control.",
+          "captured": "2026-12-29"
+        },
+        "after": "The taster pack lists two boxes. For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control. The variant selector marks both mixes as sold out or unavailable.",
+        "material": true,
+        "outcome": "changed",
+        "queued": true
+      },
+      {
+        "topic": "Model versus manufacturer",
+        "before": {
+          "url": "https://grind.co.uk/products/complete-collection-pods",
+          "product": "Grind Complete Collection pods",
+          "text": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged.",
+          "captured": "2026-12-29"
+        },
+        "after": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo.",
+        "material": true,
+        "outcome": "changed",
+        "queued": true
+      }
+    ],
+    "duplicates": 12
+  }
+}

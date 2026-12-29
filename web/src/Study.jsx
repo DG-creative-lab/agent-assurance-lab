@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import SourceLab from "./SourceLab";
 import ValidationLab from "./ValidationLab";
 import MerchantLab from "./MerchantLab";
 import ReaderLab from "./ReaderLab";
@@ -11,6 +12,7 @@ import MemoryLab from "./MemoryLab";
 import RetrievalLab from "./RetrievalLab";
 
 const recordings = {
+  sources: SourceLab,
   memory: MemoryLab,
   retrieval: RetrievalLab,
   validation: ValidationLab,

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 FILES = {
+    "sources": {"study": "source-benchmark"},
     "retrieval": {"run": "retrieval-run", "probe": "retrieval-probe"},
     "reader": {"run": "reader-run"},
     "merchant": {"cases": "merchant-cases", "runs": "merchant-run"},
