@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 
 from assurance_lab.bootstrap import (
     active_passage_skill,
+    live_passage_study,
     passage_protocol,
     passage_release,
     passage_skill,
@@ -22,6 +23,7 @@ from assurance_lab.commerce.domain.validator import judge
 from assurance_lab.governance.adapters.ledger import journal
 from assurance_lab.governance.application import replay
 from assurance_lab.governance.domain import breaches, decision, digest, metrics, validate_cases
+from assurance_lab.harness.adapters.live import MODEL, LiveModel
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,6 +50,7 @@ class FakeTerra:
         self.inputs = []
 
     def complete(self, system, data, schema, tokens):
+        self.last_served_model = MODEL
         self.inputs.append(data)
         self.usage["requests"] += 1
         self.usage["input_tokens"] += 100 if system.endswith("Check all parts.") else 200
@@ -103,6 +106,25 @@ class StudyTests(unittest.TestCase):
         a["request"], b["request"] = b["request"], a["request"]
         with self.assertRaises(ValueError):
             verify(report)
+
+    def test_replay_rejects_early_holdout_read_by_another_candidate(self):
+        report = load_report()
+        for row in report["rows"] + report["reflections"]:
+            if row["request"] >= 7:
+                row["request"] += 1
+        report["rows"].append(report["rows"][-1] | {"request": 7, "arm": "manual"})
+        report["requests"] += 1
+        self.assertEqual(report["requests"], report["budget"])
+        with self.assertRaisesRegex(ValueError, "Holdout"):
+            replay(report, cases(), passage_protocol(), judge)
+
+    def test_replay_checks_holdout_arm_and_case_order_by_request_number(self):
+        for offset in (1, 3):
+            report = load_report()
+            first, other = report["rows"][-24], report["rows"][-24 + offset]
+            first["request"], other["request"] = other["request"], first["request"]
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "Holdout"):
+                replay(report, cases(), passage_protocol(), judge)
 
     def test_disjoint_balanced_panels(self):
         for field in ("product", "claim", "passage"):
@@ -281,6 +303,60 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             passage_release("approve", path=self.db)
         self.assertEqual(active_passage_skill(self.db), passage_skill())
+
+    def test_invalid_response_stops_at_reservation_and_preserves_reader(self):
+        def response(answer):
+            return {
+                "model": MODEL,
+                "usage": {"input_tokens": 100, "output_tokens": 30},
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "message",
+                        "content": [{"type": "output_text", "text": json.dumps(answer)}],
+                    }
+                ],
+            }
+
+        training = response({"reason": "missing", "quote": ""})
+        reflection = response({"instruction": "Check all parts."})
+        for i, responses in enumerate(
+            (
+                [{k: v for k, v in training.items() if k != "usage"}],
+                [training, reflection | {"usage": {"input_tokens": 100}}],
+                [training, reflection | {"usage": {"input_tokens": 0, "output_tokens": 30}}],
+                [training, reflection | {"usage": {"input_tokens": 100, "output_tokens": -1}}],
+                [training, reflection | {"usage": {"input_tokens": True, "output_tokens": 30}}],
+                [training, {k: v for k, v in reflection.items() if k != "model"}],
+                [training, reflection | {"model": "unexpected"}],
+            )
+        ):
+            self.db = self.db.with_name(f"study-{i}.sqlite")
+            self.record = journal(self.db)
+            model = LiveModel("openai", "sk-" + "x" * 32)
+            with (
+                self.subTest(i=i),
+                patch("assurance_lab.harness.adapters.live.post", side_effect=responses) as post,
+            ):
+                with self.assertRaises(RuntimeError):
+                    self.run_study(model)
+                self.assertEqual(post.call_count, len(responses))
+                self.assertEqual(self.status(), {"state": "incomplete", "reserved": len(responses)})
+                self.assertEqual(active_passage_skill(self.db), passage_skill())
+
+    def test_live_study_verifies_report_before_recording_evaluation(self):
+        report = load_report()
+        report["gate"] = {}
+        with (
+            patch("assurance_lab.bootstrap.passage_ledger", return_value=self.db),
+            patch(
+                "assurance_lab.harness.adapters.live.development_key", return_value="sk-" + "x" * 32
+            ),
+            patch("assurance_lab.bootstrap.run_passage_study", return_value=report),
+            self.assertRaisesRegex(ValueError, "Release decision"),
+        ):
+            live_passage_study("org-test")
+        self.assertEqual(self.status()["state"], "unstarted")
 
     def test_hold_cannot_be_approved(self):
         model = FakeTerra()

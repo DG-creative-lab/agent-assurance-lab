@@ -9,6 +9,7 @@ from unittest.mock import patch
 from assurance_lab.bootstrap import local_dispatch, passage_skill
 from assurance_lab.commerce.domain.validator import judge
 from assurance_lab.harness.adapters.skills import Skill, packaged_skill
+from assurance_lab.projects import application
 from assurance_lab.projects.domain.reader import comparisons
 from tests.test_evidence_quality import BODY, CHECK, CLAIM, LINK, SOURCE
 from tests.test_probes import BASE, GUEST, OWNER, overview
@@ -166,6 +167,29 @@ class IndependentReaderTests(unittest.TestCase):
             BASE + "approve-reader", self.plan(), credentials=("openai", "Bearer " + GUEST, None)
         )
         self.assertEqual(result["receipt"]["plan"]["skill_sha256"], base.digest)
+
+    def test_rollback_after_pending_commit_closes_receipt_without_dispatch(self):
+        base = passage_skill()
+        current = Skill(base.name, "1.1.0", base.instructions + " Check scope.")
+        self.app = local_dispatch(self.root, owner=OWNER, skill_source=lambda: current)
+        request = self.plan()
+        commit = application._commit
+
+        def rollback_after_commit(project, store, state, revision):
+            nonlocal current
+            commit(project, store, state, revision)
+            if state["citation_checks"][-1]["status"] == "pending":
+                current = base
+
+        with patch.object(application, "_commit", rollback_after_commit):
+            receipt = self.app(BASE + "approve-reader", request)["receipt"]
+        self.post.assert_not_called()
+        self.assertEqual(receipt["status"], "discarded")
+        self.assertEqual(receipt["usage"]["requests"], 0)
+        self.assertIn("finished", receipt)
+        self.assertTrue(self.app(BASE + "approve-reader", request)["duplicate"])
+        self.assertEqual(self.run_check()["receipt"]["plan"]["skill_sha256"], base.digest)
+        self.post.assert_called_once()
 
     def test_changed_procedure_requires_a_new_preview(self):
         request = self.plan()

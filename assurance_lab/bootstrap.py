@@ -814,8 +814,15 @@ def _study_meter(model, binding):
         start = monotonic()
         value = call()
         delta = {key: n - before[key] for key, n in model.usage.items()}
-        if delta.pop("requests") != 1 or model.served_models != {binding["model"]}:
-            raise RuntimeError("Missing response or unexpected served model. Inspect usage.")
+        if (
+            delta.pop("requests", None) != 1
+            or model.last_served_model != binding["model"]
+            or any(
+                type(delta.get(k)) is not int or delta[k] <= 0
+                for k in ("input_tokens", "output_tokens")
+            )
+        ):
+            raise RuntimeError("Missing response, invalid usage or unexpected served model.")
         interrupted = False
         return value, {**delta, "ms": round((monotonic() - start) * 1000)}
 
@@ -930,7 +937,10 @@ def replay_passage_study():
 def live_passage_study(organization):
     from pathlib import Path
 
+    from .commerce.domain.reader_study import cases
+    from .commerce.domain.validator import judge
     from .governance.adapters.ledger import journal
+    from .governance.application import replay
     from .harness.adapters.live import LiveModel, development_key
 
     repo = Path(__file__).resolve().parents[1]
@@ -940,6 +950,7 @@ def live_passage_study(organization):
     model = LiveModel("openai", key, organization=organization)
     record = journal(passage_ledger())
     report = run_passage_study(model, record)
+    replay(report, cases(), passage_protocol(), judge)
     record("evaluated", report)
     return report
 

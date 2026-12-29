@@ -13,6 +13,13 @@ def revision(text):
     return sha256(text.encode()).hexdigest()
 
 
+def _holdout_schedule(panel, winner):
+    # Alternate request order to reduce systematic timing bias.
+    for i, case in enumerate(panel):
+        for arm in (winner, "baseline") if i % 2 else ("baseline", winner):
+            yield arm, case
+
+
 def compare(
     *,
     baseline,
@@ -119,10 +126,8 @@ def compare(
     }
     record("frozen", frozen)
     paired = {"baseline": [], winner: []}
-    for i, case in enumerate(cases["holdout"]):
-        # Alternate request order to reduce systematic timing bias.
-        for arm in reversed(paired) if i % 2 else paired:
-            paired[arm].append(measure(arm, case))
+    for arm, case in _holdout_schedule(cases["holdout"], winner):
+        paired[arm].append(measure(arm, case))
     gate = decision(cases["holdout"], paired["baseline"], paired[winner], scores[winner])
     return {
         **start,
@@ -153,6 +158,7 @@ def replay(report, cases, binding, judge):
         report["digests"] != hashes
         or hashes["baseline"] != binding["digest"]
         or not 1 <= len(proposals) <= 2
+        or any(p["arm"] != "reflection" or p["id"] != str(i) for i, p in enumerate(proposals, 1))
         or report["gepa_choice"] not in hashes
         or set(hashes) != {"baseline", "manual", *(p["proposal"] for p in proposals)}
         or any(p["digest"] != hashes[p["proposal"]] for p in proposals)
@@ -166,7 +172,7 @@ def replay(report, cases, binding, judge):
     rows = report["rows"]
     attempts = rows + proposals
     if any(
-        type(row[k]) is not int or row[k] < (0 if k == "ms" else 1)
+        type(row.get(k)) is not int or row[k] < (0 if k == "ms" else 1)
         for row in attempts
         for k in ("input_tokens", "output_tokens", "request", "ms")
     ):
@@ -197,12 +203,17 @@ def replay(report, cases, binding, judge):
     winner = nominate(scores)
     if winner != report["winner"] or scores != report["development"]:
         raise ValueError("Development selection changed.")
+    holdout = cases["holdout"]
+    hidden = {case["id"] for case in holdout}
+    actual = sorted((r["request"], r["arm"], r["id"]) for r in rows if r["id"] in hidden)
+    start = len(attempts) - 2 * len(holdout) + 1
+    expected = [
+        (n, arm, case["id"])
+        for n, (arm, case) in enumerate(_holdout_schedule(holdout, winner), start)
+    ]
+    if actual != expected:
+        raise ValueError("Holdout reads do not match the frozen comparison.")
     paired = {arm: panel(arm, "holdout") for arm in ("baseline", winner)}
-    start = len(attempts) - 2 * len(cases["holdout"]) + 1
-    if sorted(row["request"] for group in paired.values() for row in group) != list(
-        range(start, len(attempts) + 1)
-    ):
-        raise ValueError("Holdout accessed before selection.")
     gate = decision(cases["holdout"], paired["baseline"], paired[winner], scores[winner])
     if gate != report["gate"]:
         raise ValueError("Release decision changed.")

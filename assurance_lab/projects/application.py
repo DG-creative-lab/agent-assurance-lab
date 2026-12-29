@@ -747,6 +747,9 @@ class _EvidenceReads(_ApprovedReads):
         return {**preview, "evidence": case}
 
     def _apply(self, state, row, result):
+        if result["status"] == "discarded":
+            row.update(result)
+            return
         try:
             self._verify(state, row["artefact"], row["plan"], row["basis"])
         except (ValueError, PermissionError):
@@ -805,6 +808,16 @@ class CitationChecks(_EvidenceReads):
 
         def execute(check):
             check()
+            # Approval committed a pending receipt. A rollback may have changed the reader since.
+            latest = self.store.read(preview.project)
+            try:
+                self._verify(latest, preview.artefact, preview.plan, preview.basis)
+            except (ValueError, PermissionError):
+                return {
+                    "status": "discarded",
+                    "reason": "Evidence or reader changed. No request was sent.",
+                    "usage": {"requests": 0},
+                }
             return run()
 
         return execute

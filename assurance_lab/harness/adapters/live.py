@@ -86,6 +86,7 @@ class LiveModel:
         self._key = key
         self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
         self.served_models = set()
+        self.last_served_model = None
 
     def complete(self, system, data, schema, tokens):
         form = {"type": "json_schema", "name": "investigation", "strict": True, "schema": schema}
@@ -109,10 +110,13 @@ class LiveModel:
                     organization=self.organization,
                 )
                 self.usage["requests"] += 1
+                self.last_served_model = result.get("model")
+                if isinstance(self.last_served_model, str) and self.last_served_model:
+                    self.served_models.add(self.last_served_model)
                 for field in ("input_tokens", "output_tokens"):
-                    self.usage[field] += result.get("usage", {}).get(field, 0)
-                if result.get("model"):
-                    self.served_models.add(result["model"])
+                    count = result.get("usage", {}).get(field)
+                    if type(count) is int and count > 0:
+                        self.usage[field] += count
                 if result["status"] != "completed":
                     raise ValueError
                 messages = [v for v in result["output"] if v["type"] != "reasoning"]
