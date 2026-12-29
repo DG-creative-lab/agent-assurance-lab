@@ -4,6 +4,7 @@ import {
   readerGroups,
   readerVersion,
   readerHealth,
+  tokenCount,
 } from "./readerVersions.mjs";
 import { ArrowRight, ScanText } from "lucide-react";
 
@@ -192,10 +193,10 @@ export function Readings({ report, change }) {
                 {plan.policy} · {plan.funding} · {elapsed_ms ?? "—"} ms ·{" "}
                 {usage?.requests ?? "—"} requests
               </small>
-              {usage?.input_tokens != null && (
+              {plan.model && usage?.requests > 0 && (
                 <small>
-                  {usage.input_tokens} input · {usage.output_tokens} output
-                  tokens
+                  {tokenCount(usage.input_tokens) ?? "unknown"} input ·{" "}
+                  {tokenCount(usage.output_tokens) ?? "unknown"} output tokens
                 </small>
               )}
             </details>

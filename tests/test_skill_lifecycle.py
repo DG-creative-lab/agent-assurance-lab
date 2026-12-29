@@ -107,6 +107,24 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(report)
 
+    def test_replay_rejects_reads_before_their_proposal(self):
+        report = load_report()
+        proposal = report["reflections"][1]
+        read = next(row for row in report["rows"] if row["request"] == 35)
+        proposal["request"], read["request"] = read["request"], proposal["request"]
+        with self.assertRaisesRegex(ValueError, "proposal"):
+            replay(report, cases(), passage_protocol(), judge)
+
+    def test_duplicate_proposal_keeps_the_first_introduction(self):
+        def repeat(evaluate, train, validation, seed, reflect):
+            candidate = reflect("Check scope.")
+            evaluate(candidate, train[0])
+            return {"policy": reflect("Check scope again.")}
+
+        report = run_passage_study(FakeTerra(), Mock(), optimise=repeat)
+        self.assertEqual([p["proposal"] for p in report["reflections"]], ["gepa-1", "gepa-1"])
+        replay(report, cases(), passage_protocol(), judge)
+
     def test_replay_rejects_early_holdout_read_by_another_candidate(self):
         report = load_report()
         for row in report["rows"] + report["reflections"]:

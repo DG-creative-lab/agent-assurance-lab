@@ -24,6 +24,10 @@ export function readerGroups(rows) {
   return groups;
 }
 
+export function tokenCount(value) {
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
 // Observe single-reader receipts within a version and project. Project reviews
 // are a warning signal, never independent release labels.
 export function readerHealth(rows, limits) {
@@ -39,18 +43,23 @@ export function readerHealth(rows, limits) {
     times.length === completed.length && times.length
       ? times[Math.ceil(0.95 * times.length) - 1]
       : null;
-  const tokens = completed.map(
-    (r) => r.usage?.input_tokens + r.usage?.output_tokens,
-  );
+  const tokens = completed.flatMap(({ usage }) => [
+    tokenCount(usage?.input_tokens),
+    tokenCount(usage?.output_tokens),
+  ]);
+  const incomplete = tokens.includes(null);
   const mean =
-    tokens.length &&
-    tokens.every((value) => Number.isFinite(value) && value > 0)
-      ? tokens.reduce((total, n) => total + n, 0) / tokens.length
+    completed.length && !incomplete
+      ? tokens.reduce((total, n) => total + n, 0) / completed.length
       : null;
   return {
     failures,
     p95,
     mean,
-    inspect: failures > 0 || p95 > limits.p95_ms || mean > limits.mean_tokens,
+    inspect:
+      failures > 0 ||
+      incomplete ||
+      p95 > limits.p95_ms ||
+      mean > limits.mean_tokens,
   };
 }

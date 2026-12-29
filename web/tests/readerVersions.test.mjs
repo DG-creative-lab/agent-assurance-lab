@@ -35,6 +35,24 @@ test("Agreement keeps legacy, policy, tool and full procedure revisions separate
   assert.equal(readerVersion({ tool: plan.tool }), plan.tool);
 });
 
+test("Partial usage cannot lower the mean or clear a reader warning", () => {
+  const limits = { p95_ms: 6000, mean_tokens: 800 };
+  const row = {
+    status: "assessed",
+    elapsed_ms: 100,
+    usage: { input_tokens: 1500, output_tokens: 50 },
+  };
+  assert.equal(readerHealth([row], limits).inspect, true);
+  for (const field of ["input_tokens", "output_tokens"]) {
+    for (const value of [0, -1, 0.5, null, undefined, true, "10"]) {
+      const usage = { input_tokens: 10, output_tokens: 10, [field]: value };
+      const health = readerHealth([row, { ...row, usage }], limits);
+      assert.equal(health.mean, null);
+      assert.equal(health.inspect, true);
+    }
+  }
+});
+
 test("Version monitoring separates missing usage, failed requests and observed overruns", () => {
   const limits = { p95_ms: 6000, mean_tokens: 800 };
   const row = {

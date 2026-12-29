@@ -181,12 +181,27 @@ def replay(report, cases, binding, judge):
         range(1, report["requests"] + 1)
     ):
         raise ValueError("Invalid request ledger.")
+    # A duplicate reflection can reuse a rule that has already been read.
+    introduced = {"baseline": 0, "manual": 0}
+    previous = 0
+    for i, proposal in enumerate(proposals, 1):
+        arm = proposal["proposal"]
+        if (
+            proposal["request"] <= previous
+            or arm == "baseline"
+            or (arm not in introduced and arm != f"gepa-{i}")
+        ):
+            raise ValueError("Invalid proposal sequence.")
+        previous = proposal["request"]
+        introduced.setdefault(arm, previous)
     catalogue = {case["id"]: case for split in cases.values() for case in split}
     index = {}
     for row in rows:
         key = row["arm"], row["id"]
         if key in index or row["arm"] not in instructions or row["id"] not in catalogue:
             raise ValueError("Unexpected or repeated read.")
+        if row["request"] <= introduced[row["arm"]]:
+            raise ValueError("Read precedes its instruction proposal.")
         if row["prediction"] != "failed":
             out = judge(catalogue[row["id"]]["input"], {k: row[k] for k in ("quote", "reason")})
             if row["prediction"] != out["verdict"]:
