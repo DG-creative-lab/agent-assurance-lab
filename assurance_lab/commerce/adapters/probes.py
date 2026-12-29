@@ -121,7 +121,12 @@ def _google(plan, key, before, usage):
             or result["search_metadata"]["status"] != "Success"
         ):
             raise CollectionError("failed")
-        usage["provider_ids"].append(_text(result["search_metadata"]["id"], "search ID", 200))
+        search_id = _text(result["search_metadata"]["id"], "search ID", 200)
+        if "page_token" in settings and settings["page_token"] in search_id:
+            raise CollectionError("failed")
+        usage["provider_ids"].append(search_id)
+        # The detail request changes engine but inherits the original question and locale.
+        serpapi.validate_echo(result, {**params, **settings})
         return result
 
     if plan.get("free_only"):
@@ -133,10 +138,6 @@ def _google(plan, key, before, usage):
         if not allowed:
             raise CollectionError("free_quota")
     result = search(params)
-    # If the provider echoes request settings, do not silently relabel a different query.
-    echoed = result.get("search_parameters", {})
-    if any(echoed[k] != params[k] for k in ("engine", "q", "gl", "hl", "device") if k in echoed):
-        raise CollectionError("failed")
     token = None
     section = result if mode else result.get("ai_overview") or {}
     if not mode and not section.get("text_blocks") and section.get("page_token"):

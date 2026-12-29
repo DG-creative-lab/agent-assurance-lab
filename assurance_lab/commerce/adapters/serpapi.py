@@ -53,13 +53,27 @@ def _get(parameters, key):
         connection.close()
 
 
+def validate_echo(result, expected):
+    """A detail response may omit search settings but must not contradict them."""
+    echoed = result.get("search_parameters", {})
+    if not isinstance(echoed, dict) or any(
+        echoed[field] != expected[field]
+        for field in ("engine", "q", "gl", "hl", "device", "page_token")
+        if field in expected and field in echoed
+    ):
+        raise ValueError("SerpApi returned conflicting search settings")
+
+
 def fetch(query, country, language, device, key):
     parameters = {"engine": "google", "q": query, "gl": country, "hl": language, "device": device}
     result = _get(parameters, key)
+    validate_echo(result, parameters)
     section = result.get("ai_overview") or {}
     parent = result["search_metadata"]["id"]
     if not section.get("text_blocks") and section.get("page_token"):
-        result = _get({"engine": "google_ai_overview", "page_token": section["page_token"]}, key)
+        followup = {"engine": "google_ai_overview", "page_token": section["page_token"]}
+        result = _get(followup, key)
+        validate_echo(result, {**parameters, **followup})
         section = result.get("ai_overview") or {}
         parameters["engine"] = "google_ai_overview"
     if not section.get("text_blocks"):

@@ -163,6 +163,7 @@ class ProbeTests(unittest.TestCase):
         first["ai_overview"] = {"page_token": "short-lived-token"}
         second = overview()
         second["search_metadata"]["id"] = "detail-id"
+        second["search_parameters"]["engine"] = "google_ai_overview"
         self.greply.read.side_effect = [json.dumps(v).encode() for v in (first, second)]
         result = self.approve(self.plan("overview"))
         self.assertEqual(
@@ -180,6 +181,48 @@ class ProbeTests(unittest.TestCase):
         self.assertNotIn("short-lived-token", json.dumps(result))
         self.assertNotIn(SEARCH, json.dumps(result))
         self.assertEqual(result["state"]["observations"][0]["question"], QUERY)
+
+    def test_overview_followup_rejects_conflicting_or_malformed_echoes(self):
+        first = overview() | {"ai_overview": {"page_token": "short-lived-token"}}
+        for i, change in enumerate(
+            (
+                {"q": "Another question"},
+                {"gl": "us"},
+                {"hl": "fr"},
+                {"device": "mobile"},
+                {"engine": "google_ai_mode"},
+                {"page_token": "another-token"},
+                [],
+            )
+        ):
+            with self.subTest(change=change):
+                second = overview()
+                second["search_metadata"]["id"] = f"detail-{i}"
+                second["search_parameters"] = (
+                    {"engine": "google_ai_overview", **change}
+                    if isinstance(change, dict)
+                    else change
+                )
+                self.greply.read.side_effect = [json.dumps(v).encode() for v in (first, second)]
+                result = self.approve(self.plan("overview"))
+                self.assertEqual(result["receipt"]["status"], "failed")
+                self.assertEqual(
+                    result["receipt"]["usage"],
+                    {"requests": 2, "provider_ids": ["google-1", f"detail-{i}"]},
+                )
+                self.assertEqual(result["state"]["observations"][-1]["status"], "failed")
+                self.assertFalse(result["state"]["artefacts"])
+                self.assertNotIn("short-lived-token", json.dumps(result))
+
+    def test_overview_followup_allows_omitted_settings(self):
+        first = overview() | {"ai_overview": {"page_token": "short-lived-token"}}
+        second = overview()
+        del second["search_parameters"]
+        self.greply.read.side_effect = [json.dumps(v).encode() for v in (first, second)]
+        result = self.approve(self.plan("overview"))
+        self.assertEqual(result["receipt"]["status"], "observed")
+        capture = result["state"]["artefacts"][0]["data"]["capture"]
+        self.assertEqual((capture["question"], capture["market"]), (QUERY, "GB"))
 
     def test_google_ai_mode_distinct_from_overview_and_organic_only(self):
         data = overview()

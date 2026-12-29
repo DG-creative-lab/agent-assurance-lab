@@ -268,21 +268,33 @@ class ProviderTests(unittest.TestCase):
     @patch.object(serpapi, "_get")
     def test_serpapi_token_followup_preserves_query_and_discards_secret(self, get):
         first = overview() | {"ai_overview": {"page_token": "short-lived"}}
-        get.side_effect = [first, overview()]
-        export = serpapi.fetch("decaf", "gb", "en", "desktop", "fake-secret")
+        second = overview()
+        second["search_parameters"]["engine"] = "google_ai_overview"
+        get.side_effect = [first, second]
+        export = serpapi.fetch("Decaf pods", "gb", "en", "desktop", "fake-secret")
         self.assertEqual(get.call_count, 2)
         self.assertEqual(
             get.call_args.args[0], {"engine": "google_ai_overview", "page_token": "short-lived"}
         )
         self.assertNotIn("fake-secret", json.dumps(export))
         self.assertNotIn("short-lived", json.dumps(export))
-        self.assertEqual(export["search_parameters"]["q"], "decaf")
+        self.assertEqual(export["search_parameters"]["q"], "Decaf pods")
+
+    @patch.object(serpapi, "_get")
+    def test_serpapi_export_rejects_mislabeled_followup(self, get):
+        first = overview() | {"ai_overview": {"page_token": "short-lived"}}
+        second = overview()
+        second["search_parameters"] = {"engine": "google_ai_overview", "gl": "us"}
+        get.side_effect = [first, second]
+        with self.assertRaises(ValueError):
+            serpapi.fetch("Decaf pods", "gb", "en", "desktop", "fake")
+        self.assertEqual(get.call_count, 2)
 
     @patch.object(serpapi, "_get")
     def test_no_retries_when_overview_missing(self, get):
         get.return_value = overview() | {"ai_overview": {}}
         with self.assertRaises(ValueError):
-            serpapi.fetch("x", "gb", "en", "desktop", "fake")
+            serpapi.fetch("Decaf pods", "gb", "en", "desktop", "fake")
         get.assert_called_once()
 
     @patch.object(search_console, "HTTPSConnection")
