@@ -243,7 +243,9 @@ def change(
     elif action == "upload":
         incoming = knowledge(payload["name"], payload["text"])
         if monitor:
-            result = monitor.check(state["files"], incoming, lab.current_cases(state))
+            result = monitor.check(
+                state["files"], incoming, lab.current_cases(state), lab.bindings(state)
+            )
             state.setdefault("source_checks", []).append(
                 dict(
                     result,

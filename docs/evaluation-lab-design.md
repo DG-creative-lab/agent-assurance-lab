@@ -12,11 +12,11 @@ The personal server grants the local operator platform access. The visitor demo 
 
 1. Choose a project, then open **Cases**. A saved investigation artefact is the case for now. A corrected observation stays in history. A retest has its own artefact. The standalone view requires an explicit project selection for project records.
 2. In **Knowledge**, choose **Manage files**. Save a dated web file using the format shown there. Use a page cited by an existing answer. Upload a changed copy with the same product and market to see the difference. The file and check commit in the same project revision.
-3. Open **Review inbox**. Compare the two saved copies and the earlier assessment. **Open case** returns to the existing evidence workflow. **Acknowledge** clears one reminder for one case. It gives no verdict, changes no historical evidence and authorises no spending.
+3. Open **Review inbox**. Start with **Review claim** to see which claim needs attention and why. Compare the two saved copies and expand the earlier check for the exact quote. **Watch · Same value** keeps lower-priority changes in the same inbox. **Open case** returns to the existing evidence workflow. **Acknowledge** clears one reminder for one case. It gives no verdict, changes no historical evidence and authorises no spending.
 4. Inspect **Activity** for submissions, approvals, results, corrections, saved feedback, skipped matches and acknowledgements. It projects the project manifest, including requests and latency when recorded. Viewing a recording creates no project event. Platform simulation runs are session results and do not have a durable activity ledger yet.
 5. The operator can browse **Evaluations** by question. Each view identifies origin and mode. Opening a study never starts a simulation. Choosing **Run simulation** starts local calculations including recalculation on setting changes. Release status is read-only. Pattern review is an empty state pending governed intake.
 
-The [first source-change benchmark](source-change-benchmark.md) separates missed case links from unnecessary reviews. [Inspect the operator replay](http://127.0.0.1:8765/#lab/sources).
+The [source-change benchmark](source-change-benchmark.md) measures missed case links separately from the usefulness of claim review. [Inspect the operator replay](http://127.0.0.1:8765/#lab/sources).
 
 ### Contracts and boundaries
 
@@ -31,6 +31,10 @@ Use the existing same-origin JSON POST transport. Prefix project operations with
 | `acknowledge-source` | `revision`, `event`, `case` | New project revision if this reminder is still eligible and the actor may prepare work |
 
 The [source policy](../assurance_lab/commerce/domain/source_change.py) runs synchronously on upload. It compares eligible page text after whitespace normalisation. The citation must match the URL and market using [existing rules](../assurance_lab/commerce/domain/quality.py), including UK and GB aliases and exact variant parameters. Only previous copies with the same case-insensitive product label participate in text comparison. An equal capture date uses upload order. The label is supplied by the uploader. Matching a citation does not verify the product, prove a contradiction or establish what happened at an earlier date.
+
+On changed copies, the [claim policy](../assurance_lab/commerce/domain/claim_change.py) uses prior analyst reviews, assessed reader results and cited steps of completed investigations. The project verifies the exact answer and file revisions. The policy checks that the claim belongs to the answer and the quote to an eligible copy in the same series. Each event stores the policy version and per-case priority, reasons and references into the append-only project records. Activity uses those references so a later opinion cannot replace the original assessment. Older events without references remain page-level reminders.
+
+**Watch** requires every linked claim to have support and pass a narrow comparison of a named GBP price or two pack sizes. Tess checks the reviewed copy, latest previous copy and incoming text. Changed amounts, missing quotes, uncertain context, unresolved assessments and unrecognised wording stay in **Review**. Cases without a matching assessment keep normal priority. This heuristic cannot establish semantic equivalence. Acknowledgement remains manual at either priority.
 
 The [project projection](../assurance_lab/projects/domain/lab.py) keeps the latest actionable revision per case, page, market and product. It suppresses duplicate, older, unrelated and ineligible uploads, and removes expired or corrected reminders. The first eligible copy can also prompt review. Existing files are not backfilled into events. No crawler, scheduler, model call, external notification or automatic decision runs. These are pilot policy choices to measure against false alerts and missed changes.
 

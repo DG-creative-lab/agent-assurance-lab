@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { firstChange } from "./sourceChange.mjs";
+import { firstChange, impactReasons, linkedClaim } from "./sourceChange.mjs";
 import { outcomes } from "./Investigation";
 
 const when = (value) => new Date(value).toLocaleString();
@@ -23,6 +23,47 @@ function FileText({ file, label }) {
     )
   );
 }
+function Impacts({ state, event, caseId }) {
+  const impact = event.impacts?.[caseId];
+  if (!impact)
+    return (
+      <div>
+        <b>Page match</b>
+        <p>
+          This event has no linked claim assessment. Open the case to review a
+          claim.
+        </p>
+      </div>
+    );
+  return impact.claims.map((entry) => {
+    const item = linkedClaim(state, caseId, entry);
+    return (
+      <div key={entry.ref.join("-")}>
+        <b>{item?.claim || "Prior claim unavailable"}</b>
+        <p>
+          {item
+            ? impactReasons[entry.reason]
+            : "Open the original case to check the evidence."}
+        </p>
+        {item && (
+          <details>
+            <summary>
+              {item.origin} · {outcomes[item.verdict]} · Earlier check
+            </summary>
+            <p>{item.quote || "No decisive quote recorded."}</p>
+            {entry.file !== event.previous && (
+              <FileText
+                file={state.files.find((f) => f.id === entry.file)}
+                label="Reviewed copy"
+              />
+            )}
+          </details>
+        )}
+      </div>
+    );
+  });
+}
+
 function CaseReview({
   item,
   event,
@@ -36,6 +77,7 @@ function CaseReview({
   const [error, fail] = useState(""),
     [busy, setBusy] = useState(false);
   const capture = item.data.capture;
+  const watching = event?.impacts?.[item.id]?.priority === "watch";
   const run = state.evidence_runs?.findLast(
     (r) => r.artefact === item.id && r.decision,
   );
@@ -83,6 +125,7 @@ function CaseReview({
             <FileText file={file(event.file)} label="New copy" />
           </div>
         )}
+        {event && <Impacts state={state} event={event} caseId={item.id} />}
         <div>
           <b>Recorded answer</b>
           <p>
@@ -90,32 +133,42 @@ function CaseReview({
             {capture.answer.length > 300 ? "…" : ""}
           </p>
         </div>
-        <div>
-          <b>Saved assessment</b>
-          {!current && <p>Corrected observation · Historical evidence only</p>}
-          {run && (
-            <p>
-              {outcomes[run.decision.action]} · {run.decision.reason}
-            </p>
-          )}
-          {reading && (
-            <p>
-              Reader · {reading.plan.claim} ·{" "}
-              {outcomes[reading.assessment.verdict]}
-            </p>
-          )}
-          {review && (
-            <p>
-              Analyst · {review.claim} · {outcomes[review.verdict]}
-            </p>
-          )}
-          {!run && !review && !reading && <p>No claim assessment recorded.</p>}
-        </div>
+        {!event && (
+          <div>
+            <b>Saved assessment</b>
+            {!current && (
+              <p>Corrected observation · Historical evidence only</p>
+            )}
+            {run && (
+              <p>
+                {outcomes[run.decision.action]} · {run.decision.reason}
+              </p>
+            )}
+            {reading && (
+              <p>
+                Reader · {reading.plan.claim} ·{" "}
+                {outcomes[reading.assessment.verdict]}
+              </p>
+            )}
+            {review && (
+              <p>
+                Analyst · {review.claim} · {outcomes[review.verdict]}
+              </p>
+            )}
+            {!run && !review && !reading && (
+              <p>No claim assessment recorded.</p>
+            )}
+          </div>
+        )}
       </div>
       {event && (
         <div className="evNext">
           <div className="evMeta">Proposed next step</div>
-          <b>Check the claim against the saved page</b>
+          <b>
+            {watching
+              ? "Watch · Check for changed conditions"
+              : "Review the claim against the saved page"}
+          </b>
           <p>
             A page match alone cannot confirm the claim or the shopper’s
             original experience. Acknowledging clears this reminder and
@@ -147,6 +200,8 @@ function CaseReview({
                 project: state.id,
                 revision: state.revision,
                 policy: event.policy,
+                claim_policy: event.claim_policy,
+                impact: event.impacts?.[item.id],
                 trigger: "upload",
                 file: event.file,
                 ...task,
@@ -195,6 +250,15 @@ function Receipt({ entry, state, openItem }) {
           </div>
         )}
       </div>
+      {entry.impacts &&
+        related.map(
+          (item) =>
+            entry.impacts[item.id] && (
+              <div className="evSteps" key={item.id}>
+                <Impacts state={state} event={entry} caseId={item.id} />
+              </div>
+            ),
+        )}
       {related.map((item) => (
         <button
           key={item.id}
@@ -270,7 +334,14 @@ export default function ProjectReview(props) {
             item,
             event,
             task,
-            label: event.outcome === "first" ? "New source" : "Source changed",
+            label:
+              event.outcome === "first"
+                ? "New source"
+                : event.impacts?.[item.id]?.priority === "watch"
+                  ? "Watch · Same value"
+                  : event.impacts?.[item.id]
+                    ? "Review claim"
+                    : "Source changed",
             title: item.data.capture.question,
             sub: event.product,
           };

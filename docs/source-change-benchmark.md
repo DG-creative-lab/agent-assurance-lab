@@ -2,7 +2,7 @@
 
 [Open the operator replay](http://127.0.0.1:8765/#lab/sources) · [Source policy](../assurance_lab/commerce/domain/source_change.py) · [Replay code](../tests/source_benchmark.py) · [Recording](../web/src/source-benchmark.json)
 
-**29 December 2026 · Exploratory replay.** Keep the workflow in shadow mode. Tess missed 49 of 69 potential case–page links when the uploaded URL was clean. Once a page matched, every revised note triggered a review, including six that preserved the selected fact. Broadening URL matching alone could increase interruptions.
+**29 December 2026 · Exploratory replay.** Keep the workflow in shadow mode. Tess missed 49 of 69 potential case–page links when the uploaded URL was clean. Once a page matched, the original rule queued every revision. The [claim-aware pilot](#claim-aware-priority) kept all twelve visible and moved two to Watch. Broadening URL matching alone could increase interruptions.
 
 ## Finding affected cases
 
@@ -37,17 +37,35 @@ The first two rows give **6/6 recall and 6/12 precision** for the provisional re
 
 For example, the RAVE note adds a 100-pod price that allows a two-pack comparison. The revised Taster Trio note still gives the same £16 price. A text comparison cannot distinguish those situations. Some public renderings were cached, including a Colombia page indexed over a year earlier. Dates describe when notes were assembled. The original shopping study saved no full page snapshots. **No merchant offer change over time was verified.**
 
+## Claim-aware priority
+
+[Policy](../assurance_lab/commerce/domain/claim_change.py) · [Replay](../tests/claim_benchmark.py) · [Recording](../web/src/claim-benchmark.json) · [Failure cases](../tests/test_claim_change.py)
+
+Open **Was a review useful?** in the operator replay. The same page can matter for several reasons. A new note that preserves the price might omit the pack sizes. Tess puts the price case on **Watch** and keeps the case that needs both in **Review**. Both stay actionable. This changes their order only.
+
+| Priority rule | Useful revisions in Review | Same fact in Review | Same fact on Watch | Review precision |
+| --- | ---: | ---: | ---: | ---: |
+| Page text changed | 6/6 | 6/6 | 0/6 | 50% |
+| Claim-aware v1 | 6/6 | 4/6 | 2/6 | 60% |
+
+The Taster Trio price (£16) and Colombia pack options (10 and 60) moved to Watch. The four remaining same-fact cases concern blends, compatibility, decaf count and multiple bundle prices. The rule cannot safely compare those yet. A retained excerpt alongside an exception or contradiction still warrants review.
+
+**How we constructed the prior records.** Each temporary case has a single claim as its answer. For the six short notes we reused the claim and first reader result from the [repeatability study](merchant-repeatability.md). For the other six we wrote claims about the named facts, assumed support and took the entire earlier note as the quote. The replay inserts these prior records, then uses the project upload and inbox paths. The scorer reads the provisional labels after ranking. The separate recording includes a digest of the original study.
+
+**Limits.** We designed the rule on these examples. Every stable case uses an authored reference and every useful revision uses a recorded read. That makes the origin of the reference a confounder. Review recall here is conditional on an exact page match and says nothing about the 49 missed links above. We measured priority, with no reduction in reminder count and no measured saving in analyst time. The two Watch results are hypotheses to check before any suppression.
+
 ## Reproduction and next decision
 
 Run from the repository root with Python 3.12 or later.
 
 ```sh
 python3 -B -m tests.source_benchmark
-python3 -B -m unittest tests.test_source_benchmark
+python3 -B -m tests.claim_benchmark
+python3 -B -m unittest tests.test_source_benchmark tests.test_claim_change
 ```
 
 The replay seeds temporary project directories with the minimum citation projection and uses the real upload, activity, acknowledgement and inbox logic. It fixes the eligibility date, exercises no provider and bypasses identity and HTTP. The [endpoint suite](../tests/test_evaluation_lab.py) checks access separately. Timings include local manifest writes, rereads and inbox projection. They exclude merchant fetches, models and browser rendering.
 
 For a separate local cross-check we supplied the original 258 URLs in temporary directories, alternating rule order over ten runs. Both rules reproduced the public recording on every run. Across 140 uploads per rule, current median and p95 were 29.73 and 40.20 ms. Trial median and p95 were 29.31 and 36.92 ms. Treat this as a local timing observation. The sanitised replay drops unrelated links and replaces opaque values, so timings will differ. No raw provider output, client files or credentials are needed for the public replay.
 
-Next, freeze the proposed routing rule before collecting unseen URLs. Keep any relaxed match for discovery separate from exact citation review. Bind a case to the fact it relies on, record comparable timestamped snapshots, and have reviewers independently classify meaningful changes, unchanged facts, lost context and ambiguous evidence. Measure false alerts and misses before enabling notifications.
+Next, freeze the proposed routing rule before collecting unseen URLs. Keep any relaxed match for discovery separate from exact citation review. Collect comparable timestamped snapshots for unseen cases with real prior reviews. Include stable and changed facts for each type of prior review. Have reviewers independently classify meaningful changes, unchanged facts, lost context and ambiguous evidence without seeing the priority. Measure false alerts and misses before enabling notifications.

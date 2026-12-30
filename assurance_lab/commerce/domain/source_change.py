@@ -3,13 +3,13 @@
 import hashlib
 from datetime import date
 
-from . import market_code
+from . import claim_change, market_code
 from .quality import page, reference_kind, snapshots
 
 POLICY = "source-change/v1"
 
 
-def match_source(files, incoming, captures, today):
+def match_source(files, incoming, captures, today, bindings=()):
     current = snapshots([incoming], today)
     if not current:
         return {"outcome": "ineligible", "cases": []}
@@ -50,6 +50,12 @@ def match_source(files, incoming, captures, today):
         outcome = "duplicate"
     else:
         outcome = "changed"
+    if outcome == "changed":
+        relevant = {key: captures[key] for key in matches}
+        evidence["claim_policy"] = claim_change.VERSION
+        evidence["impacts"] = claim_change.impacts(
+            bindings, relevant, prior, body, meta["product"], item["id"]
+        )
     return dict(evidence, outcome=outcome, cases=matches, previous=item["id"])
 
 
@@ -61,8 +67,8 @@ class SourceMonitor:
     def __init__(self, today):
         self.today = today
 
-    def check(self, files, incoming, captures):
-        return {"policy": POLICY, **match_source(files, incoming, captures, self.today)}
+    def check(self, files, incoming, captures, bindings):
+        return {"policy": POLICY, **match_source(files, incoming, captures, self.today, bindings)}
 
     def eligible(self, files):
         return eligible_sources(files, self.today)

@@ -1,7 +1,7 @@
 """Project decisions and history are projections of the same immutable evidence."""
 
 from . import key, now
-from .observations import superseded
+from .observations import digest, superseded
 
 
 def current_cases(state):
@@ -12,11 +12,83 @@ def current_cases(state):
     }
 
 
+def bindings(state):
+    """Bind append-only ledger positions to immutable answer and source revisions."""
+    if not any(state.get(k) for k in ("citation_reviews", "citation_checks", "evidence_runs")):
+        return []
+    answers = {
+        a["id"]: digest(a["data"]) for a in state["artefacts"] if a["kind"] == "investigation"
+    }
+    files = {f["id"]: digest(f["text"]) for f in state["files"]}
+    result = []
+
+    def add(ref, case, basis, source, claim, assessment, citation, *, unresolved=False):
+        if (
+            case in answers
+            and answers[case] == basis
+            and source["file"] in files
+            and files[source["file"]] == source["file_revision"]
+        ):
+            result.append(
+                {
+                    "ref": ref,
+                    "case": case,
+                    "file": source["file"],
+                    "citation": citation,
+                    "claim": claim,
+                    "quote": assessment["quote"],
+                    "verdict": assessment["verdict"],
+                    "unresolved": unresolved,
+                }
+            )
+
+    for i, row in enumerate(state.get("citation_reviews", [])):
+        add(
+            ["citation_reviews", i],
+            row["artefact"],
+            row["basis"],
+            row,
+            row["claim"],
+            row,
+            row["citation"],
+        )
+    for i, row in enumerate(state.get("citation_checks", [])):
+        if row["status"] == "assessed":
+            plan = row["plan"]
+            add(
+                ["citation_checks", i],
+                row["artefact"],
+                plan["answer_revision"],
+                plan,
+                plan["claim"],
+                row["assessment"],
+                plan["citation"],
+            )
+    for i, row in enumerate(state.get("evidence_runs", [])):
+        if row["status"] != "completed":
+            continue
+        plan = row["plan"]
+        for j, step in enumerate(row["steps"]):
+            source = plan["sources"][j]
+            if source["cited"] and step["file"] == source["file"] and step["status"] == "assessed":
+                add(
+                    ["evidence_runs", i, j],
+                    row["artefact"],
+                    plan["answer_revision"],
+                    source,
+                    plan["claim"],
+                    step["assessment"],
+                    source["source"],
+                    unresolved=row["decision"]["action"] != "supports",
+                )
+    return result
+
+
 def pending(state, eligible):
     active = current_cases(state)
     seen = set()
     acknowledged = {(row["event"], row["case"]) for row in state.get("source_reviews", [])}
-    tasks = []
+    tasks, watching = [], []
     for event in reversed(state.get("source_checks", [])):
         if event["outcome"] not in ("first", "changed"):
             continue
@@ -26,8 +98,10 @@ def pending(state, eligible):
                 continue
             seen.add(slot)
             if event["file"] in eligible and (event["id"], case) not in acknowledged:
-                tasks.append({"event": event["id"], "case": case})
-    return tasks
+                impact = event.get("impacts", {}).get(case, {})
+                queue = watching if impact.get("priority") == "watch" else tasks
+                queue.append({"event": event["id"], "case": case})
+    return tasks + watching
 
 
 def acknowledge(state, eligible, actor, event, case):
@@ -123,6 +197,8 @@ def history(state):
             policy=row["policy"],
             revision=row["revision"],
             previous=row.get("previous"),
+            claim_policy=row.get("claim_policy"),
+            impacts=row.get("impacts", {}),
             usage={"requests": 0},
         )
     for row in state.get("source_reviews", []):

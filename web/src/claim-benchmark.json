@@ -1,0 +1,97 @@
+{
+  "policy": "claim-change/v1",
+  "source": "b6b68d354cb1185e2241047d8182872dd0c9cafdb3860c25723517ad6e648043",
+  "rows": [
+    {
+      "topic": "Blend choices and process",
+      "origin": "Authored reference",
+      "claim": "House Decaf and Dark Decaf use the sugarcane process.",
+      "priority": "review",
+      "reason": "quote_missing"
+    },
+    {
+      "topic": "Machine fit",
+      "origin": "Authored reference",
+      "claim": "Owens decaf fits Original Line but excludes Vertuo.",
+      "priority": "review",
+      "reason": "quote_missing"
+    },
+    {
+      "topic": "Decaf quantity",
+      "origin": "Authored reference",
+      "claim": "The mixed box contains five decaf capsules.",
+      "priority": "review",
+      "reason": "quote_missing"
+    },
+    {
+      "topic": "Trio price",
+      "origin": "Authored reference",
+      "claim": "Roastworks Taster Trio costs £16.",
+      "priority": "watch",
+      "reason": "value_retained"
+    },
+    {
+      "topic": "Bundle prices",
+      "origin": "Authored reference",
+      "claim": "The Taster Trio is £16 and the Single Origin Trio is £17.",
+      "priority": "review",
+      "reason": "quote_missing"
+    },
+    {
+      "topic": "Pack options",
+      "origin": "Authored reference",
+      "claim": "Decaf Colombia has size options of 10 and 60.",
+      "priority": "watch",
+      "reason": "value_retained"
+    },
+    {
+      "topic": "Unit price and pack size",
+      "origin": "Recorded reader",
+      "claim": "The 100-pod option saves more than £2 compared with buying two 50-pod packs.",
+      "priority": "review",
+      "reason": "unresolved"
+    },
+    {
+      "topic": "Monthly quantity versus duration",
+      "origin": "Recorded reader",
+      "claim": "A six-month gift at two pods a day is scheduled to supply 360 pods in total.",
+      "priority": "review",
+      "reason": "unresolved"
+    },
+    {
+      "topic": "Conflicting methods",
+      "origin": "Recorded reader",
+      "claim": "This coffee is decaffeinated using the sugarcane method.",
+      "priority": "review",
+      "reason": "context_changed"
+    },
+    {
+      "topic": "Collection route exceptions",
+      "origin": "Recorded reader",
+      "claim": "A customer dropping off two bags at a Royal Mail location can use one QR code for both.",
+      "priority": "review",
+      "reason": "unresolved"
+    },
+    {
+      "topic": "Variants versus availability",
+      "origin": "Recorded reader",
+      "claim": "The 60-pod box containing decaf can be ordered now for £31.",
+      "priority": "review",
+      "reason": "context_changed"
+    },
+    {
+      "topic": "Model versus manufacturer",
+      "origin": "Recorded reader",
+      "claim": "Knowing that a customer has a Sage Nespresso machine is enough to guarantee these pods will fit.",
+      "priority": "review",
+      "reason": "unresolved"
+    }
+  ],
+  "score": {
+    "tp": 6,
+    "missed": 0,
+    "extra": 4,
+    "precision": 0.6,
+    "recall": 1.0
+  }
+}
