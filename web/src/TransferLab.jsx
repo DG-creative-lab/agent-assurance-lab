@@ -257,6 +257,9 @@ export default function TransferLab({ study, setStudy }) {
         <p>Recording · {study.recording}</p>
       </details>
       <div className="evActions">
+        <button onClick={() => setStudy("calibration")}>
+          Inspect uncertainty and follow-ups
+        </button>
         <button onClick={() => setStudy("substitutions")}>
           Compare models, skills and rules
         </button>

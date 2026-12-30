@@ -8,6 +8,7 @@ from .bootstrap import (
     adjudication_report,
     challenge_report,
     completeness_report,
+    live_calibration,
     live_challenges,
     live_hybrid,
     live_passage_study,
@@ -128,6 +129,16 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--calibration-openai",
+        metavar="ORG_ID",
+        help="Record 48 fictional next-step reads once (billable)",
+    )
+    modes.add_argument(
+        "--calibration",
+        action="store_true",
+        help="Replay evidence sufficiency and next-step decisions offline",
+    )
+    modes.add_argument(
         "--merchant-transfer-openai",
         metavar="ORG_ID",
         help="Record 48 public merchant reads once (billable)",
@@ -172,6 +183,8 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.calibration_openai
+        or args.calibration
         or args.merchant_transfer_openai
         or args.merchant_transfer
         or args.substitutions
@@ -188,7 +201,11 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.merchant_transfer_openai:
+            if args.calibration_openai:
+                result = live_calibration(args.calibration_openai)
+            elif args.calibration:
+                result = study_recording("calibration")["study"]
+            elif args.merchant_transfer_openai:
                 result = live_transfer(args.merchant_transfer_openai)
             elif args.merchant_transfer:
                 result = study_recording("transfer")["study"]

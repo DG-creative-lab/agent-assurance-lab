@@ -1,5 +1,7 @@
 # Does the narrower price rule work on fresh offers?
 
+The [calibration replay](calibration.md) separates necessary questions, useful lookups and avoidable uncertainty. [Open the operator study](http://127.0.0.1:8765/#lab/calibration).
+
 [Inspect the operator replay](http://127.0.0.1:8765/#lab/transfer) · [Original comparison](substitution-governance.md) · [Offer records](../web/src/merchant-transfer.json) · [Blind reviews](../web/src/merchant-transfer-reviews.json) · [Terra reads](../web/src/merchant-transfer-run.json)
 
 **Decision on 30 December 2026. Keep the simplified hybrid as the leading candidate. Hold release.** It avoided three unnecessary alerts without losing a required review. The existing [governance check](../assurance_lab/governance/domain.py) also counts uncertain reads. The simplified hybrid used more of them in both rounds. No production route, skill, customer upload or approval changed.

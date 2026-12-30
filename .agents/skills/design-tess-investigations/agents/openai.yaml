@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Tess investigations"
+  short_description: "Test when Tess should investigate, clarify or stop"
+  default_prompt: "Use $design-tess-investigations to design evidence and clarification tests for this workflow."

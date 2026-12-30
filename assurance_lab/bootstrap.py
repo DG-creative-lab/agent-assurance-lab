@@ -1227,6 +1227,17 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "calibration":
+        from .commerce.application.calibration import replay as replay_calibration
+
+        merchant_cases = study_recording("transfer")["study"]["cases"]
+        return {
+            "study": replay_calibration(
+                **read_recording("calibration"),
+                **read_recording("calibration-reads"),
+                merchant_cases=merchant_cases,
+            )
+        }
     if study == "transfer":
         from .commerce.application.merchant_transfer import replay
         from .governance.application import repeated_comparison
@@ -1278,10 +1289,21 @@ def substitution_report(candidate=None):
     return substitutions(_reference_hybrid(), candidate, partial(profiles, _hybrid_panel()))
 
 
+def live_calibration(organization):
+    from .commerce.application.calibration import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "calibration", "calibration-v1.sqlite")
+
+
 def live_transfer(organization):
+    from .commerce.application.merchant_transfer import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "transfer", "merchant-transfer-v1.sqlite")
+
+
+def _live_diagnostic(organization, model_id, run, study, ledger):
     from pathlib import Path
 
-    from .commerce.application.merchant_transfer import MODEL, run
     from .evaluation.adapters.archive import read_recording
     from .governance.adapters.ledger import journal
     from .harness.adapters.live import LiveModel, development_key
@@ -1290,10 +1312,10 @@ def live_transfer(organization):
     key = development_key(repo / ".env.local")
     if not key or not organization:
         raise ValueError("Provide a private OpenAI configuration and organisation.")
-    model = LiveModel("openai", key, organization=organization, study_model=MODEL)
+    model = LiveModel("openai", key, organization=organization, study_model=model_id)
     return run(
-        **read_recording("transfer"),
+        **read_recording(study),
         model=model,
-        measure=_study_meter(model, {"model": MODEL}),
-        record=journal(repo / ".local" / "merchant-transfer-v1.sqlite"),
+        measure=_study_meter(model, {"model": model_id}),
+        record=journal(repo / ".local" / ledger),
     )

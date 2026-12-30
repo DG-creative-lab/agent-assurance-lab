@@ -72,7 +72,7 @@ function Grid({ rows, candidate, limits }) {
   );
 }
 
-export default function ValidationLab({ run, save }) {
+export default function ValidationLab({ run, save, setStudy }) {
   const held = run.rows.filter((r) => r.split === "holdout");
   const results = Object.keys(policies).map((key) => score(held, key));
 
@@ -132,6 +132,9 @@ export default function ValidationLab({ run, save }) {
         cases. Then check the same policy on 20 held-out cases. Adjusting the
         limits replays recorded decisions offline.
       </p>
+      <button className="evBack" onClick={() => setStudy("calibration")}>
+        See what happened after a lookup →
+      </button>
       <div className="checkFields">
         {Object.entries(labels).map(([key, label]) => (
           <label key={key}>

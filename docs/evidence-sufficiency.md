@@ -1,5 +1,7 @@
 # Evidence sufficiency and autonomous investigation
 
+The [calibration replay](calibration.md) separates necessary questions, useful lookups and avoidable uncertainty. [Open the operator study](http://127.0.0.1:8765/#lab/calibration).
+
 [Recorded merchant study](http://127.0.0.1:8765/#lab/merchant) · [Decision policy](../assurance_lab/commerce/domain/sufficiency.py) · [Investigation loop](../assurance_lab/commerce/application/sufficiency.py) · [Behavioural tests](../tests/test_sufficiency.py)
 
 ## Check a claim in a project

@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "calibration": (
+        "Investigation policy",
+        "When should Tess investigate before asking?",
+        "16 fictional journeys and 24 UK merchant notes",
+        "Two rounds · recorded replay",
+    ),
     "validation": (
         "Investigation policy",
         "Should Tess ask or investigate further?",
