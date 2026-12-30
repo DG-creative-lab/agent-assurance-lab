@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "discovery": (
+        "Investigation policy",
+        "Which source should Tess open, and when should she stop?",
+        "10 questions · 16 UK records",
+        "Reversed catalogue replay",
+    ),
     "calibration": (
         "Investigation policy",
         "When should Tess investigate before asking?",

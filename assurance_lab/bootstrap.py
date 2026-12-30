@@ -1227,6 +1227,14 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "discovery":
+        from .commerce.application.discovery import replay as replay_discovery
+
+        return {
+            "study": replay_discovery(
+                **read_recording("discovery"), **read_recording("discovery-reads")
+            )
+        }
     if study == "calibration":
         from .commerce.application.calibration import replay as replay_calibration
 
@@ -1287,6 +1295,12 @@ def substitution_report(candidate=None):
     from .governance.application import substitutions
 
     return substitutions(_reference_hybrid(), candidate, partial(profiles, _hybrid_panel()))
+
+
+def live_discovery(organization):
+    from .commerce.application.discovery import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "discovery", "discovery-v1.sqlite")
 
 
 def live_calibration(organization):

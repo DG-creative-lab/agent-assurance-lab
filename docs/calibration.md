@@ -1,5 +1,7 @@
 # When should Tess look further, ask or stop?
 
+The [merchant discovery follow-up](discovery.md) replaces the preselected lookup with competing dated records. [Inspect source choices](http://127.0.0.1:8765/#lab/discovery).
+
 ## Protocol v1
 
 Diagnostic only. No release or changes to the operating policy. Two complementary replays keep the meaning of uncertainty explicit.
