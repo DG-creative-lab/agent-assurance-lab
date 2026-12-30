@@ -147,6 +147,14 @@ class Substitutions(unittest.TestCase):
         with self.assertRaises(ValueError):
             substitution_report({**simulated, "corpus": "other"})
 
+    def test_extra_call_metadata_cannot_disguise_a_relabelled_control(self):
+        for change in ({"model": "other"}, {"version": "0.2.0", "skill_sha256": "a" * 64}):
+            candidate = _reference_hybrid()
+            candidate["binding"].update(change)
+            candidate["calls"][0]["note"] = "copied for audit"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                substitution_report(candidate)
+
     def test_failures_or_extra_abstentions_cannot_look_like_savings(self):
         # A fallback to Review on case 2 preserves priority while weakening the evidence.
         for verdict in ("uncertain", "failed"):

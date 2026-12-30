@@ -98,9 +98,12 @@ def verified_calls(rows, report, expected):
 
 
 def check_reads(tasks, calls):
+    measurements = ("ms", "input_tokens", "output_tokens")
     for (task, data), call in zip(tasks, calls, strict=True):
+        if not isinstance(call, dict) or set(call) != {*task, *measurements, "result"}:
+            raise ValueError("Unexpected recorded call fields")
         if any(type(call[k]) is not type(v) or call[k] != v for k, v in task.items()) or any(
-            type(call[k]) is not int or call[k] < 1 for k in ("ms", "input_tokens", "output_tokens")
+            type(call[k]) is not int or call[k] < 1 for k in measurements
         ):
             raise ValueError("Invalid pairing or missing usage")
         result = call["result"]

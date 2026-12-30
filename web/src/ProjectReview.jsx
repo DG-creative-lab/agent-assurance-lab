@@ -104,8 +104,14 @@ function CaseReview({
   );
   const current = log.current.includes(item.id);
   const file = (id) => state.files.find((f) => f.id === id);
+  const currentCopy =
+    event &&
+    state.source_checks.find(
+      (check) => check.file === (log.source_files?.[event.id] ?? event.file),
+    );
   const excerpt =
-    event?.previous && firstChange(file(event.previous), file(event.file));
+    event?.previous &&
+    firstChange(file(event.previous), file(currentCopy.file));
   async function acknowledge() {
     setBusy(true);
     try {
@@ -127,7 +133,7 @@ function CaseReview({
             <b>What changed</b>
             <p>
               {reasons[event.outcome]} {event.product} · Captured{" "}
-              {event.captured}
+              {currentCopy.captured}
             </p>
             {excerpt && (
               <div className="evDiff">
@@ -137,7 +143,7 @@ function CaseReview({
               </div>
             )}
             <FileText file={file(event.previous)} label="Earlier copy" />
-            <FileText file={file(event.file)} label="New copy" />
+            <FileText file={file(currentCopy.file)} label="Current copy" />
           </div>
         )}
         {event && <Impacts state={state} event={event} caseId={item.id} />}
@@ -226,6 +232,7 @@ function CaseReview({
                 impact: event.impacts?.[item.id],
                 trigger: "upload",
                 file: event.file,
+                current_file: currentCopy.file,
                 ...task,
                 mode: "shadow",
                 operations: actions.includes("acknowledge")

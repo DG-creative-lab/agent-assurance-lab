@@ -84,7 +84,19 @@ def bindings(state):
     return result
 
 
-def pending(state, eligible):
+def inbox(state, eligible):
+    # Follow only recorded duplicate links. An expired intermediate copy still
+    # connects its renewal to the original event, but cannot itself be shown.
+    origins, current = {}, {}
+    for check in state.get("source_checks", []):
+        file = check["file"]
+        if check["outcome"] in ("first", "changed"):
+            origins[file] = check["id"]
+        elif check["outcome"] == "duplicate" and check["previous"] in origins:
+            origins[file] = origins[check["previous"]]
+        if file in origins and file in eligible:
+            current[origins[file]] = file
+
     active = current_cases(state)
     seen = set()
     acknowledged = {(row["event"], row["case"]) for row in state.get("source_reviews", [])}
@@ -97,18 +109,31 @@ def pending(state, eligible):
             if case not in active or slot in seen:
                 continue
             seen.add(slot)
-            if event["file"] in eligible and (event["id"], case) not in acknowledged:
+            if event["id"] in current and (event["id"], case) not in acknowledged:
                 impact = event.get("impacts", {}).get(case, {})
                 queue = watching if impact.get("priority") == "watch" else tasks
                 queue.append({"event": event["id"], "case": case})
-    return tasks + watching
+    tasks.extend(watching)
+    return {"pending": tasks, "source_files": {t["event"]: current[t["event"]] for t in tasks}}
+
+
+def pending(state, eligible):
+    return inbox(state, eligible)["pending"]
 
 
 def acknowledge(state, eligible, actor, event, case):
-    if {"event": event, "case": case} not in pending(state, eligible):
+    reviews = inbox(state, eligible)
+    if {"event": event, "case": case} not in reviews["pending"]:
         raise ValueError("This review is no longer pending.")
     state.setdefault("source_reviews", []).append(
-        {"id": key(), "actor": actor, "recorded": now(), "event": event, "case": case}
+        {
+            "id": key(),
+            "actor": actor,
+            "recorded": now(),
+            "event": event,
+            "case": case,
+            "file": reviews["source_files"][event],
+        }
     )
 
 
@@ -210,5 +235,6 @@ def history(state):
             "acknowledged",
             row["recorded"],
             event=row["event"],
+            file=row.get("file"),
         )
     return sorted(events, key=lambda r: r["at"], reverse=True)

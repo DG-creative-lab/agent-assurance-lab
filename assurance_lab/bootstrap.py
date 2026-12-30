@@ -742,7 +742,7 @@ def local_dispatch(
             result = {
                 "revision": state["revision"],
                 "events": lab.history(state),
-                "pending": lab.pending(state, monitor.eligible(state["files"])),
+                **lab.inbox(state, monitor.eligible(state["files"])),
                 "current": list(lab.current_cases(state)),
             }
             if scope != authorize(p, Operation.VIEW_EVIDENCE):

@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -99,6 +100,62 @@ class ClaimChangeTests(unittest.TestCase):
         result = self.write("acknowledge-source", **task)["state"]
         self.assertEqual(result["citation_reviews"], before["citation_reviews"])
         self.assertFalse(self.history()["pending"])
+
+    def test_renewal_keeps_one_change_per_case_with_current_evidence(self):
+        today = datetime.now(UTC)
+        clock = self.enterContext(patch("assurance_lab.bootstrap.datetime"))
+        clock.now.return_value = today
+        a, b = self.observe(), self.observe("Price again?")
+        first = self.upload(PRICE)
+        for case in (a, b):
+            self.cite(case, first)
+        short = SOURCE.replace("2099-01-01", str(today.date()))
+        body = "Harbour costs £30."
+        changed = self.upload(body, short)
+        self.assertEqual(changed["impacts"][a]["claims"][0]["reason"], "value_changed")
+        same_day = self.upload(body)
+        self.assertEqual(same_day["outcome"], "duplicate")
+        tasks = [{"event": changed["id"], "case": case} for case in (a, b)]
+        self.assertEqual(self.history()["pending"], tasks)
+        self.write("acknowledge-source", **tasks[0])
+        clock.now.return_value = tomorrow = today + timedelta(days=1)
+        self.app = local_dispatch(self.root)
+        history = self.history()
+        self.assertEqual(history["pending"], tasks[1:])
+        self.assertEqual(history["source_files"][changed["id"]], same_day["file"])
+        later = self.upload(body, SOURCE.replace("2026-01-01", str(tomorrow.date())))
+        self.assertEqual(later["outcome"], "duplicate")
+        self.assertEqual(self.history()["source_files"][changed["id"]], later["file"])
+        with self.assertRaises(ValueError):
+            self.write("acknowledge-source", **tasks[0])
+        state = self.write("acknowledge-source", **tasks[1])["state"]
+        self.assertEqual(state["source_checks"], [first, changed, same_day, later])
+        self.assertEqual(
+            [r["file"] for r in state["source_reviews"]], [same_day["file"], later["file"]]
+        )
+        self.upload(body, SOURCE.replace("2026-01-01", str(tomorrow.date())))
+        self.assertFalse(self.history()["pending"])
+
+    def test_duplicate_chain_expires_without_reviving_older_reminders(self):
+        today = datetime.now(UTC)
+        case = self.observe()
+        self.cite(case, self.upload(PRICE))
+        body = "Harbour costs £30."
+        short = SOURCE.replace("2099-01-01", str(today.date()))
+        tomorrow = today + timedelta(days=1)
+        changed = self.upload(body, short)
+        self.upload(body, short)
+        renewed = self.upload(body, SOURCE.replace("2099-01-01", str(tomorrow.date())))
+        self.upload(body, short)
+        task = {"case": case, "event": changed["id"]}
+        with patch("assurance_lab.bootstrap.datetime") as clock:
+            clock.now.return_value = tomorrow
+            self.assertEqual(self.history()["pending"], [task])
+            self.assertEqual(self.history()["source_files"][changed["id"]], renewed["file"])
+            clock.now.return_value = tomorrow + timedelta(days=1)
+            self.assertFalse(self.history()["pending"])
+            with self.assertRaises(ValueError):
+                self.write("acknowledge-source", **task)
 
     def test_review_takes_precedence_when_one_page_affects_multiple_claims(self):
         single = self.observe()
