@@ -6,6 +6,8 @@
 
 The architecture below is the target. The [working local workflow](#working-validation-memory) covers a limited part of it. The [architecture decision](decisions/0004-three-orders.md) records the boundary.
 
+The [source authority pilot](authority.md) connects all three orders. A merchant describes its product in two incompatible ways. Tess separates the page claim from the unknown production method and proposes a wider lesson. The harness preserves both drafts, reopens review on linked checks and keeps the proposal out of active instructions. The event history is a frozen public example, separate from project memory.
+
 ## Canonical map
 
 ```mermaid

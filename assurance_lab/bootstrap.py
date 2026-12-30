@@ -1227,6 +1227,21 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "authority":
+        from .commerce.application.authority import cross_checks
+        from .commerce.application.authority import replay as replay_authority
+        from .governance.domain import lesson_memory
+
+        result = replay_authority(
+            study_recording("discovery")["study"],
+            **read_recording("authority-pilot"),
+            **read_recording("authority"),
+        )
+        checks = cross_checks(**read_recording("authority-checks"))
+        memory = lesson_memory(result.pop("revisions"), checks)
+        if any(c["version"] != memory["versions"][-1]["id"] for c in checks):
+            raise ValueError("Cross-checks refer to another lesson")
+        return {"study": dict(result, checks=checks, memory=memory)}
     if study == "discovery":
         from .commerce.application.discovery import replay as replay_discovery
 
@@ -1332,4 +1347,28 @@ def _live_diagnostic(organization, model_id, run, study, ledger):
         model=model,
         measure=_study_meter(model, {"model": model_id}),
         record=journal(repo / ".local" / ledger),
+    )
+
+
+def live_authority(organization):
+    from pathlib import Path
+
+    from .commerce.adapters.authority import hosted_search
+    from .commerce.application.authority import MODEL, run
+    from .evaluation.adapters.archive import read_recording
+    from .governance.adapters.ledger import journal
+    from .harness.adapters.live import LiveModel, development_key, post
+
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization, study_model=MODEL)
+    return run(
+        study_recording("discovery")["study"],
+        read_recording("authority-pilot")["pilot"],
+        model,
+        hosted_search(post, key, organization, MODEL),
+        _study_meter(model, {"model": MODEL}),
+        journal(repo / ".local" / "authority-v1-1.sqlite"),
     )

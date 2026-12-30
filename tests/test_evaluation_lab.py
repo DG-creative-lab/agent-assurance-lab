@@ -58,7 +58,7 @@ class EvaluationLabTests(unittest.TestCase):
         ):
             cat = self.app(BASE + "catalogue", {})
             self.assertIn("evaluations", cat["platform"])
-            self.assertEqual(len(cat["studies"]), 17)
+            self.assertEqual(len(cat["studies"]), 18)
             for study in cat["studies"]:
                 if study["id"] not in {"cycle", "paired", "single"}:
                     self.assertTrue(self.app(BASE + "lab-recording", {"study": study["id"]}))

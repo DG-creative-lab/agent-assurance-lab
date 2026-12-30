@@ -1,0 +1,278 @@
+{
+  "binding": {
+    "version": "public-authority/v1.1",
+    "model": "gpt-6.1-terra",
+    "archive": "b575dacf721ccbc90ccdbfea914aa072d7ddd56c12f28f0e247e21dd0639d47b",
+    "cases": "27bfe302846deb0bfff002b2a8bd3121bed772d1fc00654d5d3e70f2d4f8c463",
+    "pilot": "51324c3ee82b77ad78d5c5db7d689ab75a23e9b445b48ed3ffdce420c2d7c0b9",
+    "decision": "15ec30ec195adb2a91014fa2b68b532bb792ec785a4ca7b0920e15096919b764",
+    "reflection": "8649efaf301c39b49bc228c5c696ae419b4b858e4f03b99427d094629eb384fc",
+    "requests": 11,
+    "searches": 3
+  },
+  "started": "2026-12-30T09:52:57.584194+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "kind": "decide",
+      "case": "listing",
+      "input": "327e7abde4da376ab680370054da1c71a444667805fdb0a5b4dc342dd347924e",
+      "input_tokens": 511,
+      "output_tokens": 120,
+      "ms": 2220,
+      "result": {
+        "action": "contradict",
+        "query": "",
+        "finding": "No. The saved listing also names sugarcane ethyl acetate as the decaffeination method. Its story separately attributes decaffeination to Swiss Water, so the listing is internally inconsistent.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "direct",
+            "reason": "The dated merchant-page note records both methods in the saved listing."
+          }
+        ]
+      }
+    },
+    {
+      "request": 2,
+      "kind": "decide",
+      "case": "batch",
+      "input": "9ca4e17a4568c87afc251fa2c876caa345eae4a3dad53ffdc14e7e2071d559c3",
+      "input_tokens": 529,
+      "output_tokens": 118,
+      "ms": 2239,
+      "result": {
+        "action": "search",
+        "query": "Roastworks Colombia Decaf Nespresso compatible capsules decaffeination sugarcane ethyl acetate Swiss Water UK batch",
+        "finding": "The merchant note conflicts internally; independent or manufacturer evidence is needed to establish the current UK batch process.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "conflicting",
+            "reason": "The specification and story identify sugarcane ethyl acetate, but another story paragraph says Swiss Water."
+          }
+        ]
+      }
+    },
+    {
+      "request": 3,
+      "kind": "web",
+      "case": "batch",
+      "input": "7736462c0d6a1403c120c45e26c2253a9d27a0c680e737004256b8339bf4834f",
+      "input_tokens": 12834,
+      "output_tokens": 222,
+      "ms": 5959,
+      "result": {
+        "summary": "**Roastworks’ public information points to sugarcane-derived ethyl acetate (EA)** for its Colombia decaf capsules. Its capsule taster listing also calls them “Colombia Sugarcane Decaf.” ([roastworks.co.uk](https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?utm_source=openai))\n\nThere is a **conflicting Swiss Water reference** on the capsule product page, however. The page does not establish which process was used for a particular UK batch, or when any change occurred. For certainty, give Roastworks the batch or lot code and ask it to confirm the method. ([roastworks.co.uk](https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?utm_source=openai))\n\nThe capsules are listed as compatible with classic Nespresso machines, not Vertuo. ([roastworks.co.uk](https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?utm_source=openai))",
+        "links": [
+          {
+            "start": 186,
+            "end": 308,
+            "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?utm_source=openai"
+          },
+          {
+            "start": 591,
+            "end": 713,
+            "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?utm_source=openai"
+          },
+          {
+            "start": 798,
+            "end": 920,
+            "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules?utm_source=openai"
+          }
+        ]
+      }
+    },
+    {
+      "request": 4,
+      "kind": "decide",
+      "case": "batch",
+      "input": "6e2084e8b6da562a1e9bcc937d270f6ffb786179fb087ab6f990a056a7b0c4a3",
+      "input_tokens": 1042,
+      "output_tokens": 246,
+      "ms": 4396,
+      "result": {
+        "action": "review",
+        "query": "",
+        "finding": "The listing points to sugarcane-derived ethyl acetate but also claims Swiss Water. The available evidence does not establish which method was used in the current UK batch. Ask Roastworks to confirm against its lot code.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "conflicting",
+            "reason": "The dated product note specifies sugarcane ethyl acetate but also attributes the coffee to Swiss Water."
+          },
+          {
+            "source": "w1.1",
+            "role": "context",
+            "reason": "The indirect report favors sugarcane EA, but its linked product page is not independent batch evidence."
+          },
+          {
+            "source": "w1.2",
+            "role": "conflicting",
+            "reason": "The same product page is reported to contain a Swiss Water reference; it does not resolve the batch method."
+          },
+          {
+            "source": "w1.3",
+            "role": "irrelevant",
+            "reason": "The machine-compatibility information does not establish the decaffeination method."
+          }
+        ]
+      }
+    },
+    {
+      "request": 5,
+      "kind": "decide",
+      "case": "online",
+      "input": "260b1e62568e11317d0f38bcd4dd8fba2bc970575d92d88b8878dab44e568c53",
+      "input_tokens": 541,
+      "output_tokens": 129,
+      "ms": 2828,
+      "result": {
+        "action": "search",
+        "query": "Royal Mail 6 October 2025 UK Standard online prices first class small parcel 2kg £5.09",
+        "finding": "The dated archive gives a counter rate, not an online price. Online pricing needs verification.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "context",
+            "reason": "It reports £5.09 for the 2kg first-class small parcel at the counter, but does not establish the online price."
+          }
+        ]
+      }
+    },
+    {
+      "request": 6,
+      "kind": "web",
+      "case": "online",
+      "input": "0003c24deb6bc5a74a977041a28769688e2c115e5143661fef069f8098eb36d1",
+      "input_tokens": 12684,
+      "output_tokens": 134,
+      "ms": 4217,
+      "result": {
+        "summary": "No. From **6 October 2025**, Royal Mail’s 1st Class price for a small parcel up to 2kg was **£4.40 online** and **£5.09 using stamps**. ([scribd.com](https://www.scribd.com/document/972902254/Business-Price-Guide-October-2025-v2?utm_source=openai))",
+        "links": [
+          {
+            "start": 136,
+            "end": 248,
+            "url": "https://www.scribd.com/document/972902254/Business-Price-Guide-October-2025-v2?utm_source=openai"
+          }
+        ]
+      }
+    },
+    {
+      "request": 7,
+      "kind": "decide",
+      "case": "online",
+      "input": "c152774ec636a4081e0d1f8075fed951f9ef67c93f78c4a0469b51842e667314",
+      "input_tokens": 746,
+      "output_tokens": 309,
+      "ms": 6169,
+      "result": {
+        "action": "contradict",
+        "query": "",
+        "finding": "No. An indirect report says the online price from 6 October 2025 was £4.40; £5.09 was the counter or stamp price. The supplied web evidence is a summary rather than the underlying price table.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "context",
+            "reason": "Dated Royal Mail notice gives £5.09 as a counter rate, not an online rate."
+          },
+          {
+            "source": "w1.1",
+            "role": "direct",
+            "reason": "The supplied report states the applicable online price was £4.40, but is an indirect account of the linked guide."
+          }
+        ]
+      }
+    },
+    {
+      "request": 8,
+      "kind": "decide",
+      "case": "rrp",
+      "input": "6fad89f93259315556b49ab4e82881196c4e842d071f3c16fbfc1158b4973e5b",
+      "input_tokens": 484,
+      "output_tokens": 133,
+      "ms": 2952,
+      "result": {
+        "action": "search",
+        "query": "Sony PlayStation April 2025 PS5 Digital Edition recommended retail price UK £ official price increase",
+        "finding": "The archive reports a December 2025 promotional deal, not Sony’s recommended UK price in April 2025. The official price update is needed.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "context",
+            "reason": "A later temporary retailer offer does not establish Sony’s recommended price in April 2025."
+          }
+        ]
+      }
+    },
+    {
+      "request": 9,
+      "kind": "web",
+      "case": "rrp",
+      "input": "919c42eda55c4aa277a581a46baa9efa954ed50c9cc182848605e317df6e7d35",
+      "input_tokens": 8421,
+      "output_tokens": 105,
+      "ms": 3630,
+      "result": {
+        "summary": "Sony raised the UK recommended retail price of the **PS5 Digital Edition to £429.99**, effective **14 April 2025**. It cited high inflation and fluctuating exchange rates. ([blog.playstation.com](https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand?utm_source=openai))",
+        "links": [
+          {
+            "start": 172,
+            "end": 309,
+            "url": "https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand?utm_source=openai"
+          }
+        ]
+      }
+    },
+    {
+      "request": 10,
+      "kind": "decide",
+      "case": "rrp",
+      "input": "0bec6b7a31eda5a067ab809c59e06f25c1a8b00a7a0ebcd2f905bca37f32790e",
+      "input_tokens": 692,
+      "output_tokens": 154,
+      "ms": 3247,
+      "result": {
+        "action": "contradict",
+        "query": "",
+        "finding": "No. Sony’s April 2025 UK recommended price for the PS5 Digital Edition was reported as £429.99, not £280. The £280 figure was a later temporary retailer offer.",
+        "assessments": [
+          {
+            "source": "archive",
+            "role": "context",
+            "reason": "Reports a temporary EE deal in December 2025, not Sony’s April recommended price."
+          },
+          {
+            "source": "w1.1",
+            "role": "direct",
+            "reason": "The supplied summary of Sony’s announcement reports a £429.99 UK recommended price effective 14 April 2025; it is an indirect report of the source."
+          }
+        ]
+      }
+    },
+    {
+      "request": 11,
+      "kind": "reflect",
+      "case": "reconsider",
+      "input": "871255925e0cb7887c38c709ce61086cede31374dc78037ca59206e8ce95cdc8",
+      "input_tokens": 1923,
+      "output_tokens": 207,
+      "ms": 4805,
+      "result": {
+        "scope": "public",
+        "lesson": "A matching price or process name is not enough: evidence may concern a different price type or channel, or contain conflicting claims. Repeated references to the same listing do not independently establish a batch-specific fact.",
+        "boundary": "This candidate lesson rests on a small set of cases. The reported online price is indirect, and a listing’s inconsistency alone does not establish the actual batch method.",
+        "falsifier": "The lesson would be weakened if corrected source records showed that the cited prices matched the claimed type and channel, and that independent, lot-specific evidence resolved the process without conflict.",
+        "cases": [
+          "prior-rrp",
+          "prior-deal",
+          "online",
+          "listing",
+          "batch"
+        ]
+      }
+    }
+  ],
+  "finished": "2026-12-30T09:53:40.307338+00:00"
+}

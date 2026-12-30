@@ -1,0 +1,35 @@
+{
+  "version": "db41678b9eba9c4c2ea2816fb8b867e4a9978701e41fa95ccdbdfa929141399a",
+  "records": [
+    {
+      "case": "listing",
+      "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+      "observed": "2026-12-30",
+      "note": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water. The saved note captured both."
+    },
+    {
+      "case": "batch",
+      "url": "https://www.roastworks.co.uk/pages/faq",
+      "observed": "2026-12-30",
+      "note": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier."
+    },
+    {
+      "case": "batch",
+      "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+      "observed": "2026-12-30",
+      "note": "The trio describes a Colombia sugarcane decaf capsule. This is the same seller and gives no production record for a specific lot."
+    },
+    {
+      "case": "online",
+      "url": "https://www.royalmail.com/sites/royalmail.com/files/2025-09/online-price-guide-october-2025-v2-ta.pdf#page=6",
+      "observed": "2026-12-30",
+      "note": "The issuer’s online guide effective 6 October 2025, page 6, gives £4.40 for a UK Standard first-class small parcel up to 2kg. This confirms the figure through a better source."
+    },
+    {
+      "case": "rrp",
+      "url": "https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand/",
+      "observed": "2026-12-30",
+      "note": "Sony’s UK price announcement sets the Digital Edition at £429.99 from 14 April 2025."
+    }
+  ]
+}

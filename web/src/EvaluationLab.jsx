@@ -1,3 +1,4 @@
+import { PatternReview } from "./AuthorityLab";
 import React, { useEffect, useState } from "react";
 import {
   Activity,
@@ -298,17 +299,7 @@ export default function EvaluationLab(props) {
               ) : page === "evaluations" ? (
                 <Evaluations studies={catalogue.studies} visit={visit} />
               ) : page === "patterns" ? (
-                <div className="evNotice">
-                  <h2>No shared patterns in review</h2>
-                  <p>
-                    Project observations stay in their project. A shared lesson
-                    needs permission to reuse its evidence, a defined audience
-                    and independent tests.
-                  </p>
-                  <button onClick={() => visit("completeness")}>
-                    Inspect the public evidence study →
-                  </button>
-                </div>
+                <PatternReview api={api} visit={visit} />
               ) : (
                 <Release api={api} visit={visit} />
               )}

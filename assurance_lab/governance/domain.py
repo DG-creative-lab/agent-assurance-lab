@@ -199,3 +199,51 @@ def substitution_decision(before, after):
         "status": "hold" if blockers else "retest",
         "blockers": blockers,
     }
+
+
+def lesson_memory(revisions, checks):
+    """Project a public study's recorded reflections. This has no path to active policy."""
+    versions = []
+    seen = {}
+    previous = parent = None
+    for revision in revisions:
+        inputs, draft = revision["inputs"], revision["proposal"]
+        if inputs["previous"] != previous or not draft:
+            raise ValueError("Missing or unrelated reflection")
+        observations = {key: digest(value) for key, value in inputs["observations"].items()}
+        changed = sorted(k for k in observations if observations[k] != seen.get(k))
+        removed = sorted(seen.keys() - observations.keys())
+        if not changed and not removed:
+            raise ValueError("No new evidence for revision")
+        if not set(draft["cases"]) <= observations.keys():
+            raise ValueError("Lesson cites an unknown observation")
+        dependencies = {key: observations[key] for key in draft["cases"]}
+        version = digest({"parent": parent, "revision": revision})
+        versions.append(
+            {
+                "id": version,
+                "parent": parent,
+                "proposal": draft,
+                "dependencies": dependencies,
+                "changed": changed,
+                "removed": removed,
+            }
+        )
+        previous, parent, seen = draft, version, observations
+    if not versions:
+        raise ValueError("Missing lesson history")
+    current = versions[-1]
+    # Cross-checks have a separate lineage. They can reopen a draft, never rewrite it.
+    pending = {}
+    for check in checks:
+        if check["version"] != current["id"] or check["case"] not in current["dependencies"]:
+            continue
+        pending[digest(check)] = check["case"]
+    state = (
+        "withdrawn"
+        if previous["scope"] == "none"
+        else "review_required"
+        if pending
+        else "candidate"
+    )
+    return {"versions": versions, "state": state, "pending": pending, "active": False}

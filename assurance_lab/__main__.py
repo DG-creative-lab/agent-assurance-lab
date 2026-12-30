@@ -8,6 +8,7 @@ from .bootstrap import (
     adjudication_report,
     challenge_report,
     completeness_report,
+    live_authority,
     live_calibration,
     live_challenges,
     live_discovery,
@@ -130,6 +131,16 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--authority-openai",
+        metavar="ORG_ID",
+        help="Bounded public study with up to 11 calls including three hosted searches (billable)",
+    )
+    modes.add_argument(
+        "--authority",
+        action="store_true",
+        help="Replay public searches and candidate lessons offline",
+    )
+    modes.add_argument(
         "--discovery-openai",
         metavar="ORG_ID",
         help="Record a bounded public discovery study (billable, up to 60 requests)",
@@ -192,6 +203,8 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.authority_openai
+        or args.authority
         or args.discovery_openai
         or args.discovery
         or args.calibration_openai
@@ -212,7 +225,11 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.discovery_openai:
+            if args.authority_openai:
+                result = live_authority(args.authority_openai)
+            elif args.authority:
+                result = study_recording("authority")["study"]
+            elif args.discovery_openai:
                 result = live_discovery(args.discovery_openai)
             elif args.discovery:
                 result = study_recording("discovery")["study"]

@@ -231,6 +231,9 @@ export default function DiscoveryLab({ study, setStudy }) {
         </p>
       </details>
       <div className="evActions">
+        <button onClick={() => setStudy("authority")}>
+          Follow the conflict onto the web
+        </button>
         <button onClick={() => setStudy("calibration")}>
           Review when Tess should ask
         </button>

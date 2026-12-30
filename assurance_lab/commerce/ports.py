@@ -69,3 +69,7 @@ class FailedRead(TypedDict):
 
 
 ReadPassage = Callable[[Passage], Assessed | FailedRead]
+
+
+# Only a public research query crosses this boundary. No project store or tool handles.
+PublicSearch = Callable[[str], tuple[dict, dict]]

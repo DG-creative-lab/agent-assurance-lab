@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "authority": (
+        "Investigation policy",
+        "Can a web search settle the conflict?",
+        "Four public UK questions",
+        "Recorded searches and lesson review",
+    ),
     "discovery": (
         "Investigation policy",
         "Which source should Tess open, and when should she stop?",
