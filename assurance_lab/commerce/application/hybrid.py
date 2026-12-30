@@ -52,6 +52,10 @@ def run(rows, model, skill, measure, record):
         "binding": binding(model.name, skill),
         "started": datetime.now(UTC).isoformat(),
     }
+    return record_reads(tasks, start, model, measure, record, skill)
+
+
+def record_reads(tasks, start, model, measure, record, skill=None):
     record("started", start)
     calls = []
     for reservation, data in tasks:
@@ -87,8 +91,14 @@ def verified_calls(rows, report, expected):
         hybrid_study.CORPUS,
     ):
         raise ValueError("Different protocol, binding or evidence")
-    calls = {}
-    for (task, data), call in zip(hybrid_study.schedule(rows), report["calls"], strict=True):
+    return {
+        (call["id"], call["arm"]): call
+        for call in check_reads(hybrid_study.schedule(rows), report["calls"])
+    }
+
+
+def check_reads(tasks, calls):
+    for (task, data), call in zip(tasks, calls, strict=True):
         if any(type(call[k]) is not type(v) or call[k] != v for k, v in task.items()) or any(
             type(call[k]) is not int or call[k] < 1 for k in ("ms", "input_tokens", "output_tokens")
         ):
@@ -96,9 +106,7 @@ def verified_calls(rows, report, expected):
         result = call["result"]
         if result != {"verdict": "failed", "quote": ""}:
             hybrid.judge(data, result)
-        calls[task["id"], task["arm"]] = call
-
-    return calls
+        yield call
 
 
 def project(rows, calls, route="original"):

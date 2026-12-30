@@ -1,0 +1,645 @@
+{
+  "binding": {
+    "version": "merchant-transfer/v1",
+    "corpus": "5e6cbdf9024556e3c7d9e0d6f097a27b5f6d4ea67986fe3d188ae7e20d70d5a9",
+    "reviews": "fe5c5670e4d29844f49779a3e9f4eaa5e2a381cce630273bbeda0a363dc9d05e",
+    "model": "gpt-6.1-terra",
+    "baseline": "claim-change/v1",
+    "tool": "compare-claim/v1",
+    "minimal": "0f930a7da286d3f8b4e8f832fc40f0f92808db699826ae6aa54eeeec62afb988",
+    "schema": "4a63247c97f37117faacff28f4addfa473245acbd5eca8b7990b175b4ee1974c",
+    "routes": [
+      "original",
+      "scoped_change",
+      "full"
+    ]
+  },
+  "started": "2026-12-30T08:04:41.071777+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "id": "01-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 27,
+      "ms": 2768,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil Pro retail is £129.00."
+      }
+    },
+    {
+      "request": 2,
+      "id": "01-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 188,
+      "output_tokens": 49,
+      "ms": 3027,
+      "result": {
+        "verdict": "same",
+        "quote": "129 GBP at the regular price"
+      }
+    },
+    {
+      "request": 3,
+      "id": "02-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 27,
+      "ms": 1565,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil Pro education is £119.00."
+      }
+    },
+    {
+      "request": 4,
+      "id": "02-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 188,
+      "output_tokens": 50,
+      "ms": 2320,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 5,
+      "id": "03-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 28,
+      "ms": 1227,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil USB-C retail is £79.00."
+      }
+    },
+    {
+      "request": 6,
+      "id": "03-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 192,
+      "output_tokens": 42,
+      "ms": 2251,
+      "result": {
+        "verdict": "same",
+        "quote": "£79 for USB-C"
+      }
+    },
+    {
+      "request": 7,
+      "id": "04-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 28,
+      "ms": 1225,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil USB-C education is £69.00."
+      }
+    },
+    {
+      "request": 8,
+      "id": "04-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 49,
+      "ms": 1312,
+      "result": {
+        "verdict": "same",
+        "quote": "Education offer for Apple Pencil USB-C is 6900p."
+      }
+    },
+    {
+      "request": 9,
+      "id": "05-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 189,
+      "output_tokens": 29,
+      "ms": 1380,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Digital Edition RRP is £429.99."
+      }
+    },
+    {
+      "request": 10,
+      "id": "05-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 26,
+      "ms": 1348,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Digital Edition £429.99."
+      }
+    },
+    {
+      "request": 11,
+      "id": "06-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 30,
+      "ms": 1474,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Disc Drive accessory RRP is £69.99."
+      }
+    },
+    {
+      "request": 12,
+      "id": "06-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 202,
+      "output_tokens": 170,
+      "ms": 3511,
+      "result": {
+        "verdict": "changed",
+        "quote": "The standalone PS5 drive drops to £69.99."
+      }
+    },
+    {
+      "request": 13,
+      "id": "07-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 30,
+      "ms": 1408,
+      "result": {
+        "verdict": "same",
+        "quote": "PS5 standard disc console RRP is £479.99."
+      }
+    },
+    {
+      "request": 14,
+      "id": "07-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 206,
+      "output_tokens": 60,
+      "ms": 3706,
+      "result": {
+        "verdict": "same",
+        "quote": "UK PS5 with Ultra HD Blu-ray drive stays at the previous RRP."
+      }
+    },
+    {
+      "request": 15,
+      "id": "08-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 28,
+      "ms": 1344,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Pro RRP is £789.99."
+      }
+    },
+    {
+      "request": 16,
+      "id": "08-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 203,
+      "output_tokens": 26,
+      "ms": 1616,
+      "result": {
+        "verdict": "changed",
+        "quote": "Pro £789.99 in the UK."
+      }
+    },
+    {
+      "request": 17,
+      "id": "09-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 201,
+      "output_tokens": 32,
+      "ms": 1637,
+      "result": {
+        "verdict": "same",
+        "quote": "Royal Mail standard second class 100g letter is £0.87."
+      }
+    },
+    {
+      "request": 18,
+      "id": "09-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 208,
+      "output_tokens": 84,
+      "ms": 2116,
+      "result": {
+        "verdict": "same",
+        "quote": "100g UK standard letter at the counter. First class £1.70, second class 87p."
+      }
+    },
+    {
+      "request": 19,
+      "id": "10-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1970,
+      "result": {
+        "verdict": "changed",
+        "quote": "Royal Mail standard first class 2kg small parcel is £5.09."
+      }
+    },
+    {
+      "request": 20,
+      "id": "10-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 211,
+      "output_tokens": 59,
+      "ms": 1706,
+      "result": {
+        "verdict": "changed",
+        "quote": "UK standard small parcel up to 2kg, first class 509p and second class 399p."
+      }
+    },
+    {
+      "request": 21,
+      "id": "11-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1963,
+      "result": {
+        "verdict": "changed",
+        "quote": "Royal Mail standard second class 2kg small parcel is £3.99."
+      }
+    },
+    {
+      "request": 22,
+      "id": "11-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 215,
+      "output_tokens": 23,
+      "ms": 1308,
+      "result": {
+        "verdict": "changed",
+        "quote": "£3.99 second class"
+      }
+    },
+    {
+      "request": 23,
+      "id": "12-direct",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1356,
+      "result": {
+        "verdict": "changed",
+        "quote": "Royal Mail standard first class 2kg medium parcel is £7.45."
+      }
+    },
+    {
+      "request": 24,
+      "id": "12-context",
+      "round": 1,
+      "arm": "minimal",
+      "input_tokens": 210,
+      "output_tokens": 45,
+      "ms": 1527,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 25,
+      "id": "12-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 210,
+      "output_tokens": 37,
+      "ms": 1478,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 26,
+      "id": "12-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1693,
+      "result": {
+        "verdict": "changed",
+        "quote": "Royal Mail standard first class 2kg medium parcel is £7.45."
+      }
+    },
+    {
+      "request": 27,
+      "id": "11-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 215,
+      "output_tokens": 23,
+      "ms": 1228,
+      "result": {
+        "verdict": "changed",
+        "quote": "£3.99 second class"
+      }
+    },
+    {
+      "request": 28,
+      "id": "11-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1371,
+      "result": {
+        "verdict": "changed",
+        "quote": "Royal Mail standard second class 2kg small parcel is £3.99."
+      }
+    },
+    {
+      "request": 29,
+      "id": "10-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 211,
+      "output_tokens": 51,
+      "ms": 1316,
+      "result": {
+        "verdict": "changed",
+        "quote": "UK standard small parcel up to 2kg, first class 509p"
+      }
+    },
+    {
+      "request": 30,
+      "id": "10-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1111,
+      "result": {
+        "verdict": "changed",
+        "quote": "Royal Mail standard first class 2kg small parcel is £5.09."
+      }
+    },
+    {
+      "request": 31,
+      "id": "09-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 208,
+      "output_tokens": 61,
+      "ms": 1738,
+      "result": {
+        "verdict": "same",
+        "quote": "100g UK standard letter at the counter. First class £1.70, second class 87p."
+      }
+    },
+    {
+      "request": 32,
+      "id": "09-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 201,
+      "output_tokens": 32,
+      "ms": 1616,
+      "result": {
+        "verdict": "same",
+        "quote": "Royal Mail standard second class 100g letter is £0.87."
+      }
+    },
+    {
+      "request": 33,
+      "id": "08-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 203,
+      "output_tokens": 26,
+      "ms": 1296,
+      "result": {
+        "verdict": "changed",
+        "quote": "Pro £789.99 in the UK."
+      }
+    },
+    {
+      "request": 34,
+      "id": "08-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 28,
+      "ms": 1335,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Pro RRP is £789.99."
+      }
+    },
+    {
+      "request": 35,
+      "id": "07-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 206,
+      "output_tokens": 76,
+      "ms": 2521,
+      "result": {
+        "verdict": "same",
+        "quote": "UK PS5 with Ultra HD Blu-ray drive stays at the previous RRP."
+      }
+    },
+    {
+      "request": 36,
+      "id": "07-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 30,
+      "ms": 1507,
+      "result": {
+        "verdict": "same",
+        "quote": "PS5 standard disc console RRP is £479.99."
+      }
+    },
+    {
+      "request": 37,
+      "id": "06-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 202,
+      "output_tokens": 139,
+      "ms": 3578,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 38,
+      "id": "06-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 30,
+      "ms": 1322,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Disc Drive accessory RRP is £69.99."
+      }
+    },
+    {
+      "request": 39,
+      "id": "05-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 26,
+      "ms": 1533,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Digital Edition £429.99."
+      }
+    },
+    {
+      "request": 40,
+      "id": "05-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 189,
+      "output_tokens": 29,
+      "ms": 1440,
+      "result": {
+        "verdict": "changed",
+        "quote": "PS5 Digital Edition RRP is £429.99."
+      }
+    },
+    {
+      "request": 41,
+      "id": "04-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 48,
+      "ms": 1927,
+      "result": {
+        "verdict": "same",
+        "quote": "Education offer for Apple Pencil USB-C is 6900p."
+      }
+    },
+    {
+      "request": 42,
+      "id": "04-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 28,
+      "ms": 1278,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil USB-C education is £69.00."
+      }
+    },
+    {
+      "request": 43,
+      "id": "03-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 192,
+      "output_tokens": 70,
+      "ms": 1877,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil prices for regular customers are £129 for Pro and £79 for USB-C."
+      }
+    },
+    {
+      "request": 44,
+      "id": "03-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 28,
+      "ms": 1466,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil USB-C retail is £79.00."
+      }
+    },
+    {
+      "request": 45,
+      "id": "02-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 188,
+      "output_tokens": 48,
+      "ms": 2159,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 46,
+      "id": "02-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 27,
+      "ms": 2461,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil Pro education is £119.00."
+      }
+    },
+    {
+      "request": 47,
+      "id": "01-context",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 188,
+      "output_tokens": 49,
+      "ms": 1588,
+      "result": {
+        "verdict": "same",
+        "quote": "129 GBP at the regular price"
+      }
+    },
+    {
+      "request": 48,
+      "id": "01-direct",
+      "round": 2,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 27,
+      "ms": 1552,
+      "result": {
+        "verdict": "same",
+        "quote": "Apple Pencil Pro retail is £129.00."
+      }
+    }
+  ],
+  "finished": "2026-12-30T08:06:06.731049+00:00"
+}

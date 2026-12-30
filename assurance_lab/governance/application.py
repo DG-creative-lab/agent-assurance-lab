@@ -420,3 +420,23 @@ def substitutions(reference, candidate, project: ReplayProfiles):
         },
         "comparisons": comparisons,
     }
+
+
+def repeated_comparison(rounds):
+    """Review every round independently. Public replications never grant release."""
+    from .domain import substitution_decision
+
+    scores = []
+    for profiles in rounds:
+        control = profiles["original"]
+        scores.append(
+            {
+                "metrics": {key: p["score"] for key, p in profiles.items()},
+                "comparisons": {
+                    key: substitution_decision(control, p)
+                    for key, p in profiles.items()
+                    if key != "original"
+                },
+            }
+        )
+    return {"scores": scores, "release": "hold"}

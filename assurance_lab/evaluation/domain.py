@@ -77,6 +77,12 @@ STUDIES = {
         "Fictional missions",
         "Local simulation",
     ),
+    "transfer": (
+        "Skill governance",
+        "Does the simpler hybrid work on new offers?",
+        "12 dated UK offers · 24 controlled notes",
+        "Blind AI labels · two rounds",
+    ),
     "substitutions": (
         "Skill governance",
         "Which rules and skills still help Tess?",

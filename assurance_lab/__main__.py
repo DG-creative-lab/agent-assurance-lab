@@ -11,6 +11,7 @@ from .bootstrap import (
     live_challenges,
     live_hybrid,
     live_passage_study,
+    live_transfer,
     local_workspace,
     memory_experiment,
     merchant_report,
@@ -127,6 +128,14 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--merchant-transfer-openai",
+        metavar="ORG_ID",
+        help="Record 48 public merchant reads once (billable)",
+    )
+    modes.add_argument(
+        "--merchant-transfer", action="store_true", help="Verify the paired merchant replay offline"
+    )
+    modes.add_argument(
         "--substitutions",
         action="store_true",
         help="Replay the diagnostic model, skill and rule comparisons offline",
@@ -163,6 +172,8 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.merchant_transfer_openai
+        or args.merchant_transfer
         or args.substitutions
         or args.substitution_replay
         or args.substitution_openai
@@ -177,7 +188,11 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.substitutions or args.substitution_replay:
+            if args.merchant_transfer_openai:
+                result = live_transfer(args.merchant_transfer_openai)
+            elif args.merchant_transfer:
+                result = study_recording("transfer")["study"]
+            elif args.substitutions or args.substitution_replay:
                 candidate = (
                     _challenger(args.substitution_replay) if args.substitution_replay else None
                 )

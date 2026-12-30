@@ -72,16 +72,21 @@ def schedule(rows):
 
 
 def summary(rows, arm, calls):
-    selected = [c for c in rows if c["decisions"][arm] == "review"]
-    positives = sum(c["expected"] == "review" for c in rows)
-    hits = sum(c["expected"] == "review" for c in selected)
     used = [
         calls[c["id"], arm.removeprefix("hybrid_")]
         for c in rows
         if arm != "rules" and (not arm.startswith("hybrid_") or c["deferred"])
     ]
+    return outcomes([(c["expected"], c["decisions"][arm]) for c in rows], used)
+
+
+def outcomes(pairs, used):
+    """Score review priority separately from the model reads needed to reach it."""
+    selected = [expected for expected, prediction in pairs if prediction == "review"]
+    positives = sum(expected == "review" for expected, _ in pairs)
+    hits = selected.count("review")
     return {
-        "n": len(rows),
+        "n": len(pairs),
         "review": len(selected),
         "hits": hits,
         "missed": positives - hits,

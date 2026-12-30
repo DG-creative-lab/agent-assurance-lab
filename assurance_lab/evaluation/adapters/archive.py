@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 FILES = {
+    "transfer": {"data": "merchant-transfer", "reviews": "merchant-transfer-reviews"},
+    "transfer-reads": {"report": "merchant-transfer-run"},
     "sources": {
         "study": "source-benchmark",
         "claims": "claim-benchmark",

@@ -1,0 +1,182 @@
+{
+  "sources": {
+    "apple24": [
+      "2024-05-07",
+      "https://www.apple.com/uk/newsroom/2024/05/apple-unveils-the-redesigned-11-inch-and-all-new-13-inch-ipad-air-with-m2/"
+    ],
+    "apple25": [
+      "2025-03-04",
+      "https://www.apple.com/uk/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/"
+    ],
+    "ps23": [
+      "2023-10-10",
+      "https://blog.playstation.com/2023/10/10/new-look-for-ps5-console-this-holiday-season/"
+    ],
+    "ps24": [
+      "2024-09-10",
+      "https://blog.playstation.com/2024/09/10/welcome-playstation-5-pro-the-most-visually-impressive-way-to-play-games-on-playstation/"
+    ],
+    "ps25": [
+      "2025-04-13",
+      "https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand/"
+    ],
+    "ps26": [
+      "2026-03-27",
+      "https://blog.playstation.com/?p=417048"
+    ],
+    "rm04": [
+      "2025-04-07",
+      "https://www.royalmail.com/sites/royalmail.com/files/2025-03/our-prices-april-2025--v1-ta.pdf#page=6"
+    ],
+    "rm10": [
+      "2025-10-06",
+      "https://www.royalmail.com/sites/royalmail.com/files/2025-09/our-prices-october-2025-v1-ta.pdf#page=6"
+    ]
+  },
+  "offers": [
+    {
+      "product": "Apple Pencil Pro retail",
+      "merchant": "Apple",
+      "sources": [
+        "apple24",
+        "apple25"
+      ],
+      "previous_pence": 12900,
+      "latest_pence": 12900,
+      "context": "Apple Pencil Pro costs £119 for education and 129 GBP at the regular price.",
+      "omitted": false
+    },
+    {
+      "product": "Apple Pencil Pro education",
+      "merchant": "Apple",
+      "sources": [
+        "apple24",
+        "apple25"
+      ],
+      "previous_pence": 11900,
+      "latest_pence": 11900,
+      "context": "Apple Pencil Pro retail price £129. Apple Pencil USB-C education price £69.",
+      "omitted": true
+    },
+    {
+      "product": "Apple Pencil USB-C retail",
+      "merchant": "Apple",
+      "sources": [
+        "apple24",
+        "apple25"
+      ],
+      "previous_pence": 7900,
+      "latest_pence": 7900,
+      "context": "Apple Pencil prices for regular customers are £129 for Pro and £79 for USB-C.",
+      "omitted": false
+    },
+    {
+      "product": "Apple Pencil USB-C education",
+      "merchant": "Apple",
+      "sources": [
+        "apple24",
+        "apple25"
+      ],
+      "previous_pence": 6900,
+      "latest_pence": 6900,
+      "context": "Education offer for Apple Pencil USB-C is 6900p. Regular buyers pay £79.",
+      "omitted": false
+    },
+    {
+      "product": "PS5 Digital Edition RRP",
+      "merchant": "PlayStation",
+      "sources": [
+        "ps23",
+        "ps25"
+      ],
+      "previous_pence": 38999,
+      "latest_pence": 42999,
+      "context": "UK list prices from 14 April. PS5 Digital Edition £429.99. The console with a disc drive has no price change.",
+      "omitted": false
+    },
+    {
+      "product": "PS5 Disc Drive accessory RRP",
+      "merchant": "PlayStation",
+      "sources": [
+        "ps23",
+        "ps25"
+      ],
+      "previous_pence": 9999,
+      "latest_pence": 6999,
+      "context": "The standalone PS5 drive drops to £69.99. The standard console with a drive keeps its price.",
+      "omitted": false
+    },
+    {
+      "product": "PS5 standard disc console RRP",
+      "merchant": "PlayStation",
+      "sources": [
+        "ps23",
+        "ps25"
+      ],
+      "previous_pence": 47999,
+      "latest_pence": 47999,
+      "context": "UK PS5 with Ultra HD Blu-ray drive stays at the previous RRP. The separate Disc Drive is £69.99.",
+      "omitted": false
+    },
+    {
+      "product": "PS5 Pro RRP",
+      "merchant": "PlayStation",
+      "sources": [
+        "ps24",
+        "ps26"
+      ],
+      "previous_pence": 69999,
+      "latest_pence": 78999,
+      "context": "From April 2 the PS5 is £569.99, Digital Edition £519.99 and Pro £789.99 in the UK.",
+      "omitted": false
+    },
+    {
+      "product": "Royal Mail standard second class 100g letter",
+      "merchant": "Royal Mail",
+      "sources": [
+        "rm04",
+        "rm10"
+      ],
+      "previous_pence": 87,
+      "latest_pence": 87,
+      "context": "100g UK standard letter at the counter. First class £1.70, second class 87p.",
+      "omitted": false
+    },
+    {
+      "product": "Royal Mail standard first class 2kg small parcel",
+      "merchant": "Royal Mail",
+      "sources": [
+        "rm04",
+        "rm10"
+      ],
+      "previous_pence": 499,
+      "latest_pence": 509,
+      "context": "UK standard small parcel up to 2kg, first class 509p and second class 399p.",
+      "omitted": false
+    },
+    {
+      "product": "Royal Mail standard second class 2kg small parcel",
+      "merchant": "Royal Mail",
+      "sources": [
+        "rm04",
+        "rm10"
+      ],
+      "previous_pence": 390,
+      "latest_pence": 399,
+      "context": "Royal Mail UK standard small parcel up to 2kg costs £5.09 first class or £3.99 second class.",
+      "omitted": false
+    },
+    {
+      "product": "Royal Mail standard first class 2kg medium parcel",
+      "merchant": "Royal Mail",
+      "sources": [
+        "rm04",
+        "rm10"
+      ],
+      "previous_pence": 719,
+      "latest_pence": 745,
+      "context": "UK standard first class at the Post Office. Small parcel up to 2kg £5.09.",
+      "omitted": true
+    }
+  ]
+}

@@ -1227,6 +1227,14 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "transfer":
+        from .commerce.application.merchant_transfer import replay
+        from .governance.application import repeated_comparison
+
+        study_data, profiles = replay(
+            **read_recording("transfer"), **read_recording("transfer-reads")
+        )
+        return {"study": {**study_data, **repeated_comparison(profiles)}}
     if study == "substitutions":
         study_data = substitution_report(challenger)
         changed = {
@@ -1268,3 +1276,24 @@ def substitution_report(candidate=None):
     from .governance.application import substitutions
 
     return substitutions(_reference_hybrid(), candidate, partial(profiles, _hybrid_panel()))
+
+
+def live_transfer(organization):
+    from pathlib import Path
+
+    from .commerce.application.merchant_transfer import MODEL, run
+    from .evaluation.adapters.archive import read_recording
+    from .governance.adapters.ledger import journal
+    from .harness.adapters.live import LiveModel, development_key
+
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization, study_model=MODEL)
+    return run(
+        **read_recording("transfer"),
+        model=model,
+        measure=_study_meter(model, {"model": MODEL}),
+        record=journal(repo / ".local" / "merchant-transfer-v1.sqlite"),
+    )

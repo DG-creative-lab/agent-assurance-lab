@@ -9,6 +9,8 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Fresh merchant evaluation](docs/merchant-transfer.md) compares the original hybrid, simplified hybrid and minimal Terra on dated UK offers. [Inspect the two rounds](http://127.0.0.1:8765/#lab/transfer).
+- [Engineering principles](AGENTS.md) and the [repository skill](.agents/skills/evaluate-tess-changes/SKILL.md) guide coding agents through decisions to keep, simplify or retire behaviour.
 - [Model, skill and rule comparisons](docs/substitution-governance.md) show which shortcuts still help and what to retest. [Inspect the results](http://127.0.0.1:8765/#lab/substitutions).
 - [Rules and Terra](docs/hybrid-claim-validator.md) compares deterministic, model and hybrid claim review with and without a skill. [Inspect the disagreements](http://127.0.0.1:8765/#lab/sources).
 - [Source-change benchmark](docs/source-change-benchmark.md) tests which cases a merchant page reaches and how Tess prioritises changes to reviewed claims. [Eight new products](docs/claim-holdout.md) test price changes and harmless rewording. [Compare Review and Watch](http://127.0.0.1:8765/#lab/sources).

@@ -135,6 +135,9 @@ export default function SubstitutionLab({ study, setStudy }) {
           {candidate.version}
         </p>
       )}
+      <button className="evBack" onClick={() => setStudy("transfer")}>
+        Compare on 12 new UK offers →
+      </button>
       <div className="quality-tabs" role="group" aria-label="Component">
         {["Rules", "Skill", "Model"].map((name) => (
           <button

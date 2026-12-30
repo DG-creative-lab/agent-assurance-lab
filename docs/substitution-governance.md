@@ -2,6 +2,12 @@
 
 [Operator comparison](http://127.0.0.1:8765/#lab/substitutions) · [Original claim study](hybrid-claim-validator.md) · [Decision policy](../assurance_lab/governance/domain.py) · [Tests](../tests/test_substitutions.py)
 
+## Standing engineering rule
+
+Every deterministic shortcut and every additional reasoning instruction must periodically justify its continued existence. Revisit it when the model, skill or routing changes or when an incident challenges its assumptions. Keep the host safeguards below in every comparison. Use the [repository engineering skill](../.agents/skills/evaluate-tess-changes/SKILL.md) for the workflow.
+
+The [fresh merchant evaluation](merchant-transfer.md) tested the narrower shortcut twice. It corrected three false alerts but increased uncertain reads. Release stays on hold.
+
 ## Decision on the first replay
 
 **Keep project uploads offline. Test a narrower price rule and the short prompt on fresh cases.** The purpose of a shortcut is to avoid a model call when the host can reliably settle the question. A cheaper route can still be the wrong route for a shopper.
