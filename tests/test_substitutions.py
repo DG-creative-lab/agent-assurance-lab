@@ -118,6 +118,30 @@ class Substitutions(unittest.TestCase):
         self.assertEqual(len(paired), 5)
         self.assertTrue(all(c["prompt"] == "skill" for c in paired))
 
+    def test_each_compared_prompt_requires_its_own_recording(self):
+        control = _reference_hybrid()
+        revised = Skill(self.skill.name, "0.2.0", "Revised instruction")
+        for axis, fresh in (("model", self.simulated()), ("skill", self.simulated(MODEL, revised))):
+            for copied in ("minimal", "skill"):
+                with self.subTest(axis=axis, copied=copied):
+                    calls = [
+                        old if old["arm"] == copied else new
+                        for old, new in zip(control["calls"], fresh["calls"], strict=True)
+                    ]
+                    mixed = {**fresh, "calls": calls}
+                    if axis == "skill" and copied == "minimal":
+                        report = substitution_report(mixed)
+                        pairs = [c for c in report["comparisons"] if c["source"] == "paired"]
+                        self.assertEqual([c["prompt"] for c in pairs], ["skill"] * 5)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "relabelled"):
+                            substitution_report(mixed)
+
+    def test_coincident_individual_measurements_do_not_invalidate_a_run(self):
+        fresh = self.simulated()
+        fresh["calls"][:2] = _reference_hybrid()["calls"][:2]
+        self.assertEqual(substitution_report(fresh)["axis"], "model")
+
     def test_mixed_or_relabelled_runs_and_partial_telemetry_rejected(self):
         control = _reference_hybrid()
         for changes in [

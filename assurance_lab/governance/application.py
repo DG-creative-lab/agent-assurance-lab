@@ -365,8 +365,6 @@ def substitutions(reference, candidate, project: ReplayProfiles):
         if any(reference[k] != candidate[k] for k in ("version", "corpus")):
             raise ValueError("Different comparison protocol or case panel.")
         axis = substitution_axis(reference["binding"], candidate["binding"])
-        if candidate["calls"] == reference["calls"]:
-            raise ValueError("A relabelled control is not a challenger recording.")
     comparisons = []
 
     def contrast(change, route, prompt, old, new, source):
@@ -396,8 +394,18 @@ def substitutions(reference, candidate, project: ReplayProfiles):
     control = evaluate(reference, "reference")
     if axis:
         replacement = evaluate(candidate, "candidate")
+        # Both schedules have been verified. Only the minimal control can
+        # carry over unchanged when the skill alone is replaced.
+        paired = {"minimal", "skill"} if axis == "model" else {"skill"}
+        changed = {
+            old["arm"]
+            for old, new in zip(reference["calls"], candidate["calls"], strict=True)
+            if old != new
+        }
+        if not paired <= changed:
+            raise ValueError("A relabelled control arm is not a challenger recording.")
         for (route, prompt), before in control.items():
-            if axis == "model" or prompt == "skill":
+            if prompt in paired:
                 contrast(axis, route, prompt, before, replacement[route, prompt], "paired")
 
     plan = {

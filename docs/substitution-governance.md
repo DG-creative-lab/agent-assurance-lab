@@ -56,7 +56,9 @@ python3 -B -m assurance_lab --substitutions
 python3 -B -m unittest tests.test_substitutions tests.test_hybrid
 ```
 
-The operator can compare a complete candidate JSON recording or include it when starting an operator workspace. The visitor demo and remote API cannot select a file. Imported reports are checked for binding changes, order, completeness, usage and anchored quotes. Each call must contain exactly the scheduled request fields, input and output token counts, elapsed milliseconds and result. Extra call metadata cannot distinguish a challenger from a relabelled control. An import is self-reported and cannot prove who served the model.
+The operator can compare a complete candidate JSON recording or include it when starting an operator workspace. The visitor demo and remote API cannot select a file. Imported reports are checked for binding changes, order, completeness, usage and anchored quotes. Each call must contain exactly the scheduled request fields, input and output token counts, elapsed milliseconds and result.
+
+Individual calls can match. If every result and measurement for a compared prompt matches the control, the import is rejected. A model comparison checks both prompts separately. A skill revision may reuse the minimal prompt control because only the skill prompt is paired. An import is self-reported and cannot prove who served the model.
 
 ```sh
 python3 -B -m assurance_lab --substitution-replay .local/challenger.json
