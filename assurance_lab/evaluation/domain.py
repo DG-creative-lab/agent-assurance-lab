@@ -128,7 +128,7 @@ def catalogue(operator, project, can_run, can_prepare, can_import):
         "project": PROJECT if project else {},
         "platform": PLATFORM if operator else {},
         "actions": (["record"] if can_import and project else [])
-        + (["acknowledge"] if can_prepare and project else []),
+        + (["acknowledge", "write-knowledge"] if can_prepare and project else []),
         "studies": [
             {
                 "id": key,

@@ -1,3 +1,4 @@
+import ProjectKnowledge from "./ProjectKnowledge";
 import React, { useState } from "react";
 import { firstChange, impactReasons, linkedClaim } from "./sourceChange.mjs";
 import { outcomes } from "./Investigation";
@@ -316,7 +317,7 @@ export default function ProjectReview(props) {
   if (page === "knowledge")
     return (
       <div className="evNotice">
-        <div className="evMeta">Project only</div>
+        <ProjectKnowledge key={state.id} {...props} />
         <h2>Knowledge files</h2>
         <p>
           Use a dated merchant page to check whether a cited source has changed.

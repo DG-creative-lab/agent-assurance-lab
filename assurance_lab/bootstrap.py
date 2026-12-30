@@ -346,6 +346,7 @@ def local_dispatch(
     from .commerce.application.sufficiency import investigate_sources
     from .commerce.application.validator import TOOL, literal_reader, model_reader
     from .commerce.domain.acquisition import propose
+    from .commerce.domain.ontology import commercial_index, offer_file
     from .commerce.domain.probes import plan_probe
     from .commerce.domain.quality import check_citation, inspect, snapshots
     from .commerce.domain.routing import EVIDENCE_CHECKS
@@ -378,12 +379,14 @@ def local_dispatch(
         change,
         check_claim,
         create,
+        knowledge_view,
         preview,
         review_evidence,
         review_match,
         validation_action,
+        write_knowledge,
     )
-    from .projects.domain import key, lab
+    from .projects.domain import beliefs, key, lab
     from .projects.domain.reader import comparisons
     from .workspace.domain import available_plugins, require_scope
 
@@ -569,11 +572,13 @@ def local_dispatch(
                 "settings",
                 "upload",
                 "acknowledge-source",
+                "save-offer",
                 "lab-history",
                 "suggest",
                 "review-match",
                 "validate",
                 *MEMORY_FIELDS,
+                *beliefs.FIELDS,
             } or (
                 isinstance(payload, dict)
                 and (payload.get("basis") is not None or payload.get("file") is not None)
@@ -734,6 +739,21 @@ def local_dispatch(
             return permissions()
 
         monitor = SourceMonitor(datetime.now(UTC).date())
+        if action == "save-offer":
+            action = "upload"
+            guard("import")
+            payload = offer_file(payload, monitor.today)
+        if action in beliefs.FIELDS:
+
+            def knowledge_authority():
+                scope = authorize(p, Operation.PREPARE_STUDY)
+                if VISIBILITY not in available_plugins(INSTALLED, scope):
+                    raise PermissionError
+                return scope.membership.person_id
+
+            return write_knowledge(
+                p, records, knowledge_authority, commercial_index, monitor.today, action, payload
+            )
         if action == "lab-history":
             scope = authorize(p, Operation.VIEW_EVIDENCE)
             state = records.read(p)
@@ -744,6 +764,7 @@ def local_dispatch(
                 "events": lab.history(state),
                 **lab.inbox(state, monitor.eligible(state["files"])),
                 "current": list(lab.current_cases(state)),
+                "knowledge": knowledge_view(p, state, commercial_index, monitor.today),
             }
             if scope != authorize(p, Operation.VIEW_EVIDENCE):
                 raise PermissionError

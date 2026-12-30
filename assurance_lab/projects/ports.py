@@ -1,6 +1,7 @@
 """The workspace supplies authority and work methods. The project owns persistence."""
 
 from collections.abc import Callable, Iterable
+from datetime import date
 from typing import Protocol
 
 from assurance_lab.contracts import Project
@@ -44,3 +45,7 @@ BindInvestigation = Callable[[dict, dict, tuple | None], Callable[[Callable[[], 
 class SourceMonitor(Protocol):
     def check(self, files: list, incoming: dict, captures: dict, bindings: list[dict]) -> dict: ...
     def eligible(self, files: list) -> set[str]: ...
+
+
+# The host supplies only this project's investigation artefacts and immutable files.
+CommercialIndex = Callable[[Project, list[dict], list[dict], date], dict]

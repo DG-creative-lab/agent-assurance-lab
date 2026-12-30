@@ -10,6 +10,7 @@ from assurance_lab.contracts import Project
 
 from .domain import (
     artifact,
+    beliefs,
     expired,
     find,
     key,
@@ -34,6 +35,7 @@ from .ports import (
     BindReading,
     CheckClaim,
     Collect,
+    CommercialIndex,
     Decide,
     FileSource,
     PlanCollection,
@@ -209,6 +211,32 @@ def _commit(project, store, state, revision):
     if len(json.dumps(state, ensure_ascii=False).encode()) > 16_000_000:
         raise ValueError("This local project has reached its 16 MB limit")
     store.commit(project, state, revision)
+
+
+def knowledge_view(project, state, build: CommercialIndex, today):
+    if (state["tenant"], state["id"]) != (project.tenant_id, project.project_id):
+        raise PermissionError("Project unavailable")
+    active = lab.current_cases(state)
+    investigations = [item for item in state["artefacts"] if item["id"] in active]
+    return beliefs.project(state, build(project, investigations, state["files"], today))
+
+
+def write_knowledge(
+    project: Project, store: ProjectStore, authorize, build: CommercialIndex, today, action, payload
+):
+    actor = authorize()
+    if not isinstance(payload, dict) or set(payload) != beliefs.FIELDS[action] | {"revision"}:
+        raise ValueError("Unexpected knowledge fields.")
+    state = store.read(project)
+    revision = payload["revision"]
+    if type(revision) is not int or revision != state["revision"]:
+        raise ValueError("Project changed. Reload to review its evidence.")
+    projection = knowledge_view(project, state, build, today)
+    identity = beliefs.append(state, projection, actor, action, payload)
+    if actor != authorize():
+        raise PermissionError("Project access changed.")
+    _commit(project, store, state, revision)
+    return {"state": state, "entry": identity}
 
 
 def change(

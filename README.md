@@ -8,6 +8,7 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 
 ## Architecture and priorities
 
+- [Commercial knowledge](docs/commercial-knowledge.md) connects a shopper question to exact merchant offers, decisions, evidence revisions and project patterns. [Open Knowledge](http://127.0.0.1:8765/#lab/knowledge/Commerce).
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
 - [Lesson transfer](docs/lesson-transfer.md) tests what Tess would keep, reconsider and reuse. [Compare the four conditions](http://127.0.0.1:8765/#lab/lessons).
 - [Web search and authority](docs/authority.md) separates a claim about a listing from one about a production batch. [Replay the searches](http://127.0.0.1:8765/#lab/authority) and [inspect the proposed lesson](http://127.0.0.1:8765/#lab/patterns).

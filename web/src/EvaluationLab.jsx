@@ -29,7 +29,7 @@ const descriptions = {
   inbox: "Review new evidence before changing a decision.",
   cases: "Trace a shopper question back to the answer, sources and checks.",
   knowledge:
-    "Inspect the files and validation history that belong to this project.",
+    "Connect shopper needs to offers, trace decisions and review changes in the evidence.",
   activity: "See what triggered each check and what happened next.",
   patterns: "Decide which lessons have enough evidence for wider use.",
   evaluations: "Choose a question to inspect its evidence and test procedure.",

@@ -237,4 +237,17 @@ def history(state):
             event=row["event"],
             file=row.get("file"),
         )
+    for group, label in (("beliefs", "Belief recorded"), ("patterns", "Pattern proposed")):
+        for row in state.get(group, []):
+            emit(
+                {**row, "artefact": row.get("case")},
+                label,
+                "Analyst revision" if row["previous"] else "Analyst submission",
+                row["initial"],
+                row["recorded"],
+                detail=row["statement"],
+                revision=row["revision"],
+                previous=row["previous"],
+                policy=row["policy"],
+            )
     return sorted(events, key=lambda r: r["at"], reverse=True)
