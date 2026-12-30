@@ -8,6 +8,7 @@ FILES = {
         "study": "source-benchmark",
         "claims": "claim-benchmark",
         "holdout": "claim-holdout",
+        "hybrid": "claim-hybrid",
     },
     "retrieval": {"run": "retrieval-run", "probe": "retrieval-probe"},
     "reader": {"run": "reader-run"},

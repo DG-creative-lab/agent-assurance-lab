@@ -356,7 +356,6 @@ def local_dispatch(
     from .commerce.domain.validator import prepare as prepare_reading
     from .commerce.domain.vocabulary import RELATED
     from .commerce.ports import Methods
-    from .evaluation.adapters.archive import read_recording
     from .evaluation.application import platform
     from .evaluation.domain import RUNS, catalogue
     from .governance.domain import LIMITS
@@ -764,7 +763,7 @@ def local_dispatch(
                     return memory_experiment(data["mode"], reader)
                 return run(method, data)
 
-            return platform(action, payload, permissions, read_recording, release, execute_study)
+            return platform(action, payload, permissions, study_recording, release, execute_study)
         if action == "open":
             authorize(p, Operation.VIEW_EVIDENCE)
             info = run("start", {})
@@ -1165,3 +1164,69 @@ def completeness_report():
     rows = merchant_repeats()
     saved = _verified_recording(rows, repeat=True)
     return evaluate(rows, saved["report"])
+
+
+def _hybrid_panel():
+    import json
+    from pathlib import Path
+
+    from .commerce.domain.hybrid_study import panel
+
+    root = Path(__file__).resolve().parents[1] / "web/src"
+    return panel(
+        *(
+            json.loads((root / f"{name}.json").read_text(encoding="utf-8"))
+            for name in ("claim-holdout", "claim-contrasts")
+        )
+    )
+
+
+def hybrid_inputs():
+    from importlib.resources import files
+
+    from .harness.adapters.skills import packaged_skill
+
+    skill = packaged_skill(files("assurance_lab.commerce").joinpath("skills", "compare-claim"))
+    return _hybrid_panel(), skill
+
+
+def live_hybrid(organization):
+    from pathlib import Path
+
+    from .commerce.application.hybrid import run
+    from .governance.adapters.ledger import journal
+    from .harness.adapters.live import LiveModel, development_key
+
+    rows, skill = hybrid_inputs()
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization)
+    return run(
+        rows,
+        model,
+        skill,
+        _study_meter(model, {"model": model.name}),
+        journal(repo / ".local/claim-hybrid-v1.sqlite"),
+    )
+
+
+def study_recording(study):
+    from .evaluation.adapters.archive import read_recording
+
+    data = read_recording(study)
+    if study == "sources":
+        data["hybrid"] = verify_hybrid(data["hybrid"])
+    return data
+
+
+def verify_hybrid(report):
+    from .commerce.application.hybrid import replay
+    from .commerce.domain.challenges import fingerprint
+    from .commerce.domain.hybrid_study import RECORDING
+
+    # Preserve the historical model and skill binding when the active defaults change.
+    if fingerprint(report) != RECORDING:
+        raise ValueError("The published claim study has changed.")
+    return {"report": report, "analysis": replay(_hybrid_panel(), report, report["binding"])}

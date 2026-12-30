@@ -320,3 +320,30 @@
 .sourceReplay .quality-tabs button {
   white-space: normal;
 }
+.hybridResults {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.hybridResults table {
+  font-size: 14px;
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.hybridResults th,
+.hybridResults td {
+  padding: 12px 9px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid #373737;
+}
+.hybridResults th {
+  font-weight: 500;
+  color: #ccc;
+}
+.hybridResults th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #161616;
+}

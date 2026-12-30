@@ -1,3 +1,4 @@
+import HybridLab from "./HybridLab";
 import { impactReasons } from "./sourceChange.mjs";
 import React, { useState } from "react";
 
@@ -243,8 +244,8 @@ function Transfer({ holdout }) {
   );
 }
 
-export default function SourceLab({ study, claims, holdout }) {
-  const [panel, choose] = useState("transfer");
+export default function SourceLab({ study, claims, holdout, hybrid }) {
+  const [panel, choose] = useState("hybrid");
   const { routing } = holdout;
   const { baseline, revisions } = study;
   return (
@@ -258,6 +259,12 @@ export default function SourceLab({ study, claims, holdout }) {
         role="group"
         aria-label="Benchmark question"
       >
+        <button
+          aria-pressed={panel === "hybrid"}
+          onClick={() => choose("hybrid")}
+        >
+          Rules and Terra
+        </button>
         <button
           aria-pressed={panel === "transfer"}
           onClick={() => choose("transfer")}
@@ -277,7 +284,9 @@ export default function SourceLab({ study, claims, holdout }) {
           Was a review useful?
         </button>
       </div>
-      {panel === "transfer" ? (
+      {panel === "hybrid" ? (
+        <HybridLab recording={hybrid} />
+      ) : panel === "transfer" ? (
         <Transfer holdout={holdout} />
       ) : panel === "routes" ? (
         <>
@@ -302,11 +311,13 @@ export default function SourceLab({ study, claims, holdout }) {
         <Revisions revisions={revisions} claims={claims} />
       )}
       <p className="quiet">
-        {panel === "transfer"
-          ? "The price rule was frozen before product selection. The 32 tests use eight products with constructed notes and prior assessments. They measure sensitivity to wording. They cannot establish a merchant’s price history."
-          : panel === "routes"
-            ? "These tracking formats came from the original study. The result measures discovery on those links. Matching page contents remain unverified."
-            : "The original claim rules were developed on these same notes. The sample is balanced by design. It cannot estimate production performance."}
+        {panel === "hybrid"
+          ? "Recorded comparison only. Hybrid usage is estimated from the calls each route would select. Times cover model calls. The examples are constructed and do not qualify a release."
+          : panel === "transfer"
+            ? "The price rule was frozen before product selection. The 32 tests use eight products with constructed notes and prior assessments. They measure sensitivity to wording. They cannot establish a merchant’s price history."
+            : panel === "routes"
+              ? "These tracking formats came from the original study. The result measures discovery on those links. Matching page contents remain unverified."
+              : "The original claim rules were developed on these same notes. The sample is balanced by design. It cannot estimate production performance."}
       </p>
     </div>
   );

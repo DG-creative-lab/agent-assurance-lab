@@ -46,4 +46,4 @@ We used the amounts visible together on each product page when assembling the pa
 
 Run `python3 -B -m tests.claim_holdout` and `python3 -B -m unittest tests.test_discovery`. The replay checks the frozen policy and input hashes. The [routing study](source-change-benchmark.md) reuses the original UK coffee citation roster independently. No model, merchant request or credential is required for either replay.
 
-These products are now development examples. A future candidate should distinguish incidental seller text from a new condition such as membership, an expiry or a changed quantity. Test it against fresh, separately dated captures with blinded reviewer labels before changing the alert policy. Retain the exact product, variant and market checks.
+The [hybrid comparison](hybrid-claim-validator.md) reused these products as development examples. A future candidate should distinguish incidental seller text from a new condition such as membership, an expiry or a changed quantity. Test it against fresh, separately dated captures with blinded reviewer labels before changing the alert policy. Retain the exact product, variant and market checks.

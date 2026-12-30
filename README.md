@@ -9,6 +9,7 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Rules and Terra](docs/hybrid-claim-validator.md) compares deterministic, model and hybrid claim review with and without a skill. [Inspect the disagreements](http://127.0.0.1:8765/#lab/sources).
 - [Source-change benchmark](docs/source-change-benchmark.md) tests which cases a merchant page reaches and how Tess prioritises changes to reviewed claims. [Eight new products](docs/claim-holdout.md) test price changes and harmless rewording. [Compare Review and Watch](http://127.0.0.1:8765/#lab/sources).
 - [Where Tess can improve](docs/evidence-completeness.md) maps the [current and proposed cycle](http://127.0.0.1:8765/#lab/cycle) and [replays evidence completeness](http://127.0.0.1:8765/#lab/completeness) on six paired merchant claims.
 - [Skill evaluation and release](docs/skill-lifecycle.md) compares manual and GEPA proposals, with [offline inspection](http://127.0.0.1:8765/#lab/skills), release criteria and local rollback.

@@ -14,7 +14,7 @@ STUDIES = {
     "sources": (
         "Project review",
         "Which source changes deserve a review?",
-        "UK shopping citations, merchant notes and a test on eight new products",
+        "UK shopping citations, public prices and fictional claim revisions",
         "Recorded replay",
     ),
     "completeness": (

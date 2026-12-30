@@ -9,6 +9,7 @@ from .bootstrap import (
     challenge_report,
     completeness_report,
     live_challenges,
+    live_hybrid,
     live_passage_study,
     local_workspace,
     memory_experiment,
@@ -19,6 +20,7 @@ from .bootstrap import (
     preview_evidence,
     preview_experiment,
     replay_passage_study,
+    study_recording,
 )
 from .workspace.domain import Project
 
@@ -106,6 +108,16 @@ def main() -> None:
         action="store_true",
         help="Replay merchant evidence completeness offline",
     )
+    modes.add_argument(
+        "--hybrid-openai",
+        metavar="ORG_ID",
+        help="Run the 112-call public and fictional comparison once",
+    )
+    modes.add_argument(
+        "--hybrid-replay",
+        action="store_true",
+        help="Verify and score the saved claim comparison offline",
+    )
     parser.add_argument("--study-id")
     parser.add_argument("--reviewer")
     parser.add_argument("--reason")
@@ -118,6 +130,8 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.hybrid_replay
+        or args.hybrid_openai
         or args.evidence_completeness
         or args.merchant_repeats
         or args.adjudication_form
@@ -127,7 +141,11 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.evidence_completeness:
+            if args.hybrid_replay:
+                result = study_recording("sources")["hybrid"]["analysis"]["scores"]
+            elif args.hybrid_openai:
+                result = live_hybrid(args.hybrid_openai)
+            elif args.evidence_completeness:
                 result = completeness_report()
             elif args.merchant_repeats:
                 result = merchant_report(args.merchant_repeats)
