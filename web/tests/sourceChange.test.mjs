@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { firstChange, linkedClaim } from "../src/sourceChange.mjs";
+import { firstChange, linkedClaim, reviewPercent } from "../src/sourceChange.mjs";
 
 test("compare page text independently of headers and whitespace", () => {
   const before = { text: "Captured: Monday\r\n\r\nDecaf  in stock" };
@@ -63,4 +63,10 @@ test("display the recorded investigation step, not the first passage", () => {
   });
   assert.equal(row.quote, "Second");
   assert.equal(row.origin, "Investigation");
+});
+
+test("show the same rounded precision in benchmark and governance", () => {
+  assert.equal(reviewPercent(0.9655), "96.6%");
+  assert.equal(reviewPercent(1), "100%");
+  assert.equal(reviewPercent(null), "—");
 });

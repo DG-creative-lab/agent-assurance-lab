@@ -29,7 +29,7 @@ export const impactReasons = {
   value_retained:
     "The same named price or pack options appear in both notes. Other details may differ.",
   value_changed:
-    "The new note gives a different value. Confirm that the product and terms still match.",
+    "A different number appears in the new note. Check which item and terms it describes.",
   quote_missing:
     "The earlier excerpt is missing or reworded. Check whether the claim still holds.",
   context_changed:
@@ -62,3 +62,9 @@ export function linkedClaim(state, caseId, entry) {
           : "Investigation",
   };
 }
+
+const percent = new Intl.NumberFormat("en-GB", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+export const reviewPercent = (n) => (n == null ? "—" : percent.format(n));

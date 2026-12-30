@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from .domain import LIMITS, PROTOCOL, decision, digest, metrics, nominate, validate_cases
-from .ports import Optimise, Read, Record, Reflect
+from .ports import Optimise, Read, Record, Reflect, ReplayProfiles
 
 BUDGET = 60
 
@@ -353,4 +353,70 @@ def review(
         "reason": reason.strip(),
         "at": datetime.now(UTC).isoformat(),
         "digest": summary["digest"],
+    }
+
+
+def substitutions(reference, candidate, project: ReplayProfiles):
+    """Freeze one-variable comparisons. The published panel is permanently diagnostic."""
+    from .domain import SUBSTITUTION, substitution_axis, substitution_decision
+
+    axis = None
+    if candidate is not None:
+        if any(reference[k] != candidate[k] for k in ("version", "corpus")):
+            raise ValueError("Different comparison protocol or case panel.")
+        axis = substitution_axis(reference["binding"], candidate["binding"])
+        if candidate["calls"] == reference["calls"]:
+            raise ValueError("A relabelled control is not a challenger recording.")
+    comparisons = []
+
+    def contrast(change, route, prompt, old, new, source):
+        comparisons.append(
+            {
+                "change": change,
+                "route": route,
+                "prompt": prompt,
+                "source": source,
+                **substitution_decision(old, new),
+            }
+        )
+
+    def evaluate(report, source):
+        runs = project(report)
+        for route in ("full", "original", "scoped_change", "delegate_changes", "delegate_retained"):
+            contrast(
+                "remove_skill", route, "skill", runs[route, "skill"], runs[route, "minimal"], source
+            )
+        for prompt in ("minimal", "skill"):
+            for route in ("scoped_change", "delegate_changes", "delegate_retained"):
+                contrast(
+                    route, "original", prompt, runs["original", prompt], runs[route, prompt], source
+                )
+        return runs
+
+    control = evaluate(reference, "reference")
+    if axis:
+        replacement = evaluate(candidate, "candidate")
+        for (route, prompt), before in control.items():
+            if axis == "model" or prompt == "skill":
+                contrast(axis, route, prompt, before, replacement[route, prompt], "paired")
+
+    plan = {
+        "protocol": SUBSTITUTION,
+        "corpus": reference["corpus"],
+        "reference": reference["binding"],
+        "reference_digest": digest(reference),
+        "candidate": candidate["binding"] if axis else None,
+        "candidate_digest": digest(candidate) if axis else None,
+        "p95_limit_ms": LIMITS["p95_ms"],
+        "min_saving": LIMITS["min_saving"],
+    }
+    return {
+        **plan,
+        "study_id": digest(plan),
+        "axis": axis,
+        "release": {
+            "status": "hold",
+            "reason": "Published examples require a fresh, independently labelled evaluation before release.",
+        },
+        "comparisons": comparisons,
     }

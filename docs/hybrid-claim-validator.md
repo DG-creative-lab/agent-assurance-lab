@@ -45,6 +45,8 @@ On the public price examples all four model-assisted approaches chose the expect
 
 After inspecting Glen we replayed a variant delegating every apparent value change as well. It matched all 56 labels using 48 short-prompt reads and 11,122 tokens. This removes one false alert at the cost of 18 extra reads on this panel. The result is exploratory. It cannot qualify the revised route for release.
 
+The [substitution replay](substitution-governance.md) now also tests a narrower version of that shortcut. It matches the same 56 priorities with 40 calls. Both alternatives were designed after seeing the torch example.
+
 ## What would justify a change?
 
 A perfect score on a repeated template gives little information about unseen failure modes. Keep these cases for regression. Collect dated edits with independent labels, including cases with unchanged digits and new restrictions, multiple prices, combinations of claims, conflicting sources and edits unrelated to the decision. Sample cases the router would skip. Measure harmful Watch decisions, unnecessary reviews, failures, uncertainty, human time, latency and spend by slice. Agree acceptable risk and interruption costs with the operator before selecting a threshold.

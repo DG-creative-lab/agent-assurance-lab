@@ -1,6 +1,7 @@
 """Predeclared gates for a paired, three-way evidence reader study."""
 
 import json
+import re
 from hashlib import sha256
 from math import ceil
 
@@ -132,4 +133,69 @@ def decision(cases, baseline, candidate, development):
         "candidate": after,
         "blockers": reasons,
         "status": "hold" if reasons else "eligible for review",
+    }
+
+
+SUBSTITUTION = "claim-substitution/v1"
+
+
+def substitution_axis(reference, candidate):
+    """Accept a new model OR a versioned replacement for the same skill."""
+    if set(reference) != set(candidate) or not all(isinstance(v, str) for v in candidate.values()):
+        raise ValueError("Different binding fields.")
+    changed = {key for key in reference if reference[key] != candidate[key]}
+    if changed == {"model"} and re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}", candidate["model"]
+    ):
+        return "model"
+    if (
+        changed == {"version", "skill_sha256"}
+        and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", candidate["version"])
+        and re.fullmatch(r"[0-9a-f]{64}", candidate["skill_sha256"])
+    ):
+        return "skill"
+    raise ValueError("Change only the model or both the skill version and its digest.")
+
+
+def substitution_decision(before, after):
+    """Diagnostic triage only. Exposed cases can never qualify a production change."""
+    improvements, regressions, delegated, saved = [], [], [], []
+    for a, b in zip(before["cases"], after["cases"], strict=True):
+        if any(a[k] != b[k] for k in ("id", "expected", "rule", "kind", "product")):
+            raise ValueError("Unpaired substitution case.")
+        if a["read"] != b["read"]:
+            (delegated if b["read"] else saved).append(a["id"])
+        if a["prediction"] != b["prediction"]:
+            (improvements if b["prediction"] == b["expected"] else regressions).append(
+                {k: a[k] for k in ("id", "product", "kind", "rule", "expected")}
+            )
+
+    old, new = before["score"], after["score"]
+    extra_tokens = (
+        new["input_tokens"] + new["output_tokens"] - old["input_tokens"] - old["output_tokens"]
+    )
+    blockers = []
+    if new["missed"]:
+        blockers.append("A required review moved to Watch.")
+    if regressions:
+        blockers.append("A previously correct decision regressed.")
+    if new["failed"] or old["failed"]:
+        blockers.append("A required model read failed.")
+    if new["uncertain"] > old["uncertain"]:
+        blockers.append("More decisions relied on uncertainty.")
+    if new["p95_ms"] is not None and new["p95_ms"] > LIMITS["p95_ms"]:
+        blockers.append("Call latency exceeded the pilot limit.")
+    saving = -extra_tokens / (old["input_tokens"] + old["output_tokens"]) if old["requests"] else 0
+    if not improvements and saving < LIMITS["min_saving"]:
+        blockers.append("No quality gain or material token saving.")
+    return {
+        "before": old,
+        "after": new,
+        "fixed": improvements,
+        "regressions": regressions,
+        "added_reads": delegated,
+        "saved_reads": saved,
+        "token_delta": extra_tokens,
+        "status": "hold" if blockers else "retest",
+        "blockers": blockers,
     }

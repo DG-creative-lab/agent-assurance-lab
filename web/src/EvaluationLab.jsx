@@ -69,6 +69,9 @@ function Release({ api, visit }) {
       <button className="evPrimary" onClick={() => visit("skills")}>
         Compare versions
       </button>
+      <button className="evPrimary" onClick={() => visit("substitutions")}>
+        Review models, skills and rules
+      </button>
     </div>
   );
 }

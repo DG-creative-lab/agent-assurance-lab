@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { impactReasons } from "./sourceChange.mjs";
+import { impactReasons, reviewPercent as percent } from "./sourceChange.mjs";
 
 const names = {
   rules: "Rules",
@@ -14,8 +14,6 @@ const groups = {
   fictional: "Fictional cases",
   deferred: "Sent to Terra by hybrid",
 };
-const percent = (n) =>
-  n == null ? "—" : (n * 100).toFixed(1).replace(/\.0$/, "") + "%";
 const label = (value) => (value === "watch" ? "Watch" : "Review");
 
 function CaseDetail({ item, calls }) {

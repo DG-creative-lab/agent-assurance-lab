@@ -68,9 +68,9 @@ def run(rows, model, skill, measure, record):
     return report
 
 
-def triage(impact, evidence, read):
+def triage(impact, evidence, read, *, route="original"):
     """Shadow recommendation only. Caller must already have authorised the exact evidence."""
-    if not hybrid.needs_read(impact):
+    if not hybrid.needs_read(impact, evidence, route=route):
         return {"priority": (impact or {}).get("priority", "review"), "used_model": False}
     try:
         result = hybrid.judge(evidence, read(evidence))
@@ -79,7 +79,7 @@ def triage(impact, evidence, read):
     return {"priority": hybrid.priority(result), "used_model": True, "result": result}
 
 
-def replay(rows, report, expected):
+def verified_calls(rows, report, expected):
     """Re-validate each recorded call and compare the five policies on the same evidence."""
     if (report["version"], report["binding"], report["corpus"]) != (
         hybrid.VERSION,
@@ -89,7 +89,7 @@ def replay(rows, report, expected):
         raise ValueError("Different protocol, binding or evidence")
     calls = {}
     for (task, data), call in zip(hybrid_study.schedule(rows), report["calls"], strict=True):
-        if any(call[k] != v for k, v in task.items()) or any(
+        if any(type(call[k]) is not type(v) or call[k] != v for k, v in task.items()) or any(
             type(call[k]) is not int or call[k] < 1 for k in ("ms", "input_tokens", "output_tokens")
         ):
             raise ValueError("Invalid pairing or missing usage")
@@ -98,21 +98,67 @@ def replay(rows, report, expected):
             hybrid.judge(data, result)
         calls[task["id"], task["arm"]] = call
 
+    return calls
+
+
+def project(rows, calls, route="original"):
+    """Use the actual triage path for every profile. No provider is available on replay."""
     cases = []
     for row in rows:
         impact = hybrid_study.baseline(row["input"])
         decisions = {"rules": impact["priority"]}
+        routed = {}
         for arm in hybrid_study.ARMS:
             result = calls[row["id"], arm]["result"]
             decisions[arm] = hybrid.priority(result)
-            recommendation = triage(impact, row["input"], lambda _, result=result: result)
-            decisions["hybrid_" + arm] = recommendation["priority"]
+            routed[arm] = triage(impact, row["input"], lambda _, result=result: result, route=route)
+            decisions["hybrid_" + arm] = routed[arm]["priority"]
         cases.append(
             {
                 **row,
                 "rule": impact["claims"][0]["reason"],
-                "deferred": hybrid.needs_read(impact),
+                "deferred": routed["minimal"]["used_model"],
                 "decisions": decisions,
             }
         )
-    return {"cases": cases, "scores": hybrid_study.score(cases, calls)}
+    return cases
+
+
+def replay(rows, report, expected):
+    calls = verified_calls(rows, report, expected)
+    cases = project(rows, calls)
+    scores = hybrid_study.score(cases, calls)
+    # Preserve the original exploratory result using the same policy as governance.
+    scores["exploratory"] = {
+        "without_value_shortcut": hybrid_study.summary(
+            project(rows, calls, "delegate_changes"), "hybrid_minimal", calls
+        )
+    }
+    return {"cases": cases, "scores": scores}
+
+
+def profiles(rows, report):
+    """Project the recorded answers through each permitted route, with and without the skill."""
+    calls = verified_calls(rows, report, report["binding"])
+    results = {}
+    for route in hybrid.ROUTES:
+        cases = project(rows, calls, route)
+        for prompt in hybrid_study.ARMS:
+            for mode in ("full", route) if route == "original" else (route,):
+                arm = prompt if mode == "full" else "hybrid_" + prompt
+                results[mode, prompt] = {
+                    "score": hybrid_study.summary(cases, arm, calls),
+                    "cases": [
+                        {
+                            "id": c["id"],
+                            "expected": c["expected"],
+                            "prediction": c["decisions"][arm],
+                            "read": mode == "full" or c["deferred"],
+                            "rule": c["rule"],
+                            "kind": c["kind"],
+                            "product": c["input"]["product"],
+                        }
+                        for c in cases
+                    ],
+                }
+    return results

@@ -332,6 +332,7 @@ def local_dispatch(
     free_search_only=False,
     skill_source=None,
     platform_access=None,
+    challenger=None,
     port=8765,
 ):
     """Compose project folders only for the local pilot. Scope is explicit on every request."""
@@ -763,7 +764,10 @@ def local_dispatch(
                     return memory_experiment(data["mode"], reader)
                 return run(method, data)
 
-            return platform(action, payload, permissions, study_recording, release, execute_study)
+            def recording(study):
+                return study_recording(study, challenger=challenger)
+
+            return platform(action, payload, permissions, recording, release, execute_study)
         if action == "open":
             authorize(p, Operation.VIEW_EVIDENCE)
             info = run("start", {})
@@ -799,7 +803,7 @@ def local_dispatch(
     return dispatch
 
 
-def local_workspace(*, demo=False):
+def local_workspace(*, demo=False, challenger=None):
     from pathlib import Path
 
     from .commerce.adapters.http import serve
@@ -819,6 +823,7 @@ def local_workspace(*, demo=False):
             search_key=search_key,
             free_search_only=free_only,
             skill_source=active_passage_skill,
+            challenger=challenger,
             port=port,
         ),
         port,
@@ -1190,11 +1195,12 @@ def hybrid_inputs():
     return _hybrid_panel(), skill
 
 
-def live_hybrid(organization):
+def live_hybrid(organization, *, study_model=None):
     from pathlib import Path
 
-    from .commerce.application.hybrid import run
+    from .commerce.application.hybrid import binding, run
     from .governance.adapters.ledger import journal
+    from .governance.domain import digest, substitution_axis
     from .harness.adapters.live import LiveModel, development_key
 
     rows, skill = hybrid_inputs()
@@ -1202,19 +1208,36 @@ def live_hybrid(organization):
     key = development_key(repo / ".env.local")
     if not key or not organization:
         raise ValueError("Provide a private OpenAI configuration and organisation.")
-    model = LiveModel("openai", key, organization=organization)
+    model = LiveModel("openai", key, organization=organization, study_model=study_model)
+    ledger = "claim-hybrid-v1.sqlite"
+    if study_model is not None:
+        original = _reference_hybrid()
+        proposed = binding(model.name, skill)
+        substitution_axis(original["binding"], proposed)
+        ledger = f"claim-substitution-{digest(proposed)}.sqlite"
     return run(
         rows,
         model,
         skill,
         _study_meter(model, {"model": model.name}),
-        journal(repo / ".local/claim-hybrid-v1.sqlite"),
+        journal(repo / ".local" / ledger),
     )
 
 
-def study_recording(study):
+def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "substitutions":
+        study_data = substitution_report(challenger)
+        changed = {
+            case["id"]
+            for comparison in study_data["comparisons"]
+            for case in comparison["fixed"] + comparison["regressions"]
+        }
+        study_data["examples"] = {
+            row["id"]: row["input"] for row in _hybrid_panel() if row["id"] in changed
+        }
+        return {"study": study_data}
     data = read_recording(study)
     if study == "sources":
         data["hybrid"] = verify_hybrid(data["hybrid"])
@@ -1230,3 +1253,18 @@ def verify_hybrid(report):
     if fingerprint(report) != RECORDING:
         raise ValueError("The published claim study has changed.")
     return {"report": report, "analysis": replay(_hybrid_panel(), report, report["binding"])}
+
+
+def _reference_hybrid():
+    from .evaluation.adapters.archive import read_recording
+
+    return verify_hybrid(read_recording("sources")["hybrid"])["report"]
+
+
+def substitution_report(candidate=None):
+    from functools import partial
+
+    from .commerce.application.hybrid import profiles
+    from .governance.application import substitutions
+
+    return substitutions(_reference_hybrid(), candidate, partial(profiles, _hybrid_panel()))

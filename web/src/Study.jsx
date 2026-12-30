@@ -1,3 +1,4 @@
+import SubstitutionLab from "./SubstitutionLab";
 import React, { useEffect, useState } from "react";
 import SourceLab from "./SourceLab";
 import ValidationLab from "./ValidationLab";
@@ -13,6 +14,7 @@ import RetrievalLab from "./RetrievalLab";
 
 const recordings = {
   sources: SourceLab,
+  substitutions: SubstitutionLab,
   memory: MemoryLab,
   retrieval: RetrievalLab,
   validation: ValidationLab,

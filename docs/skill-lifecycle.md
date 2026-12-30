@@ -4,6 +4,10 @@
 
 See the [cycle map and intervention guide](evidence-completeness.md) for the steps surrounding the reader, including when to test a retrieval change or resolve a missing definition before editing skill instructions.
 
+## Model, skill and routing changes
+
+The [substitution study](substitution-governance.md) compares an optional skill, a replacement model and two deterministic shortcuts in claim review. Its public cases can nominate a retest only. The passage qualification process below retains its own journal and release controls.
+
 ## Decision on 29 December 2026
 
 **Keep assess-passage 1.0.0.** The second GEPA proposal matched the packaged reader on 12 fictional holdout cases and used 8.3% more tokens per read. Neither reader made a false decisive statement. Both correctly abstained four times.

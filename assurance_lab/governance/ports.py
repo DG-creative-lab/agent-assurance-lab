@@ -11,3 +11,6 @@ class Optimise(Protocol):
 Read = Callable[[str, dict], tuple[dict, dict]]
 Reflect = Callable[[str], tuple[str, dict]]
 Record = Callable[[str, dict], None]
+
+# The owning module verifies the recording and replays each approved routing variant.
+ReplayProfiles = Callable[[dict], dict]

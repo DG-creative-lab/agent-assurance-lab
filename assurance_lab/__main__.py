@@ -21,8 +21,16 @@ from .bootstrap import (
     preview_experiment,
     replay_passage_study,
     study_recording,
+    substitution_report,
 )
 from .workspace.domain import Project
+
+
+def _challenger(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise TypeError("Supply a complete candidate recording.")
+    return data
 
 
 def main() -> None:
@@ -118,11 +126,36 @@ def main() -> None:
         action="store_true",
         help="Verify and score the saved claim comparison offline",
     )
+    modes.add_argument(
+        "--substitutions",
+        action="store_true",
+        help="Replay the diagnostic model, skill and rule comparisons offline",
+    )
+    modes.add_argument(
+        "--substitution-replay",
+        type=Path,
+        metavar="REPORT",
+        help="Compare one complete challenger recording with the published control offline",
+    )
+    modes.add_argument(
+        "--substitution-openai",
+        nargs=2,
+        metavar=("ORG_ID", "MODEL"),
+        help="Record a model or packaged skill challenger (billable, 112 calls)",
+    )
+    parser.add_argument(
+        "--challenger",
+        type=Path,
+        metavar="REPORT",
+        help="Include a comparison recording for the local workspace operator",
+    )
     parser.add_argument("--study-id")
     parser.add_argument("--reviewer")
     parser.add_argument("--reason")
     modes.add_argument("--demo", action="store_true", help="Run isolated BYOK demo on port 8767")
     args = parser.parse_args()
+    if args.challenger and not args.workspace:
+        parser.error("--challenger is available only with --workspace.")
     if any([args.study_id, args.reviewer, args.reason]) and args.skill_release not in (
         "approve",
         "rollback",
@@ -130,6 +163,9 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.substitutions
+        or args.substitution_replay
+        or args.substitution_openai
         or args.hybrid_replay
         or args.hybrid_openai
         or args.evidence_completeness
@@ -141,7 +177,15 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.hybrid_replay:
+            if args.substitutions or args.substitution_replay:
+                candidate = (
+                    _challenger(args.substitution_replay) if args.substitution_replay else None
+                )
+                result = substitution_report(candidate)
+            elif args.substitution_openai:
+                org, model = args.substitution_openai
+                result = live_hybrid(org, study_model=model)
+            elif args.hybrid_replay:
                 result = study_recording("sources")["hybrid"]["analysis"]["scores"]
             elif args.hybrid_openai:
                 result = live_hybrid(args.hybrid_openai)
@@ -203,7 +247,14 @@ def main() -> None:
         print(json.dumps(report, indent=2))
         return
     if args.workspace or args.demo:
-        local_workspace(demo=args.demo)
+        candidate = None
+        if args.challenger:
+            try:
+                candidate = _challenger(args.challenger)
+                substitution_report(candidate)
+            except (KeyError, ValueError, TypeError, AttributeError, OSError) as exc:
+                parser.error(str(exc))
+        local_workspace(demo=args.demo, challenger=candidate)
         return
     if args.experiment:
         print(preview_experiment())

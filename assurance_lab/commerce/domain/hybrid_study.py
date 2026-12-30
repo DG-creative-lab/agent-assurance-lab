@@ -71,7 +71,7 @@ def schedule(rows):
             yield {"request": 2 * i + j + 1, "id": row["id"], "arm": arm}, row["input"].copy()
 
 
-def _summary(rows, arm, calls):
+def summary(rows, arm, calls):
     selected = [c for c in rows if c["decisions"][arm] == "review"]
     positives = sum(c["expected"] == "review" for c in rows)
     hits = sum(c["expected"] == "review" for c in selected)
@@ -100,7 +100,7 @@ def _summary(rows, arm, calls):
 def score(cases, calls):
     scores = {
         group: {
-            arm: _summary(rows, arm, calls)
+            arm: summary(rows, arm, calls)
             for arm in ("rules", *ARMS, "hybrid_minimal", "hybrid_skill")
         }
         for group, rows in (
@@ -109,15 +109,5 @@ def score(cases, calls):
             ("fictional", [c for c in cases if c["kind"] == "fictional"]),
             ("deferred", [c for c in cases if c["deferred"]]),
         )
-    }
-    # Post-hoc sensitivity check. Ask the short-prompt model about apparent value changes too.
-    alternative = []
-    for case in cases:
-        delegate = case["deferred"] or case["rule"] == "value_changed"
-        decisions = case["decisions"]
-        choice = decisions["minimal"] if delegate else decisions["rules"]
-        alternative.append({**case, "deferred": delegate, "decisions": {"hybrid_minimal": choice}})
-    scores["exploratory"] = {
-        "without_value_shortcut": _summary(alternative, "hybrid_minimal", calls)
     }
     return scores

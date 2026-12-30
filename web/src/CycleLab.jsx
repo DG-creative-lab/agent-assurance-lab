@@ -58,15 +58,15 @@ const stages = [
   {
     name: "Test one change",
     today:
-      "Compare the packaged skill with manual and GEPA proposals. Freeze one candidate on development data.",
+      "Replay one change at a time to the model, skill or routing rules. For passage reading, compare manual and GEPA proposals.",
     target:
       "Choose one component to change, then run repeated trials on unseen merchants with the others fixed.",
     change:
       "Test the component implicated by the evidence. GEPA proposes instruction changes only. A retrieval change needs a separate experiment. Keep related examples in one split.",
     guard:
       "Freeze evaluation criteria, budget, model, inputs and held-out sample before scoring.",
-    view: "skills",
-    link: "Version comparison",
+    view: "substitutions",
+    link: "Models, skills and rules",
   },
   {
     name: "Release and learn",

@@ -77,6 +77,12 @@ STUDIES = {
         "Fictional missions",
         "Local simulation",
     ),
+    "substitutions": (
+        "Skill governance",
+        "Which rules and skills still help Tess?",
+        "56 public price and fictional cases",
+        "Paired replay",
+    ),
     "skills": (
         "Skill governance",
         "Is a new reader ready to release?",
