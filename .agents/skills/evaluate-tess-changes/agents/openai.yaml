@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evaluate Tess changes"
+  short_description: "Test the value of Tess rules, prompts and models"
+  default_prompt: "Use $evaluate-tess-changes to review whether this shortcut still earns its place."

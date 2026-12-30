@@ -1,0 +1,66 @@
+series,question_id,repeat,links
+ai_mode,1,1,
+ai_mode,1,2,
+ai_mode,2,1,owens/google
+ai_mode,2,2,
+ai_mode,3,1,
+ai_mode,3,2,
+ai_mode,4,1,grind/google
+ai_mode,4,2,grind/google
+ai_mode,5,1,
+ai_mode,5,2,
+ai_mode,6,1,trio/google range/search
+ai_mode,6,2,trio/google
+ai_mode,7,1,trio/google
+ai_mode,7,2,trio/google
+ai_mode,8,1,
+ai_mode,8,2,range/google range/search
+ai_mode,9,1,colombia/google
+ai_mode,9,2,colombia/google
+ai_mode,10,1,trio/google
+ai_mode,10,2,
+mini,1,1,
+mini,1,2,
+mini,6,2,trio/utm
+mini,7,2,trio/utm colombia/utm
+mini,8,1,colombia/utm
+mini,8,2,trio/utm
+mini,9,2,colombia/utm trio/utm
+mini,10,1,trio/utm
+mini,10,2,trio/utm
+overview,1,1,grind/google rave/google
+overview,1,2,grind/google rave/google
+overview,2,1,grind/google owens/google
+overview,2,2,grind/google owens/google
+overview,3,1,box/google grind/google
+overview,3,2,box/google
+overview,4,1,grind/google rave/google
+overview,4,2,grind/google rave/google
+overview,5,1,grind/google
+overview,5,2,grind/google
+overview,6,1,trio/google range/google
+overview,6,2,trio/google range/google colombia/google
+overview,7,1,trio/google range/google
+overview,7,2,trio/google colombia/google range/google
+overview,8,1,trio/google
+overview,8,2,trio/google
+overview,9,1,range/google colombia/google trio/google
+overview,9,2,trio/google colombia/google range/google
+overview,10,1,trio/google trio/localised
+overview,10,2,trio/google
+terra,1,1,
+terra,1,2,grind/utm
+terra,2,1,owens/utm
+terra,2,2,owens/utm
+terra,4,1,
+terra,4,2,
+terra,6,1,trio/utm
+terra,6,2,trio/variant
+terra,7,1,trio/utm colombia/utm
+terra,7,2,trio/utm
+terra,8,1,trio/utm
+terra,8,2,
+terra,9,1,colombia/utm
+terra,9,2,colombia/utm trio/variant
+terra,10,1,
+terra,10,2,range/utm

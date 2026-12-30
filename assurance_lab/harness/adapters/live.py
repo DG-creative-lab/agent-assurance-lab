@@ -74,7 +74,13 @@ def post(host, path, data, key=None, *, organization=None):
 class LiveModel:
     name = MODEL
 
-    def __init__(self, provider, key, *, organization=None):
+    def __init__(self, provider, key, *, organization=None, study_model=None):
+        if study_model is not None:
+            if provider != "openai" or not re.fullmatch(
+                r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", study_model
+            ):
+                raise ValueError("Expected an OpenAI comparison model ID.")
+            self.name = study_model
         if organization is not None and (
             provider != "openai" or not re.fullmatch(r"org-[A-Za-z0-9_-]{1,128}", organization)
         ):
@@ -98,7 +104,7 @@ class LiveModel:
                     "api.openai.com",
                     "/v1/responses",
                     {
-                        "model": MODEL,
+                        "model": self.name,
                         "instructions": system,
                         "input": prompt,
                         "reasoning": {"effort": "low"},

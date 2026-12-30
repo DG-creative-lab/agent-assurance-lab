@@ -36,6 +36,10 @@ flowchart TD
 4. **Result.** In the [recorded run](../web/src/merchant-run.json), the first note lacked machine details. The second excluded Vertuo and referred to classic machines. Terra returned `missing` twice. Tess requested evidence (`collect`). The provisional label was `supports`. The trace cannot identify the reason for the disagreement more precisely.
 5. **Learning.** Preserve the disagreement. Test the Vertuo exclusion and Original compatibility separately on new, independently labelled cases. Changing the label, teaching the reader that “classic” always means “Original”, or promoting a new skill from this example alone would confound the experiment.
 
+## When a skill helps
+
+For a new model, test a concise task prompt alongside the same prompt plus a candidate skill. Measure the cases that deterministic rules would have handled without asking the model. In the [hybrid claim study](hybrid-claim-validator.md), one apparent price change involved a different item. The model understood the distinction. The router never asked. A separate extra review appeared only with the longer procedure. Both the routing shortcut and the skill need to earn their place on fresh evidence.
+
 ## Decide where a change belongs
 
 | Change | Owner and current example | Boundary |
@@ -55,7 +59,8 @@ flowchart TD
 | Import and assess | [Commerce](../assurance_lab/commerce/application/__init__.py) receives enabled methods via `Methods` | Supplied evidence can be analysed with either method disabled. Preserve unknowns where candidate evidence is incomplete. |
 | Check a public variant | Recommendation Fit gates [Shopify acquisition](active-acquisition.md) | One approved lookup in the personal workspace. It cannot establish the earlier purchase outcome. |
 | Generate a research observation | AI Visibility gates [OpenAI Responses and Google probes](research-probes.md) | Approved provider requests with bounded follow-up. The Responses API measures a research probe. Consumer ChatGPT sessions remain a separate surface. |
-| Verify a saved claim | AI Visibility gates both [citation checks](independent-reader.md) and [investigations](evidence-sufficiency.md) | Only these two paths currently bind the packaged skill and versioned passage tool. Neither needs a new plugin. |
+| Verify a saved claim | AI Visibility gates both [citation checks](independent-reader.md) and [investigations](evidence-sufficiency.md) | Both paths bind the assess-passage skill and versioned passage tool. Neither needs a new plugin. |
+| Compare claim revisions | [compare-claim 0.1.0](../assurance_lab/commerce/skills/compare-claim/SKILL.md) and [compare-claim/v1](../assurance_lab/commerce/application/hybrid.py) | Operator evaluation only. The project inbox remains offline. |
 | Review, replay and improve | [Validation memory](learning-system.md#working-validation-memory), [merchant replay](../tests/merchant_study.py) and [synthetic GEPA experiments](openai-memory-study.md) | Feedback is local and scoped. Offline replays and optimisation experiments have no authority to change a running procedure. |
 
 ## Reference contract for reading a passage

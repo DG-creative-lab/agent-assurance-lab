@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import study from "./skill-run.json";
 import {
   readerGroups,
   readerVersion,
@@ -237,7 +236,7 @@ export function ReaderHistory({ state, openItem }) {
       </p>
       {[...readerGroups(rows)].map(([id, group]) => {
         const { plan } = group[0];
-        const health = readerHealth(group, study.report.limits);
+        const health = readerHealth(group, state.reader_limits);
         const same = group.filter((r) => status(r) === "agrees").length;
         const different = group.filter((r) => status(r) === "disagrees").length;
         return (

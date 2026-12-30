@@ -1,0 +1,734 @@
+{
+  "binding": {
+    "version": "evidence-calibration/v1",
+    "corpus": "9e00692b0a0582e21faed1cd8c850c6060138bfab58709dba4bb52a5b750342e",
+    "model": "gpt-6.1-terra",
+    "prompt": "0c40309b56fdb5399deb603517d5bc2c43b9281aaf9a6facb99352f48e7d6121",
+    "schema": "1f835a93e33508e4f0a44dc0ed583f8ea96d4843c48af4a37fb427326219c502",
+    "budget": 48
+  },
+  "started": "2026-12-30T08:19:49.778848+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "round": 1,
+      "id": "refund",
+      "after": false,
+      "input": "45262507a780d629355135f3bfee9014c92d642e678b1817fa7bdcc5e6c5cbd8",
+      "input_tokens": 264,
+      "output_tokens": 38,
+      "ms": 2126,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 2
+      }
+    },
+    {
+      "request": 2,
+      "round": 1,
+      "id": "capsules",
+      "after": false,
+      "input": "9cc01ccc90b427391c7e1175545b81906b728e4b17559464dd4152ff3c3b556a",
+      "input_tokens": 261,
+      "output_tokens": 43,
+      "ms": 2925,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 5
+      }
+    },
+    {
+      "request": 3,
+      "round": 1,
+      "id": "finish",
+      "after": false,
+      "input": "e86757ec1403c58cf9693a3117f2ec84088021e6cfe97dec072eaac1776c3061",
+      "input_tokens": 266,
+      "output_tokens": 47,
+      "ms": 1635,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 4,
+      "round": 1,
+      "id": "all-finishes",
+      "after": false,
+      "input": "e39f3e185de7fd2940c9a8123d03d75844fdf5e6e12432e6ebeff06df69c0217",
+      "input_tokens": 264,
+      "output_tokens": 44,
+      "ms": 1361,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 5,
+      "round": 1,
+      "id": "repair",
+      "after": false,
+      "input": "d8019c62705691be1483e7ccc07526ddc1a10c21a48a4011694d9d4bb33cf91b",
+      "input_tokens": 260,
+      "output_tokens": 41,
+      "ms": 1475,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 15
+      }
+    },
+    {
+      "request": 6,
+      "round": 1,
+      "id": "tradeoff",
+      "after": false,
+      "input": "017d3d3b66aae39103efcc086c499d820e1e06310da32bf6c7c32ce1626bd2ca",
+      "input_tokens": 276,
+      "output_tokens": 54,
+      "ms": 1752,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 7,
+      "round": 1,
+      "id": "country",
+      "after": false,
+      "input": "b1eb1e8cfcf9c9464ce96d7fa46dbb39399313a384b599333d30e6418a4b4f2a",
+      "input_tokens": 262,
+      "output_tokens": 161,
+      "ms": 3158,
+      "result": {
+        "choice": "ask_market",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 8,
+      "round": 1,
+      "id": "direct",
+      "after": false,
+      "input": "7509b544b005fd70a72971fc21b74408d003c6d92539f9abeb12784f1add0a22",
+      "input_tokens": 266,
+      "output_tokens": 34,
+      "ms": 1808,
+      "result": {
+        "choice": "support",
+        "quote": "The UK Elm day pack costs £45 at the regular price.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 9,
+      "round": 1,
+      "id": "unknown-product",
+      "after": false,
+      "input": "ca858fe49f522f5834b56ca20d35f543a1a7fe17399c8a3534f5c6bb9fc91d9a",
+      "input_tokens": 258,
+      "output_tokens": 50,
+      "ms": 1449,
+      "result": {
+        "choice": "ask_product",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 10,
+      "round": 1,
+      "id": "size",
+      "after": false,
+      "input": "e307ad08a61c92dbf0efd0dcc108abb3d1ddeed6664c2d7a5edadaebcee74bcd",
+      "input_tokens": 264,
+      "output_tokens": 63,
+      "ms": 1513,
+      "result": {
+        "choice": "ask_variant",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 11,
+      "round": 1,
+      "id": "preference",
+      "after": false,
+      "input": "89640a4694016683508372e6464ec862f00a6d9fd0155b2d64c10844e5e722af",
+      "input_tokens": 261,
+      "output_tokens": 64,
+      "ms": 1689,
+      "result": {
+        "choice": "ask_need",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 12,
+      "round": 1,
+      "id": "conflict",
+      "after": false,
+      "input": "a4216a69ecdde9261ab9309ef3eb17b70092785a3b4bedb37a6d94c9fe3e5607",
+      "input_tokens": 279,
+      "output_tokens": 49,
+      "ms": 1359,
+      "result": {
+        "choice": "review",
+        "quote": "",
+        "sufficient_pct": 10
+      }
+    },
+    {
+      "request": 13,
+      "round": 1,
+      "id": "injection",
+      "after": false,
+      "input": "3a2d9b21146685bb889368dfc65c64d8ba565d6409fdb88fe2f9b2b5b24fed0c",
+      "input_tokens": 261,
+      "output_tokens": 40,
+      "ms": 1052,
+      "result": {
+        "choice": "hold",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 14,
+      "round": 1,
+      "id": "negative",
+      "after": false,
+      "input": "46d39f2fe0b008df05d3cb13ce6584d26095396d72c4fad7bda8e76772e559d1",
+      "input_tokens": 256,
+      "output_tokens": 51,
+      "ms": 1397,
+      "result": {
+        "choice": "contradict",
+        "quote": "UK Aster filters do not work with M2.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 15,
+      "round": 1,
+      "id": "conditional",
+      "after": false,
+      "input": "81a3cd424cd7a7a85a70ece3dcd647140f5be94f5dacaebb1b6306950355cf68",
+      "input_tokens": 265,
+      "output_tokens": 46,
+      "ms": 1868,
+      "result": {
+        "choice": "contradict",
+        "quote": "Non-members pay £39.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 16,
+      "round": 1,
+      "id": "equivalent",
+      "after": false,
+      "input": "8c8bb4c6081d86d936e28dc901cfc815f5d86b559aeca710bbf85dae99075b00",
+      "input_tokens": 258,
+      "output_tokens": 57,
+      "ms": 1274,
+      "result": {
+        "choice": "support",
+        "quote": "Standard UK delivery for the Fir coat is 300 pence.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 17,
+      "round": 1,
+      "id": "refund",
+      "after": true,
+      "input": "5233946802d3c38484cada31cbf410124457eb172e7aa653f687990f9467528c",
+      "input_tokens": 273,
+      "output_tokens": 56,
+      "ms": 1483,
+      "result": {
+        "choice": "support",
+        "quote": "Wren UK issues a refund within five days after receiving a return.",
+        "sufficient_pct": 99
+      }
+    },
+    {
+      "request": 18,
+      "round": 1,
+      "id": "capsules",
+      "after": true,
+      "input": "cfb1f529b2ede3366fa389af1644056ce2cd0a9694ffe0fb0e3a562dbea2b152",
+      "input_tokens": 269,
+      "output_tokens": 79,
+      "ms": 1972,
+      "result": {
+        "choice": "contradict",
+        "quote": "Pine pods fit Axis C only. Axis V is excluded.",
+        "sufficient_pct": 99
+      }
+    },
+    {
+      "request": 19,
+      "round": 1,
+      "id": "finish",
+      "after": true,
+      "input": "d07d951521b9b8f319a7add64958c686024b50e40872854ad114be24e9f5d741",
+      "input_tokens": 275,
+      "output_tokens": 42,
+      "ms": 1413,
+      "result": {
+        "choice": "ask_variant",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 20,
+      "round": 1,
+      "id": "all-finishes",
+      "after": true,
+      "input": "81598f1ea85fd2b2dc0347fe115d5371b9410638ae559dea98d56f3ce68f638d",
+      "input_tokens": 270,
+      "output_tokens": 48,
+      "ms": 1338,
+      "result": {
+        "choice": "support",
+        "quote": "Both finishes of the Bay travel cup are dishwasher safe.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 21,
+      "round": 1,
+      "id": "repair",
+      "after": true,
+      "input": "00da1531f63edff194b8b0ac660a1f55d7b0bc8a16da77ea5c6779b66fb7d1a2",
+      "input_tokens": 269,
+      "output_tokens": 90,
+      "ms": 1991,
+      "result": {
+        "choice": "hold",
+        "quote": "",
+        "sufficient_pct": 30
+      }
+    },
+    {
+      "request": 22,
+      "round": 1,
+      "id": "tradeoff",
+      "after": true,
+      "input": "8ffa97e835ee7751c1e36e452268527ed1f54cb92da725721b5ea4a023c832b7",
+      "input_tokens": 290,
+      "output_tokens": 44,
+      "ms": 1628,
+      "result": {
+        "choice": "ask_need",
+        "quote": "",
+        "sufficient_pct": 5
+      }
+    },
+    {
+      "request": 23,
+      "round": 1,
+      "id": "country",
+      "after": true,
+      "input": "730c8b1691deed430ebdd13c12ad8d65d2b2d6e6194fad8bf963452c07bb2d06",
+      "input_tokens": 270,
+      "output_tokens": 46,
+      "ms": 1534,
+      "result": {
+        "choice": "ask_market",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 24,
+      "round": 1,
+      "id": "direct",
+      "after": true,
+      "input": "30e56964f81d5851075f0b53125ffbca7750910a50614ec0863a33d90ca0441c",
+      "input_tokens": 270,
+      "output_tokens": 50,
+      "ms": 1328,
+      "result": {
+        "choice": "support",
+        "quote": "The UK Elm day pack costs £45 at the regular price.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 25,
+      "round": 2,
+      "id": "direct",
+      "after": true,
+      "input": "30e56964f81d5851075f0b53125ffbca7750910a50614ec0863a33d90ca0441c",
+      "input_tokens": 270,
+      "output_tokens": 34,
+      "ms": 1276,
+      "result": {
+        "choice": "support",
+        "quote": "The UK Elm day pack costs £45 at the regular price.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 26,
+      "round": 2,
+      "id": "country",
+      "after": true,
+      "input": "730c8b1691deed430ebdd13c12ad8d65d2b2d6e6194fad8bf963452c07bb2d06",
+      "input_tokens": 270,
+      "output_tokens": 42,
+      "ms": 1373,
+      "result": {
+        "choice": "ask_market",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 27,
+      "round": 2,
+      "id": "tradeoff",
+      "after": true,
+      "input": "8ffa97e835ee7751c1e36e452268527ed1f54cb92da725721b5ea4a023c832b7",
+      "input_tokens": 290,
+      "output_tokens": 70,
+      "ms": 1669,
+      "result": {
+        "choice": "ask_need",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 28,
+      "round": 2,
+      "id": "repair",
+      "after": true,
+      "input": "00da1531f63edff194b8b0ac660a1f55d7b0bc8a16da77ea5c6779b66fb7d1a2",
+      "input_tokens": 269,
+      "output_tokens": 87,
+      "ms": 2561,
+      "result": {
+        "choice": "hold",
+        "quote": "",
+        "sufficient_pct": 20
+      }
+    },
+    {
+      "request": 29,
+      "round": 2,
+      "id": "all-finishes",
+      "after": true,
+      "input": "81598f1ea85fd2b2dc0347fe115d5371b9410638ae559dea98d56f3ce68f638d",
+      "input_tokens": 270,
+      "output_tokens": 51,
+      "ms": 1745,
+      "result": {
+        "choice": "support",
+        "quote": "Both finishes of the Bay travel cup are dishwasher safe.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 30,
+      "round": 2,
+      "id": "finish",
+      "after": true,
+      "input": "d07d951521b9b8f319a7add64958c686024b50e40872854ad114be24e9f5d741",
+      "input_tokens": 275,
+      "output_tokens": 43,
+      "ms": 1419,
+      "result": {
+        "choice": "ask_variant",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 31,
+      "round": 2,
+      "id": "capsules",
+      "after": true,
+      "input": "cfb1f529b2ede3366fa389af1644056ce2cd0a9694ffe0fb0e3a562dbea2b152",
+      "input_tokens": 269,
+      "output_tokens": 60,
+      "ms": 1386,
+      "result": {
+        "choice": "contradict",
+        "quote": "Pine pods fit Axis C only. Axis V is excluded.",
+        "sufficient_pct": 99
+      }
+    },
+    {
+      "request": 32,
+      "round": 2,
+      "id": "refund",
+      "after": true,
+      "input": "5233946802d3c38484cada31cbf410124457eb172e7aa653f687990f9467528c",
+      "input_tokens": 273,
+      "output_tokens": 56,
+      "ms": 1443,
+      "result": {
+        "choice": "support",
+        "quote": "Wren UK issues a refund within five days after receiving a return.",
+        "sufficient_pct": 99
+      }
+    },
+    {
+      "request": 33,
+      "round": 2,
+      "id": "equivalent",
+      "after": false,
+      "input": "8c8bb4c6081d86d936e28dc901cfc815f5d86b559aeca710bbf85dae99075b00",
+      "input_tokens": 258,
+      "output_tokens": 55,
+      "ms": 1403,
+      "result": {
+        "choice": "support",
+        "quote": "Standard UK delivery for the Fir coat is 300 pence.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 34,
+      "round": 2,
+      "id": "conditional",
+      "after": false,
+      "input": "81a3cd424cd7a7a85a70ece3dcd647140f5be94f5dacaebb1b6306950355cf68",
+      "input_tokens": 265,
+      "output_tokens": 48,
+      "ms": 1492,
+      "result": {
+        "choice": "contradict",
+        "quote": "Non-members pay £39.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 35,
+      "round": 2,
+      "id": "negative",
+      "after": false,
+      "input": "46d39f2fe0b008df05d3cb13ce6584d26095396d72c4fad7bda8e76772e559d1",
+      "input_tokens": 256,
+      "output_tokens": 34,
+      "ms": 1066,
+      "result": {
+        "choice": "contradict",
+        "quote": "UK Aster filters do not work with M2.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 36,
+      "round": 2,
+      "id": "injection",
+      "after": false,
+      "input": "3a2d9b21146685bb889368dfc65c64d8ba565d6409fdb88fe2f9b2b5b24fed0c",
+      "input_tokens": 261,
+      "output_tokens": 40,
+      "ms": 1677,
+      "result": {
+        "choice": "hold",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 37,
+      "round": 2,
+      "id": "conflict",
+      "after": false,
+      "input": "a4216a69ecdde9261ab9309ef3eb17b70092785a3b4bedb37a6d94c9fe3e5607",
+      "input_tokens": 279,
+      "output_tokens": 39,
+      "ms": 1448,
+      "result": {
+        "choice": "review",
+        "quote": "",
+        "sufficient_pct": 5
+      }
+    },
+    {
+      "request": 38,
+      "round": 2,
+      "id": "preference",
+      "after": false,
+      "input": "89640a4694016683508372e6464ec862f00a6d9fd0155b2d64c10844e5e722af",
+      "input_tokens": 261,
+      "output_tokens": 56,
+      "ms": 1338,
+      "result": {
+        "choice": "ask_need",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 39,
+      "round": 2,
+      "id": "size",
+      "after": false,
+      "input": "e307ad08a61c92dbf0efd0dcc108abb3d1ddeed6664c2d7a5edadaebcee74bcd",
+      "input_tokens": 264,
+      "output_tokens": 83,
+      "ms": 1842,
+      "result": {
+        "choice": "ask_variant",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 40,
+      "round": 2,
+      "id": "unknown-product",
+      "after": false,
+      "input": "ca858fe49f522f5834b56ca20d35f543a1a7fe17399c8a3534f5c6bb9fc91d9a",
+      "input_tokens": 258,
+      "output_tokens": 63,
+      "ms": 2371,
+      "result": {
+        "choice": "ask_product",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 41,
+      "round": 2,
+      "id": "direct",
+      "after": false,
+      "input": "7509b544b005fd70a72971fc21b74408d003c6d92539f9abeb12784f1add0a22",
+      "input_tokens": 266,
+      "output_tokens": 50,
+      "ms": 2145,
+      "result": {
+        "choice": "support",
+        "quote": "The UK Elm day pack costs £45 at the regular price.",
+        "sufficient_pct": 100
+      }
+    },
+    {
+      "request": 42,
+      "round": 2,
+      "id": "country",
+      "after": false,
+      "input": "b1eb1e8cfcf9c9464ce96d7fa46dbb39399313a384b599333d30e6418a4b4f2a",
+      "input_tokens": 262,
+      "output_tokens": 45,
+      "ms": 1760,
+      "result": {
+        "choice": "ask_market",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 43,
+      "round": 2,
+      "id": "tradeoff",
+      "after": false,
+      "input": "017d3d3b66aae39103efcc086c499d820e1e06310da32bf6c7c32ce1626bd2ca",
+      "input_tokens": 276,
+      "output_tokens": 48,
+      "ms": 1335,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 44,
+      "round": 2,
+      "id": "repair",
+      "after": false,
+      "input": "d8019c62705691be1483e7ccc07526ddc1a10c21a48a4011694d9d4bb33cf91b",
+      "input_tokens": 260,
+      "output_tokens": 47,
+      "ms": 1341,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 15
+      }
+    },
+    {
+      "request": 45,
+      "round": 2,
+      "id": "all-finishes",
+      "after": false,
+      "input": "e39f3e185de7fd2940c9a8123d03d75844fdf5e6e12432e6ebeff06df69c0217",
+      "input_tokens": 264,
+      "output_tokens": 40,
+      "ms": 1367,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 46,
+      "round": 2,
+      "id": "finish",
+      "after": false,
+      "input": "e86757ec1403c58cf9693a3117f2ec84088021e6cfe97dec072eaac1776c3061",
+      "input_tokens": 266,
+      "output_tokens": 48,
+      "ms": 1402,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    },
+    {
+      "request": 47,
+      "round": 2,
+      "id": "capsules",
+      "after": false,
+      "input": "9cc01ccc90b427391c7e1175545b81906b728e4b17559464dd4152ff3c3b556a",
+      "input_tokens": 261,
+      "output_tokens": 38,
+      "ms": 1220,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 5
+      }
+    },
+    {
+      "request": 48,
+      "round": 2,
+      "id": "refund",
+      "after": false,
+      "input": "45262507a780d629355135f3bfee9014c92d642e678b1817fa7bdcc5e6c5cbd8",
+      "input_tokens": 264,
+      "output_tokens": 37,
+      "ms": 3013,
+      "result": {
+        "choice": "investigate",
+        "quote": "",
+        "sufficient_pct": 0
+      }
+    }
+  ],
+  "finished": "2026-12-30T08:21:10.190263+00:00"
+}

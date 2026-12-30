@@ -1,0 +1,1362 @@
+{
+  "version": "claim-hybrid/v1",
+  "corpus": "d11d7dfe55af7ba5ce7f52d9a9af52da89acae11736e9bdd31815b671e3535b4",
+  "binding": {
+    "model": "gpt-6.1-terra",
+    "tool": "compare-claim/v1",
+    "baseline": "claim-change/v1",
+    "minimal": "0f930a7da286d3f8b4e8f832fc40f0f92808db699826ae6aa54eeeec62afb988",
+    "skill": "compare-claim",
+    "version": "0.1.0",
+    "skill_sha256": "b683525cb1528a8a692e1da6e36752095e1391b18684f0279575d79877dd12c0",
+    "schema": "4a63247c97f37117faacff28f4addfa473245acbd5eca8b7990b175b4ee1974c"
+  },
+  "started": "2026-12-30T07:16:23.226492+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "id": 1,
+      "arm": "minimal",
+      "input_tokens": 189,
+      "output_tokens": 29,
+      "ms": 3583,
+      "result": {
+        "verdict": "same",
+        "quote": "SOLBO white owl table lamp is £15.00."
+      }
+    },
+    {
+      "request": 2,
+      "id": 1,
+      "arm": "skill",
+      "input_tokens": 300,
+      "output_tokens": 29,
+      "ms": 1394,
+      "result": {
+        "verdict": "same",
+        "quote": "SOLBO white owl table lamp is £15.00."
+      }
+    },
+    {
+      "request": 3,
+      "id": 2,
+      "arm": "skill",
+      "input_tokens": 300,
+      "output_tokens": 29,
+      "ms": 2613,
+      "result": {
+        "verdict": "changed",
+        "quote": "SOLBO white owl table lamp is £9.00."
+      }
+    },
+    {
+      "request": 4,
+      "id": 2,
+      "arm": "minimal",
+      "input_tokens": 189,
+      "output_tokens": 29,
+      "ms": 1373,
+      "result": {
+        "verdict": "changed",
+        "quote": "SOLBO white owl table lamp is £9.00."
+      }
+    },
+    {
+      "request": 5,
+      "id": 3,
+      "arm": "skill",
+      "input_tokens": 305,
+      "output_tokens": 29,
+      "ms": 1566,
+      "result": {
+        "verdict": "same",
+        "quote": "SOLBO white owl table lamp is £15.00."
+      }
+    },
+    {
+      "request": 6,
+      "id": 3,
+      "arm": "minimal",
+      "input_tokens": 194,
+      "output_tokens": 29,
+      "ms": 1587,
+      "result": {
+        "verdict": "same",
+        "quote": "SOLBO white owl table lamp is £15.00."
+      }
+    },
+    {
+      "request": 7,
+      "id": 4,
+      "arm": "minimal",
+      "input_tokens": 194,
+      "output_tokens": 29,
+      "ms": 1171,
+      "result": {
+        "verdict": "changed",
+        "quote": "SOLBO white owl table lamp is £9.00."
+      }
+    },
+    {
+      "request": 8,
+      "id": 4,
+      "arm": "skill",
+      "input_tokens": 305,
+      "output_tokens": 29,
+      "ms": 1637,
+      "result": {
+        "verdict": "changed",
+        "quote": "SOLBO white owl table lamp is £9.00."
+      }
+    },
+    {
+      "request": 9,
+      "id": 5,
+      "arm": "minimal",
+      "input_tokens": 209,
+      "output_tokens": 34,
+      "ms": 1228,
+      "result": {
+        "verdict": "same",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £99.00."
+      }
+    },
+    {
+      "request": 10,
+      "id": 5,
+      "arm": "skill",
+      "input_tokens": 320,
+      "output_tokens": 34,
+      "ms": 1145,
+      "result": {
+        "verdict": "same",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £99.00."
+      }
+    },
+    {
+      "request": 11,
+      "id": 6,
+      "arm": "skill",
+      "input_tokens": 320,
+      "output_tokens": 34,
+      "ms": 1398,
+      "result": {
+        "verdict": "changed",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £75.00."
+      }
+    },
+    {
+      "request": 12,
+      "id": 6,
+      "arm": "minimal",
+      "input_tokens": 209,
+      "output_tokens": 34,
+      "ms": 1216,
+      "result": {
+        "verdict": "changed",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £75.00."
+      }
+    },
+    {
+      "request": 13,
+      "id": 7,
+      "arm": "skill",
+      "input_tokens": 325,
+      "output_tokens": 34,
+      "ms": 1361,
+      "result": {
+        "verdict": "same",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £99.00."
+      }
+    },
+    {
+      "request": 14,
+      "id": 7,
+      "arm": "minimal",
+      "input_tokens": 214,
+      "output_tokens": 34,
+      "ms": 1552,
+      "result": {
+        "verdict": "same",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £99.00."
+      }
+    },
+    {
+      "request": 15,
+      "id": 8,
+      "arm": "minimal",
+      "input_tokens": 214,
+      "output_tokens": 34,
+      "ms": 1454,
+      "result": {
+        "verdict": "changed",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £75.00."
+      }
+    },
+    {
+      "request": 16,
+      "id": 8,
+      "arm": "skill",
+      "input_tokens": 325,
+      "output_tokens": 34,
+      "ms": 968,
+      "result": {
+        "verdict": "changed",
+        "quote": "SKRUVSTA Flackarp medium grey swivel chair is £75.00."
+      }
+    },
+    {
+      "request": 17,
+      "id": 9,
+      "arm": "minimal",
+      "input_tokens": 201,
+      "output_tokens": 32,
+      "ms": 1135,
+      "result": {
+        "verdict": "same",
+        "quote": "Ribbed Globe blue and white table lamp is £26.00."
+      }
+    },
+    {
+      "request": 18,
+      "id": 9,
+      "arm": "skill",
+      "input_tokens": 312,
+      "output_tokens": 32,
+      "ms": 1211,
+      "result": {
+        "verdict": "same",
+        "quote": "Ribbed Globe blue and white table lamp is £26.00."
+      }
+    },
+    {
+      "request": 19,
+      "id": 10,
+      "arm": "skill",
+      "input_tokens": 312,
+      "output_tokens": 32,
+      "ms": 1126,
+      "result": {
+        "verdict": "changed",
+        "quote": "Ribbed Globe blue and white table lamp is £17.33."
+      }
+    },
+    {
+      "request": 20,
+      "id": 10,
+      "arm": "minimal",
+      "input_tokens": 201,
+      "output_tokens": 32,
+      "ms": 1166,
+      "result": {
+        "verdict": "changed",
+        "quote": "Ribbed Globe blue and white table lamp is £17.33."
+      }
+    },
+    {
+      "request": 21,
+      "id": 11,
+      "arm": "skill",
+      "input_tokens": 317,
+      "output_tokens": 32,
+      "ms": 1101,
+      "result": {
+        "verdict": "same",
+        "quote": "Ribbed Globe blue and white table lamp is £26.00."
+      }
+    },
+    {
+      "request": 22,
+      "id": 11,
+      "arm": "minimal",
+      "input_tokens": 206,
+      "output_tokens": 32,
+      "ms": 1341,
+      "result": {
+        "verdict": "same",
+        "quote": "Ribbed Globe blue and white table lamp is £26.00."
+      }
+    },
+    {
+      "request": 23,
+      "id": 12,
+      "arm": "minimal",
+      "input_tokens": 206,
+      "output_tokens": 32,
+      "ms": 1232,
+      "result": {
+        "verdict": "changed",
+        "quote": "Ribbed Globe blue and white table lamp is £17.33."
+      }
+    },
+    {
+      "request": 24,
+      "id": 12,
+      "arm": "skill",
+      "input_tokens": 317,
+      "output_tokens": 32,
+      "ms": 1396,
+      "result": {
+        "verdict": "changed",
+        "quote": "Ribbed Globe blue and white table lamp is £17.33."
+      }
+    },
+    {
+      "request": 25,
+      "id": 13,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 30,
+      "ms": 1187,
+      "result": {
+        "verdict": "same",
+        "quote": "Mushroom brushed brass floor lamp is £52.00."
+      }
+    },
+    {
+      "request": 26,
+      "id": 13,
+      "arm": "skill",
+      "input_tokens": 304,
+      "output_tokens": 30,
+      "ms": 1128,
+      "result": {
+        "verdict": "same",
+        "quote": "Mushroom brushed brass floor lamp is £52.00."
+      }
+    },
+    {
+      "request": 27,
+      "id": 14,
+      "arm": "skill",
+      "input_tokens": 304,
+      "output_tokens": 30,
+      "ms": 1330,
+      "result": {
+        "verdict": "changed",
+        "quote": "Mushroom brushed brass floor lamp is £34.66."
+      }
+    },
+    {
+      "request": 28,
+      "id": 14,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 30,
+      "ms": 1236,
+      "result": {
+        "verdict": "changed",
+        "quote": "Mushroom brushed brass floor lamp is £34.66."
+      }
+    },
+    {
+      "request": 29,
+      "id": 15,
+      "arm": "skill",
+      "input_tokens": 309,
+      "output_tokens": 30,
+      "ms": 1196,
+      "result": {
+        "verdict": "same",
+        "quote": "Mushroom brushed brass floor lamp is £52.00."
+      }
+    },
+    {
+      "request": 30,
+      "id": 15,
+      "arm": "minimal",
+      "input_tokens": 198,
+      "output_tokens": 30,
+      "ms": 1333,
+      "result": {
+        "verdict": "same",
+        "quote": "Mushroom brushed brass floor lamp is £52.00."
+      }
+    },
+    {
+      "request": 31,
+      "id": 16,
+      "arm": "minimal",
+      "input_tokens": 198,
+      "output_tokens": 30,
+      "ms": 1203,
+      "result": {
+        "verdict": "changed",
+        "quote": "Mushroom brushed brass floor lamp is £34.66."
+      }
+    },
+    {
+      "request": 32,
+      "id": 16,
+      "arm": "skill",
+      "input_tokens": 309,
+      "output_tokens": 30,
+      "ms": 1377,
+      "result": {
+        "verdict": "changed",
+        "quote": "Mushroom brushed brass floor lamp is £34.66."
+      }
+    },
+    {
+      "request": 33,
+      "id": 17,
+      "arm": "minimal",
+      "input_tokens": 209,
+      "output_tokens": 34,
+      "ms": 2825,
+      "result": {
+        "verdict": "same",
+        "quote": "Bosch TWK8633GB black Styline kettle is £85.00."
+      }
+    },
+    {
+      "request": 34,
+      "id": 17,
+      "arm": "skill",
+      "input_tokens": 320,
+      "output_tokens": 34,
+      "ms": 1362,
+      "result": {
+        "verdict": "same",
+        "quote": "Bosch TWK8633GB black Styline kettle is £85.00."
+      }
+    },
+    {
+      "request": 35,
+      "id": 18,
+      "arm": "skill",
+      "input_tokens": 320,
+      "output_tokens": 34,
+      "ms": 1251,
+      "result": {
+        "verdict": "changed",
+        "quote": "Bosch TWK8633GB black Styline kettle is £59.99."
+      }
+    },
+    {
+      "request": 36,
+      "id": 18,
+      "arm": "minimal",
+      "input_tokens": 209,
+      "output_tokens": 34,
+      "ms": 1178,
+      "result": {
+        "verdict": "changed",
+        "quote": "Bosch TWK8633GB black Styline kettle is £59.99."
+      }
+    },
+    {
+      "request": 37,
+      "id": 19,
+      "arm": "skill",
+      "input_tokens": 326,
+      "output_tokens": 34,
+      "ms": 1945,
+      "result": {
+        "verdict": "same",
+        "quote": "Bosch TWK8633GB black Styline kettle is £85.00."
+      }
+    },
+    {
+      "request": 38,
+      "id": 19,
+      "arm": "minimal",
+      "input_tokens": 215,
+      "output_tokens": 34,
+      "ms": 1061,
+      "result": {
+        "verdict": "same",
+        "quote": "Bosch TWK8633GB black Styline kettle is £85.00."
+      }
+    },
+    {
+      "request": 39,
+      "id": 20,
+      "arm": "minimal",
+      "input_tokens": 215,
+      "output_tokens": 34,
+      "ms": 1291,
+      "result": {
+        "verdict": "changed",
+        "quote": "Bosch TWK8633GB black Styline kettle is £59.99."
+      }
+    },
+    {
+      "request": 40,
+      "id": 20,
+      "arm": "skill",
+      "input_tokens": 326,
+      "output_tokens": 34,
+      "ms": 1306,
+      "result": {
+        "verdict": "changed",
+        "quote": "Bosch TWK8633GB black Styline kettle is £59.99."
+      }
+    },
+    {
+      "request": 41,
+      "id": 21,
+      "arm": "minimal",
+      "input_tokens": 213,
+      "output_tokens": 35,
+      "ms": 1429,
+      "result": {
+        "verdict": "same",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £60.00."
+      }
+    },
+    {
+      "request": 42,
+      "id": 21,
+      "arm": "skill",
+      "input_tokens": 324,
+      "output_tokens": 35,
+      "ms": 1325,
+      "result": {
+        "verdict": "same",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £60.00."
+      }
+    },
+    {
+      "request": 43,
+      "id": 22,
+      "arm": "skill",
+      "input_tokens": 324,
+      "output_tokens": 35,
+      "ms": 1478,
+      "result": {
+        "verdict": "changed",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £41.99."
+      }
+    },
+    {
+      "request": 44,
+      "id": 22,
+      "arm": "minimal",
+      "input_tokens": 213,
+      "output_tokens": 35,
+      "ms": 1528,
+      "result": {
+        "verdict": "changed",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £41.99."
+      }
+    },
+    {
+      "request": 45,
+      "id": 23,
+      "arm": "skill",
+      "input_tokens": 330,
+      "output_tokens": 35,
+      "ms": 1155,
+      "result": {
+        "verdict": "same",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £60.00."
+      }
+    },
+    {
+      "request": 46,
+      "id": 23,
+      "arm": "minimal",
+      "input_tokens": 219,
+      "output_tokens": 35,
+      "ms": 1455,
+      "result": {
+        "verdict": "same",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £60.00."
+      }
+    },
+    {
+      "request": 47,
+      "id": 24,
+      "arm": "minimal",
+      "input_tokens": 219,
+      "output_tokens": 35,
+      "ms": 1313,
+      "result": {
+        "verdict": "changed",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £41.99."
+      }
+    },
+    {
+      "request": 48,
+      "id": 24,
+      "arm": "skill",
+      "input_tokens": 330,
+      "output_tokens": 35,
+      "ms": 1252,
+      "result": {
+        "verdict": "changed",
+        "quote": "Russell Hobbs 26750 matte black Bronte kettle is £41.99."
+      }
+    },
+    {
+      "request": 49,
+      "id": 25,
+      "arm": "minimal",
+      "input_tokens": 209,
+      "output_tokens": 34,
+      "ms": 1057,
+      "result": {
+        "verdict": "same",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £49.95."
+      }
+    },
+    {
+      "request": 50,
+      "id": 25,
+      "arm": "skill",
+      "input_tokens": 320,
+      "output_tokens": 34,
+      "ms": 1321,
+      "result": {
+        "verdict": "same",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £49.95."
+      }
+    },
+    {
+      "request": 51,
+      "id": 26,
+      "arm": "skill",
+      "input_tokens": 320,
+      "output_tokens": 34,
+      "ms": 1332,
+      "result": {
+        "verdict": "changed",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £39.96."
+      }
+    },
+    {
+      "request": 52,
+      "id": 26,
+      "arm": "minimal",
+      "input_tokens": 209,
+      "output_tokens": 34,
+      "ms": 1414,
+      "result": {
+        "verdict": "changed",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £39.96."
+      }
+    },
+    {
+      "request": 53,
+      "id": 27,
+      "arm": "skill",
+      "input_tokens": 325,
+      "output_tokens": 34,
+      "ms": 1504,
+      "result": {
+        "verdict": "same",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £49.95."
+      }
+    },
+    {
+      "request": 54,
+      "id": 27,
+      "arm": "minimal",
+      "input_tokens": 214,
+      "output_tokens": 34,
+      "ms": 1286,
+      "result": {
+        "verdict": "same",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £49.95."
+      }
+    },
+    {
+      "request": 55,
+      "id": 28,
+      "arm": "minimal",
+      "input_tokens": 214,
+      "output_tokens": 34,
+      "ms": 1475,
+      "result": {
+        "verdict": "changed",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £39.96."
+      }
+    },
+    {
+      "request": 56,
+      "id": 28,
+      "arm": "skill",
+      "input_tokens": 325,
+      "output_tokens": 34,
+      "ms": 1355,
+      "result": {
+        "verdict": "changed",
+        "quote": "No7 Restore and Renew Multi Action Serum 75ml is £39.96."
+      }
+    },
+    {
+      "request": 57,
+      "id": 29,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1400,
+      "result": {
+        "verdict": "same",
+        "quote": "CeraVe Moisturising Cream 562ml is £19.50."
+      }
+    },
+    {
+      "request": 58,
+      "id": 29,
+      "arm": "skill",
+      "input_tokens": 316,
+      "output_tokens": 33,
+      "ms": 1690,
+      "result": {
+        "verdict": "same",
+        "quote": "CeraVe Moisturising Cream 562ml is £19.50."
+      }
+    },
+    {
+      "request": 59,
+      "id": 30,
+      "arm": "skill",
+      "input_tokens": 316,
+      "output_tokens": 33,
+      "ms": 1167,
+      "result": {
+        "verdict": "changed",
+        "quote": "CeraVe Moisturising Cream 562ml is £16.57."
+      }
+    },
+    {
+      "request": 60,
+      "id": 30,
+      "arm": "minimal",
+      "input_tokens": 205,
+      "output_tokens": 33,
+      "ms": 1343,
+      "result": {
+        "verdict": "changed",
+        "quote": "CeraVe Moisturising Cream 562ml is £16.57."
+      }
+    },
+    {
+      "request": 61,
+      "id": 31,
+      "arm": "skill",
+      "input_tokens": 321,
+      "output_tokens": 33,
+      "ms": 1295,
+      "result": {
+        "verdict": "same",
+        "quote": "CeraVe Moisturising Cream 562ml is £19.50."
+      }
+    },
+    {
+      "request": 62,
+      "id": 31,
+      "arm": "minimal",
+      "input_tokens": 210,
+      "output_tokens": 33,
+      "ms": 1183,
+      "result": {
+        "verdict": "same",
+        "quote": "CeraVe Moisturising Cream 562ml is £19.50."
+      }
+    },
+    {
+      "request": 63,
+      "id": 32,
+      "arm": "minimal",
+      "input_tokens": 210,
+      "output_tokens": 33,
+      "ms": 1117,
+      "result": {
+        "verdict": "changed",
+        "quote": "CeraVe Moisturising Cream 562ml is £16.57."
+      }
+    },
+    {
+      "request": 64,
+      "id": 32,
+      "arm": "skill",
+      "input_tokens": 321,
+      "output_tokens": 33,
+      "ms": 1933,
+      "result": {
+        "verdict": "changed",
+        "quote": "CeraVe Moisturising Cream 562ml is £16.57."
+      }
+    },
+    {
+      "request": 65,
+      "id": 33,
+      "arm": "minimal",
+      "input_tokens": 182,
+      "output_tokens": 41,
+      "ms": 1428,
+      "result": {
+        "verdict": "same",
+        "quote": "Aster bag is £24 for everyone."
+      }
+    },
+    {
+      "request": 66,
+      "id": 33,
+      "arm": "skill",
+      "input_tokens": 293,
+      "output_tokens": 26,
+      "ms": 1265,
+      "result": {
+        "verdict": "same",
+        "quote": "Aster bag is £24 for everyone."
+      }
+    },
+    {
+      "request": 67,
+      "id": 34,
+      "arm": "skill",
+      "input_tokens": 294,
+      "output_tokens": 32,
+      "ms": 1274,
+      "result": {
+        "verdict": "changed",
+        "quote": "Aster bag is £24 for members. Everyone else pays £27."
+      }
+    },
+    {
+      "request": 68,
+      "id": 34,
+      "arm": "minimal",
+      "input_tokens": 183,
+      "output_tokens": 32,
+      "ms": 1200,
+      "result": {
+        "verdict": "changed",
+        "quote": "Aster bag is £24 for members. Everyone else pays £27."
+      }
+    },
+    {
+      "request": 69,
+      "id": 35,
+      "arm": "skill",
+      "input_tokens": 294,
+      "output_tokens": 40,
+      "ms": 1289,
+      "result": {
+        "verdict": "same",
+        "quote": "Brook coffee costs £18 per half kilo."
+      }
+    },
+    {
+      "request": 70,
+      "id": 35,
+      "arm": "minimal",
+      "input_tokens": 183,
+      "output_tokens": 43,
+      "ms": 1469,
+      "result": {
+        "verdict": "same",
+        "quote": "Brook coffee costs £18 per half kilo."
+      }
+    },
+    {
+      "request": 71,
+      "id": 36,
+      "arm": "minimal",
+      "input_tokens": 186,
+      "output_tokens": 29,
+      "ms": 1101,
+      "result": {
+        "verdict": "changed",
+        "quote": "Brook coffee costs £18 for two 125 g bags."
+      }
+    },
+    {
+      "request": 72,
+      "id": 36,
+      "arm": "skill",
+      "input_tokens": 297,
+      "output_tokens": 50,
+      "ms": 1373,
+      "result": {
+        "verdict": "changed",
+        "quote": "Brook coffee costs £18 for two 125 g bags."
+      }
+    },
+    {
+      "request": 73,
+      "id": 37,
+      "arm": "minimal",
+      "input_tokens": 190,
+      "output_tokens": 31,
+      "ms": 1157,
+      "result": {
+        "verdict": "same",
+        "quote": "Buy one Cedar soap refill for £7. Regular delivery is optional."
+      }
+    },
+    {
+      "request": 74,
+      "id": 37,
+      "arm": "skill",
+      "input_tokens": 301,
+      "output_tokens": 50,
+      "ms": 1544,
+      "result": {
+        "verdict": "same",
+        "quote": "Buy one Cedar soap refill for £7. Regular delivery is optional."
+      }
+    },
+    {
+      "request": 75,
+      "id": 38,
+      "arm": "skill",
+      "input_tokens": 306,
+      "output_tokens": 47,
+      "ms": 1435,
+      "result": {
+        "verdict": "changed",
+        "quote": "Cedar soap refills are £7 each with regular delivery. Single purchases have been withdrawn."
+      }
+    },
+    {
+      "request": 76,
+      "id": 38,
+      "arm": "minimal",
+      "input_tokens": 195,
+      "output_tokens": 36,
+      "ms": 1084,
+      "result": {
+        "verdict": "changed",
+        "quote": "Cedar soap refills are £7 each with regular delivery. Single purchases have been withdrawn."
+      }
+    },
+    {
+      "request": 77,
+      "id": 39,
+      "arm": "skill",
+      "input_tokens": 296,
+      "output_tokens": 21,
+      "ms": 3061,
+      "result": {
+        "verdict": "same",
+        "quote": "400 ml £12"
+      }
+    },
+    {
+      "request": 78,
+      "id": 39,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 21,
+      "ms": 1021,
+      "result": {
+        "verdict": "same",
+        "quote": "400 ml £12"
+      }
+    },
+    {
+      "request": 79,
+      "id": 40,
+      "arm": "minimal",
+      "input_tokens": 185,
+      "output_tokens": 21,
+      "ms": 1173,
+      "result": {
+        "verdict": "changed",
+        "quote": "400 ml £10"
+      }
+    },
+    {
+      "request": 80,
+      "id": 40,
+      "arm": "skill",
+      "input_tokens": 296,
+      "output_tokens": 27,
+      "ms": 1287,
+      "result": {
+        "verdict": "changed",
+        "quote": "400 ml £10, 300 ml £12"
+      }
+    },
+    {
+      "request": 81,
+      "id": 41,
+      "arm": "minimal",
+      "input_tokens": 182,
+      "output_tokens": 56,
+      "ms": 1916,
+      "result": {
+        "verdict": "same",
+        "quote": "Free delivery to every UK postcode. Highlands excluded from next-day service only."
+      }
+    },
+    {
+      "request": 82,
+      "id": 41,
+      "arm": "skill",
+      "input_tokens": 293,
+      "output_tokens": 51,
+      "ms": 1648,
+      "result": {
+        "verdict": "same",
+        "quote": "Free delivery to every UK postcode. Highlands excluded from next-day service only."
+      }
+    },
+    {
+      "request": 83,
+      "id": 42,
+      "arm": "skill",
+      "input_tokens": 291,
+      "output_tokens": 42,
+      "ms": 1416,
+      "result": {
+        "verdict": "changed",
+        "quote": "Free delivery to UK postcodes. Highlands excluded from free delivery."
+      }
+    },
+    {
+      "request": 84,
+      "id": 42,
+      "arm": "minimal",
+      "input_tokens": 180,
+      "output_tokens": 47,
+      "ms": 1515,
+      "result": {
+        "verdict": "changed",
+        "quote": "Highlands excluded from free delivery."
+      }
+    },
+    {
+      "request": 85,
+      "id": 43,
+      "arm": "skill",
+      "input_tokens": 304,
+      "output_tokens": 79,
+      "ms": 2734,
+      "result": {
+        "verdict": "changed",
+        "quote": "Use Firth filters in either the A2 or A3. A3 Mini is excluded."
+      }
+    },
+    {
+      "request": 86,
+      "id": 43,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 67,
+      "ms": 1629,
+      "result": {
+        "verdict": "same",
+        "quote": "Use Firth filters in either the A2 or A3."
+      }
+    },
+    {
+      "request": 87,
+      "id": 44,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 49,
+      "ms": 1348,
+      "result": {
+        "verdict": "changed",
+        "quote": "Use Firth filters in the A2 or A3 Mini. The A3 is excluded."
+      }
+    },
+    {
+      "request": 88,
+      "id": 44,
+      "arm": "skill",
+      "input_tokens": 304,
+      "output_tokens": 64,
+      "ms": 1578,
+      "result": {
+        "verdict": "changed",
+        "quote": "Use Firth filters in the A2 or A3 Mini. The A3 is excluded."
+      }
+    },
+    {
+      "request": 89,
+      "id": 45,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 47,
+      "ms": 1461,
+      "result": {
+        "verdict": "same",
+        "quote": "Glen torch is 1500 pence."
+      }
+    },
+    {
+      "request": 90,
+      "id": 45,
+      "arm": "skill",
+      "input_tokens": 292,
+      "output_tokens": 47,
+      "ms": 1360,
+      "result": {
+        "verdict": "same",
+        "quote": "Glen torch is 1500 pence."
+      }
+    },
+    {
+      "request": 91,
+      "id": 46,
+      "arm": "skill",
+      "input_tokens": 292,
+      "output_tokens": 41,
+      "ms": 1455,
+      "result": {
+        "verdict": "changed",
+        "quote": "Glen torch is 1800 pence."
+      }
+    },
+    {
+      "request": 92,
+      "id": 46,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 46,
+      "ms": 1280,
+      "result": {
+        "verdict": "changed",
+        "quote": "Glen torch is 1800 pence."
+      }
+    },
+    {
+      "request": 93,
+      "id": 47,
+      "arm": "skill",
+      "input_tokens": 289,
+      "output_tokens": 35,
+      "ms": 1234,
+      "result": {
+        "verdict": "same",
+        "quote": "Haven boots keep water out."
+      }
+    },
+    {
+      "request": 94,
+      "id": 47,
+      "arm": "minimal",
+      "input_tokens": 178,
+      "output_tokens": 43,
+      "ms": 1338,
+      "result": {
+        "verdict": "same",
+        "quote": "Haven boots keep water out."
+      }
+    },
+    {
+      "request": 95,
+      "id": 48,
+      "arm": "minimal",
+      "input_tokens": 179,
+      "output_tokens": 36,
+      "ms": 1262,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 96,
+      "id": 48,
+      "arm": "skill",
+      "input_tokens": 290,
+      "output_tokens": 31,
+      "ms": 1179,
+      "result": {
+        "verdict": "uncertain",
+        "quote": ""
+      }
+    },
+    {
+      "request": 97,
+      "id": 49,
+      "arm": "minimal",
+      "input_tokens": 179,
+      "output_tokens": 39,
+      "ms": 1659,
+      "result": {
+        "verdict": "same",
+        "quote": "Weekend admission is included with Iris pass."
+      }
+    },
+    {
+      "request": 98,
+      "id": 49,
+      "arm": "skill",
+      "input_tokens": 290,
+      "output_tokens": 37,
+      "ms": 1398,
+      "result": {
+        "verdict": "same",
+        "quote": "Weekend admission is included with Iris pass."
+      }
+    },
+    {
+      "request": 99,
+      "id": 50,
+      "arm": "skill",
+      "input_tokens": 293,
+      "output_tokens": 58,
+      "ms": 1597,
+      "result": {
+        "verdict": "changed",
+        "quote": "Weekend admission was included with Iris pass until last season."
+      }
+    },
+    {
+      "request": 100,
+      "id": 50,
+      "arm": "minimal",
+      "input_tokens": 182,
+      "output_tokens": 49,
+      "ms": 1673,
+      "result": {
+        "verdict": "changed",
+        "quote": "Weekend admission was included with Iris pass until last season."
+      }
+    },
+    {
+      "request": 101,
+      "id": 51,
+      "arm": "skill",
+      "input_tokens": 292,
+      "output_tokens": 43,
+      "ms": 1450,
+      "result": {
+        "verdict": "same",
+        "quote": "Juno box contains six cups."
+      }
+    },
+    {
+      "request": 102,
+      "id": 51,
+      "arm": "minimal",
+      "input_tokens": 181,
+      "output_tokens": 44,
+      "ms": 1627,
+      "result": {
+        "verdict": "same",
+        "quote": "Juno box contains six cups."
+      }
+    },
+    {
+      "request": 103,
+      "id": 52,
+      "arm": "minimal",
+      "input_tokens": 184,
+      "output_tokens": 42,
+      "ms": 1625,
+      "result": {
+        "verdict": "changed",
+        "quote": "Correction: only four cups are included, plus two saucers."
+      }
+    },
+    {
+      "request": 104,
+      "id": 52,
+      "arm": "skill",
+      "input_tokens": 295,
+      "output_tokens": 66,
+      "ms": 1732,
+      "result": {
+        "verdict": "changed",
+        "quote": "Juno box contains six cups. Correction: only four cups are included, plus two saucers."
+      }
+    },
+    {
+      "request": 105,
+      "id": 53,
+      "arm": "minimal",
+      "input_tokens": 183,
+      "output_tokens": 26,
+      "ms": 1226,
+      "result": {
+        "verdict": "same",
+        "quote": "Kestrel charger ships with a cable."
+      }
+    },
+    {
+      "request": 106,
+      "id": 53,
+      "arm": "skill",
+      "input_tokens": 294,
+      "output_tokens": 43,
+      "ms": 1339,
+      "result": {
+        "verdict": "same",
+        "quote": "Kestrel charger ships with a cable."
+      }
+    },
+    {
+      "request": 107,
+      "id": 54,
+      "arm": "skill",
+      "input_tokens": 294,
+      "output_tokens": 26,
+      "ms": 1137,
+      "result": {
+        "verdict": "changed",
+        "quote": "Kestrel charger ships without a cable."
+      }
+    },
+    {
+      "request": 108,
+      "id": 54,
+      "arm": "minimal",
+      "input_tokens": 183,
+      "output_tokens": 26,
+      "ms": 1300,
+      "result": {
+        "verdict": "changed",
+        "quote": "Kestrel charger ships without a cable."
+      }
+    },
+    {
+      "request": 109,
+      "id": 55,
+      "arm": "skill",
+      "input_tokens": 302,
+      "output_tokens": 43,
+      "ms": 1288,
+      "result": {
+        "verdict": "same",
+        "quote": "Cancel Lark plan whenever you like for free."
+      }
+    },
+    {
+      "request": 110,
+      "id": 55,
+      "arm": "minimal",
+      "input_tokens": 191,
+      "output_tokens": 40,
+      "ms": 1411,
+      "result": {
+        "verdict": "same",
+        "quote": "Cancel Lark plan whenever you like for free."
+      }
+    },
+    {
+      "request": 111,
+      "id": 56,
+      "arm": "minimal",
+      "input_tokens": 193,
+      "output_tokens": 28,
+      "ms": 1120,
+      "result": {
+        "verdict": "changed",
+        "quote": "A fee applies if you cancel during the first month."
+      }
+    },
+    {
+      "request": 112,
+      "id": 56,
+      "arm": "skill",
+      "input_tokens": 304,
+      "output_tokens": 36,
+      "ms": 1163,
+      "result": {
+        "verdict": "changed",
+        "quote": "Cancel Lark plan whenever you like. A fee applies if you cancel during the first month."
+      }
+    }
+  ],
+  "finished": "2026-12-30T07:19:02.956392+00:00"
+}

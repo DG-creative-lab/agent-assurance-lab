@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Download } from "lucide-react";
-import run from "./validation-run.json";
 import { defaults, policies, score, select, meets } from "./validation.mjs";
 
 const labels = {
@@ -10,8 +9,6 @@ const labels = {
   search: "Min. lookup (%)",
   p95: "Max. p95 (ms)",
 };
-const held = run.rows.filter((r) => r.split === "holdout");
-const results = Object.keys(policies).map((key) => score(held, key));
 const percent = (n) => (n === null ? "—" : Math.round(n) + "%");
 const action = (key) =>
   ({
@@ -75,7 +72,10 @@ function Grid({ rows, candidate, limits }) {
   );
 }
 
-export default function ValidationLab({ save }) {
+export default function ValidationLab({ run, save, setStudy }) {
+  const held = run.rows.filter((r) => r.split === "holdout");
+  const results = Object.keys(policies).map((key) => score(held, key));
+
   const [limits, set] = useState(defaults),
     [split, choose] = useState("holdout"),
     [policy, pick] = useState("actor"),
@@ -132,6 +132,9 @@ export default function ValidationLab({ save }) {
         cases. Then check the same policy on 20 held-out cases. Adjusting the
         limits replays recorded decisions offline.
       </p>
+      <button className="evBack" onClick={() => setStudy("calibration")}>
+        See what happened after a lookup →
+      </button>
       <div className="checkFields">
         {Object.entries(labels).map(([key, label]) => (
           <label key={key}>

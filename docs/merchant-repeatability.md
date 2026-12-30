@@ -1,6 +1,6 @@
 # Can Tess repeat a decision on merchant evidence?
 
-[Evaluation lab → Skills → Repeatability](http://127.0.0.1:8765/#lab/repeats) · [Inputs](../web/src/merchant-repeats.json) · [Recording](../web/src/merchant-repeat-run.json) · [Tests](../tests/test_merchant_repeats.py)
+[Evaluations → Does the same passage get the same verdict?](http://127.0.0.1:8765/#lab/repeats) · [Inputs](../web/src/merchant-repeats.json) · [Recording](../web/src/merchant-repeat-run.json) · [Tests](../tests/test_merchant_repeats.py)
 
 ## Findings from 29 December 2026
 

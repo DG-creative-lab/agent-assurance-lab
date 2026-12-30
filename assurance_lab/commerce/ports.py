@@ -37,6 +37,12 @@ class EvidenceReader(Protocol):
     def complete(self, system: str, data: dict, schema: dict, tokens: int) -> dict: ...
 
 
+class StudyReader(EvidenceReader, Protocol):
+    """A named reader for a version-bound study."""
+
+    name: str
+
+
 class Passage(TypedDict):
     product: str
     market: str

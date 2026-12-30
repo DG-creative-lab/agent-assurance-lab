@@ -32,7 +32,7 @@ A new observation can correct one decision. A validated policy can change later 
 
 ## First engineering experiment
 
-In **Evaluation lab → Single cases**, six fictional headphones have known item prices and battery lives. The shopper maximises hours subject to an inclusive price ceiling. Two equal-cost searches are allowed. Both start with the same marketplace. The second uses either a general index or a specialist. The selector deduplicates offers, excludes unaffordable ones and chooses the longest-lasting remaining pair. It cannot see other offers. The evaluator can check its decision against the whole fictional market.
+In **Evaluations → Where did a single journey break down?**, six fictional headphones have known item prices and battery lives. The shopper maximises hours subject to an inclusive price ceiling. Two equal-cost searches are allowed. Both start with the same marketplace. The second uses either a general index or a specialist. The selector deduplicates offers, excludes unaffordable ones and chooses the longest-lasting remaining pair. It cannot see other offers. The evaluator can check its decision against the whole fictional market.
 
 | Budget | Index route | Specialist route | Difference |
 | --- | --- | --- | --- |

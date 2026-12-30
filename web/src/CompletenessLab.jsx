@@ -1,10 +1,6 @@
 import React, { useState } from "react";
-import panel from "./merchant-repeats.json";
-import saved from "./merchant-repeat-run.json";
-import study from "./merchant-completeness.json";
 import "./cycle.css";
 
-const inputs = new Map(panel.map((item) => [item.id, item]));
 const methods = {
   short: "Short note only",
   both: "Both notes",
@@ -25,7 +21,7 @@ const columns = {
   tokens: "Tokens",
 };
 
-function Trace({ group, round, mode }) {
+function Trace({ saved, inputs, group, round, mode }) {
   const trial = group.trials[mode][round - 1];
   const calls = trial.read_ids.map((id) =>
     saved.report.rows.find((c) => c.id === id && c.round === round),
@@ -72,7 +68,9 @@ function Trace({ group, round, mode }) {
   );
 }
 
-export default function CompletenessLab({ setStudy }) {
+export default function CompletenessLab({ panel, saved, study, setStudy }) {
+  const inputs = new Map(panel.map((item) => [item.id, item]));
+
   const [selected, select] = useState(0),
     [round, choose] = useState(1);
   const group = study.groups[selected];
@@ -188,7 +186,14 @@ export default function CompletenessLab({ setStudy }) {
         </div>
         <div aria-live="polite">
           {Object.keys(methods).map((mode) => (
-            <Trace key={mode} mode={mode} group={group} round={round} />
+            <Trace
+              inputs={inputs}
+              saved={saved}
+              key={mode}
+              mode={mode}
+              group={group}
+              round={round}
+            />
           ))}
         </div>
       </div>

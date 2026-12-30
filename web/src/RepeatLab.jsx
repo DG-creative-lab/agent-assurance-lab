@@ -1,36 +1,7 @@
 import React, { useState } from "react";
-import rows from "./merchant-repeats.json";
-import saved from "./merchant-repeat-run.json";
 import template from "../challenge-review.html";
 
-const {
-  report,
-  analysis: { total, outcomes },
-} = saved;
-const reviewNotes = {
-  "4a0dd42e8c1b8294": "Does the passage establish that classic means Original?",
-  "0e5353df2f973b0d": "Does the size option establish the unit being counted?",
-  "5ef30eb76fc66fd8":
-    "All four short reads inferred availability from price and an Add to cart button. Does that establish stock for this variant?",
-};
-const split = (row) => outcomes[row.id].split;
-const groups = Array.from(new Set(rows.map((row) => row.topic)), (topic) => {
-  const cases = rows
-    .filter((r) => r.topic === topic)
-    .sort((a, b) => a.input.passage.length - b.input.passage.length);
-  return {
-    topic,
-    cases,
-    split: cases.some(split),
-    source: cases[0].source,
-    note: reviewNotes[cases[0].id],
-  };
-}).sort(
-  (a, b) =>
-    Number(b.split) - Number(a.split) || Number(!!b.note) - Number(!!a.note),
-);
-
-function download(save) {
+function download(save, report, rows) {
   const packet = {
     corpus: report.corpus,
     reviewer: "",
@@ -51,7 +22,7 @@ function download(save) {
   );
 }
 
-function Case({ row, base }) {
+function Case({ report, outcomes, row, base }) {
   const calls = report.rows.filter((c) => c.id === row.id);
   const status = outcomes[row.id];
   return (
@@ -96,7 +67,36 @@ function Case({ row, base }) {
   );
 }
 
-export default function RepeatLab({ save }) {
+export default function RepeatLab({ rows, saved, save }) {
+  const {
+    report,
+    analysis: { total, outcomes },
+  } = saved;
+  const reviewNotes = {
+    "4a0dd42e8c1b8294":
+      "Does the passage establish that classic means Original?",
+    "0e5353df2f973b0d":
+      "Does the size option establish the unit being counted?",
+    "5ef30eb76fc66fd8":
+      "All four short reads inferred availability from price and an Add to cart button. Does that establish stock for this variant?",
+  };
+  const split = (row) => outcomes[row.id].split;
+  const groups = Array.from(new Set(rows.map((row) => row.topic)), (topic) => {
+    const cases = rows
+      .filter((r) => r.topic === topic)
+      .sort((a, b) => a.input.passage.length - b.input.passage.length);
+    return {
+      topic,
+      cases,
+      split: cases.some(split),
+      source: cases[0].source,
+      note: reviewNotes[cases[0].id],
+    };
+  }).sort(
+    (a, b) =>
+      Number(b.split) - Number(a.split) || Number(!!b.note) - Number(!!a.note),
+  );
+
   const [filter, setFilter] = useState("all");
   const visible = groups.filter(
     (g) =>
@@ -160,7 +160,7 @@ export default function RepeatLab({ save }) {
           outcomes. Each saves a separate file. A third person adjudicates their
           decisions offline. Keep completed files private.
         </p>
-        <button onClick={() => download(save)}>
+        <button onClick={() => download(save, report, rows)}>
           Download blind review form
         </button>
       </details>
@@ -202,7 +202,13 @@ export default function RepeatLab({ save }) {
             </p>
           )}
           {cases.map((row) => (
-            <Case key={row.id} row={row} base={cases[0].input.passage} />
+            <Case
+              report={report}
+              outcomes={outcomes}
+              key={row.id}
+              row={row}
+              base={cases[0].input.passage}
+            />
           ))}
           {source ? (
             <a href={source} target="_blank" rel="noreferrer">

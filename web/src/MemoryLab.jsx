@@ -1,16 +1,20 @@
 import React, { useState } from "react";
 import { Download, Check, X } from "lucide-react";
-import gemma from "./memory-run.json";
-import openai from "./memory-openai.json";
-import transfer from "./memory-transfer.json";
 
-const recordings = [
-  ["OpenAI · Original", openai],
-  ["OpenAI · Follow-up", transfer],
-  ["Gemma · Original", gemma],
-];
+export default function MemoryLab({
+  gemma,
+  openai,
+  transfer,
+  canRun,
+  api,
+  save,
+}) {
+  const recordings = [
+    ["OpenAI · Original", openai],
+    ["OpenAI · Follow-up", transfer],
+    ["Gemma · Original", gemma],
+  ];
 
-export default function MemoryLab({ api, save }) {
   const [report, show] = useState(openai),
     [busy, setBusy] = useState(""),
     [error, fail] = useState("");
@@ -60,25 +64,27 @@ export default function MemoryLab({ api, save }) {
           instructions fixed and ran no further optimisation.
         </p>
       )}
-      <details>
-        <summary>Run an offline comparison</summary>
-        <div className="experimentActions">
-          {[
-            ["rules", "Rules only"],
-            ["model", "Compare Gemma"],
-            ["gepa", "Run Gemma + GEPA"],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              className={key === "gepa" ? "accent" : "primary"}
-              disabled={!!busy}
-              onClick={() => run(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </details>
+      {canRun && (
+        <details>
+          <summary>Run an offline comparison</summary>
+          <div className="experimentActions">
+            {[
+              ["rules", "Rules only"],
+              ["model", "Compare Gemma"],
+              ["gepa", "Run Gemma + GEPA"],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                className={key === "gepa" ? "accent" : "primary"}
+                disabled={!!busy}
+                onClick={() => run(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       <p className="quiet" role="status">
         {busy
           ? "Running " +

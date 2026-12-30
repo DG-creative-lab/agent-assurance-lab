@@ -9,6 +9,12 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [When Tess should investigate before asking](docs/calibration.md) compares lookup policies, evidence forecasts and appropriate uncertainty. [Replay the journeys](http://127.0.0.1:8765/#lab/calibration).
+- [Fresh merchant evaluation](docs/merchant-transfer.md) compares the original hybrid, simplified hybrid and minimal Terra on dated UK offers. [Inspect the two rounds](http://127.0.0.1:8765/#lab/transfer).
+- [Engineering principles](AGENTS.md) guide coding agents. Use [evaluate-tess-changes](.agents/skills/evaluate-tess-changes/SKILL.md) for substitutions and [design-tess-investigations](.agents/skills/design-tess-investigations/SKILL.md) for investigation and clarification tests.
+- [Model, skill and rule comparisons](docs/substitution-governance.md) show which shortcuts still help and what to retest. [Inspect the results](http://127.0.0.1:8765/#lab/substitutions).
+- [Rules and Terra](docs/hybrid-claim-validator.md) compares deterministic, model and hybrid claim review with and without a skill. [Inspect the disagreements](http://127.0.0.1:8765/#lab/sources).
+- [Source-change benchmark](docs/source-change-benchmark.md) tests which cases a merchant page reaches and how Tess prioritises changes to reviewed claims. [Eight new products](docs/claim-holdout.md) test price changes and harmless rewording. [Compare Review and Watch](http://127.0.0.1:8765/#lab/sources).
 - [Where Tess can improve](docs/evidence-completeness.md) maps the [current and proposed cycle](http://127.0.0.1:8765/#lab/cycle) and [replays evidence completeness](http://127.0.0.1:8765/#lab/completeness) on six paired merchant claims.
 - [Skill evaluation and release](docs/skill-lifecycle.md) compares manual and GEPA proposals, with [offline inspection](http://127.0.0.1:8765/#lab/skills), release criteria and local rollback.
 - [Merchant repeatability and independent adjudication](docs/merchant-repeatability.md) compares four reads per input and supports separate human decisions. [Inspect the repeat study](http://127.0.0.1:8765/#lab/repeats).
@@ -40,7 +46,7 @@ Open [the workspace](http://127.0.0.1:8765) or [the interactive system map](http
 3. **Record observation** accepts supplied evidence or logs a missing result. Choose **Review next step** in a saved project brief to check the evidence gap. Open **Sources** to inspect receipts, retry or correct a record. Compare an answer with a dated offer and record any buyer feedback separately. See [supported imports](web/README.md) and [shopper outcomes](docs/shopper-outcomes.md).
 4. **Check a claim** reads [labelled files](docs/validation.md#in-a-project) offline. [Validation memory](docs/learning-system.md#working-validation-memory) connects saved checks to predictions, feedback and later retests.
 5. **Review a claim** in a saved answer to compare an analyst verdict with a reader or investigate across saved pages. See [source review](docs/evidence-quality.md).
-6. **Evaluation lab** keeps synthetic experiments and the [public merchant replay](docs/evidence-sufficiency.md) separate from project evidence. Explore [paired routing](docs/consideration-study.md), [memory](docs/openai-memory-study.md), [retrieval](docs/retrieval-study.md) and [validation](http://127.0.0.1:8765/#lab/validation).
+6. **[Evaluation Lab](docs/evaluation-lab-design.md)** opens a [project review inbox](http://127.0.0.1:8765/#lab/inbox) with case evidence and activity. Adding a dated copy of a cited page triggers an offline check. The [operator catalogue](http://127.0.0.1:8765/#lab/evaluations) keeps synthetic experiments and the [public merchant replay](docs/evidence-sufficiency.md) separate from project evidence. Explore [paired routing](docs/consideration-study.md), [memory](docs/openai-memory-study.md), [retrieval](docs/retrieval-study.md) and [validation](http://127.0.0.1:8765/#lab/validation).
 
 [Product brief](docs/product.md) · [Integration research](docs/market-and-integrations.md) · [Plugin guide](docs/plugins.md) · [Tess in motion](http://127.0.0.1:8765/?studio#new)
 

@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 
 from .domain import LIMITS, PROTOCOL, decision, digest, metrics, nominate, validate_cases
-from .ports import Optimise, Read, Record, Reflect
+from .ports import Optimise, Read, Record, Reflect, ReplayProfiles
 
 BUDGET = 60
 
@@ -354,3 +354,97 @@ def review(
         "at": datetime.now(UTC).isoformat(),
         "digest": summary["digest"],
     }
+
+
+def substitutions(reference, candidate, project: ReplayProfiles):
+    """Freeze one-variable comparisons. The published panel is permanently diagnostic."""
+    from .domain import SUBSTITUTION, substitution_axis, substitution_decision
+
+    axis = None
+    if candidate is not None:
+        if any(reference[k] != candidate[k] for k in ("version", "corpus")):
+            raise ValueError("Different comparison protocol or case panel.")
+        axis = substitution_axis(reference["binding"], candidate["binding"])
+    comparisons = []
+
+    def contrast(change, route, prompt, old, new, source):
+        comparisons.append(
+            {
+                "change": change,
+                "route": route,
+                "prompt": prompt,
+                "source": source,
+                **substitution_decision(old, new),
+            }
+        )
+
+    def evaluate(report, source):
+        runs = project(report)
+        for route in ("full", "original", "scoped_change", "delegate_changes", "delegate_retained"):
+            contrast(
+                "remove_skill", route, "skill", runs[route, "skill"], runs[route, "minimal"], source
+            )
+        for prompt in ("minimal", "skill"):
+            for route in ("scoped_change", "delegate_changes", "delegate_retained"):
+                contrast(
+                    route, "original", prompt, runs["original", prompt], runs[route, prompt], source
+                )
+        return runs
+
+    control = evaluate(reference, "reference")
+    if axis:
+        replacement = evaluate(candidate, "candidate")
+        # Both schedules have been verified. Only the minimal control can
+        # carry over unchanged when the skill alone is replaced.
+        paired = {"minimal", "skill"} if axis == "model" else {"skill"}
+        changed = {
+            old["arm"]
+            for old, new in zip(reference["calls"], candidate["calls"], strict=True)
+            if old != new
+        }
+        if not paired <= changed:
+            raise ValueError("A relabelled control arm is not a challenger recording.")
+        for (route, prompt), before in control.items():
+            if prompt in paired:
+                contrast(axis, route, prompt, before, replacement[route, prompt], "paired")
+
+    plan = {
+        "protocol": SUBSTITUTION,
+        "corpus": reference["corpus"],
+        "reference": reference["binding"],
+        "reference_digest": digest(reference),
+        "candidate": candidate["binding"] if axis else None,
+        "candidate_digest": digest(candidate) if axis else None,
+        "p95_limit_ms": LIMITS["p95_ms"],
+        "min_saving": LIMITS["min_saving"],
+    }
+    return {
+        **plan,
+        "study_id": digest(plan),
+        "axis": axis,
+        "release": {
+            "status": "hold",
+            "reason": "Published examples require a fresh, independently labelled evaluation before release.",
+        },
+        "comparisons": comparisons,
+    }
+
+
+def repeated_comparison(rounds):
+    """Review every round independently. Public replications never grant release."""
+    from .domain import substitution_decision
+
+    scores = []
+    for profiles in rounds:
+        control = profiles["original"]
+        scores.append(
+            {
+                "metrics": {key: p["score"] for key, p in profiles.items()},
+                "comparisons": {
+                    key: substitution_decision(control, p)
+                    for key, p in profiles.items()
+                    if key != "original"
+                },
+            }
+        )
+    return {"scores": scores, "release": "hold"}

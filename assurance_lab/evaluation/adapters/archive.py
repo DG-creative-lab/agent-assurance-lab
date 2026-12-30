@@ -1,0 +1,40 @@
+"""Only the named, checked-in studies are available to the local operator."""
+
+import json
+from pathlib import Path
+
+FILES = {
+    "calibration": {"rows": "calibration-cases"},
+    "calibration-reads": {"report": "calibration-run"},
+    "transfer": {"data": "merchant-transfer", "reviews": "merchant-transfer-reviews"},
+    "transfer-reads": {"report": "merchant-transfer-run"},
+    "sources": {
+        "study": "source-benchmark",
+        "claims": "claim-benchmark",
+        "holdout": "claim-holdout",
+        "hybrid": "claim-hybrid",
+    },
+    "retrieval": {"run": "retrieval-run", "probe": "retrieval-probe"},
+    "reader": {"run": "reader-run"},
+    "merchant": {"cases": "merchant-cases", "runs": "merchant-run"},
+    "memory": {"gemma": "memory-run", "openai": "memory-openai", "transfer": "memory-transfer"},
+    "challenges": {"panel": "reader-challenges", "recorded": "reader-challenge-run"},
+    "repeats": {"rows": "merchant-repeats", "saved": "merchant-repeat-run"},
+    "completeness": {
+        "panel": "merchant-repeats",
+        "saved": "merchant-repeat-run",
+        "study": "merchant-completeness",
+    },
+    "validation": {"run": "validation-run"},
+    "skills": {"study": "skill-run"},
+}
+
+
+def read_recording(study):
+    if not isinstance(study, str) or study not in FILES:
+        raise ValueError("Choose a recorded evaluation.")
+    directory = Path(__file__).resolve().parents[3] / "web" / "src"
+    return {
+        alias: json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
+        for alias, name in FILES[study].items()
+    }

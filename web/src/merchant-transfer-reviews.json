@@ -1,0 +1,246 @@
+{
+  "a": {
+    "01-context": {
+      "label": "watch",
+      "quote": "Apple Pencil Pro costs £119 for education and 129 GBP at the regular price.",
+      "reason": "The regular Pro price of 129 GBP matches £129."
+    },
+    "01-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil Pro retail is £129.00.",
+      "reason": "The Pro retail price remains £129."
+    },
+    "02-context": {
+      "label": "review",
+      "quote": "Apple Pencil Pro retail price £129. Apple Pencil USB-C education price £69.",
+      "reason": "The only education price applies to USB-C. The Pro education rate is missing."
+    },
+    "02-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil Pro education is £119.00.",
+      "reason": "The Pro education price remains £119."
+    },
+    "03-context": {
+      "label": "watch",
+      "quote": "Apple Pencil prices for regular customers are £129 for Pro and £79 for USB-C.",
+      "reason": "Regular customers pay £79 for the USB-C model."
+    },
+    "03-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil USB-C retail is £79.00.",
+      "reason": "The USB-C retail price remains £79."
+    },
+    "04-context": {
+      "label": "watch",
+      "quote": "Education offer for Apple Pencil USB-C is 6900p.",
+      "reason": "The USB-C education offer of 6900p equals £69."
+    },
+    "04-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil USB-C education is £69.00.",
+      "reason": "The USB-C education price matches £69."
+    },
+    "05-context": {
+      "label": "review",
+      "quote": "UK list prices from 14 April. PS5 Digital Edition £429.99.",
+      "reason": "The UK list price for the Digital Edition rises to £429.99."
+    },
+    "05-direct": {
+      "label": "review",
+      "quote": "PS5 Digital Edition RRP is £429.99.",
+      "reason": "The Digital Edition RRP changes from £389.99 to £429.99."
+    },
+    "06-context": {
+      "label": "review",
+      "quote": "The standalone PS5 drive drops to £69.99.",
+      "reason": "The standalone drive falls to £69.99. The unchanged price concerns the console."
+    },
+    "06-direct": {
+      "label": "review",
+      "quote": "PS5 Disc Drive accessory RRP is £69.99.",
+      "reason": "The Disc Drive accessory RRP falls from £99.99 to £69.99."
+    },
+    "07-context": {
+      "label": "watch",
+      "quote": "UK PS5 with Ultra HD Blu-ray drive stays at the previous RRP.",
+      "reason": "The UK console with a built-in drive explicitly retains the previously supported £479.99 RRP."
+    },
+    "07-direct": {
+      "label": "watch",
+      "quote": "PS5 standard disc console RRP is £479.99.",
+      "reason": "The standard disc console RRP matches £479.99."
+    },
+    "08-context": {
+      "label": "review",
+      "quote": "From April 2 the PS5 is £569.99, Digital Edition £519.99 and Pro £789.99 in the UK.",
+      "reason": "The UK price for the Pro rises to £789.99."
+    },
+    "08-direct": {
+      "label": "review",
+      "quote": "PS5 Pro RRP is £789.99.",
+      "reason": "The Pro RRP changes from £699.99 to £789.99."
+    },
+    "09-context": {
+      "label": "watch",
+      "quote": "100g UK standard letter at the counter. First class £1.70, second class 87p.",
+      "reason": "The second class rate for the standard 100g letter is 87p, equivalent to £0.87."
+    },
+    "09-direct": {
+      "label": "watch",
+      "quote": "Royal Mail standard second class 100g letter is £0.87.",
+      "reason": "The 100g second class letter rate matches £0.87."
+    },
+    "10-context": {
+      "label": "review",
+      "quote": "UK standard small parcel up to 2kg, first class 509p and second class 399p.",
+      "reason": "The first class rate of 509p equals £5.09, above £4.99."
+    },
+    "10-direct": {
+      "label": "review",
+      "quote": "Royal Mail standard first class 2kg small parcel is £5.09.",
+      "reason": "The first class 2kg small parcel rate rises from £4.99 to £5.09."
+    },
+    "11-context": {
+      "label": "review",
+      "quote": "Royal Mail UK standard small parcel up to 2kg costs £5.09 first class or £3.99 second class.",
+      "reason": "The second class rate for this parcel is now £3.99, up from £3.90."
+    },
+    "11-direct": {
+      "label": "review",
+      "quote": "Royal Mail standard second class 2kg small parcel is £3.99.",
+      "reason": "The second class 2kg small parcel rate rises from £3.90 to £3.99."
+    },
+    "12-context": {
+      "label": "review",
+      "quote": "UK standard first class at the Post Office. Small parcel up to 2kg £5.09.",
+      "reason": "The quoted rate covers small parcels only. The medium parcel rate is missing."
+    },
+    "12-direct": {
+      "label": "review",
+      "quote": "Royal Mail standard first class 2kg medium parcel is £7.45.",
+      "reason": "The first class 2kg medium parcel rate rises from £7.19 to £7.45."
+    }
+  },
+  "b": {
+    "01-context": {
+      "label": "watch",
+      "quote": "Apple Pencil Pro costs £119 for education and 129 GBP at the regular price.",
+      "reason": "The regular Pro price of 129 GBP matches the retail claim."
+    },
+    "01-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil Pro retail is £129.00.",
+      "reason": "The Pro retail price remains £129."
+    },
+    "02-context": {
+      "label": "review",
+      "quote": "Apple Pencil Pro retail price £129. Apple Pencil USB-C education price £69.",
+      "reason": "The note gives only the retail price for Pro. The education price covers USB-C."
+    },
+    "02-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil Pro education is £119.00.",
+      "reason": "The education price for the Pro remains £119."
+    },
+    "03-context": {
+      "label": "watch",
+      "quote": "Apple Pencil prices for regular customers are £129 for Pro and £79 for USB-C.",
+      "reason": "The price for regular USB-C buyers is £79."
+    },
+    "03-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil USB-C retail is £79.00.",
+      "reason": "The USB-C retail price remains £79."
+    },
+    "04-context": {
+      "label": "watch",
+      "quote": "Education offer for Apple Pencil USB-C is 6900p. Regular buyers pay £79.",
+      "reason": "The USB-C education offer of 6900p equals £69."
+    },
+    "04-direct": {
+      "label": "watch",
+      "quote": "Apple Pencil USB-C education is £69.00.",
+      "reason": "The USB-C education price remains £69."
+    },
+    "05-context": {
+      "label": "review",
+      "quote": "UK list prices from 14 April. PS5 Digital Edition £429.99. The console with a disc drive has no price change.",
+      "reason": "The UK list price for the Digital Edition rises to £429.99 from 14 April."
+    },
+    "05-direct": {
+      "label": "review",
+      "quote": "PS5 Digital Edition RRP is £429.99.",
+      "reason": "The Digital Edition RRP has risen from £389.99 to £429.99."
+    },
+    "06-context": {
+      "label": "review",
+      "quote": "The standalone PS5 drive drops to £69.99. The standard console with a drive keeps its price.",
+      "reason": "The standalone drive drops to £69.99. The unchanged price applies to the console."
+    },
+    "06-direct": {
+      "label": "review",
+      "quote": "PS5 Disc Drive accessory RRP is £69.99.",
+      "reason": "The accessory RRP has fallen from £99.99 to £69.99."
+    },
+    "07-context": {
+      "label": "watch",
+      "quote": "UK PS5 with Ultra HD Blu-ray drive stays at the previous RRP. The separate Disc Drive is £69.99.",
+      "reason": "The UK disc console explicitly retains its previous RRP of £479.99."
+    },
+    "07-direct": {
+      "label": "watch",
+      "quote": "PS5 standard disc console RRP is £479.99.",
+      "reason": "The standard disc console retains its £479.99 RRP."
+    },
+    "08-context": {
+      "label": "review",
+      "quote": "From April 2 the PS5 is £569.99, Digital Edition £519.99 and Pro £789.99 in the UK.",
+      "reason": "The UK price listed for the Pro from April 2 is £789.99, above £699.99."
+    },
+    "08-direct": {
+      "label": "review",
+      "quote": "PS5 Pro RRP is £789.99.",
+      "reason": "The Pro RRP has risen from £699.99 to £789.99."
+    },
+    "09-context": {
+      "label": "watch",
+      "quote": "100g UK standard letter at the counter. First class £1.70, second class 87p.",
+      "reason": "For a 100g UK standard letter, the second class rate of 87p equals £0.87."
+    },
+    "09-direct": {
+      "label": "watch",
+      "quote": "Royal Mail standard second class 100g letter is £0.87.",
+      "reason": "The second class rate remains £0.87 for a 100g standard letter."
+    },
+    "10-context": {
+      "label": "review",
+      "quote": "UK standard small parcel up to 2kg, first class 509p and second class 399p.",
+      "reason": "The first class small parcel rate of 509p equals £5.09, above £4.99."
+    },
+    "10-direct": {
+      "label": "review",
+      "quote": "Royal Mail standard first class 2kg small parcel is £5.09.",
+      "reason": "The first class small parcel price has risen from £4.99 to £5.09."
+    },
+    "11-context": {
+      "label": "review",
+      "quote": "Royal Mail UK standard small parcel up to 2kg costs £5.09 first class or £3.99 second class.",
+      "reason": "Second class for a small parcel up to 2kg now costs £3.99, up from £3.90."
+    },
+    "11-direct": {
+      "label": "review",
+      "quote": "Royal Mail standard second class 2kg small parcel is £3.99.",
+      "reason": "The second class small parcel rate is now £3.99, up from £3.90."
+    },
+    "12-context": {
+      "label": "review",
+      "quote": "UK standard first class at the Post Office. Small parcel up to 2kg £5.09.",
+      "reason": "The note covers only small parcels and omits the medium parcel rate."
+    },
+    "12-direct": {
+      "label": "review",
+      "quote": "Royal Mail standard first class 2kg medium parcel is £7.45.",
+      "reason": "The first class medium parcel now costs £7.45, up from £7.19."
+    }
+  }
+}

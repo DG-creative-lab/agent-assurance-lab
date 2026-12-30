@@ -39,3 +39,8 @@ BindReading = Callable[[dict, dict, tuple | None], Callable[[], dict]]
 
 
 BindInvestigation = Callable[[dict, dict, tuple | None], Callable[[Callable[[], None]], dict]]
+
+
+class SourceMonitor(Protocol):
+    def check(self, files: list, incoming: dict, captures: dict, bindings: list[dict]) -> dict: ...
+    def eligible(self, files: list) -> set[str]: ...

@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import { Download } from "lucide-react";
-import run from "./retrieval-run.json";
-import probe from "./retrieval-probe.json";
 
-const supported = run.rows.filter((row) => row.expected !== null).length;
 const names = {
   "Literal + GEPA": "Literal + GEPA",
   "Expanded + GEPA": "Expanded + GEPA",
@@ -18,7 +15,7 @@ const comparison = (value, expected) =>
       ? "Correct source"
       : "Wrong source";
 
-function FollowUp() {
+function FollowUp({ run, probe }) {
   return (
     <details>
       <summary>Does a clearer question change the decision?</summary>
@@ -72,7 +69,9 @@ function FollowUp() {
   );
 }
 
-export default function RetrievalLab({ save }) {
+export default function RetrievalLab({ run, probe, save }) {
+  const supported = run.rows.filter((row) => row.expected !== null).length;
+
   const [method, choose] = useState("Expanded + GEPA"),
     [errorsOnly, filter] = useState(true);
   const strategy = run.scores[method].search;
@@ -164,7 +163,7 @@ export default function RetrievalLab({ save }) {
         sources overlooked. Wrong uses include every unsupported selection and
         can overlap either miss.
       </small>
-      <FollowUp />
+      <FollowUp run={run} probe={probe} />
       <h3>Inspect the decisions</h3>
       <div className="studyFilters">
         <select

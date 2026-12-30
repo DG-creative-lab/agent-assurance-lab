@@ -331,6 +331,8 @@ def local_dispatch(
     search_key=None,
     free_search_only=False,
     skill_source=None,
+    platform_access=None,
+    challenger=None,
     port=8765,
 ):
     """Compose project folders only for the local pilot. Scope is explicit on every request."""
@@ -348,12 +350,16 @@ def local_dispatch(
     from .commerce.domain.quality import check_citation, inspect, snapshots
     from .commerce.domain.routing import EVIDENCE_CHECKS
     from .commerce.domain.routing import RULES as routing_rules
+    from .commerce.domain.source_change import SourceMonitor
     from .commerce.domain.sufficiency import prepare as prepare_investigation
     from .commerce.domain.validation import possible_decisions, record, validate
     from .commerce.domain.validator import POLICY as READER_POLICY
     from .commerce.domain.validator import prepare as prepare_reading
     from .commerce.domain.vocabulary import RELATED
     from .commerce.ports import Methods
+    from .evaluation.application import platform
+    from .evaluation.domain import RUNS, catalogue
+    from .governance.domain import LIMITS
     from .harness.adapters.connections import Connections
     from .harness.adapters.live import LABEL, MODEL, probe_key
     from .harness.adapters.ollama import Ollama
@@ -377,7 +383,7 @@ def local_dispatch(
         review_match,
         validation_action,
     )
-    from .projects.domain import key
+    from .projects.domain import key, lab
     from .projects.domain.reader import comparisons
     from .workspace.domain import available_plugins, require_scope
 
@@ -519,6 +525,15 @@ def local_dispatch(
         actor = require_identity(current, p)
         return require_scope(p, access.resolve(actor.issuer, actor.subject, p), operation)
 
+    def release():
+        skill = current_skill()
+        return {
+            "name": skill.name,
+            "version": skill.version,
+            "digest": skill.digest,
+            "packaged": passage_skill().digest == skill.digest,
+        }
+
     def route_project(path, payload, *, credentials=None):
         if credentials and not path.endswith(
             ("/live", "/approve-probe", "/approve-reader", "/approve-evidence")
@@ -553,6 +568,8 @@ def local_dispatch(
             if action in {
                 "settings",
                 "upload",
+                "acknowledge-source",
+                "lab-history",
                 "suggest",
                 "review-match",
                 "validate",
@@ -596,6 +613,12 @@ def local_dispatch(
                 p, Operation.PREPARE_STUDY if permission == "prepare" else Operation.IMPORT_EVIDENCE
             )
 
+            if (
+                action in ("upload", "acknowledge-source")
+                and monitor is not None
+                and VISIBILITY not in available_plugins(INSTALLED, scope)
+            ):
+                raise PermissionError
             return scope.membership.person_id
 
         def decide(query, method):
@@ -685,13 +708,66 @@ def local_dispatch(
             result = preview(store.read(p), payload, decide, search)
             authorize_review()
             return result
-        if action == "memory":
-            authorize(p, Operation.REQUEST_OFFLINE_RUN)
-            if not isinstance(payload, dict) or set(payload) != {"mode"}:
-                raise ValueError("Only a synthetic study mode is accepted")
-            report = memory_experiment(payload["mode"], reader)
-            authorize(p, Operation.REQUEST_OFFLINE_RUN)
-            return report
+
+        def permissions():
+            actor = require_identity(current, p)
+            scope = require_scope(
+                p, access.resolve(actor.issuer, actor.subject, p), Operation.VIEW_EVIDENCE
+            )
+            allowed = scope.membership.allows
+            # An injected identity never inherits the local developer's operator grant.
+            operator = not demo and (
+                identity is None if platform_access is None else platform_access(actor) is True
+            )
+            enabled = available_plugins(INSTALLED, scope)
+            return catalogue(
+                operator,
+                not standalone,
+                allowed(Operation.REQUEST_OFFLINE_RUN) and VISIBILITY in enabled and FIT in enabled,
+                allowed(Operation.PREPARE_STUDY) and VISIBILITY in enabled,
+                allowed(Operation.IMPORT_EVIDENCE),
+            )
+
+        if action == "catalogue":
+            if payload != {}:
+                raise ValueError("Scope is determined by the workspace.")
+            return permissions()
+
+        monitor = SourceMonitor(datetime.now(UTC).date())
+        if action == "lab-history":
+            scope = authorize(p, Operation.VIEW_EVIDENCE)
+            state = records.read(p)
+            if payload != {"revision": state["revision"]}:
+                raise ValueError("Project changed. Reload to see its latest activity.")
+            result = {
+                "revision": state["revision"],
+                "events": lab.history(state),
+                **lab.inbox(state, monitor.eligible(state["files"])),
+                "current": list(lab.current_cases(state)),
+            }
+            if scope != authorize(p, Operation.VIEW_EVIDENCE):
+                raise PermissionError
+            return result
+
+        if action == "memory" and (
+            not isinstance(payload, dict)
+            or set(payload) != {"mode"}
+            or payload["mode"] not in ("rules", "model", "gepa")
+        ):
+            raise ValueError("Only a synthetic study mode is accepted")
+        if action in ("lab-recording", "lab-release") or any(
+            action in ops for ops in RUNS.values()
+        ):
+
+            def execute_study(method, data):
+                if method == "memory":
+                    return memory_experiment(data["mode"], reader)
+                return run(method, data)
+
+            def recording(study):
+                return study_recording(study, challenger=challenger)
+
+            return platform(action, payload, permissions, recording, release, execute_study)
         if action == "open":
             authorize(p, Operation.VIEW_EVIDENCE)
             info = run("start", {})
@@ -700,7 +776,11 @@ def local_dispatch(
                 info.pop("case")
             return {"state": records.read(p), "workspace": info}
         if action in ACTIONS:
-            return change(p, records, guard, execute, decide, action, payload)
+            if action in ("upload", "acknowledge-source"):
+                scope = authorize(p, Operation.VIEW_EVIDENCE)
+                if VISIBILITY not in available_plugins(INSTALLED, scope):
+                    monitor = None
+            return change(p, records, guard, execute, decide, action, payload, monitor=monitor)
         return run(action, payload)
 
     def dispatch(path, payload, *, credentials=None):
@@ -715,12 +795,15 @@ def local_dispatch(
                 if item["kind"] == "investigation"
             }
             state["reader_comparisons"] = comparisons(state)
+            state["reader_limits"] = {
+                metric: LIMITS[metric] for metric in ("mean_tokens", "p95_ms")
+            }
         return result
 
     return dispatch
 
 
-def local_workspace(*, demo=False):
+def local_workspace(*, demo=False, challenger=None):
     from pathlib import Path
 
     from .commerce.adapters.http import serve
@@ -740,6 +823,7 @@ def local_workspace(*, demo=False):
             search_key=search_key,
             free_search_only=free_only,
             skill_source=active_passage_skill,
+            challenger=challenger,
             port=port,
         ),
         port,
@@ -1085,3 +1169,153 @@ def completeness_report():
     rows = merchant_repeats()
     saved = _verified_recording(rows, repeat=True)
     return evaluate(rows, saved["report"])
+
+
+def _hybrid_panel():
+    import json
+    from pathlib import Path
+
+    from .commerce.domain.hybrid_study import panel
+
+    root = Path(__file__).resolve().parents[1] / "web/src"
+    return panel(
+        *(
+            json.loads((root / f"{name}.json").read_text(encoding="utf-8"))
+            for name in ("claim-holdout", "claim-contrasts")
+        )
+    )
+
+
+def hybrid_inputs():
+    from importlib.resources import files
+
+    from .harness.adapters.skills import packaged_skill
+
+    skill = packaged_skill(files("assurance_lab.commerce").joinpath("skills", "compare-claim"))
+    return _hybrid_panel(), skill
+
+
+def live_hybrid(organization, *, study_model=None):
+    from pathlib import Path
+
+    from .commerce.application.hybrid import binding, run
+    from .governance.adapters.ledger import journal
+    from .governance.domain import digest, substitution_axis
+    from .harness.adapters.live import LiveModel, development_key
+
+    rows, skill = hybrid_inputs()
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization, study_model=study_model)
+    ledger = "claim-hybrid-v1.sqlite"
+    if study_model is not None:
+        original = _reference_hybrid()
+        proposed = binding(model.name, skill)
+        substitution_axis(original["binding"], proposed)
+        ledger = f"claim-substitution-{digest(proposed)}.sqlite"
+    return run(
+        rows,
+        model,
+        skill,
+        _study_meter(model, {"model": model.name}),
+        journal(repo / ".local" / ledger),
+    )
+
+
+def study_recording(study, *, challenger=None):
+    from .evaluation.adapters.archive import read_recording
+
+    if study == "calibration":
+        from .commerce.application.calibration import replay as replay_calibration
+
+        merchant_cases = study_recording("transfer")["study"]["cases"]
+        return {
+            "study": replay_calibration(
+                **read_recording("calibration"),
+                **read_recording("calibration-reads"),
+                merchant_cases=merchant_cases,
+            )
+        }
+    if study == "transfer":
+        from .commerce.application.merchant_transfer import replay
+        from .governance.application import repeated_comparison
+
+        study_data, profiles = replay(
+            **read_recording("transfer"), **read_recording("transfer-reads")
+        )
+        return {"study": {**study_data, **repeated_comparison(profiles)}}
+    if study == "substitutions":
+        study_data = substitution_report(challenger)
+        changed = {
+            case["id"]
+            for comparison in study_data["comparisons"]
+            for case in comparison["fixed"] + comparison["regressions"]
+        }
+        study_data["examples"] = {
+            row["id"]: row["input"] for row in _hybrid_panel() if row["id"] in changed
+        }
+        return {"study": study_data}
+    data = read_recording(study)
+    if study == "sources":
+        data["hybrid"] = verify_hybrid(data["hybrid"])
+    return data
+
+
+def verify_hybrid(report):
+    from .commerce.application.hybrid import replay
+    from .commerce.domain.challenges import fingerprint
+    from .commerce.domain.hybrid_study import RECORDING
+
+    # Preserve the historical model and skill binding when the active defaults change.
+    if fingerprint(report) != RECORDING:
+        raise ValueError("The published claim study has changed.")
+    return {"report": report, "analysis": replay(_hybrid_panel(), report, report["binding"])}
+
+
+def _reference_hybrid():
+    from .evaluation.adapters.archive import read_recording
+
+    return verify_hybrid(read_recording("sources")["hybrid"])["report"]
+
+
+def substitution_report(candidate=None):
+    from functools import partial
+
+    from .commerce.application.hybrid import profiles
+    from .governance.application import substitutions
+
+    return substitutions(_reference_hybrid(), candidate, partial(profiles, _hybrid_panel()))
+
+
+def live_calibration(organization):
+    from .commerce.application.calibration import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "calibration", "calibration-v1.sqlite")
+
+
+def live_transfer(organization):
+    from .commerce.application.merchant_transfer import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "transfer", "merchant-transfer-v1.sqlite")
+
+
+def _live_diagnostic(organization, model_id, run, study, ledger):
+    from pathlib import Path
+
+    from .evaluation.adapters.archive import read_recording
+    from .governance.adapters.ledger import journal
+    from .harness.adapters.live import LiveModel, development_key
+
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization, study_model=model_id)
+    return run(
+        **read_recording(study),
+        model=model,
+        measure=_study_meter(model, {"model": model_id}),
+        record=journal(repo / ".local" / ledger),
+    )

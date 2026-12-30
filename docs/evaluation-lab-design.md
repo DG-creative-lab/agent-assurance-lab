@@ -1,10 +1,52 @@
 # Tess · What needs a decision?
 
-**Design proposal for review · 29 December 2026** · [Standalone walkthrough](evaluation-lab-preview.html) · [Research and lecture notes](evaluation-lab-research.md) · [Current learning cycle](evidence-completeness.md)
+**Local pilot and target design · 29 December 2026** · [Standalone walkthrough](evaluation-lab-preview.html) · [Research and lecture notes](evaluation-lab-research.md) · [Current learning cycle](evidence-completeness.md)
 
 The first screen should tell a person or delegated worker **what changed, which decision it affects and what they are allowed to do next**. Keep the same case across chats, observations, checks, decisions and retests. A project organises work for a client. A chat can open several cases. A case can outlive a chat. A run is a particular execution of a check. A decision cites the revisions and runs it used.
 
-The walkthrough is a disposable design exercise. Open the HTML locally. Project data and permissions are fictional. Platform studies describe existing recordings. No client access, execution, storage, notifications or new roles are implemented here.
+The standalone walkthrough uses fictional roles and sample cases. For working software open the [local Lab](http://127.0.0.1:8765/#lab/inbox) or [operator catalogue](http://127.0.0.1:8765/#lab/evaluations). [Epic #8](https://github.com/DG-creative-lab/agent-assurance-lab/issues/8) tracks the implementation and acceptance tests.
+
+## What works locally
+
+The personal server grants the local operator platform access. The visitor demo has project views only. An injected identity needs a separate explicit platform grant. Neither route bypasses the current workspace identity and scope check. This pilot has a single local analyst per server. Anyone who can act as that local analyst shares its access. There is no hosted sign-in or secure multi-user delegation.
+
+1. Choose a project, then open **Cases**. A saved investigation artefact is the case for now. A corrected observation stays in history. A retest has its own artefact. The standalone view requires an explicit project selection for project records.
+2. In **Knowledge**, choose **Manage files**. Save a dated web file using the format shown there. Use a page cited by an existing answer. Upload a changed copy with the same product and market to see the difference. The file and check commit in the same project revision.
+3. Open **Review inbox**. Start with **Review claim** to see which claim needs attention and why. Compare the two saved copies and expand the earlier check for the exact quote. **Watch · Same value** keeps lower-priority changes in the same inbox. **Open case** returns to the existing evidence workflow. **Acknowledge** clears one reminder for one case. It gives no verdict, changes no historical evidence and authorises no spending.
+4. Inspect **Activity** for submissions, approvals, results, corrections, saved feedback, skipped matches and acknowledgements. It projects the project manifest, including requests and latency when recorded. Viewing a recording creates no project event. Platform simulation runs are session results and do not have a durable activity ledger yet.
+5. The operator can browse **Evaluations** by question. Each view identifies origin and mode. Opening a study never starts a simulation. Choosing **Run simulation** starts local calculations including recalculation on setting changes. Release status is read-only. Pattern review is an empty state pending governed intake.
+
+Open [Models, skills and rules](http://127.0.0.1:8765/#lab/substitutions) from Skill governance or Releases. Compare case corrections, new errors, added calls and usage. Follow the comparison to [new UK offers](http://127.0.0.1:8765/#lab/transfer) to inspect two blind AI judgments, both Terra readings and the decisions each route would make. The [retest criteria](substitution-governance.md) are independent of release approval.
+
+Open **Rules and Terra** for the [hybrid claim comparison](hybrid-claim-validator.md). Inspect the cases where Terra and the rules disagreed and compare the same model with and without a skill. This is an offline replay.
+
+The [source-change benchmark](source-change-benchmark.md) measures missed case links separately from the usefulness of claim review. [Inspect the operator replay](http://127.0.0.1:8765/#lab/sources).
+
+### Contracts and boundaries
+
+Use the existing same-origin JSON POST transport. Prefix project operations with `/api/p/{project}/`. Standalone `/api/chats/` can return the platform catalogue and recordings for an authorised operator but cannot address project history.
+
+| Operation | Input | Result |
+| --- | --- | --- |
+| `catalogue` | Empty object | Available destinations, project actions and studies with permitted run operations |
+| `lab-recording` | Study ID in `study` | One allowlisted recording after operator checks before reading and before returning it |
+| `lab-release` | Empty object | Active skill version, digest and whether it matches the package |
+| `lab-history` | Current project `revision` | Current case IDs, pending event and case pairs, and scoped events newest first |
+| `acknowledge-source` | `revision`, `event`, `case` | New project revision if this reminder is still eligible and the actor may prepare work |
+
+The [source policy](../assurance_lab/commerce/domain/source_change.py) runs synchronously on upload. It compares eligible page text after whitespace normalisation. Claim assessment requires a matching URL and market using [existing rules](../assurance_lab/commerce/domain/quality.py), including UK and GB aliases and exact variant parameters. Only previous copies with the same case-insensitive product label participate in text comparison. An equal capture date uses upload order. The label is supplied by the uploader. Matching a citation does not verify the product, prove a contradiction or establish what happened at an earlier date.
+
+The inbox also flags **Possible page match** for two Google UK tracking formats on otherwise matching GB pages. The source event and Activity identify these cases in `discovery_only`. Check the original citation before using the page. This [discovery rule](source-change-benchmark.md#discovery-boundary) cannot attach a claim, qualify evidence or rewrite the source. The [new product study](claim-holdout.md) evaluates claim priority on exact matches separately.
+
+On changed copies, the [claim policy](../assurance_lab/commerce/domain/claim_change.py) uses prior analyst reviews, assessed reader results and cited steps of completed investigations. The project verifies the exact answer and file revisions. The policy checks that the claim belongs to the answer and the quote to an eligible copy in the same series. Each event stores the policy version and per-case priority, reasons and references into the append-only project records. Activity uses those references so a later opinion cannot replace the original assessment. Older events without references remain page-level reminders.
+
+**Watch** requires every linked claim to have support and pass a narrow comparison of a named GBP price or two pack sizes. Tess checks the reviewed copy, latest previous copy and incoming text. Changed amounts, missing quotes, uncertain context, unresolved assessments and unrecognised wording stay in **Review**. Cases without a matching assessment keep normal priority. This heuristic cannot establish semantic equivalence. Acknowledgement remains manual at either priority.
+
+The [project projection](../assurance_lab/projects/domain/lab.py) keeps the latest actionable revision per case, page, market and product. The first eligible copy can also prompt review. A duplicate renews the evidence for an outstanding reminder without changing its original claim impact or reopening an acknowledgement. The inbox shows the latest eligible copy linked to that event. Acknowledgement records both the original event and the file reviewed. When all linked copies expire, the reminder disappears and earlier changes stay closed. Older, unrelated and ineligible uploads create no reminders. Existing files are not backfilled into events. No crawler, scheduler, model call, external notification or automatic decision runs.
+
+The [catalogue](../assurance_lab/evaluation/domain.py) and [application gate](../assurance_lab/evaluation/application.py) protect the web routes. The [recording adapter](../assurance_lab/evaluation/adapters/archive.py) reads the existing public and fictional JSON fixtures on demand. Those fixtures remain public in source control. Never add private evidence to that archive. See the [endpoint tests](../tests/test_evaluation_lab.py).
+
+## Target design
 
 ## One case, three different questions
 
@@ -34,11 +76,11 @@ Default the design review to **Platform admin** with every module visible. Allow
 
 Project actions remain reachable from chat and Sources. A client should see their evidence, case decisions, relevant limitations, an explanation of the procedure version and the way to challenge it. They do not need internal candidate instructions or another client's outcomes. For later delegated formal review, expose only the assigned evidence packet through a separate task. Hide other opinions and predictions from blind reviewers.
 
-### Correcting today's confusing navigation
+### Mapping earlier views to the new Lab
 
-The [current Lab](../web/src/main.jsx) requests the synthetic baseline on mount, even when opening a recording. The [local bootstrap](../assurance_lab/bootstrap.py) uses a preview analyst and project permissions. The web bundle imports public or fictional recordings. Hiding a tab cannot restrict access to its contents. The next implementation should load a permitted catalogue first, never start an experiment merely by opening the Lab and keep restricted material outside the client bundle.
+The earlier Lab requested a synthetic baseline on mount and bundled every recording. The [new interface](../web/src/EvaluationLab.jsx) first loads the permitted catalogue. The following map records the migration from the earlier views.
 
-| Current surface | How data is generated today | Proposed destination |
+| Earlier surface | Earlier behaviour | Destination |
 | --- | --- | --- |
 | Paired study | Deterministic fictional comparison on opening or changing the design. Uploaded replay is separate. | Evaluations → Shopper simulation → Compare search routes |
 | Single cases and routing | Local synthetic baseline plus route calculations | Same simulation definition → Inspect a mission |
@@ -132,8 +174,6 @@ Use the same application use cases behind the UI and any future API, CLI or MCP 
 
 Proposed read operations include listing eligible cases, getting a case at a revision and reading an authorised receipt. Proposal operations accept expected revision, purpose, evidence IDs and idempotency key. Return status, reason code, missing facts, allowed next actions, required approval, cost ceiling, expiry and links to permitted evidence. If stale, require a fresh preview. A revoked grant yields no case contents. Keep blind labels separate. Execution, external messages, funding, sharing and release remain distinct grants. The walkthrough’s **Agent contract** illustrates the projection.
 
-## Review gate before implementation
+## Before shared use
 
-Walk through the [prototype](evaluation-lab-preview.html) as platform admin, client analyst and delegated worker. Decide whether the inbox, default scope and boundary between local knowledge and shared research are right. No tenancy migration, background jobs, cross-client learning or optimisation is implied by this proposal.
-
-If accepted, first implement catalogue access and read-only receipts, then a single source-change workflow in shadow mode. Require identical project IDs under different tenants, grant revocation mid-run, blind review, stale approvals, duplicate events, mixed market evidence, missing counterevidence after compaction, restricted direct links and tenant-safe exports to pass before shared use. Measure whether a user can explain the cause and next decision without reading an experiment table.
+Keep the standalone walkthrough as an illustration of future roles. Verify identical project IDs under different tenants in the web store, delegated review, grant revocation mid-run, stale approvals, duplicate events, mixed-market evidence, counterevidence after compaction, restricted direct links and tenant-safe exports before shared use. Measure whether people can explain why a case appeared and what to do next. Use labelled changed and unchanged pages to measure alert precision, recall and latency before enabling notifications.

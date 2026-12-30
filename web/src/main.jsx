@@ -1,3 +1,4 @@
+import EvaluationLab from "./EvaluationLab";
 import { ReviewClaim } from "./Quality";
 import { ProbeDialog, ProbeHistory, Answer } from "./Probes";
 import {
@@ -8,14 +9,6 @@ import {
 import { Acquisition, ObservationHistory, Permission } from "./Observations";
 import { coverage, provenance } from "./observations.mjs";
 import Learning from "./Learning";
-import ValidationLab from "./ValidationLab";
-import MerchantLab from "./MerchantLab";
-import ReaderLab from "./ReaderLab";
-import SkillLab from "./SkillLab";
-import CycleLab from "./CycleLab";
-import CompletenessLab from "./CompletenessLab";
-import RepeatLab from "./RepeatLab";
-import ChallengeLab from "./ChallengeLab";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -50,8 +43,6 @@ import "./style.css";
 import { ProjectView, EditDialog } from "./Project";
 import Routing from "./Routing";
 import Planner from "./Planner";
-import MemoryLab from "./MemoryLab";
-import RetrievalLab from "./RetrievalLab";
 import Consideration from "./Consideration";
 import { useIdentity, BrandStudio, Tess } from "./Identity";
 import { useConnection } from "./Connection";
@@ -985,20 +976,7 @@ function Sources({ start, api, state, openItem, link, probe, change }) {
     </div>
   );
 }
-const skillStudies = {
-  cycle: "Improvement cycle",
-  skills: "Version comparison",
-  challenges: "Challenge cases",
-  repeats: "Repeatability",
-  completeness: "Completeness",
-};
-function Lab({ api, initialStudy }) {
-  const [study, setStudy] = useState(initialStudy);
-  const labStart = useRef(null);
-  function openStudy(key) {
-    setStudy(key);
-    labStart.current?.scrollIntoView({ block: "start" });
-  }
+function SingleCases({ api }) {
   const [rows, setRows] = useState([]),
     [error, setError] = useState("");
   useEffect(() => {
@@ -1007,147 +985,59 @@ function Lab({ api, initialStudy }) {
       .catch((e) => setError(e.message));
   }, []);
   return (
-    <div className="wide lab" ref={labStart}>
-      <div className="kicker">
-        <FlaskConical />{" "}
-        {study === "cycle"
-          ? "Current and proposed workflows"
-          : ["repeats", "completeness"].includes(study)
-            ? "Public merchant evidence"
-            : study === "challenges"
-              ? "Merchant notes and fictional cases"
-              : study === "merchant"
-                ? "Public research probes"
-                : "Synthetic only"}
-      </div>
-      <h1>
-        {Object.hasOwn(skillStudies, study)
-          ? "Skill evaluation"
-          : study === "merchant"
-            ? "Evidence sufficiency"
-            : study === "reader"
-              ? "Independent evidence checks"
-              : study === "validation"
-                ? "Validation and clarification"
-                : study === "retrieval"
-                  ? "Retrieval and evidence"
-                  : study === "memory"
-                    ? "Memory evaluation"
-                    : "Consideration Set Engineering Lab"}
-      </h1>
-      {["paired", "single"].includes(study) && (
-        <p>
-          Choose the longest-lasting headphones within the shopper’s budget.
-          These simulated decisions use two searches and never enter client
-          reports.
-        </p>
-      )}
-      <div className="switcher labTabs">
-        {[
-          ["paired", "Paired study"],
-          ["single", "Single cases"],
-          ["memory", "Memory"],
-          ["retrieval", "Retrieval"],
-          ["validation", "Validation"],
-          ["reader", "Source reader"],
-          ["merchant", "Merchant study"],
-          ["skills", "Skills"],
-        ].map(([k, label]) => (
-          <button
-            key={k}
-            aria-pressed={
-              study === k ||
-              (k === "skills" && Object.hasOwn(skillStudies, study))
-            }
-            onClick={() => setStudy(k)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {Object.hasOwn(skillStudies, study) && (
-        <div className="quality-tabs" role="group" aria-label="Skill studies">
-          {Object.entries(skillStudies).map(([key, name]) => (
-            <button
-              key={key}
-              aria-pressed={key === study}
-              onClick={() => setStudy(key)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      {study === "cycle" ? (
-        <CycleLab setStudy={openStudy} />
-      ) : study === "completeness" ? (
-        <CompletenessLab setStudy={openStudy} />
-      ) : study === "repeats" ? (
-        <RepeatLab save={save} />
-      ) : study === "challenges" ? (
-        <ChallengeLab />
-      ) : study === "skills" ? (
-        <SkillLab save={save} />
-      ) : study === "merchant" ? (
-        <MerchantLab />
-      ) : study === "reader" ? (
-        <ReaderLab />
-      ) : study === "validation" ? (
-        <ValidationLab save={save} />
-      ) : study === "retrieval" ? (
-        <RetrievalLab save={save} />
-      ) : study === "memory" ? (
-        <MemoryLab api={api} save={save} />
-      ) : study === "paired" ? (
-        <Consideration api={api} save={save} fileData={fileData} />
-      ) : (
-        <>
-          {error && <div role="alert">{error}</div>}
-          <Routing api={api} />
-          <div className="kicker">02　Recommendation and handoff</div>
-          {[...new Set(rows.map((r) => r.category))].map((name) => (
-            <section key={name}>
-              <h3>{name}</h3>
-              <p>{rows.find((r) => r.category === name).mission} · Target A</p>
-              {rows
-                .filter((r) => r.category === name)
-                .map((r) => (
-                  <details key={r.condition}>
-                    <summary>
-                      {r.condition}
-                      <span>{r.title}</span>
-                    </summary>
-                    <p>
-                      Delivered {r.delivered.join(", ")} · Chose {r.chosen} ·
-                      Opened {r.opened}
-                    </p>
-                    <p>
-                      Target included · {state(r.included, "Yes", "No")}　 Fit ·{" "}
-                      {state(r.fit, "Yes", "No")}　 Variant ·{" "}
-                      {state(r.handoff, "Matches", "Differs")}
-                    </p>
-                    <p>
-                      Conditional recommendation ·{" "}
-                      {r.eligible
-                        ? r.matches + "/" + r.eligible
-                        : "Unavailable (0 eligible)"}
-                    </p>
-                    {Object.entries(r.offers).map(([k, v]) => (
-                      <div key={k}>
-                        {k}　{Object.values(v).join(" / ")}
-                      </div>
-                    ))}
-                    <p>
-                      {r.owner} · {r.retest}
-                    </p>
-                    <p>{r.recheck}</p>
-                  </details>
+    <>
+      {error && <div role="alert">{error}</div>}
+      <Routing api={api} />
+      <div className="kicker">02　Recommendation and handoff</div>
+      {[...new Set(rows.map((r) => r.category))].map((name) => (
+        <section key={name}>
+          <h3>{name}</h3>
+          <p>{rows.find((r) => r.category === name).mission} · Target A</p>
+          {rows
+            .filter((r) => r.category === name)
+            .map((r) => (
+              <details key={r.condition}>
+                <summary>
+                  {r.condition}
+                  <span>{r.title}</span>
+                </summary>
+                <p>
+                  Delivered {r.delivered.join(", ")} · Chose {r.chosen} · Opened{" "}
+                  {r.opened}
+                </p>
+                <p>
+                  Target included · {state(r.included, "Yes", "No")}　 Fit ·{" "}
+                  {state(r.fit, "Yes", "No")}　 Variant ·{" "}
+                  {state(r.handoff, "Matches", "Differs")}
+                </p>
+                <p>
+                  Conditional recommendation ·{" "}
+                  {r.eligible
+                    ? r.matches + "/" + r.eligible
+                    : "Unavailable (0 eligible)"}
+                </p>
+                {Object.entries(r.offers).map(([k, v]) => (
+                  <div key={k}>
+                    {k}　{Object.values(v).join(" / ")}
+                  </div>
                 ))}
-            </section>
-          ))}
-        </>
-      )}
-    </div>
+                <p>
+                  {r.owner} · {r.retest}
+                </p>
+                <p>{r.recheck}</p>
+              </details>
+            ))}
+        </section>
+      ))}
+    </>
+  );
+}
+
+function Simulation({ api, study }) {
+  return study === "single" ? (
+    <SingleCases api={api} />
+  ) : (
+    <Consideration api={api} save={save} fileData={fileData} />
   );
 }
 
@@ -1215,17 +1105,12 @@ function App() {
     request("projects")
       .then((items) => {
         list(items);
-        if (
-          [
-            "#lab/memory",
-            "#lab/retrieval",
-            "#lab/validation",
-            "#lab/reader",
-            "#lab/merchant",
-            ...Object.keys(skillStudies).map((k) => "#lab/" + k),
-          ].includes(location.hash)
-        ) {
-          activate({ id: "new", study: location.hash.split("/")[1] });
+        if (location.hash.startsWith("#lab/")) {
+          const [, study, project] = location.hash.split("/");
+          activate({
+            id: items.some((p) => p.id === project) ? project : "new",
+            study: study || "inbox",
+          });
           return;
         }
         if (location.hash === "#system") {
@@ -1254,7 +1139,7 @@ function App() {
       <Workspace
         key={active.id}
         {...{ active, projects, updateProject, brand, connection }}
-        switchProject={(id) => activate({ id })}
+        switchProject={(id, study) => activate({ id, study })}
       />
       {brand.studio && <BrandStudio brand={brand} />}
     </>
@@ -1311,7 +1196,7 @@ function Workspace({
     };
   }, [api]);
   useEffect(() => {
-    if (state && !(active.study && mode === "lab"))
+    if (state && mode !== "lab")
       history.replaceState(
         null,
         "",
@@ -1472,12 +1357,39 @@ function Workspace({
   }
   const r = cases[selected],
     show = mode === "case" || mode === "retest";
+  if (mode === "lab")
+    return (
+      <EvaluationLab
+        {...{
+          api,
+          state,
+          standalone,
+          projects,
+          projectId,
+          switchProject,
+          change,
+          openItem,
+          save,
+          Simulation,
+          go,
+        }}
+        knowledgeFiles={() => {
+          fresh();
+          goTab("files");
+        }}
+        initial={active.study || "inbox"}
+        exit={() => go("project")}
+        record={() => {
+          go("sources");
+          start();
+        }}
+      />
+    );
   const names = {
     case: "Investigation",
     retest: "Retest",
     plan: "Plan investigation",
     sources: "Sources",
-    lab: "Evaluation lab",
     learning: standalone ? "System map" : "Validation memory",
     project: chat ? "Chat" : standalone ? "New chat" : "Project",
   };
@@ -1567,10 +1479,7 @@ function Workspace({
             <Workflow />
             {standalone ? "How Tess learns" : "Validation memory"}
           </button>
-          <button
-            className={mode === "lab" ? "current" : ""}
-            onClick={() => go("lab")}
-          >
+          <button onClick={() => go("lab")}>
             <FlaskConical /> Evaluation lab
           </button>
           <div className="local">
@@ -1766,9 +1675,6 @@ function Workspace({
               setModal({ kind: event.kind, event, retry })
             }
           />
-        )}
-        {mode === "lab" && (
-          <Lab api={api} initialStudy={active.study || "paired"} />
         )}
       </main>
       {modal?.probe && (

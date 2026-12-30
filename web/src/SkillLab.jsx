@@ -1,18 +1,9 @@
 import React, { useState } from "react";
-import study from "./skill-run.json";
 
-const { report, cases } = study;
-const { gate, winner, limits, instructions, binding } = report;
-const labels = {
-  baseline: "Packaged " + binding.version,
-  manual: "Hand-written",
-  "gepa-1": "GEPA 1",
-  "gepa-2": "GEPA 2",
-};
 const seconds = (ms) => (ms / 1000).toFixed(2) + " s";
 const percent = (n) => (n == null ? "Unknown" : Math.round(100 * n) + "%");
 
-function Scores({ scores }) {
+function Scores({ labels, scores }) {
   return (
     <div className="tableWrap skillScores">
       <table>
@@ -48,7 +39,16 @@ function Scores({ scores }) {
   );
 }
 
-export default function SkillLab({ save }) {
+export default function SkillLab({ study, save }) {
+  const { report, cases } = study;
+  const { gate, winner, limits, instructions, binding } = report;
+  const labels = {
+    baseline: "Packaged " + binding.version,
+    manual: "Hand-written",
+    "gepa-1": "GEPA 1",
+    "gepa-2": "GEPA 2",
+  };
+
   const [arm, select] = useState(winner);
   const [filter, setFilter] = useState("all");
   const { baseline, candidate } = gate;
@@ -77,7 +77,7 @@ export default function SkillLab({ save }) {
           Its observed latency was lower, but twelve examples are too few to
           establish a speed advantage.
         </p>
-        <Scores scores={{ baseline, [winner]: candidate }} />
+        <Scores labels={labels} scores={{ baseline, [winner]: candidate }} />
         <details>
           <summary>Release criteria and measurements</summary>
           <p>
@@ -111,7 +111,7 @@ export default function SkillLab({ save }) {
         on accuracy. Tess tested the least token-intensive eligible alternative
         against the original.
       </p>
-      <Scores scores={report.development} />
+      <Scores labels={labels} scores={report.development} />
       <div className="quality">
         <div
           className="quality-tabs"
