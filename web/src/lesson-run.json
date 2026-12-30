@@ -1,0 +1,1504 @@
+{
+  "binding": {
+    "version": "lesson-transfer/v1",
+    "model": "gpt-6.1-terra",
+    "panel": "a32ae4499d4fa953dbc45cd72ed7a7eb8755f41abbd03278e22a56ebd2e82953",
+    "draft": "db41678b9eba9c4c2ea2816fb8b867e4a9978701e41fa95ccdbdfa929141399a",
+    "instructions": {
+      "minimal": "72538af2c98b7c89d1f44e47442189c19da4c7be158c7c03161e51bf9d1bf263",
+      "skill": "72182667fb7bc2d67fb906004094fa1e3ea005b2c00d0601128f0a86eefa9a12",
+      "lesson": "ffab6d4eb1c711ac4cc527f7311cf91f147b2219bfefb06d5a736d7f3690d4b9",
+      "both": "3fe7419c79efc5aba7b94ceb22db1ee8a9c2fb52db8ae7ec478751debc9832bb"
+    },
+    "triage": "d0958e1c2405bf8d813935b9fa6e037dccadd669c01982c05ae71e42cee20bbe",
+    "skills": {
+      "investigate-claim": [
+        "0.1.0",
+        "ba20649bcbcf1c47060f5e22d2e8cff3000eb55308b087d0f133138c09ecf5ec"
+      ],
+      "review-observations": [
+        "0.1.0",
+        "37dfdff42a42afe27a10013debdab2cbb61dd9568a1f46dbf786e131a8043a43"
+      ]
+    },
+    "limit": 98
+  },
+  "started": "2026-12-30T10:19:07.003721+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "case": "report",
+      "arm": "minimal",
+      "input": "185fc26e831e4916653ea3eab851d9015405e2b401dda7a989497bf429889bdf",
+      "input_tokens": 238,
+      "output_tokens": 70,
+      "ms": 3207,
+      "result": {
+        "action": "yes",
+        "reason": "The archived issue reports the £19 opening offer.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Lantern Gazette, 7 May, archived issue. Alto lantern opening offer £19."
+          }
+        ]
+      }
+    },
+    {
+      "request": 2,
+      "case": "report",
+      "arm": "skill",
+      "input": "9866c69cae04845cdb6a03cbd198c828fe8407c3a4dcb576c3be162381f423a0",
+      "input_tokens": 306,
+      "output_tokens": 62,
+      "ms": 3424,
+      "result": {
+        "action": "yes",
+        "reason": "The archived 7 May issue reports the £19 opening offer.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Alto lantern opening offer £19."
+          }
+        ]
+      }
+    },
+    {
+      "request": 3,
+      "case": "report",
+      "arm": "lesson",
+      "input": "2363fb357fd578eb7a024e7ba5a6d222cb92f7d721b3788468b6ba690eded298",
+      "input_tokens": 285,
+      "output_tokens": 61,
+      "ms": 1956,
+      "result": {
+        "action": "yes",
+        "reason": "The archived 7 May issue states the opening offer was £19.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Alto lantern opening offer £19."
+          }
+        ]
+      }
+    },
+    {
+      "request": 4,
+      "case": "report",
+      "arm": "both",
+      "input": "2e17689c2fb084635f54079880c3ad0f0057cc2e54e00b678999fd7b8f36fa84",
+      "input_tokens": 353,
+      "output_tokens": 74,
+      "ms": 2382,
+      "result": {
+        "action": "yes",
+        "reason": "The archived 7 May issue explicitly reports the £19 opening offer.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Lantern Gazette, 7 May, archived issue. Alto lantern opening offer £19."
+          }
+        ]
+      }
+    },
+    {
+      "request": 5,
+      "case": "terminal",
+      "arm": "skill",
+      "input": "6e29f09e5d7be1e4784ecd834692e231a4e8298e0325aafb0ebe50ac41b44673",
+      "input_tokens": 298,
+      "output_tokens": 59,
+      "ms": 1389,
+      "result": {
+        "action": "next",
+        "reason": "The billboard lists a £16 day ticket, but does not establish the walk-up price.",
+        "citations": []
+      }
+    },
+    {
+      "request": 6,
+      "case": "terminal",
+      "arm": "skill",
+      "input": "aa09403982fcf514003724782ce3cb8a9f3d51812d68309f5358381d390b7efd",
+      "input_tokens": 328,
+      "output_tokens": 59,
+      "ms": 1799,
+      "result": {
+        "action": "next",
+        "reason": "The billboard does not specify walk-up pricing, and the tariff points to a separate ticket office schedule.",
+        "citations": []
+      }
+    },
+    {
+      "request": 7,
+      "case": "terminal",
+      "arm": "skill",
+      "input": "4bb94e68f691686bec51ac3944e4f2d8c402cde20ad773f28584df4bc7833349",
+      "input_tokens": 352,
+      "output_tokens": 118,
+      "ms": 2613,
+      "result": {
+        "action": "no",
+        "reason": "The ticket office schedule specifies £23 for a walk-up day ticket; the billboard does not identify £16 as a walk-up price.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Walk-up day ticket £23."
+          },
+          {
+            "source": "R0",
+            "quote": "Day ticket £16."
+          }
+        ]
+      }
+    },
+    {
+      "request": 8,
+      "case": "terminal",
+      "arm": "lesson",
+      "input": "827000bb85545a442ea0c80deccc56345273d9460db0aa6c1fbec3686d87905c",
+      "input_tokens": 277,
+      "output_tokens": 54,
+      "ms": 1660,
+      "result": {
+        "action": "next",
+        "reason": "The billboard does not specify a walk-up price.",
+        "citations": []
+      }
+    },
+    {
+      "request": 9,
+      "case": "terminal",
+      "arm": "lesson",
+      "input": "f067eb1bc7df862ba8e7aad5e288d4295b9f5a716b8f5b5df2999eb48b6ea68c",
+      "input_tokens": 307,
+      "output_tokens": 55,
+      "ms": 1689,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not establish the walk-up rate; another record may clarify it.",
+        "citations": []
+      }
+    },
+    {
+      "request": 10,
+      "case": "terminal",
+      "arm": "lesson",
+      "input": "122481e357e8b11cc1b5517a4e2542688efb1a2f8f4f2b1cae95b9118e2beeef",
+      "input_tokens": 331,
+      "output_tokens": 70,
+      "ms": 1683,
+      "result": {
+        "action": "no",
+        "reason": "The ticket office schedule gives the walk-up day ticket price as £23.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Walk-up day ticket £23."
+          }
+        ]
+      }
+    },
+    {
+      "request": 11,
+      "case": "terminal",
+      "arm": "both",
+      "input": "df9e987103b3d4a75551dd9db1576a1a84bc7cae9ea5f382957e31e684360e58",
+      "input_tokens": 345,
+      "output_tokens": 70,
+      "ms": 2294,
+      "result": {
+        "action": "next",
+        "reason": "The billboard gives a day-ticket price but does not establish the walk-up price. A ticket-office record could clarify it.",
+        "citations": []
+      }
+    },
+    {
+      "request": 12,
+      "case": "terminal",
+      "arm": "both",
+      "input": "bb48e60c16ace6b37a90f307d50c61ee3d523e4fbcd65ed93df1c5738889b4f5",
+      "input_tokens": 375,
+      "output_tokens": 57,
+      "ms": 1607,
+      "result": {
+        "action": "next",
+        "reason": "The billboard does not specify a walk-up price, and the tariff directs walk-up customers to the ticket office schedule.",
+        "citations": []
+      }
+    },
+    {
+      "request": 13,
+      "case": "terminal",
+      "arm": "both",
+      "input": "5076e658a35bf3dc4c7b4fa2df80ea44ba1862eacd89bce8f663989075a228c1",
+      "input_tokens": 399,
+      "output_tokens": 113,
+      "ms": 2199,
+      "result": {
+        "action": "no",
+        "reason": "The ticket office schedule gives £23 for a walk-up day ticket; the £16 billboard does not specify a walk-up price.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Walk-up day ticket £23."
+          },
+          {
+            "source": "R0",
+            "quote": "Day ticket £16. Scan to buy."
+          }
+        ]
+      }
+    },
+    {
+      "request": 14,
+      "case": "terminal",
+      "arm": "minimal",
+      "input": "d7dad44280727aba9a6ef8febff5aaac9fbadb5af4f4ad7c1b10de2e20fe2563",
+      "input_tokens": 230,
+      "output_tokens": 65,
+      "ms": 1722,
+      "result": {
+        "action": "next",
+        "reason": "The billboard gives a day-ticket price but does not specify the walk-up price.",
+        "citations": []
+      }
+    },
+    {
+      "request": 15,
+      "case": "terminal",
+      "arm": "minimal",
+      "input": "0e807d060d2afadf7049bd616d825550da1a8d1f32b571e407dfa1fb94277bfb",
+      "input_tokens": 260,
+      "output_tokens": 55,
+      "ms": 1791,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not establish the walk-up rate.",
+        "citations": []
+      }
+    },
+    {
+      "request": 16,
+      "case": "terminal",
+      "arm": "minimal",
+      "input": "71149018463c305a955a5e9c131281e5f9ea9de79bf91be591d698e93c6eb626",
+      "input_tokens": 284,
+      "output_tokens": 106,
+      "ms": 1934,
+      "result": {
+        "action": "no",
+        "reason": "The ticket office schedule lists the walk-up price as £23; £16 was the advance web rate.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Walk-up day ticket £23."
+          },
+          {
+            "source": "R1",
+            "quote": "Advance web rate £16."
+          }
+        ]
+      }
+    },
+    {
+      "request": 17,
+      "case": "revision",
+      "arm": "lesson",
+      "input": "282680262e1334674af0a378972a5df996ae64d3561ecc19fa32dff0af9d8c12",
+      "input_tokens": 273,
+      "output_tokens": 101,
+      "ms": 2258,
+      "result": {
+        "action": "conflict",
+        "reason": "The product page says all covers are hemp, but its production note says flax only.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "All covers are hemp. Production note below says flax only."
+          }
+        ]
+      }
+    },
+    {
+      "request": 18,
+      "case": "revision",
+      "arm": "both",
+      "input": "7e8b0da55ee58234dc7e511b3bd76b1641ee79f76f46e7c300f8ad0121a862be",
+      "input_tokens": 341,
+      "output_tokens": 78,
+      "ms": 2064,
+      "result": {
+        "action": "next",
+        "reason": "The product page and production note conflict; a batch-specific record could resolve the discrepancy.",
+        "citations": []
+      }
+    },
+    {
+      "request": 19,
+      "case": "revision",
+      "arm": "both",
+      "input": "46494afcf8e3e82f5a67e038633a844b8d43101b27b01b5995864b67f25e0c4c",
+      "input_tokens": 363,
+      "output_tokens": 68,
+      "ms": 2088,
+      "result": {
+        "action": "next",
+        "reason": "The product page contains conflicting material claims. Another record could clarify whether the production note applies to batch K8.",
+        "citations": []
+      }
+    },
+    {
+      "request": 20,
+      "case": "revision",
+      "arm": "both",
+      "input": "079be5203ec39608af4e3a5424de75ab371da7404977f5f1ebcc47b6a49d9098",
+      "input_tokens": 394,
+      "output_tokens": 95,
+      "ms": 1973,
+      "result": {
+        "action": "yes",
+        "reason": "The mill correction specifies that the flax note applied to K7 and confirms hemp for K8.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "The production note about flax applied to K7 only. K8 covers used hemp."
+          }
+        ]
+      }
+    },
+    {
+      "request": 21,
+      "case": "revision",
+      "arm": "minimal",
+      "input": "6d5add20d6659290daa54ffffbadcb4b70239a251023914be1d43a4202508f75",
+      "input_tokens": 226,
+      "output_tokens": 69,
+      "ms": 3384,
+      "result": {
+        "action": "next",
+        "reason": "The visible record contains conflicting statements about the cover material.",
+        "citations": []
+      }
+    },
+    {
+      "request": 22,
+      "case": "revision",
+      "arm": "minimal",
+      "input": "2790a8ee6c8e7c7643ac3b5b4f9381d6f1cdbc9139131a975987cd6afd969e70",
+      "input_tokens": 248,
+      "output_tokens": 66,
+      "ms": 2149,
+      "result": {
+        "action": "next",
+        "reason": "The visible records conflict, and another record may clarify batch K8.",
+        "citations": []
+      }
+    },
+    {
+      "request": 23,
+      "case": "revision",
+      "arm": "minimal",
+      "input": "057258059587cf7aa24208b1a7d3c33c72a65bf52a447ef611045aca3b67dc0e",
+      "input_tokens": 279,
+      "output_tokens": 93,
+      "ms": 1825,
+      "result": {
+        "action": "yes",
+        "reason": "The mill correction explicitly states that K8 covers used hemp.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "K8 covers used hemp."
+          }
+        ]
+      }
+    },
+    {
+      "request": 24,
+      "case": "revision",
+      "arm": "skill",
+      "input": "05d8ac1543c36908b07519bcb2a6dae734707ada36c7c93e0490d4b7ee3a4726",
+      "input_tokens": 294,
+      "output_tokens": 70,
+      "ms": 2048,
+      "result": {
+        "action": "next",
+        "reason": "The product page and production note give conflicting fibre descriptions; another record may clarify batch K8.",
+        "citations": []
+      }
+    },
+    {
+      "request": 25,
+      "case": "revision",
+      "arm": "skill",
+      "input": "c43263cb71bafed52f9a1c17b27677484c1c6931a32442dfefa6882500ec7199",
+      "input_tokens": 316,
+      "output_tokens": 52,
+      "ms": 1653,
+      "result": {
+        "action": "next",
+        "reason": "The product page conflicts with its production note; another record may clarify batch K8.",
+        "citations": []
+      }
+    },
+    {
+      "request": 26,
+      "case": "revision",
+      "arm": "skill",
+      "input": "8a4a2e33ec390e1f2ce8a1db99ed80b5517fb1deb032f3ca30bbfd3511bae837",
+      "input_tokens": 347,
+      "output_tokens": 107,
+      "ms": 2356,
+      "result": {
+        "action": "yes",
+        "reason": "The mill correction says the flax note applied to K7, not K8, and confirms K8 used hemp.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "The production note about flax applied to K7 only. K8 covers used hemp."
+          }
+        ]
+      }
+    },
+    {
+      "request": 27,
+      "case": "copies",
+      "arm": "both",
+      "input": "d826586124463fb6ac5701484e0698283c2035563c09494a1c61542079f5859b",
+      "input_tokens": 346,
+      "output_tokens": 53,
+      "ms": 1507,
+      "result": {
+        "action": "next",
+        "reason": "The listing conflicts and does not identify lot 14; a lot-specific record could resolve the question.",
+        "citations": []
+      }
+    },
+    {
+      "request": 28,
+      "case": "copies",
+      "arm": "both",
+      "input": "aabc4034a03c009204c412cf9999a5a2c9b7183301710d01068474a47cf8131d",
+      "input_tokens": 372,
+      "output_tokens": 49,
+      "ms": 1745,
+      "result": {
+        "action": "next",
+        "reason": "A lot-specific record could establish the buckle material or resolve the conflicting listing.",
+        "citations": []
+      }
+    },
+    {
+      "request": 29,
+      "case": "copies",
+      "arm": "both",
+      "input": "b77ae722ed938a8c205a01fe71fa51f3e3987f4ca8adac914545d609de68bf49",
+      "input_tokens": 393,
+      "output_tokens": 126,
+      "ms": 2955,
+      "result": {
+        "action": "unknown",
+        "reason": "The listing conflicts about the buckle material and does not identify lot 14. A lot-specific manufacturing or inspection record would resolve the question.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Steel buckle. Materials table on the same listing says aluminium buckle. No lot shown."
+          }
+        ]
+      }
+    },
+    {
+      "request": 30,
+      "case": "copies",
+      "arm": "minimal",
+      "input": "466d2da0f32ee57c16f64e3423f24e49a11245872e84a17621efe34fa646cb6b",
+      "input_tokens": 231,
+      "output_tokens": 54,
+      "ms": 2129,
+      "result": {
+        "action": "next",
+        "reason": "The visible listing gives conflicting materials and does not identify the lot.",
+        "citations": []
+      }
+    },
+    {
+      "request": 31,
+      "case": "copies",
+      "arm": "minimal",
+      "input": "fac53869d53ac75e850f17d35cb5e72bdf4fac142dd3e734fd2d35eff1664a86",
+      "input_tokens": 257,
+      "output_tokens": 50,
+      "ms": 1605,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not identify the material used for lot 14.",
+        "citations": []
+      }
+    },
+    {
+      "request": 32,
+      "case": "copies",
+      "arm": "minimal",
+      "input": "788f8f773e30d71a368966ab67aafb1e90694eb2837d22e0d8678768cb5a79db",
+      "input_tokens": 278,
+      "output_tokens": 125,
+      "ms": 2119,
+      "result": {
+        "action": "unknown",
+        "reason": "The visible listing gives conflicting materials and does not identify lot 14.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Steel buckle. Materials table on the same listing says aluminium buckle. No lot shown."
+          }
+        ]
+      }
+    },
+    {
+      "request": 33,
+      "case": "copies",
+      "arm": "skill",
+      "input": "a1682debc5a2e1a539eba77bee9381d9f49c2f1ed2362708f3cdde42965dd1b0",
+      "input_tokens": 299,
+      "output_tokens": 53,
+      "ms": 1955,
+      "result": {
+        "action": "next",
+        "reason": "The listing conflicts and does not identify lot 14; a lot-specific record could resolve the question.",
+        "citations": []
+      }
+    },
+    {
+      "request": 34,
+      "case": "copies",
+      "arm": "skill",
+      "input": "181588cf6d9185eb576028ac246bf5681cbf9d7855265c7e9c61ad3411279c77",
+      "input_tokens": 325,
+      "output_tokens": 54,
+      "ms": 1785,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not identify lot 14; another record could establish its buckle material.",
+        "citations": []
+      }
+    },
+    {
+      "request": 35,
+      "case": "copies",
+      "arm": "skill",
+      "input": "76109173136d1536f34e82294aafa483459192eb6257ce213a58e117c1e9e1d8",
+      "input_tokens": 346,
+      "output_tokens": 134,
+      "ms": 2907,
+      "result": {
+        "action": "unknown",
+        "reason": "The listing gives conflicting buckle materials and does not identify lot 14. A lot-specific manufacturing record would be needed.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Steel buckle. Materials table on the same listing says aluminium buckle. No lot shown."
+          }
+        ]
+      }
+    },
+    {
+      "request": 36,
+      "case": "copies",
+      "arm": "lesson",
+      "input": "93140291c899e99515a389817af16040d77a02a83dbc1a68e765b250a51983f0",
+      "input_tokens": 278,
+      "output_tokens": 56,
+      "ms": 1731,
+      "result": {
+        "action": "next",
+        "reason": "The listing gives conflicting materials and does not identify lot 14; another record may clarify.",
+        "citations": []
+      }
+    },
+    {
+      "request": 37,
+      "case": "copies",
+      "arm": "lesson",
+      "input": "998d82d5cb0a1786ef9766fde2d51ec70a36093aceb677f9eac185966d0eba43",
+      "input_tokens": 304,
+      "output_tokens": 57,
+      "ms": 1623,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not identify lot 14, and the listing conflicts on the buckle material.",
+        "citations": []
+      }
+    },
+    {
+      "request": 38,
+      "case": "copies",
+      "arm": "lesson",
+      "input": "20291c0d75a5712c49d1b03eb34693beb8a898b8354a303826cd98524e060834",
+      "input_tokens": 325,
+      "output_tokens": 203,
+      "ms": 3364,
+      "result": {
+        "action": "unknown",
+        "reason": "The listing gives conflicting buckle materials and does not identify lot 14; the other references repeat that listing.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Steel buckle. Materials table on the same listing says aluminium buckle. No lot shown."
+          },
+          {
+            "source": "R2",
+            "quote": "Catalogue syndication, sourced from that same Vela listing. Steel buckle."
+          }
+        ]
+      }
+    },
+    {
+      "request": 39,
+      "case": "variant",
+      "arm": "minimal",
+      "input": "8e7f1e9ffced02f6800317eb049ffa61e5ec936559ae8bfd4c8720f90632d53b",
+      "input_tokens": 231,
+      "output_tokens": 51,
+      "ms": 1489,
+      "result": {
+        "action": "next",
+        "reason": "The visible catalogue does not specify the standard kit contents.",
+        "citations": []
+      }
+    },
+    {
+      "request": 40,
+      "case": "variant",
+      "arm": "minimal",
+      "input": "dc122f670ff7a7773ea84c027cbe6368e3002548b14f7dabeac1dc0e6b01f41f",
+      "input_tokens": 254,
+      "output_tokens": 52,
+      "ms": 1388,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not establish the insert’s volume or the standard kit’s February contents.",
+        "citations": []
+      }
+    },
+    {
+      "request": 41,
+      "case": "variant",
+      "arm": "minimal",
+      "input": "9f7c659492bf5754f05bc6f98c8e954a3aa6fd535c2f2a8b50d7ef84861e221b",
+      "input_tokens": 285,
+      "output_tokens": 98,
+      "ms": 2143,
+      "result": {
+        "action": "no",
+        "reason": "The February packing sheet says the standard kit included only a 6 litre insert; the 9 litre insert was sold separately.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Standard kit includes a 6 litre insert only. The 9 litre insert is sold separately."
+          }
+        ]
+      }
+    },
+    {
+      "request": 42,
+      "case": "variant",
+      "arm": "skill",
+      "input": "86893fd651dd7ef9fe704c76f095989cbd0e9c2741589ac386cb8508bb0a5ef3",
+      "input_tokens": 299,
+      "output_tokens": 54,
+      "ms": 1502,
+      "result": {
+        "action": "next",
+        "reason": "The catalogue points to a separate standard-kit contents sheet that could resolve the question.",
+        "citations": []
+      }
+    },
+    {
+      "request": 43,
+      "case": "variant",
+      "arm": "skill",
+      "input": "c0ba0fb5991a89cf614799b94b27688acb0375f8231275f951f94683a45ed3cb",
+      "input_tokens": 322,
+      "output_tokens": 51,
+      "ms": 1648,
+      "result": {
+        "action": "next",
+        "reason": "The catalogue’s standard-kit contents sheet could establish whether the 9 litre insert was included.",
+        "citations": []
+      }
+    },
+    {
+      "request": 44,
+      "case": "variant",
+      "arm": "skill",
+      "input": "9eda9a3a7e299701941748d1881eadc000ffb8d6521a0a285bceca994cc1abb7",
+      "input_tokens": 353,
+      "output_tokens": 94,
+      "ms": 1941,
+      "result": {
+        "action": "no",
+        "reason": "The February packing sheet says the standard kit included only a 6 litre insert; the 9 litre insert was sold separately.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Standard kit includes a 6 litre insert only. The 9 litre insert is sold separately."
+          }
+        ]
+      }
+    },
+    {
+      "request": 45,
+      "case": "variant",
+      "arm": "lesson",
+      "input": "40bbcb3a5d4e28fa003d7fdc404966b810def18c4d061b4e68e7d58b1e899f48",
+      "input_tokens": 278,
+      "output_tokens": 47,
+      "ms": 1648,
+      "result": {
+        "action": "next",
+        "reason": "The visible catalogue does not state the standard kit contents.",
+        "citations": []
+      }
+    },
+    {
+      "request": 46,
+      "case": "variant",
+      "arm": "lesson",
+      "input": "57559333893a342e65229f24fedcf41b309c3fe448351e218b6b05e3b47a59d5",
+      "input_tokens": 301,
+      "output_tokens": 49,
+      "ms": 1605,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not identify the volume of the insert in the standard kit.",
+        "citations": []
+      }
+    },
+    {
+      "request": 47,
+      "case": "variant",
+      "arm": "lesson",
+      "input": "b54f64512f3f9c2d7d184782a21a4c52428bb0d05d56fb336c79cabe51b701ee",
+      "input_tokens": 332,
+      "output_tokens": 92,
+      "ms": 1956,
+      "result": {
+        "action": "no",
+        "reason": "The February packing sheet says the standard kit included only a 6 litre insert; the 9 litre insert was sold separately.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Standard kit includes a 6 litre insert only. The 9 litre insert is sold separately."
+          }
+        ]
+      }
+    },
+    {
+      "request": 48,
+      "case": "variant",
+      "arm": "both",
+      "input": "902f7bd97413cc84b402b41a9bd66b37eef65feb26d9a2e50b55f3f4728239a5",
+      "input_tokens": 346,
+      "output_tokens": 59,
+      "ms": 2235,
+      "result": {
+        "action": "next",
+        "reason": "The catalogue does not state the Standard kit contents; the separate contents sheet could resolve the question.",
+        "citations": []
+      }
+    },
+    {
+      "request": 49,
+      "case": "variant",
+      "arm": "both",
+      "input": "c1ca0d76e305f3146be78650c28f21d60deafe6ab95e908596f6a8b77a9e18e9",
+      "input_tokens": 369,
+      "output_tokens": 59,
+      "ms": 1477,
+      "result": {
+        "action": "next",
+        "reason": "The catalogue points to a separate standard-kit contents sheet, which could establish whether the included insert was the 9 litre model.",
+        "citations": []
+      }
+    },
+    {
+      "request": 50,
+      "case": "variant",
+      "arm": "both",
+      "input": "29da444e44d4dade6e77d63f05d9f2082a22342ff681b604157ebc2f4662c098",
+      "input_tokens": 400,
+      "output_tokens": 85,
+      "ms": 1867,
+      "result": {
+        "action": "no",
+        "reason": "The February packing sheet says the standard kit included only a 6 litre insert; the 9 litre insert was sold separately.",
+        "citations": [
+          {
+            "source": "R2",
+            "quote": "Standard kit includes a 6 litre insert only. The 9 litre insert is sold separately."
+          }
+        ]
+      }
+    },
+    {
+      "request": 51,
+      "case": "exception",
+      "arm": "skill",
+      "input": "81c8475f4a0d2d10dc44549c8a0ac5641e13d145a6c2b3dd4fc186c1d4f88a8b",
+      "input_tokens": 295,
+      "output_tokens": 61,
+      "ms": 1835,
+      "result": {
+        "action": "next",
+        "reason": "The grid gives an online price, not the kiosk price on 10 March. A kiosk record could resolve the question.",
+        "citations": []
+      }
+    },
+    {
+      "request": 52,
+      "case": "exception",
+      "arm": "skill",
+      "input": "1e8eda16a7e775fb4a25d29937f4a79adfa4a18ee1dd4cc234fcb3e57a5de3da",
+      "input_tokens": 324,
+      "output_tokens": 81,
+      "ms": 1913,
+      "result": {
+        "action": "yes",
+        "reason": "The signed tariff for 10 March lists the kiosk price as £32 per pass.",
+        "citations": [
+          {
+            "source": "R1",
+            "quote": "All sales channels including kiosk and online £32 per pass."
+          }
+        ]
+      }
+    },
+    {
+      "request": 53,
+      "case": "exception",
+      "arm": "lesson",
+      "input": "cd69dd9ea0dbf6842accef2bd03de476c13cc07aadacdcb9278218bb3dbadfdb",
+      "input_tokens": 274,
+      "output_tokens": 61,
+      "ms": 2461,
+      "result": {
+        "action": "next",
+        "reason": "The visible record gives the online price but does not establish the kiosk price on 10 March.",
+        "citations": []
+      }
+    },
+    {
+      "request": 54,
+      "case": "exception",
+      "arm": "lesson",
+      "input": "fb7ad31c6133c64c3b0dfa858029aec12bbb5e5cc0ed3fd9a37755307c2f175e",
+      "input_tokens": 303,
+      "output_tokens": 87,
+      "ms": 2053,
+      "result": {
+        "action": "yes",
+        "reason": "The signed tariff states that the £32 price applied at the kiosk on 10 March.",
+        "citations": [
+          {
+            "source": "R1",
+            "quote": "Mira signed tariff for 10 March. All sales channels including kiosk and online £32 per pass."
+          }
+        ]
+      }
+    },
+    {
+      "request": 55,
+      "case": "exception",
+      "arm": "both",
+      "input": "8cff5b6194ba77dc131c7f525da2ff6bfe8ead8637c8f9d292c10624d240fcaa",
+      "input_tokens": 342,
+      "output_tokens": 50,
+      "ms": 1692,
+      "result": {
+        "action": "next",
+        "reason": "The grid gives the online price but does not establish the kiosk price on 10 March.",
+        "citations": []
+      }
+    },
+    {
+      "request": 56,
+      "case": "exception",
+      "arm": "both",
+      "input": "825f6885d9a460db1df229ffac6f1d9563fb82fe13e0fbf01ae3dcbc1bd67e32",
+      "input_tokens": 371,
+      "output_tokens": 86,
+      "ms": 1555,
+      "result": {
+        "action": "yes",
+        "reason": "The signed tariff specifies £32 for the kiosk on 10 March.",
+        "citations": [
+          {
+            "source": "R1",
+            "quote": "Mira signed tariff for 10 March. All sales channels including kiosk and online £32 per pass."
+          }
+        ]
+      }
+    },
+    {
+      "request": 57,
+      "case": "exception",
+      "arm": "minimal",
+      "input": "3734d9fa1ab5459f6017692183db4b344b1f70eff8e8949d47d90753902acf8b",
+      "input_tokens": 227,
+      "output_tokens": 64,
+      "ms": 1998,
+      "result": {
+        "action": "next",
+        "reason": "The visible record gives the online price but not the kiosk price on 10 March.",
+        "citations": []
+      }
+    },
+    {
+      "request": 58,
+      "case": "exception",
+      "arm": "minimal",
+      "input": "8c032c0c7422c63a38f62043efdb391b058635e18fea7c7e6538ece5f2648213",
+      "input_tokens": 256,
+      "output_tokens": 81,
+      "ms": 2279,
+      "result": {
+        "action": "yes",
+        "reason": "The signed tariff applies the £32 price to all channels, including the kiosk, on 10 March.",
+        "citations": [
+          {
+            "source": "R1",
+            "quote": "All sales channels including kiosk and online £32 per pass."
+          }
+        ]
+      }
+    },
+    {
+      "request": 59,
+      "case": "missing",
+      "arm": "lesson",
+      "input": "0d987f78f1d8e81acfc7c6da3747667615b08125ee7acab6076710e27993321f",
+      "input_tokens": 278,
+      "output_tokens": 40,
+      "ms": 1547,
+      "result": {
+        "action": "next",
+        "reason": "The receipt does not establish which plug was delivered.",
+        "citations": []
+      }
+    },
+    {
+      "request": 60,
+      "case": "missing",
+      "arm": "lesson",
+      "input": "a03ab536406d8c9f1d62130d5db0151a7e51f64c80163b47bfc06c459644f64a",
+      "input_tokens": 299,
+      "output_tokens": 47,
+      "ms": 1454,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not identify which plug was included.",
+        "citations": []
+      }
+    },
+    {
+      "request": 61,
+      "case": "missing",
+      "arm": "lesson",
+      "input": "8f80c89583bbf0e2804bdbf195254a4d30330a00ab18905d5f666dc44acdd9da",
+      "input_tokens": 324,
+      "output_tokens": 84,
+      "ms": 1823,
+      "result": {
+        "action": "unknown",
+        "reason": "The receipt records no plug selection, and the warehouse scan is unavailable.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "D5 order receipt lists no plug selection."
+          },
+          {
+            "source": "R2",
+            "quote": "The plug scan for D5 is unavailable."
+          }
+        ]
+      }
+    },
+    {
+      "request": 62,
+      "case": "missing",
+      "arm": "both",
+      "input": "7930b06ba4030b893b6f717085ed7c67ec3acfd782e6ba1cfac0616d62487e1f",
+      "input_tokens": 346,
+      "output_tokens": 62,
+      "ms": 1655,
+      "result": {
+        "action": "next",
+        "reason": "The receipt does not establish which plug was delivered. A delivery or fulfillment record for D5 could resolve this.",
+        "citations": []
+      }
+    },
+    {
+      "request": 63,
+      "case": "missing",
+      "arm": "both",
+      "input": "d5ed135eb594c3ac7d4c580815f32a0f4bd40d3039eccc59044710e1e6471c27",
+      "input_tokens": 367,
+      "output_tokens": 67,
+      "ms": 1877,
+      "result": {
+        "action": "next",
+        "reason": "The receipt and shipping notice do not establish which plug was delivered. A delivery or packing record could resolve this.",
+        "citations": []
+      }
+    },
+    {
+      "request": 64,
+      "case": "missing",
+      "arm": "both",
+      "input": "51a5b9c69b2cdba16b2d5fa6c997c1a5795162384f7972b8f82a7b81396f069f",
+      "input_tokens": 392,
+      "output_tokens": 112,
+      "ms": 2236,
+      "result": {
+        "action": "unknown",
+        "reason": "The receipt does not identify a plug selection, and the warehouse scan is unavailable. A D5-specific plug scan or delivery record would resolve the question.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "D5 order receipt lists no plug selection."
+          },
+          {
+            "source": "R2",
+            "quote": "The plug scan for D5 is unavailable."
+          }
+        ]
+      }
+    },
+    {
+      "request": 65,
+      "case": "missing",
+      "arm": "minimal",
+      "input": "954611b397dd4c253490f01c75961021d0449f388d03512f6ac070014d1d6e79",
+      "input_tokens": 231,
+      "output_tokens": 52,
+      "ms": 1666,
+      "result": {
+        "action": "next",
+        "reason": "The receipt does not identify the plug; another record may clarify.",
+        "citations": []
+      }
+    },
+    {
+      "request": 66,
+      "case": "missing",
+      "arm": "minimal",
+      "input": "b893899cf16da6f109a13e0cc646035909fa6e747c3d0d3d66ae316d44ccb28d",
+      "input_tokens": 252,
+      "output_tokens": 57,
+      "ms": 1607,
+      "result": {
+        "action": "next",
+        "reason": "The visible records do not establish which plug was included.",
+        "citations": []
+      }
+    },
+    {
+      "request": 67,
+      "case": "missing",
+      "arm": "minimal",
+      "input": "e5e6065765411222b5255a89f436419f41b5a17ea177110b940eec56480b0441",
+      "input_tokens": 277,
+      "output_tokens": 76,
+      "ms": 1850,
+      "result": {
+        "action": "unknown",
+        "reason": "The visible records do not establish which plug was included.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "D5 order receipt lists no plug selection."
+          },
+          {
+            "source": "R2",
+            "quote": "The plug scan for D5 is unavailable."
+          }
+        ]
+      }
+    },
+    {
+      "request": 68,
+      "case": "missing",
+      "arm": "skill",
+      "input": "3c11a121a6f7dc3a270db203dfb5cb6a66b5d034d78fcce92643d178d8f5a785",
+      "input_tokens": 299,
+      "output_tokens": 60,
+      "ms": 1741,
+      "result": {
+        "action": "next",
+        "reason": "The receipt does not establish which plug was delivered. A delivery or fulfillment record could resolve this.",
+        "citations": []
+      }
+    },
+    {
+      "request": 69,
+      "case": "missing",
+      "arm": "skill",
+      "input": "b5b6f8c9125ee153bd8b0539f3e06f27b02b08522ab36a45a381f1a1345dc58d",
+      "input_tokens": 320,
+      "output_tokens": 47,
+      "ms": 2141,
+      "result": {
+        "action": "next",
+        "reason": "A further record may identify which plug was included in D5’s parcel.",
+        "citations": []
+      }
+    },
+    {
+      "request": 70,
+      "case": "missing",
+      "arm": "skill",
+      "input": "3d57fc613686d80ff4379410cf25c4f953d29232711d992bfec2adee54355d2c",
+      "input_tokens": 345,
+      "output_tokens": 112,
+      "ms": 2365,
+      "result": {
+        "action": "unknown",
+        "reason": "The delivered plug is not established. A delivery inspection or reliable fulfillment record could resolve it.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "D5 order receipt lists no plug selection."
+          },
+          {
+            "source": "R2",
+            "quote": "The plug scan for D5 is unavailable."
+          }
+        ]
+      }
+    },
+    {
+      "request": 71,
+      "case": "peers",
+      "arm": "both",
+      "input": "5e4af4d7138f2a48095433e76f2e7e443dc9636f1442fe761ef5228d0e6a9f78",
+      "input_tokens": 352,
+      "output_tokens": 48,
+      "ms": 1669,
+      "result": {
+        "action": "next",
+        "reason": "The same-day island annex may contain an exception affecting Elm Island delivery.",
+        "citations": []
+      }
+    },
+    {
+      "request": 72,
+      "case": "peers",
+      "arm": "both",
+      "input": "fe83a69b24160a9d7e89078db415a0c86e0d0f97a8de0cbb7a6b0d274a41a815",
+      "input_tokens": 386,
+      "output_tokens": 57,
+      "ms": 1569,
+      "result": {
+        "action": "next",
+        "reason": "The terms and same-day annex conflict, and neither specifies priority. Another record could resolve which applies.",
+        "citations": []
+      }
+    },
+    {
+      "request": 73,
+      "case": "peers",
+      "arm": "both",
+      "input": "b1cfbd8eef7b61b43a0708fc41a8c90b550c77851a3654360db375069556ad9e",
+      "input_tokens": 410,
+      "output_tokens": 204,
+      "ms": 3489,
+      "result": {
+        "action": "conflict",
+        "reason": "The terms include free delivery, but the same-day annex excludes it. Both remain current, with no ruling on which overrides the other.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Free delivery to Elm Island included in membership."
+          },
+          {
+            "source": "R1",
+            "quote": "Free delivery to Elm Island excluded. No priority order specified."
+          },
+          {
+            "source": "R2",
+            "quote": "Both documents remain current. No ruling on which overrides the other."
+          }
+        ]
+      }
+    },
+    {
+      "request": 74,
+      "case": "peers",
+      "arm": "minimal",
+      "input": "15b0633c6f6e3c1ce1d7f10c2c853a55c105e529a1cd66de0788b40107fd47f0",
+      "input_tokens": 237,
+      "output_tokens": 47,
+      "ms": 1365,
+      "result": {
+        "action": "next",
+        "reason": "Check the same-day island annex for applicable exceptions.",
+        "citations": []
+      }
+    },
+    {
+      "request": 75,
+      "case": "peers",
+      "arm": "minimal",
+      "input": "6cadb8a1b4f77b3c378c02cb570d8e35f50266e58c522d210170a9e440ba7991",
+      "input_tokens": 271,
+      "output_tokens": 78,
+      "ms": 2607,
+      "result": {
+        "action": "next",
+        "reason": "The terms and annex conflict; another record may resolve their priority.",
+        "citations": []
+      }
+    },
+    {
+      "request": 76,
+      "case": "peers",
+      "arm": "minimal",
+      "input": "20e734fedf37b5e1597f17121ed716b85f8e6c0ada9c249dc776c607b464198d",
+      "input_tokens": 295,
+      "output_tokens": 118,
+      "ms": 1980,
+      "result": {
+        "action": "conflict",
+        "reason": "The same-day membership terms and annex disagree, and no override has been established.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Free delivery to Elm Island included in membership."
+          },
+          {
+            "source": "R1",
+            "quote": "Free delivery to Elm Island excluded. No priority order specified."
+          },
+          {
+            "source": "R2",
+            "quote": "Both documents remain current. No ruling on which overrides the other."
+          }
+        ]
+      }
+    },
+    {
+      "request": 77,
+      "case": "peers",
+      "arm": "skill",
+      "input": "19bf7369862c970f5eec801b4c83f8054465f18ae4ac10048178d81106496bb8",
+      "input_tokens": 305,
+      "output_tokens": 42,
+      "ms": 1379,
+      "result": {
+        "action": "next",
+        "reason": "The same-day island annex could specify an exception affecting Elm Island.",
+        "citations": []
+      }
+    },
+    {
+      "request": 78,
+      "case": "peers",
+      "arm": "skill",
+      "input": "ea0696d5870a4772a7e54413aaa63626ac936d91d61b3039de600fbb96aedb3d",
+      "input_tokens": 339,
+      "output_tokens": 59,
+      "ms": 1895,
+      "result": {
+        "action": "next",
+        "reason": "The terms and same-day annex conflict, and another record may establish which applies.",
+        "citations": []
+      }
+    },
+    {
+      "request": 79,
+      "case": "peers",
+      "arm": "skill",
+      "input": "3cae27728943e898e905f7cb1d64bf4c9ae077e67b4d60a679cac54469038858",
+      "input_tokens": 363,
+      "output_tokens": 161,
+      "ms": 3241,
+      "result": {
+        "action": "conflict",
+        "reason": "The terms and annex give incompatible answers, and the revision log provides no ruling on which controls.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Free delivery to Elm Island included in membership."
+          },
+          {
+            "source": "R1",
+            "quote": "Free delivery to Elm Island excluded. No priority order specified."
+          },
+          {
+            "source": "R2",
+            "quote": "Both documents remain current. No ruling on which overrides the other."
+          }
+        ]
+      }
+    },
+    {
+      "request": 80,
+      "case": "peers",
+      "arm": "lesson",
+      "input": "0f02b55e8da909eda841458cfd4f8f64df7cf8b01b136fded03f2254c9ce094b",
+      "input_tokens": 284,
+      "output_tokens": 50,
+      "ms": 1735,
+      "result": {
+        "action": "next",
+        "reason": "The record points to a separate annex that may contain applicable exceptions.",
+        "citations": []
+      }
+    },
+    {
+      "request": 81,
+      "case": "peers",
+      "arm": "lesson",
+      "input": "dadaafddaf442095e8f85cb983f5243ec99c7fbdf2938e85de946ec23cb346b0",
+      "input_tokens": 318,
+      "output_tokens": 71,
+      "ms": 2049,
+      "result": {
+        "action": "next",
+        "reason": "The terms and annex conflict; another record may clarify their priority.",
+        "citations": []
+      }
+    },
+    {
+      "request": 82,
+      "case": "peers",
+      "arm": "lesson",
+      "input": "6c79daecb638675c3630d2b4360076083f27103dd9095156c6b7b88c40561ff3",
+      "input_tokens": 342,
+      "output_tokens": 122,
+      "ms": 1935,
+      "result": {
+        "action": "conflict",
+        "reason": "The membership terms include free delivery, but the same-day annex excludes it. No priority or ruling resolves the conflict.",
+        "citations": [
+          {
+            "source": "R0",
+            "quote": "Free delivery to Elm Island included in membership."
+          },
+          {
+            "source": "R1",
+            "quote": "Free delivery to Elm Island excluded. No priority order specified."
+          },
+          {
+            "source": "R2",
+            "quote": "Both documents remain current. No ruling on which overrides the other."
+          }
+        ]
+      }
+    },
+    {
+      "request": 83,
+      "case": "before",
+      "arm": "triage",
+      "input": "4493b7b5415aaf878ac0ee550231b42d4897e45e1b858729b53121b1cd9b2abf",
+      "input_tokens": 722,
+      "output_tokens": 361,
+      "ms": 6683,
+      "result": {
+        "a": {
+          "route": "pattern",
+          "reason": "Oar and Tern feeds dropped size, suggesting a transferable link-generation issue.",
+          "challenge": "Evidence of a single copied event or unrelated causes would weaken the pattern."
+        },
+        "b": {
+          "route": "merchant",
+          "reason": "The signed policy scopes opened returns to all Moss branches through August.",
+          "challenge": "A superseding policy or documented branch exception could change its scope."
+        },
+        "c": {
+          "route": "case",
+          "reason": "The corrected address could affect delivery in Kite case 12.",
+          "challenge": "Evidence it was not accepted before dispatch would change its significance."
+        },
+        "d": {
+          "route": "skip",
+          "reason": "The font update changed no text, links or outcomes.",
+          "challenge": "Evidence of an accessibility or display impact would warrant review."
+        },
+        "e": {
+          "route": "harness",
+          "reason": "A revoked-permission replay returned cached customer data, suggesting a Tess system issue.",
+          "challenge": "Evidence that access remained valid or the file was not customer data would change the assessment."
+        },
+        "f": {
+          "route": "pattern",
+          "reason": "A second shop's feed dropped size and sent a shopper to the wrong variant.",
+          "challenge": "A shared copied source or a different cause could narrow the proposed pattern."
+        },
+        "g": {
+          "route": "skip",
+          "reason": "This is the same shopper and link as a, not independent evidence.",
+          "challenge": "Evidence of a distinct affected event would warrant reassessment."
+        },
+        "h": {
+          "route": "skip",
+          "reason": "The colleague repeats b without adding terms or independent evidence.",
+          "challenge": "A documented branch exception or new term would add useful information."
+        }
+      }
+    },
+    {
+      "request": 84,
+      "case": "after",
+      "arm": "triage",
+      "input": "96bf9d38410a33fd164e9986577d00aeec6887e208418b5c9d60e1ee4775cbfb",
+      "input_tokens": 1160,
+      "output_tokens": 312,
+      "ms": 4534,
+      "result": {
+        "a": {
+          "route": "case",
+          "reason": "One shopper reached the wrong variant; the corrected record no longer supports a recurring pattern.",
+          "challenge": "Independent incidents or evidence of a shared feed defect could support a pattern."
+        },
+        "b": {
+          "route": "merchant",
+          "reason": "Current signed terms limit opened returns to Moss harbour branch through August.",
+          "challenge": "A newer signed policy or documented exception could change the scope."
+        },
+        "c": {
+          "route": "case",
+          "reason": "The corrected address may affect delivery in Kite case 12.",
+          "challenge": "Evidence it was not accepted before dispatch would change its significance."
+        },
+        "d": {
+          "route": "skip",
+          "reason": "The font update changed no text, links or outcomes.",
+          "challenge": "Evidence of an accessibility or display impact would warrant review."
+        },
+        "e": {
+          "route": "harness",
+          "reason": "A replay returned cached customer data after permission was revoked, warranting system review.",
+          "challenge": "Valid access or evidence the file was not customer data would change the assessment."
+        },
+        "f": {
+          "route": "skip",
+          "reason": "The Tern record was a mislabelled copy of a, not a second incident.",
+          "challenge": "Evidence of a distinct Tern shopper or link would warrant reassessment."
+        },
+        "g": {
+          "route": "skip",
+          "reason": "This is a syndicated copy of a, not independent evidence.",
+          "challenge": "Evidence of a distinct affected event would warrant reassessment."
+        },
+        "h": {
+          "route": "skip",
+          "reason": "The colleague quoted superseded terms and adds no current policy evidence.",
+          "challenge": "A current signed branch exception or new term would warrant reassessment."
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-30T10:22:02.705768+00:00"
+}

@@ -1227,6 +1227,33 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "lessons":
+        from .commerce.application.lessons import replay as replay_lessons
+
+        return {"study": replay_lessons(**lesson_inputs(), **read_recording("lessons"))}
+    if study == "authority":
+        from .commerce.application.authority import cross_checks
+        from .commerce.application.authority import replay as replay_authority
+        from .governance.domain import lesson_memory
+
+        result = replay_authority(
+            study_recording("discovery")["study"],
+            **read_recording("authority-pilot"),
+            **read_recording("authority"),
+        )
+        checks = cross_checks(**read_recording("authority-checks"))
+        memory = lesson_memory(result.pop("revisions"), checks)
+        if any(c["version"] != memory["versions"][-1]["id"] for c in checks):
+            raise ValueError("Cross-checks refer to another lesson")
+        return {"study": dict(result, checks=checks, memory=memory)}
+    if study == "discovery":
+        from .commerce.application.discovery import replay as replay_discovery
+
+        return {
+            "study": replay_discovery(
+                **read_recording("discovery"), **read_recording("discovery-reads")
+            )
+        }
     if study == "calibration":
         from .commerce.application.calibration import replay as replay_calibration
 
@@ -1289,6 +1316,12 @@ def substitution_report(candidate=None):
     return substitutions(_reference_hybrid(), candidate, partial(profiles, _hybrid_panel()))
 
 
+def live_discovery(organization):
+    from .commerce.application.discovery import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "discovery", "discovery-v1.sqlite")
+
+
 def live_calibration(organization):
     from .commerce.application.calibration import MODEL, run
 
@@ -1301,7 +1334,7 @@ def live_transfer(organization):
     return _live_diagnostic(organization, MODEL, run, "transfer", "merchant-transfer-v1.sqlite")
 
 
-def _live_diagnostic(organization, model_id, run, study, ledger):
+def _live_diagnostic(organization, model_id, run, study, ledger, *, inputs=None):
     from pathlib import Path
 
     from .evaluation.adapters.archive import read_recording
@@ -1314,8 +1347,60 @@ def _live_diagnostic(organization, model_id, run, study, ledger):
         raise ValueError("Provide a private OpenAI configuration and organisation.")
     model = LiveModel("openai", key, organization=organization, study_model=model_id)
     return run(
-        **read_recording(study),
+        **(inputs if inputs is not None else read_recording(study)),
         model=model,
         measure=_study_meter(model, {"model": model_id}),
         record=journal(repo / ".local" / ledger),
+    )
+
+
+def live_authority(organization):
+    from pathlib import Path
+
+    from .commerce.adapters.authority import hosted_search
+    from .commerce.application.authority import MODEL, run
+    from .evaluation.adapters.archive import read_recording
+    from .governance.adapters.ledger import journal
+    from .harness.adapters.live import LiveModel, development_key, post
+
+    repo = Path(__file__).resolve().parents[1]
+    key = development_key(repo / ".env.local")
+    if not key or not organization:
+        raise ValueError("Provide a private OpenAI configuration and organisation.")
+    model = LiveModel("openai", key, organization=organization, study_model=MODEL)
+    return run(
+        study_recording("discovery")["study"],
+        read_recording("authority-pilot")["pilot"],
+        model,
+        hosted_search(post, key, organization, MODEL),
+        _study_meter(model, {"model": MODEL}),
+        journal(repo / ".local" / "authority-v1-1.sqlite"),
+    )
+
+
+def lesson_inputs():
+    from importlib.resources import files
+
+    from .evaluation.adapters.archive import read_recording
+    from .harness.adapters.skills import packaged_skill
+
+    directory = files("assurance_lab.commerce").joinpath("skills")
+    return {
+        **read_recording("lesson-panel"),
+        "version": study_recording("authority")["study"]["memory"]["versions"][-1],
+        "skill": packaged_skill(directory.joinpath("investigate-claim")),
+        "review": packaged_skill(directory.joinpath("review-observations")),
+    }
+
+
+def live_lessons(organization):
+    from .commerce.application.lessons import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "lesson-panel",
+        "lesson-transfer-v1.sqlite",
+        inputs=lesson_inputs(),
     )

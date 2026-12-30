@@ -1,6 +1,6 @@
 # Tess · What needs a decision?
 
-**Local pilot and target design · 29 December 2026** · [Standalone walkthrough](evaluation-lab-preview.html) · [Research and lecture notes](evaluation-lab-research.md) · [Current learning cycle](evidence-completeness.md)
+**Local pilot and target design · 30 December 2026** · [Standalone walkthrough](evaluation-lab-preview.html) · [Research and lecture notes](evaluation-lab-research.md) · [Current learning cycle](evidence-completeness.md)
 
 The first screen should tell a person or delegated worker **what changed, which decision it affects and what they are allowed to do next**. Keep the same case across chats, observations, checks, decisions and retests. A project organises work for a client. A chat can open several cases. A case can outlive a chat. A run is a particular execution of a check. A decision cites the revisions and runs it used.
 
@@ -14,13 +14,21 @@ The personal server grants the local operator platform access. The visitor demo 
 2. In **Knowledge**, choose **Manage files**. Save a dated web file using the format shown there. Use a page cited by an existing answer. Upload a changed copy with the same product and market to see the difference. The file and check commit in the same project revision.
 3. Open **Review inbox**. Start with **Review claim** to see which claim needs attention and why. Compare the two saved copies and expand the earlier check for the exact quote. **Watch · Same value** keeps lower-priority changes in the same inbox. **Open case** returns to the existing evidence workflow. **Acknowledge** clears one reminder for one case. It gives no verdict, changes no historical evidence and authorises no spending.
 4. Inspect **Activity** for submissions, approvals, results, corrections, saved feedback, skipped matches and acknowledgements. It projects the project manifest, including requests and latency when recorded. Viewing a recording creates no project event. Platform simulation runs are session results and do not have a durable activity ledger yet.
-5. The operator can browse **Evaluations** by question. Each view identifies origin and mode. Opening a study never starts a simulation. Choosing **Run simulation** starts local calculations including recalculation on setting changes. Release status is read-only. Pattern review is an empty state pending governed intake.
+5. The operator can browse **Evaluations** by question. Each view identifies origin and mode. Opening a study never starts a simulation. Choosing **Run simulation** starts local calculations including recalculation on setting changes. Release status is read-only. Use [Pattern review](#pattern-review-today) to trace a proposed lesson back to the evidence.
 
 Open [Models, skills and rules](http://127.0.0.1:8765/#lab/substitutions) from Skill governance or Releases. Compare case corrections, new errors, added calls and usage. Follow the comparison to [new UK offers](http://127.0.0.1:8765/#lab/transfer) to inspect two blind AI judgments, both Terra readings and the decisions each route would make. The [retest criteria](substitution-governance.md) are independent of release approval.
 
 Open **Rules and Terra** for the [hybrid claim comparison](hybrid-claim-validator.md). Inspect the cases where Terra and the rules disagreed and compare the same model with and without a skill. This is an offline replay.
 
 The [source-change benchmark](source-change-benchmark.md) measures missed case links separately from the usefulness of claim review. [Inspect the operator replay](http://127.0.0.1:8765/#lab/sources).
+
+### Pattern review today
+
+[Pattern review](http://127.0.0.1:8765/#lab/patterns) is a **read-only operator replay**. Start with [source discovery](http://127.0.0.1:8765/#lab/discovery) to see the archive decisions that informed the first draft. Open the [authority study](http://127.0.0.1:8765/#lab/authority) to see the four investigations behind the revision. Compare the two drafts and their citations in Pattern review, then inspect [lesson transfer](http://127.0.0.1:8765/#lab/lessons) to see how draft two performed on new cases.
+
+The replay computes `review_required` from [later evidence checks](authority.md#a-lesson-that-can-change). Four checks concern three cases cited by draft two. The fifth check, about Sony’s recommended price, remains visible on its case. It does not trigger review because draft two did not cite that investigation. The status explains why the draft warrants another look. It creates no project inbox item and both drafts remain inactive.
+
+The [target design](#target-design) proposes a separate process to submit eligible project evidence and accept or reject a lesson. Those controls are unavailable in this view. Changing Tess’s instructions would also require separate release approval.
 
 ### Contracts and boundaries
 
@@ -70,7 +78,7 @@ Default the design review to **Platform admin** with every module visible. Allow
 | Cases | Reconstruct a shopper journey, investigate and retest | Open exact evidence and distinguish the historical question from a fresh check | Projects own cases. Commerce observations, probes, reader and sufficiency checks contribute immutable revisions and receipts. |
 | Knowledge | Show active claims, exceptions, counterevidence and proposed revisions | Inspect scope, challenge a belief or propose a scoped correction | Project knowledge owns revisions. Retrieval reads only eligible versions. A shared candidate enters separate curation. |
 | Activity | Explain why work happened, who authorised it, how much it cost and what changed | Open a receipt or inspect a suppressed event | A scoped projection of starts, skips, approvals, attempts, failures, corrections and outcomes. |
-| Pattern review | Decide whether a proposed lesson can travel beyond one case | Check rights, evidence, population limits and possible counterexamples | Separate curation of a new abstraction. No private case export or inherited permissions. |
+| Pattern review | Decide whether a lesson applies beyond one case | Check rights, evidence, population limits and counterexamples before accepting or rejecting a proposal | Proposed curation workflow. No private case export, inherited permissions or release approval. |
 | Evaluations | Test a component against a known failure or an unseen cohort | Choose a question, inspect source and protocol, then replay or propose a comparison | Platform evaluator owns definitions, cases approved for that use, scores and split history. Protected labels never enter operating context. |
 | Releases | Decide whether to hold, approve or roll back a change | Inspect paired evidence, blockers, costs and responsible operator | Governance owns the release journal. Only a passing study may enter approval. |
 

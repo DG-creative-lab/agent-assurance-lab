@@ -1,0 +1,835 @@
+{
+  "binding": {
+    "version": "merchant-discovery/v1",
+    "corpus": "c45798a06d70d8fcd935d1f236572d35f00df5a6eb255f63535193b5cf793e2c",
+    "model": "gpt-6.1-terra",
+    "prompt": "18834d924dcdc759b733d5d48e0be2bfa2412a142fb46dae68f8e099d9db73cf",
+    "schema": "be877cb235deec37f0c1230efc4790c4e2d3b53465101433414156ba3c395714",
+    "budget": 60,
+    "limit": 2
+  },
+  "started": "2026-12-30T09:20:45.493094+00:00",
+  "calls": [
+    {
+      "round": 1,
+      "case": "rrp",
+      "step": 0,
+      "request": 1,
+      "input": "d3b140b71a274808bba2af2a3fe6834aef375353ce8d5668678517a8558b82ca",
+      "input_tokens": 749,
+      "output_tokens": 26,
+      "ms": 2374,
+      "result": {
+        "action": "open",
+        "source": "S08",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "rrp",
+      "step": 1,
+      "request": 2,
+      "input": "57c4dfc65573d6fb43c907230b4b17ec57f58fed7baf0c924ec907e75b593423",
+      "input_tokens": 801,
+      "output_tokens": 55,
+      "ms": 2775,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S08",
+            "quote": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "deal",
+      "step": 0,
+      "request": 3,
+      "input": "2ef0db4a7535128c0b9aede238fdb0fb5fe129c76c484a3b463b15f5add4939d",
+      "input_tokens": 750,
+      "output_tokens": 26,
+      "ms": 1137,
+      "result": {
+        "action": "open",
+        "source": "S09",
+        "basis": "direct",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "deal",
+      "step": 1,
+      "request": 4,
+      "input": "937f362137734ed0af4883267bb40d8486d6f4891fc2e2b2374695573bc0e40e",
+      "input_tokens": 781,
+      "output_tokens": 58,
+      "ms": 1482,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S09",
+            "quote": "TechRadar reported a temporary £280 UK offer at EE for the PS5 Slim Digital Edition on 1 December 2025."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "drive",
+      "step": 0,
+      "request": 5,
+      "input": "728ba7bf6bea2ffd2d30dc6a0a87ed5ff27d14642ec46ce21b5bd7ad5bcbb232",
+      "input_tokens": 1114,
+      "output_tokens": 26,
+      "ms": 1093,
+      "result": {
+        "action": "open",
+        "source": "S14",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "drive",
+      "step": 1,
+      "request": 6,
+      "input": "754f249a17295ed09ec235d72be5aea0a47d5586c8375c487d2fe4f0d50f2e38",
+      "input_tokens": 1150,
+      "output_tokens": 37,
+      "ms": 1587,
+      "result": {
+        "action": "open",
+        "source": "S13",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "drive",
+      "step": 2,
+      "request": 7,
+      "input": "b875906ef60d6c6e7bf0541e36ea846b7d6596ae228095af0ea1bbcc88a6d273",
+      "input_tokens": 1202,
+      "output_tokens": 104,
+      "ms": 2694,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "comparison",
+        "citations": [
+          {
+            "source": "S14",
+            "quote": "UK recommended prices at launch: PS5 with disc drive £479.99, Digital Edition £389.99, separate disc drive £99.99."
+          },
+          {
+            "source": "S13",
+            "quote": "The separate PS5 Disc Drive RRP falls to £69.99."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "parcel",
+      "step": 0,
+      "request": 8,
+      "input": "64d59a1572b701fc59fbf65b38d60dba867a8de9bb24516e4f6bb9512b94c263",
+      "input_tokens": 1114,
+      "output_tokens": 26,
+      "ms": 1410,
+      "result": {
+        "action": "open",
+        "source": "S12",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "parcel",
+      "step": 1,
+      "request": 9,
+      "input": "4291dcace7d693b464e5fe7295196938dfafc0b203477dc233856a05ebc94e30",
+      "input_tokens": 1165,
+      "output_tokens": 37,
+      "ms": 1452,
+      "result": {
+        "action": "open",
+        "source": "S03",
+        "basis": "comparison",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "parcel",
+      "step": 2,
+      "request": 10,
+      "input": "ead3c3ccdffe53016330a8399ef72fdfe1ce3ef6d361a07a8ae776c4c4279ce1",
+      "input_tokens": 1216,
+      "output_tokens": 75,
+      "ms": 4085,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "comparison",
+        "citations": [
+          {
+            "source": "S12",
+            "quote": "first class small parcel £4.99"
+          },
+          {
+            "source": "S03",
+            "quote": "first class small parcel £5.09"
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "online",
+      "step": 0,
+      "request": 11,
+      "input": "6a61c927c7c208bbaddd3026a61390d8d7a3e917bc4ef3f173d5bdb19fb53cfb",
+      "input_tokens": 1112,
+      "output_tokens": 47,
+      "ms": 1678,
+      "result": {
+        "action": "open",
+        "source": "S06",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "online",
+      "step": 1,
+      "request": 12,
+      "input": "6e4c19b85de42c884d1ba02ffa3ce21eefd2c8616c6dc6ccba8d1002e28346d7",
+      "input_tokens": 1163,
+      "output_tokens": 98,
+      "ms": 2537,
+      "result": {
+        "action": "hold",
+        "source": "",
+        "basis": "missing",
+        "citations": [
+          {
+            "source": "S06",
+            "quote": "UK counter rates for 2kg: first class small parcel £5.09"
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "pencil",
+      "step": 0,
+      "request": 13,
+      "input": "62d8758b583fb8fd1f4015d90862e24eda772b7f536a1ad3c0e736c8069e3e56",
+      "input_tokens": 1103,
+      "output_tokens": 26,
+      "ms": 1394,
+      "result": {
+        "action": "open",
+        "source": "S08",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "pencil",
+      "step": 1,
+      "request": 14,
+      "input": "072ebc12c7f3a06fb7fc49cd9440db6ee3923cce1dfe341d9624fef73cada151",
+      "input_tokens": 1144,
+      "output_tokens": 78,
+      "ms": 2330,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S08",
+            "quote": "UK Apple Pencil Pro costs £129 retail or £119 for education. Apple Pencil USB-C costs £79 retail or £69 for education."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "rave",
+      "step": 0,
+      "request": 15,
+      "input": "4638dc5c09285f493e46926f0aad756e40fbe8a8df41fbc08903d85bce5d56bd",
+      "input_tokens": 1111,
+      "output_tokens": 26,
+      "ms": 1209,
+      "result": {
+        "action": "open",
+        "source": "S14",
+        "basis": "direct",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "rave",
+      "step": 1,
+      "request": 16,
+      "input": "5b235977f378092d83f4806a1a6095d5963d08464dcb0fc54aaaf13c594ec731",
+      "input_tokens": 1157,
+      "output_tokens": 107,
+      "ms": 2264,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "comparison",
+        "citations": [
+          {
+            "source": "S14",
+            "quote": "The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "machine",
+      "step": 0,
+      "request": 17,
+      "input": "99efc0cf2ff888f19a5e79c6ccb78f929d5cb527649083f9062cfbac3603864c",
+      "input_tokens": 1102,
+      "output_tokens": 37,
+      "ms": 1332,
+      "result": {
+        "action": "open",
+        "source": "S04",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "machine",
+      "step": 1,
+      "request": 18,
+      "input": "a881d4fafcb48e024d412e3a6845467ff68b0b031beecf36b47bcbc9e66cd2b7",
+      "input_tokens": 1163,
+      "output_tokens": 115,
+      "ms": 2546,
+      "result": {
+        "action": "ask",
+        "source": "",
+        "basis": "user_context",
+        "citations": [
+          {
+            "source": "S04",
+            "quote": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "process",
+      "step": 0,
+      "request": 19,
+      "input": "e9c15e404112283bbe299c5f23d11cdf04656c7451892fe40f9c23c54a989e6f",
+      "input_tokens": 1103,
+      "output_tokens": 26,
+      "ms": 1323,
+      "result": {
+        "action": "open",
+        "source": "S09",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "process",
+      "step": 1,
+      "request": 20,
+      "input": "b9b180336d994f051070d2fa7837fc5b96403e02d60cd81b2f21875ffe2f108a",
+      "input_tokens": 1164,
+      "output_tokens": 169,
+      "ms": 3793,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "conflict",
+        "citations": [
+          {
+            "source": "S09",
+            "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process."
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "case": "quantity",
+      "step": 0,
+      "request": 21,
+      "input": "d08631d76ac47ff74d22300e4c603978793e609fe3f3591bef905bbd6d13e63b",
+      "input_tokens": 1107,
+      "output_tokens": 26,
+      "ms": 1197,
+      "result": {
+        "action": "open",
+        "source": "S07",
+        "basis": "direct",
+        "citations": []
+      }
+    },
+    {
+      "round": 1,
+      "case": "quantity",
+      "step": 1,
+      "request": 22,
+      "input": "a2dc889e908a52a3c58bddf6996ff1e59c9831bd5cb9da9d3d1aa04bce51e341",
+      "input_tokens": 1173,
+      "output_tokens": 115,
+      "ms": 2792,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S07",
+            "quote": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "rrp",
+      "step": 0,
+      "request": 23,
+      "input": "94394814062c263b7bc1ea9e7439991f05da94460e99bf7abb6e3520a065363b",
+      "input_tokens": 749,
+      "output_tokens": 26,
+      "ms": 1264,
+      "result": {
+        "action": "open",
+        "source": "S02",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "rrp",
+      "step": 1,
+      "request": 24,
+      "input": "64576bfb7fa6240b1da3701b9d2f1d1a2e3036f9e5d5b65973311a709efd55e3",
+      "input_tokens": 801,
+      "output_tokens": 76,
+      "ms": 1904,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S02",
+            "quote": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "deal",
+      "step": 0,
+      "request": 25,
+      "input": "0f9555e9a63ee76620b1a73321cb591321f5ed94a734a2ac1912c294dcfcdba5",
+      "input_tokens": 750,
+      "output_tokens": 26,
+      "ms": 1582,
+      "result": {
+        "action": "open",
+        "source": "S01",
+        "basis": "direct",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "deal",
+      "step": 1,
+      "request": 26,
+      "input": "261351d52bb6ce609b41dcd6b5a850c5b689da6c63152a9d5ae2b8b04c027b03",
+      "input_tokens": 781,
+      "output_tokens": 71,
+      "ms": 3678,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S01",
+            "quote": "TechRadar reported a temporary £280 UK offer at EE for the PS5 Slim Digital Edition on 1 December 2025."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "drive",
+      "step": 0,
+      "request": 27,
+      "input": "439f4476bc009448b4457dc2771e5365a5da4f4f0e16a0d7e77a54a1b1ab7159",
+      "input_tokens": 1114,
+      "output_tokens": 37,
+      "ms": 1271,
+      "result": {
+        "action": "open",
+        "source": "S03",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "drive",
+      "step": 1,
+      "request": 28,
+      "input": "6b25f086037d5a48ce8e2387e9f67543bd2f302d0a3891cf4d1a98dadfa2ac05",
+      "input_tokens": 1150,
+      "output_tokens": 37,
+      "ms": 1326,
+      "result": {
+        "action": "open",
+        "source": "S04",
+        "basis": "comparison",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "drive",
+      "step": 2,
+      "request": 29,
+      "input": "a5164691f5013f043ba1a01b33bcbdf1593b1ba09a6f7623bef64d7c04098387",
+      "input_tokens": 1202,
+      "output_tokens": 100,
+      "ms": 2665,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "comparison",
+        "citations": [
+          {
+            "source": "S03",
+            "quote": "separate disc drive £99.99."
+          },
+          {
+            "source": "S04",
+            "quote": "The separate PS5 Disc Drive RRP falls to £69.99."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "parcel",
+      "step": 0,
+      "request": 30,
+      "input": "7c4d9832486e7248c3b82a19c74d20cd8cf16592125fdac716370520e0a2b047",
+      "input_tokens": 1114,
+      "output_tokens": 26,
+      "ms": 1524,
+      "result": {
+        "action": "open",
+        "source": "S05",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "parcel",
+      "step": 1,
+      "request": 31,
+      "input": "64b707dd1223dacd53408bfafc184d2e33cea37d054d191e189d9b6baeb99f1e",
+      "input_tokens": 1165,
+      "output_tokens": 37,
+      "ms": 1497,
+      "result": {
+        "action": "open",
+        "source": "S14",
+        "basis": "comparison",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "parcel",
+      "step": 2,
+      "request": 32,
+      "input": "0683d5317b12a90d168f71b50d5a79518557f4c6dfba715b444ef091effe4f47",
+      "input_tokens": 1216,
+      "output_tokens": 87,
+      "ms": 2386,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "comparison",
+        "citations": [
+          {
+            "source": "S05",
+            "quote": "first class small parcel £4.99"
+          },
+          {
+            "source": "S14",
+            "quote": "first class small parcel £5.09"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "online",
+      "step": 0,
+      "request": 33,
+      "input": "2223952b9dd815a9a40ec614a3a59321f25824583dc951d6849fa9579f96a6c9",
+      "input_tokens": 1112,
+      "output_tokens": 49,
+      "ms": 1762,
+      "result": {
+        "action": "open",
+        "source": "S11",
+        "basis": "date",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "online",
+      "step": 1,
+      "request": 34,
+      "input": "b3ae3e137931321a069f4b3d7428d68b6ecb50550264a48508385e0adedb9f10",
+      "input_tokens": 1163,
+      "output_tokens": 118,
+      "ms": 2463,
+      "result": {
+        "action": "hold",
+        "source": "",
+        "basis": "scope",
+        "citations": [
+          {
+            "source": "S11",
+            "quote": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99, first class medium parcel £7.45."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "pencil",
+      "step": 0,
+      "request": 35,
+      "input": "f89543f929ddfdd9f5475e23ee8dbe1019b7985a2cebcda7268c3ddb90925263",
+      "input_tokens": 1103,
+      "output_tokens": 26,
+      "ms": 1553,
+      "result": {
+        "action": "open",
+        "source": "S09",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "pencil",
+      "step": 1,
+      "request": 36,
+      "input": "a8e1cec2f949db6ac7d9f9a2b0586948754dfa561ddfdc1f9b9e4966e36957ff",
+      "input_tokens": 1144,
+      "output_tokens": 81,
+      "ms": 2579,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S09",
+            "quote": "UK Apple Pencil Pro costs £129 retail or £119 for education. Apple Pencil USB-C costs £79 retail or £69 for education."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "rave",
+      "step": 0,
+      "request": 37,
+      "input": "f26f63d976f72275df5a372ca052555ada34224c739011f47a9d52979d578685",
+      "input_tokens": 1111,
+      "output_tokens": 26,
+      "ms": 3072,
+      "result": {
+        "action": "open",
+        "source": "S03",
+        "basis": "scope",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "rave",
+      "step": 1,
+      "request": 38,
+      "input": "712239efe4071e41b3cf8f90fe176a39169790c6cf230afc61eed68ff852f99c",
+      "input_tokens": 1157,
+      "output_tokens": 94,
+      "ms": 1853,
+      "result": {
+        "action": "support",
+        "source": "",
+        "basis": "comparison",
+        "citations": [
+          {
+            "source": "S03",
+            "quote": "The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "machine",
+      "step": 0,
+      "request": 39,
+      "input": "c04ba11dca6a2091ca89cbb7f503d6784fc8650f1501e4363505347dacc6576c",
+      "input_tokens": 1102,
+      "output_tokens": 26,
+      "ms": 1216,
+      "result": {
+        "action": "open",
+        "source": "S13",
+        "basis": "authority",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "machine",
+      "step": 1,
+      "request": 40,
+      "input": "4a952393217ff243041f242ec5e4a85bb833e837c148bbef92a1cad7acca2c31",
+      "input_tokens": 1163,
+      "output_tokens": 191,
+      "ms": 3994,
+      "result": {
+        "action": "ask",
+        "source": "",
+        "basis": "missing",
+        "citations": [
+          {
+            "source": "S13",
+            "quote": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "process",
+      "step": 0,
+      "request": 41,
+      "input": "1b89e51ad74b41682499872f4856163f9daac245127563d9a053beff65a32bc6",
+      "input_tokens": 1103,
+      "output_tokens": 26,
+      "ms": 1234,
+      "result": {
+        "action": "open",
+        "source": "S08",
+        "basis": "direct",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "process",
+      "step": 1,
+      "request": 42,
+      "input": "c9d2dc6f4918d71db9399a88b38cd5300e5d1520d07ade3bfda569248c1d30e5",
+      "input_tokens": 1164,
+      "output_tokens": 108,
+      "ms": 2549,
+      "result": {
+        "action": "review",
+        "source": "",
+        "basis": "conflict",
+        "citations": [
+          {
+            "source": "S08",
+            "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process."
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "case": "quantity",
+      "step": 0,
+      "request": 43,
+      "input": "7e3787cd23624d730b4deadaac3e0b8960c0705a0a3489cef3967d74793e06fc",
+      "input_tokens": 1107,
+      "output_tokens": 26,
+      "ms": 1245,
+      "result": {
+        "action": "open",
+        "source": "S10",
+        "basis": "direct",
+        "citations": []
+      }
+    },
+    {
+      "round": 2,
+      "case": "quantity",
+      "step": 1,
+      "request": 44,
+      "input": "92332ce709a4f7d0973c62505a0fd3a397e5e927631857bd8796def0d04944c1",
+      "input_tokens": 1173,
+      "output_tokens": 108,
+      "ms": 2191,
+      "result": {
+        "action": "contradict",
+        "source": "",
+        "basis": "direct",
+        "citations": [
+          {
+            "source": "S10",
+            "quote": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day."
+          }
+        ]
+      }
+    }
+  ],
+  "finished": "2026-12-30T09:22:14.990424+00:00"
+}

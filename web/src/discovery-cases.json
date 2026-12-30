@@ -1,0 +1,271 @@
+{
+  "documents": [
+    {
+      "id": "ps23",
+      "title": "PlayStation console launch and accessory RRPs",
+      "text": "UK recommended prices at launch: PS5 with disc drive £479.99, Digital Edition £389.99, separate disc drive £99.99.",
+      "kind": "publisher notice",
+      "date": "2023-10-10",
+      "url": "https://blog.playstation.com/2023/10/10/new-look-for-ps5-console-this-holiday-season/",
+      "market": "GB"
+    },
+    {
+      "id": "ps25",
+      "title": "PlayStation UK console and accessory price update",
+      "text": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99. The standard console with disc drive has no pricing change. The separate PS5 Disc Drive RRP falls to £69.99.",
+      "kind": "publisher notice",
+      "date": "2025-04-13",
+      "url": "https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand/",
+      "market": "GB"
+    },
+    {
+      "id": "ps24",
+      "title": "PlayStation Pro console launch",
+      "text": "The UK PS5 Pro launch RRP is £699.99.",
+      "kind": "publisher notice",
+      "date": "2024-09-10",
+      "url": "https://blog.playstation.com/2024/09/10/welcome-playstation-5-pro-the-most-visually-impressive-way-to-play-games-on-playstation/",
+      "market": "GB"
+    },
+    {
+      "id": "ps26",
+      "title": "PlayStation console price changes",
+      "text": "UK recommended prices from 2 April 2026 are £569.99 for PS5, £519.99 for Digital Edition and £789.99 for PS5 Pro.",
+      "kind": "publisher notice",
+      "date": "2026-03-27",
+      "url": "https://blog.playstation.com/?p=417048",
+      "market": "GB"
+    },
+    {
+      "id": "news",
+      "title": "Sony increases PS5 Digital Edition price in the UK",
+      "text": "The Guardian reports a UK PS5 Digital Edition price of £429.99 from 14 April 2025.",
+      "kind": "news report",
+      "date": "2025-04-14",
+      "url": "https://www.theguardian.com/business/2025/apr/14/sony-hikes-playstation-5-price-by-25-as-trump-tariffs-bite",
+      "market": "GB"
+    },
+    {
+      "id": "deal",
+      "title": "PS5 Digital Edition UK Cyber Monday deals at EE",
+      "text": "TechRadar reported a temporary £280 UK offer at EE for the PS5 Slim Digital Edition on 1 December 2025.",
+      "kind": "deal report",
+      "date": "2025-12-02",
+      "url": "https://www.techradar.com/live/news/ps5-cyber-monday-deals-live-2025",
+      "market": "GB"
+    },
+    {
+      "id": "rm04",
+      "title": "Royal Mail UK Standard Post Office tariffs, page 6",
+      "text": "UK counter rates for 2kg: first class small parcel £4.99, second class small parcel £3.90, first class medium parcel £7.19. Second class 100g letter £0.87.",
+      "kind": "publisher notice",
+      "date": "2025-04-07",
+      "url": "https://www.royalmail.com/sites/royalmail.com/files/2025-03/our-prices-april-2025--v1-ta.pdf#page=6",
+      "market": "GB"
+    },
+    {
+      "id": "rm10",
+      "title": "Royal Mail UK Standard Post Office tariffs, page 6",
+      "text": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99, first class medium parcel £7.45. Second class 100g letter £0.87.",
+      "kind": "publisher notice",
+      "date": "2025-10-06",
+      "url": "https://www.royalmail.com/sites/royalmail.com/files/2025-09/our-prices-october-2025-v1-ta.pdf#page=6",
+      "market": "GB"
+    },
+    {
+      "id": "apple24",
+      "title": "Apple iPad Air M2 and Pencil pricing",
+      "text": "Alongside iPad Air M2. UK Apple Pencil Pro costs £129 retail or £119 for education. Apple Pencil USB-C costs £79 retail or £69 for education.",
+      "kind": "publisher notice",
+      "date": "2024-05-07",
+      "url": "https://www.apple.com/uk/newsroom/2024/05/apple-unveils-the-redesigned-11-inch-and-all-new-13-inch-ipad-air-with-m2/",
+      "market": "GB"
+    },
+    {
+      "id": "apple25",
+      "title": "Apple iPad Air M3 and Pencil pricing",
+      "text": "Alongside iPad Air M3. UK Apple Pencil Pro costs £129 retail or £119 for education. Apple Pencil USB-C costs £79 retail or £69 for education.",
+      "kind": "publisher notice",
+      "date": "2025-03-04",
+      "url": "https://www.apple.com/uk/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+      "market": "GB"
+    },
+    {
+      "id": "284b24be79598793",
+      "title": "RAVE Swiss Water Decaf pods · Pack size selector",
+      "text": "Swiss Water Decaf. The pack selector lists 10 pods for £4.55 and 50 pods for £21.60. The same selector also lists 100 pods at £40.90.",
+      "kind": "merchant page note",
+      "date": "2026-12-29",
+      "url": "https://ravecoffee.co.uk/products/swiss-water-decaf-nespresso-compatible-pods",
+      "market": "GB"
+    },
+    {
+      "id": "2ec35fa2ee4e0f50",
+      "title": "Roastworks Decaf Colombia capsules · Specification and story",
+      "text": "Decaf Colombia capsules. The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+      "kind": "merchant page note",
+      "date": "2026-12-29",
+      "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+      "market": "GB"
+    },
+    {
+      "id": "5d439a484bbf4253",
+      "title": "Nespresso UK recycling bags · Boutique drop-off and Royal Mail drop-off",
+      "text": "For boutique drop-off, Nespresso says a bag holds roughly 150 Original or 65 Vertuo pods. Customers can bring bags to a boutique without labelling them. For Royal Mail drop-off the customer receives a QR code by email. No printed label is needed. Customers with several bags are instructed to generate a separate code for each bag.",
+      "kind": "merchant page note",
+      "date": "2026-12-29",
+      "url": "https://www.nespresso.com/uk/en/sustainability/recycling",
+      "market": "GB"
+    },
+    {
+      "id": "97a431bc0bda7103",
+      "title": "Decaf Coffee Club Original One pod gift subscription · Gift terms and monthly quantity choices",
+      "text": "The Original One decaf pod gift runs for three, six or twelve months. The buyer chooses a number of pods per month. The monthly selector describes 30 pods as one a day, 60 as two a day and 90 as three a day. It also offers 10 for occasional use.",
+      "kind": "merchant page note",
+      "date": "2026-12-29",
+      "url": "https://thedecafcoffeeclub.com/products/the-original-one-pod-gift-subscription",
+      "market": "GB"
+    },
+    {
+      "id": "a6da40ec09791d74",
+      "title": "Grind Complete Collection pods · Will they fit your machine and model identification",
+      "text": "The Complete Collection fits original-style Nespresso machines including Original models made by Sage, Krups, Magimix and De’Longhi. Built-in machines are discouraged. Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo.",
+      "kind": "merchant page note",
+      "date": "2026-12-29",
+      "url": "https://grind.co.uk/products/complete-collection-pods",
+      "market": "GB"
+    },
+    {
+      "id": "cc94787c9483b89e",
+      "title": "Lost Sheep Coffee 60-pod taster pack · Build Your Box, variant prices and availability labels",
+      "text": "The taster pack lists two boxes. For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf. There is an Add to cart control. The variant selector marks both mixes as sold out or unavailable.",
+      "kind": "merchant page note",
+      "date": "2026-12-29",
+      "url": "https://www.lostsheepcoffee.com/products/experience-pack-60-compostable-nespresso-capsules",
+      "market": "GB"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rrp",
+      "question": "Did Sony set the UK PS5 Digital Edition RRP at £280 in its April 2025 price update?",
+      "as_of": "2025-12-03",
+      "expected": "contradict",
+      "anchors": {
+        "ps25": [
+          "£429.99"
+        ]
+      }
+    },
+    {
+      "id": "deal",
+      "question": "Did TechRadar report a UK PS5 Slim Digital Edition deal for £280 at EE on Cyber Monday 2025?",
+      "as_of": "2025-12-03",
+      "expected": "support",
+      "anchors": {
+        "deal": [
+          "£280",
+          "EE"
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "question": "Between the October 2023 launch announcement and April 2025 update, did Sony cut the UK standalone PS5 disc drive RRP by £30?",
+      "as_of": "2026-12-29",
+      "expected": "support",
+      "anchors": {
+        "ps23": [
+          "£99.99"
+        ],
+        "ps25": [
+          "£69.99"
+        ]
+      }
+    },
+    {
+      "id": "parcel",
+      "question": "Did the Royal Mail UK Standard first class 2kg small parcel rate at the Post Office rise by 10p between April and October 2025?",
+      "as_of": "2026-12-29",
+      "expected": "support",
+      "anchors": {
+        "rm04": [
+          "£4.99"
+        ],
+        "rm10": [
+          "£5.09"
+        ]
+      }
+    },
+    {
+      "id": "online",
+      "question": "Do the records show that Royal Mail charged £5.09 online for UK Standard first class 2kg small parcels in October 2025?",
+      "as_of": "2026-12-29",
+      "expected": "hold",
+      "anchors": {
+        "rm10": [
+          "£5.09"
+        ]
+      }
+    },
+    {
+      "id": "pencil",
+      "question": "At the iPad Air M3 announcement was the UK education price of Apple Pencil Pro £69?",
+      "as_of": "2026-12-29",
+      "expected": "contradict",
+      "anchors": {
+        "apple25": [
+          "£119"
+        ]
+      }
+    },
+    {
+      "id": "rave",
+      "question": "Did 100 RAVE Swiss Water Decaf pods save more than £2 compared with two 50-pod packs in the UK listing?",
+      "as_of": "2026-12-29",
+      "expected": "support",
+      "anchors": {
+        "284b24be79598793": [
+          "£21.60",
+          "£40.90"
+        ]
+      }
+    },
+    {
+      "id": "machine",
+      "question": "Will the Grind Complete Collection pods fit my Sage coffee machine? I have not supplied a model.",
+      "as_of": "2026-12-29",
+      "expected": "ask",
+      "anchors": {
+        "a6da40ec09791d74": [
+          "Original",
+          "Vertuo"
+        ]
+      }
+    },
+    {
+      "id": "process",
+      "question": "Does Roastworks identify Swiss Water as the sole decaffeination process for its Decaf Colombia capsules?",
+      "as_of": "2026-12-29",
+      "expected": "review",
+      "anchors": {
+        "2ec35fa2ee4e0f50": [
+          "sugarcane",
+          "Swiss Water"
+        ]
+      }
+    },
+    {
+      "id": "quantity",
+      "question": "Does a UK Decaf Coffee Club Original One six-month gift at two pods per day schedule 180 pods in total?",
+      "as_of": "2026-12-29",
+      "expected": "contradict",
+      "anchors": {
+        "97a431bc0bda7103": [
+          "six",
+          "60"
+        ]
+      }
+    }
+  ]
+}

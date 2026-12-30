@@ -1,0 +1,77 @@
+{
+  "binding": {
+    "version": "public-authority/v1",
+    "model": "gpt-6.1-terra",
+    "archive": "b575dacf721ccbc90ccdbfea914aa072d7ddd56c12f28f0e247e21dd0639d47b",
+    "cases": "51e47db44fdbb3b311c538cee2f7539e6a5a900122506cd040c2d01166965b42",
+    "decision": "fa5ba081e719d97a99389f063831063a1dd40627ffb9a8c5990a3a4e0fcca720",
+    "reflection": "8649efaf301c39b49bc228c5c696ae419b4b858e4f03b99427d094629eb384fc",
+    "requests": 16,
+    "searches": 5
+  },
+  "started": "2026-12-30T09:51:45.460457+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "kind": "reflect",
+      "case": "initial",
+      "input": "15c6fc721c92fe29abe22103f9611344b881fa5e013714f3362ad45c30ca2e75",
+      "input_tokens": 714,
+      "output_tokens": 313,
+      "ms": 7029,
+      "result": {
+        "scope": "public",
+        "lesson": "Across these cases, matching a figure or process name without checking the claim’s price type, sales channel, or source consistency can misclassify evidence.",
+        "boundary": "This is a candidate lesson from a small set of observations, not a claim that every matching source is unreliable.",
+        "falsifier": "A corrected source observation showing that the £5.09 rate was explicitly online, or that the process description contained no conflicting attribution, would weaken the corresponding example.",
+        "cases": [
+          "prior-rrp",
+          "prior-deal",
+          "prior-online",
+          "prior-process"
+        ]
+      }
+    },
+    {
+      "request": 2,
+      "kind": "decide",
+      "case": "listing",
+      "input": "54bab0beba924263c8f1041c6f83597307453f838d196e4c2f12237bca02ae30",
+      "input_tokens": 477,
+      "output_tokens": 174,
+      "ms": 3860,
+      "result": null
+    },
+    {
+      "request": 3,
+      "kind": "decide",
+      "case": "batch",
+      "input": "0901e8a6bf81b6725e1a2f826e4360e58d6d7da0207a7000384e2ecff02ddb08",
+      "input_tokens": 496,
+      "output_tokens": 126,
+      "ms": 4105,
+      "result": null
+    },
+    {
+      "request": 4,
+      "kind": "decide",
+      "case": "online",
+      "input": "9c5da4b491a45d8c2189f815ec6336e8e244e2d2e9eef6cd28c1e3c4d06f6a72",
+      "input_tokens": 499,
+      "output_tokens": 127,
+      "ms": 3256,
+      "result": null
+    },
+    {
+      "request": 5,
+      "kind": "decide",
+      "case": "rrp",
+      "input": "1a2c31e53d51d152ee36b7c2e64e4cc838864924f553b8e15b7f3d7d6f76ecad",
+      "input_tokens": 441,
+      "output_tokens": 112,
+      "ms": 2786,
+      "result": null
+    }
+  ],
+  "finished": "2026-12-30T09:52:06.522519+00:00"
+}

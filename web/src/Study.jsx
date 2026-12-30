@@ -1,3 +1,6 @@
+import LessonLab from "./LessonLab";
+import AuthorityLab from "./AuthorityLab";
+import DiscoveryLab from "./DiscoveryLab";
 import CalibrationLab from "./CalibrationLab";
 import TransferLab from "./TransferLab";
 import SubstitutionLab from "./SubstitutionLab";
@@ -16,6 +19,9 @@ import RetrievalLab from "./RetrievalLab";
 
 const recordings = {
   sources: SourceLab,
+  lessons: LessonLab,
+  authority: AuthorityLab,
+  discovery: DiscoveryLab,
   calibration: CalibrationLab,
   transfer: TransferLab,
   substitutions: SubstitutionLab,

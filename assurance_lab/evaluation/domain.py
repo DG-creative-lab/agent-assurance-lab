@@ -59,6 +59,24 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "lessons": (
+        "Investigation policy",
+        "What should Tess remember, and does it help?",
+        "Eight fictional cases and eight observations",
+        "Recorded lesson comparison",
+    ),
+    "authority": (
+        "Investigation policy",
+        "Can a web search settle the conflict?",
+        "Four public UK questions",
+        "Recorded searches and lesson review",
+    ),
+    "discovery": (
+        "Investigation policy",
+        "Which source should Tess open, and when should she stop?",
+        "10 questions · 16 UK records",
+        "Reversed catalogue replay",
+    ),
     "calibration": (
         "Investigation policy",
         "When should Tess investigate before asking?",

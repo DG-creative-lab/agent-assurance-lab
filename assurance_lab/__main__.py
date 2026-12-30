@@ -8,9 +8,12 @@ from .bootstrap import (
     adjudication_report,
     challenge_report,
     completeness_report,
+    live_authority,
     live_calibration,
     live_challenges,
+    live_discovery,
     live_hybrid,
+    live_lessons,
     live_passage_study,
     live_transfer,
     local_workspace,
@@ -129,6 +132,32 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--lessons", action="store_true", help="Replay the held-out lesson comparison offline"
+    )
+    modes.add_argument(
+        "--lessons-openai",
+        metavar="ORG_ID",
+        help="Record the fixed fictional lesson study (billable, up to 98 calls)",
+    )
+    modes.add_argument(
+        "--authority-openai",
+        metavar="ORG_ID",
+        help="Bounded public study with up to 11 calls including three hosted searches (billable)",
+    )
+    modes.add_argument(
+        "--authority",
+        action="store_true",
+        help="Replay public searches and candidate lessons offline",
+    )
+    modes.add_argument(
+        "--discovery-openai",
+        metavar="ORG_ID",
+        help="Record a bounded public discovery study (billable, up to 60 requests)",
+    )
+    modes.add_argument(
+        "--discovery", action="store_true", help="Replay public evidence discovery offline"
+    )
+    modes.add_argument(
         "--calibration-openai",
         metavar="ORG_ID",
         help="Record 48 fictional next-step reads once (billable)",
@@ -183,6 +212,12 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.lessons
+        or args.lessons_openai
+        or args.authority_openai
+        or args.authority
+        or args.discovery_openai
+        or args.discovery
         or args.calibration_openai
         or args.calibration
         or args.merchant_transfer_openai
@@ -201,7 +236,19 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.calibration_openai:
+            if args.lessons:
+                result = study_recording("lessons")["study"]
+            elif args.lessons_openai:
+                result = live_lessons(args.lessons_openai)
+            elif args.authority_openai:
+                result = live_authority(args.authority_openai)
+            elif args.authority:
+                result = study_recording("authority")["study"]
+            elif args.discovery_openai:
+                result = live_discovery(args.discovery_openai)
+            elif args.discovery:
+                result = study_recording("discovery")["study"]
+            elif args.calibration_openai:
                 result = live_calibration(args.calibration_openai)
             elif args.calibration:
                 result = study_recording("calibration")["study"]

@@ -378,6 +378,11 @@ export default function CalibrationLab({ study, setStudy }) {
       ) : (
         <Merchant study={study} index={index} setStudy={setStudy} />
       )}
+      <div className="evActions">
+        <button onClick={() => setStudy("discovery")}>
+          See Tess choose merchant sources
+        </button>
+      </div>
       <details>
         <summary>Study scope and limits</summary>
         <p>
