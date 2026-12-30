@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "lessons": (
+        "Investigation policy",
+        "What should Tess remember, and does it help?",
+        "Eight fictional cases and eight observations",
+        "Recorded lesson comparison",
+    ),
     "authority": (
         "Investigation policy",
         "Can a web search settle the conflict?",

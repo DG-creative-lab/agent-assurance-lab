@@ -13,6 +13,7 @@ from .bootstrap import (
     live_challenges,
     live_discovery,
     live_hybrid,
+    live_lessons,
     live_passage_study,
     live_transfer,
     local_workspace,
@@ -131,6 +132,14 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--lessons", action="store_true", help="Replay the held-out lesson comparison offline"
+    )
+    modes.add_argument(
+        "--lessons-openai",
+        metavar="ORG_ID",
+        help="Record the fixed fictional lesson study (billable, up to 98 calls)",
+    )
+    modes.add_argument(
         "--authority-openai",
         metavar="ORG_ID",
         help="Bounded public study with up to 11 calls including three hosted searches (billable)",
@@ -203,6 +212,8 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.lessons
+        or args.lessons_openai
         or args.authority_openai
         or args.authority
         or args.discovery_openai
@@ -225,7 +236,11 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.authority_openai:
+            if args.lessons:
+                result = study_recording("lessons")["study"]
+            elif args.lessons_openai:
+                result = live_lessons(args.lessons_openai)
+            elif args.authority_openai:
                 result = live_authority(args.authority_openai)
             elif args.authority:
                 result = study_recording("authority")["study"]

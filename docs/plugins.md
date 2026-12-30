@@ -51,6 +51,12 @@ For a new model, test a concise task prompt alongside the same prompt plus a can
 | Correct a product fact or client instruction | [Project knowledge and revisions](knowledge-contracts.md) | Preserve scope, provenance and earlier records. Client policies can constrain work within platform grants. |
 | Change how success is measured | [Evaluation design](evaluation.md), independent fixtures and scorer | Freeze evaluation criteria and hold out labels. Keep operating decisions separate from release approval. |
 
+### Who uses a skill?
+
+The two skills under `.agents/skills` help coding agents design tests and evaluate changes. They include development commands and access to scoring criteria. Keep both outside the operating model. Tess can propose a review without seeing its answer key or approving a release.
+
+In the [lesson comparison](lesson-transfer.md), Tess tries [investigate-claim](../assurance_lab/commerce/skills/investigate-claim/SKILL.md) to decide whether another record helps, and [review-observations](../assurance_lab/commerce/skills/review-observations/SKILL.md) to propose what should be remembered and what could disprove it. Both are evaluation-only procedures. A lesson is a revisable proposition supplied separately. This lets us test whether adding it actually helps.
+
 ### Current capabilities
 
 | Workflow | Binding today | Effects and authority |

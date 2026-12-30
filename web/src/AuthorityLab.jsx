@@ -84,9 +84,9 @@ function Lesson({ memory, checks }) {
       </div>
       <p>
         Terra proposed both drafts. The investigation never saw the lesson, but
-        its instructions warned about repeated citations. Test on unrelated
-        cases before considering wider use. No project evidence or automatic
-        activation.
+        its instructions warned about repeated citations. A fictional comparison
+        is available. Field validation is still needed. No project evidence or
+        automatic activation.
       </p>
     </section>
   );
@@ -112,6 +112,9 @@ export function PatternReview({ api, visit }) {
   if (!study) return <p role="status">Loading public lesson…</p>;
   return (
     <>
+      <button className="evPrimary" onClick={() => visit("lessons")}>
+        See how Tess chose and tested lessons
+      </button>
       <Lesson {...study} />
       <div className="evActions">
         <button onClick={() => visit("authority")}>

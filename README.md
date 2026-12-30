@@ -9,6 +9,7 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 ## Architecture and priorities
 
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
+- [Lesson transfer](docs/lesson-transfer.md) tests what Tess would keep, reconsider and reuse. [Compare the four conditions](http://127.0.0.1:8765/#lab/lessons).
 - [Web search and authority](docs/authority.md) separates a claim about a listing from one about a production batch. [Replay the searches](http://127.0.0.1:8765/#lab/authority) and [inspect the proposed lesson](http://127.0.0.1:8765/#lab/patterns).
 - [Autonomous evidence discovery](docs/discovery.md) tests which merchant records Tess opens, cites and stops on. [Inspect the source choices](http://127.0.0.1:8765/#lab/discovery).
 - [When Tess should investigate before asking](docs/calibration.md) compares lookup policies, evidence forecasts and appropriate uncertainty. [Replay the journeys](http://127.0.0.1:8765/#lab/calibration).
