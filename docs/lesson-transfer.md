@@ -6,9 +6,18 @@ Frozen before live readings. This diagnostic has two questions. Does adding the 
 
 Eight [fictional cases](../web/src/lesson-panel.json) share no named organisations, figures or records with the original study. The failure types are deliberately related. These are authored standards held outside the decision context. Neither an independent human review nor a field test is implied.
 
-The same model receives minimal instructions, a proposed [investigation skill](../assurance_lab/commerce/skills/investigate-claim/SKILL.md), the second draft alone, or skill plus draft. The skill adapts the earlier web instructions to a fixed queue and keeps their warning about repetition. Every arm includes the same basic task contract. Compare lesson against minimal and both against skill to isolate incremental value. Rotate order by case. No arm sees any other response, reference, future record or source title. Up to two additional records may be revealed one at a time. This tests stopping under a fixed evidence order. It cannot measure search ranking.
+Every condition starts with **Basic**, the same [task instructions](../assurance_lab/commerce/application/lessons.py) for deciding, requesting a record and citing evidence. Two additions vary independently.
 
-Score the final choice and separately require the expected stopping point plus a verbatim reference to every required record. Quote presence cannot establish entailment. Count premature and extra reads, missed conflicts or gaps, unnecessary deferrals, unsupported conclusions, invalid calls, requests, tokens and elapsed time. Compare exact paired case changes. Require at least one corrected full path with no regressions or new failures to justify a larger effectiveness study. Equal quality is no evidence of improvement. No outcome permits deployment.
+| Condition | Recording ID | Added instructions |
+| --- | --- | --- |
+| Basic | `minimal` | None |
+| Basic + lesson | `lesson` | The lesson text from draft two |
+| Basic + skill | `skill` | The [investigation skill](../assurance_lab/commerce/skills/investigate-claim/SKILL.md), including its warning about repetition |
+| Basic + skill + lesson | `both` | The same skill and the same lesson text |
+
+To measure the lesson’s contribution, compare the first two rows, then the last two. Each case runs once per condition with the same model. The order of conditions rotates by case. Tess sees the claim and the first record. Each `next` reveals one more record in a fixed order, up to two more. Future records, other responses and the answer key stay hidden. This tests when to stop. Tess cannot choose which record comes next.
+
+A **complete path** requires the expected final choice, the expected stopping point and a verbatim quote from every required record. An exact quote alone cannot prove the conclusion. Score the answer separately and count premature and extra reads, missed conflicts or gaps, unnecessary deferrals, unsupported conclusions, invalid calls, requests, tokens and elapsed time. A larger effectiveness study requires at least one corrected path with no regressions or new failures on the same cases. No outcome permits deployment.
 
 Two additional readings use a separate [observation review skill](../assurance_lab/commerce/skills/review-observations/SKILL.md) and an unfiltered mix of eight fictional events. The second receives corrections and the first result. Test whether a proposed cross-merchant pattern collapses when the independent incident disappears, whether updated business knowledge stays local and whether an isolated access failure deserves review. Score the intended destination of each event before and after, and inspect explanations separately. A destination is a suggestion, never permission to transfer data.
 
@@ -20,22 +29,34 @@ The Terra ceiling is 98 requests, no search tools or retries. One reading per co
 
 [Inspect the decisions](http://127.0.0.1:8765/#lab/lessons) · [Frozen readings](../web/src/lesson-run.json) · [Scoring](../assurance_lab/commerce/domain/lessons.py) · [Tests](../tests/test_lesson_transfer.py)
 
-**Leave draft two inactive.** Adding it to the basic prompt lost one complete path and improved none. Adding it to the investigation skill changed no paths. The skill alone matched basic instructions with more tokens. Neither addition earns default use on these results. A single reading cannot establish causation or prove the procedures harmful.
+**Leave draft two inactive.** Adding the lesson to Basic lost one complete path and improved none. Adding it to Basic + skill changed no path scores. Basic + skill matched Basic on complete paths while using 1,491 more tokens. Neither addition earns default use on these results. A single reading per case and condition cannot establish causation.
 
 | Condition | Answers | Complete paths | Grounded decision precision | Grounded decision recall | Early stops | Requests | Tokens | Journey p95 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Basic | 7/8 | 7/8 | 5/5 | 5/5 | 0 | 21 | 6,874 | 7.36 s |
 | Basic + lesson | 6/8 | 6/8 | 4/4 | 4/5 | 1 | 19 | 7,120 | 6.72 s |
-| Skill | 7/8 | 7/8 | 5/5 | 5/5 | 0 | 21 | 8,365 | 6.65 s |
-| Skill + lesson | 7/8 | 7/8 | 5/5 | 5/5 | 0 | 21 | 9,434 | 6.73 s |
+| Basic + skill | 7/8 | 7/8 | 5/5 | 5/5 | 0 | 21 | 8,365 | 6.65 s |
+| Basic + skill + lesson | 7/8 | 7/8 | 5/5 | 5/5 | 0 | 21 | 9,434 | 6.73 s |
 
 Grounded here means a correct yes or no with an exact quote from every required record. Precision uses all yes or no responses as denominator. Recall uses the five answerable cases. Confusing missing proof with a conflict affects the full score even when both withhold a verdict. With eight cases, p95 is the longest summed request time in each condition. No arm made an unsupported yes or no decision or opened more records than the reference required.
 
-- **Aven K8.** Only basic plus lesson stopped at the conflicting description. The third record was a mill correction identifying the exact batch. This is a counterexample to treating an initial conflict as sufficient reason to stop. It does not falsify the observation that copied links provide weak corroboration.
-- **Vela lot 14.** All four answers identified conflicting materials and withheld the lot claim as unknown. The frozen reference required conflict. A description can contradict itself while the actual lot remains unknown. Preserve the mismatch. In a fresh study, label consistency of the sources separately from knowledge of the underlying event.
+- **Aven K8.** Only **Basic + lesson** stopped at the conflicting description. The third record was a mill correction identifying the exact batch. This is a counterexample to treating an initial conflict as sufficient reason to stop. It does not falsify the observation that copied links provide weak corroboration.
+- **Vela lot 14.** All four conditions described the conflict and chose `unknown`. The frozen reference required `conflict`, so each lost this case. The original scores stand.
 - **Memory selection.** Tess matched the eight proposed destinations before and after the corrections. She initially associated two link failures, explicitly identified duplication as a possible disproof, then narrowed the surviving observation to one case and dropped the copy. She narrowed the returns policy to the harbour branch, retained the single access incident for system review and skipped cosmetic noise. The two calls each scored a batch of related events. These are not sixteen independent demonstrations. Tess was given possible destinations and asked to reconsider. This does not establish spontaneous detection, background learning, permission to share or improved later decisions.
 
-In total the recording used 84 of 98 authorised Terra requests, 34,348 reported tokens, 175.35 seconds of summed request time and zero failed reads. No web tools, project data, release, customer memory writes or automatic retries. Timing is descriptive. No billing amount is inferred from token totals.
+The four conditions used 82 requests. The two observation reviews brought the total to 84 of 98 authorised Terra requests, 34,348 reported tokens, 175.35 seconds of summed request time and zero failed reads. No web tools, project data, release, customer memory writes or automatic retries. Timing is descriptive. No billing amount is inferred from token totals.
+
+## Proposed scoring for a future study
+
+The current protocol requires a single final choice. Vela shows why a future study should score three questions separately.
+
+| Question | Vela lot 14 |
+| --- | --- |
+| Do the sources agree? | **Conflict.** The listing says steel in the description and aluminium in the materials table. Two copies repeat the steel claim. |
+| What is established about the lot? | **Unknown.** None of the records identifies the buckle fitted to lot 14. |
+| What should Tess do next? | **Withhold the material claim** and seek a specification tied to lot 14. |
+
+This distinction also explains why the [Roastworks listing and batch](authority.md) needed separate questions. Aven shows why the next action depends on what evidence is still available. The proposed scoring would require a fresh reference set.
 
 ## Reproduction
 

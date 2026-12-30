@@ -1,6 +1,6 @@
 # When should Tess look further, ask or stop?
 
-The [merchant discovery follow-up](discovery.md) replaces the preselected lookup with competing dated records. [Inspect source choices](http://127.0.0.1:8765/#lab/discovery).
+This calibration study gives Tess one preselected lookup. A separate [merchant discovery study](discovery.md) asks Tess to choose among competing dated records. [Inspect those source choices](http://127.0.0.1:8765/#lab/discovery).
 
 ## Protocol v1
 
@@ -50,7 +50,11 @@ An exploratory comparison pairs each uncertain reading with the direct price for
 
 The fictional fixture uses authored labels, explicit product statements, a single preselected lookup and no actual shopper replies. The choices are categories. The interface supplies example question wording. Exact quotes establish anchoring only. Both rounds reuse the same questions with one model. All 24 states were recorded independently, including the eight possible follow-ups. The replay opens only the selected branch. This does not test live search, human satisfaction or multi-turn memory.
 
-The next test should hide which search result is useful, include real gaps and conflicting variants, and independently label both evidence sufficiency and the cost of interrupting a user. Include moderate-confidence cases before setting thresholds. Keep the existing release hold.
+### What later studies covered
+
+[Discovery](discovery.md) tested which source Tess chose when the useful record was hidden among competing cards. Every question had a relevant record. [Authority](authority.md) allowed a single hosted search for each of three external questions. [Lesson transfer](lesson-transfer.md) tested stopping as records appeared in a fixed order. None measured how much a clarification costs a shopper.
+
+A fresh calibration test should include searches with no useful results, conflicting product variants and cases where confidence falls in the middle range. Have independent reviewers label evidence sufficiency and measure the burden of interruptions with shoppers before setting a threshold. The release hold remains in place.
 
 ## Offline verification
 

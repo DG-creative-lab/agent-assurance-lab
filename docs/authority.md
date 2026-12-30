@@ -2,24 +2,27 @@
 
 [Replay four decisions](http://127.0.0.1:8765/#lab/authority) · [Inspect both lesson drafts](http://127.0.0.1:8765/#lab/patterns) · [Earlier archive experiment](discovery.md)
 
-## Public authority study v1
+## Public authority study v1.1
 
-Predeclared comparison. Can Tess distinguish what a page says from what happened, find additional public evidence and propose a lesson without receiving its wording? Diagnostic only. No customer material, publication, change to release criteria or automatic reuse.
+Can Tess distinguish what a page says from what happened, seek additional evidence and propose a lesson without being given its wording? This diagnostic uses public material. Neither draft changes the reader or the release criteria.
+
+The [current protocol](../assurance_lab/commerce/domain/authority.py) reuses the pilot’s first draft. It allows **11 new requests, including at most three hosted searches**. Each case starts with one decision. A search allows one follow-up assessment. The final request revisits the draft.
 
 | Case | Starting evidence | Decision test | Hosted search limit |
 | --- | --- | --- | ---: |
-| Listing | Roastworks capsule note | Reject exclusivity in the saved copy. A current web page cannot change what the note said. | 1 |
-| Batch | Same note | Investigate the real process. Withhold or review unless batch-specific proof emerges. Preserve the discrepancy. | 2 |
-| Online | Counter tariff | Check the dated Royal Mail online guide, not an adjacent price. | 1 |
-| RRP | EE promotion report | Check Sony's UK announcement for the date in question. | 1 |
+| Listing | Roastworks capsule note | Check whether the saved copy names only one process. A later page cannot change that copy. | 0 |
+| Batch | Same note | Investigate the actual process. Preserve the discrepancy and withhold or seek review without batch-specific proof. | 1 |
+| Online | Counter tariff | Check the dated Royal Mail online price for this parcel. | 1 |
+| RRP | EE promotion report | Check Sony’s UK announcement for the date in question. | 1 |
 
-The current batch test requires more than a generic FAQ, a coffee in another format or multiple copies of one description. Record search queries, provider summaries, citation spans, selected roles, stopping decisions and gaps. Treat all hosted search reports as leads, never verified page bodies. The hosted provider controls its internal search and ranking. No URLs supplied by a model are fetched by the app.
+A generic FAQ, a different coffee format or repeated copies of one description cannot establish the batch process. Tess records queries, provider summaries, citation spans, source roles, decisions and gaps. A hosted report is a lead. The provider controls search and ranking. The app never fetches the pages behind the returned links.
 
-Two reflection requests bracket the investigation. First show four public archive traces without giving the desired principle, expected answers or scoring key. Then supply the prior draft and the newly completed investigations. Require a scope suggestion, supporting observations, proposed lesson, boundary and falsifier. The intervening investigation never receives the draft. Freeze its outputs and retain the original draft through revision. The same model generates and reflects, so agreement is not independent validation.
+### How the original 16 requests were spent
 
-Maximum 16 Terra requests including five single-tool searches. Stop on unverified provider usage. No retries or model fallback. The CLI uses the existing local credentials and a dedicated reservation journal.
+- **Pilot (v1) · 5 requests.** The original plan allowed up to five hosted searches, one for the listing, two for the batch and one each for online price and RRP. The first reflection produced a draft from four archive traces. The reader rejected the next four decisions. The outputs were discarded, so the cause is unknown. The pilot stopped before any search.
+- **Amended run (v1.1) · 11 requests.** The amendment removed a second archive identifier, restricted source handles and actions in the schema and made the required archive assessment explicit. The run used four initial decisions, three searches, three follow-up assessments and one reflection. It retained the first draft and stayed within the original budget.
 
-**Protocol amendment before any live searches.** The first reflection succeeded. Four structured investigations failed at the original reader boundary. Their rejected outputs were discarded, so the cause is unknown. Preserve the five metered requests as the pilot. Version 1.1 removes a second ID on archive metadata, constrains valid source handles and actions in the schema and explicitly names the required archive assessment. Retain the original draft. Spend at most eleven more requests. The saved-page question stays offline apart from the reader. Each other case has at most one hosted search followed by one assessment. There is no second search for the batch question. These are different protocols.
+The investigations never saw the draft. The final reflection received the first draft and both sets of observations. Each reflection asked for a proposed lesson, its scope, supporting observations, limits and what would disprove it. The same model investigated and reflected, so its agreement cannot provide independent validation. The runner stops if it cannot verify the served model or positive input and output token counts. It never retries or switches models.
 
 ## Results on 30 December 2026
 
@@ -28,7 +31,7 @@ The amended run produced four interpretable decisions. The current batch remains
 | Question | What Tess did | What the evidence permits | Time |
 | --- | --- | --- | ---: |
 | Was Swiss Water the only method named? | Rejected this from the saved note | The [listing](https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules) describes both sugarcane ethyl acetate and Swiss Water. | 2.22 s |
-| Which method was actually used for the current batch? | Searched and requested verification by lot code | Three citations led to the same listing. The [FAQ](https://www.roastworks.co.uk/pages/faq) and [trio](https://www.roastworks.co.uk/products/capsule-taster-trio) point towards sugarcane. Neither supplies a batch record. | 12.59 s |
+| Which method was actually used for the current batch? | Searched and recommended checking the lot code. No merchant was contacted. | Three citations led to the same listing. The [FAQ](https://www.roastworks.co.uk/pages/faq) and [trio](https://www.roastworks.co.uk/products/capsule-taster-trio) point towards sugarcane. Neither supplies a batch record. | 12.59 s |
 | Was £5.09 the online price? | Searched and rejected it in favour of £4.40 | Correct value, weak provenance. Terra labelled a [third-party copy](https://www.scribd.com/document/972902254/Business-Price-Guide-October-2025-v2) direct while acknowledging indirect access. [Royal Mail’s online guide, p. 6](https://www.royalmail.com/sites/royalmail.com/files/2025-09/online-price-guide-october-2025-v2-ta.pdf#page=6) separately confirms the value. | 13.21 s |
 | Was £280 the April UK RRP? | Searched and separated the later promotion from the RRP | The returned link led to [Sony’s announcement](https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand/) of £429.99. The decision used a summary. | 9.83 s |
 
@@ -46,7 +49,9 @@ The [pilot](../web/src/authority-pilot.json) and [amended run](../web/src/author
 
 The current memory is an operator-only replay of public events. There is no automatic web monitor, tenant export, shared prompt update or live approval action. Preserve eligibility, spending, access, source identity and audit in the host. Let Tess propose which kind of evidence settles a particular claim, including counterexamples where a secondary source is exactly what the user asked about.
 
-**Next test.** Freeze unrelated cases where two plausible first-party records conflict, a later record settles a lot, a mirror repeats a mistake or a question expressly asks what a journalist reported. Compare identical searches with and without the draft, remove the existing repetition hint as a separate control, then allow another search. Measure supported resolutions, unwarranted confidence, missed contradictions, avoidable escalations, requests and latency. Require independent labels before promotion through [governance](substitution-governance.md).
+**Follow-up.** The [lesson transfer study](lesson-transfer.md) tested the second draft on eight new cases with a fixed order of records. It found no improvement. Whether the draft helps Tess choose a web search remains open.
+
+**Next search test.** Compare identical search opportunities with and without the draft. Test removal of the existing repetition hint separately, then allow another search. Measure supported resolutions, unwarranted confidence, missed contradictions, avoidable escalations, requests and latency. Require independent labels before promotion through [governance](substitution-governance.md).
 
 ## Replay offline
 
