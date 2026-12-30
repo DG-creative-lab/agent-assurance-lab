@@ -4,7 +4,7 @@ import { outcomes } from "./Investigation";
 
 const when = (value) => new Date(value).toLocaleString();
 const reasons = {
-  first: "First eligible copy of a cited page for this product.",
+  first: "First eligible copy for this product and page.",
   changed: "The text differs from the previous eligible copy.",
   duplicate: "The page text is unchanged. No additional review was queued.",
   older: "A newer copy is already available.",
@@ -24,6 +24,20 @@ function FileText({ file, label }) {
   );
 }
 function Impacts({ state, event, caseId }) {
+  if (event.discovery_only?.includes(caseId))
+    return (
+      <div>
+        <b>
+          Possible match ·{" "}
+          {state.artefacts.find((a) => a.id === caseId)?.data.capture.question}
+        </b>
+        <p>
+          The citation has Google UK tracking parameters. The saved page has the
+          same host, path and market. Confirm the product and save the exact
+          cited page before reviewing the claim.
+        </p>
+      </div>
+    );
   const impact = event.impacts?.[caseId];
   if (!impact)
     return (
@@ -77,6 +91,7 @@ function CaseReview({
   const [error, fail] = useState(""),
     [busy, setBusy] = useState(false);
   const capture = item.data.capture;
+  const hint = event?.discovery_only?.includes(item.id);
   const watching = event?.impacts?.[item.id]?.priority === "watch";
   const run = state.evidence_runs?.findLast(
     (r) => r.artefact === item.id && r.decision,
@@ -165,9 +180,11 @@ function CaseReview({
         <div className="evNext">
           <div className="evMeta">Proposed next step</div>
           <b>
-            {watching
-              ? "Watch · Check for changed conditions"
-              : "Review the claim against the saved page"}
+            {hint
+              ? "Compare the original citation with this page"
+              : watching
+                ? "Watch · Check for changed conditions"
+                : "Review the claim against the saved page"}
           </b>
           <p>
             A page match alone cannot confirm the claim or the shopper’s
@@ -192,7 +209,11 @@ function CaseReview({
           <summary>Why this appeared</summary>
           <p>
             Automatic check on upload by {event.actor} · {when(event.recorded)}{" "}
-            · Matched a cited page and market · No external calls
+            ·{" "}
+            {hint
+              ? "Possible page match via Google UK tracking"
+              : "Matched a cited page and market"}{" "}
+            · No external calls
           </p>
           <pre>
             {JSON.stringify(
@@ -201,6 +222,7 @@ function CaseReview({
                 revision: state.revision,
                 policy: event.policy,
                 claim_policy: event.claim_policy,
+                discovery_only: Boolean(hint),
                 impact: event.impacts?.[item.id],
                 trigger: "upload",
                 file: event.file,
@@ -250,10 +272,11 @@ function Receipt({ entry, state, openItem }) {
           </div>
         )}
       </div>
-      {entry.impacts &&
+      {(entry.impacts || entry.discovery_only) &&
         related.map(
           (item) =>
-            entry.impacts[item.id] && (
+            (entry.impacts?.[item.id] ||
+              entry.discovery_only?.includes(item.id)) && (
               <div className="evSteps" key={item.id}>
                 <Impacts state={state} event={entry} caseId={item.id} />
               </div>
@@ -334,8 +357,9 @@ export default function ProjectReview(props) {
             item,
             event,
             task,
-            label:
-              event.outcome === "first"
+            label: event.discovery_only?.includes(item.id)
+              ? "Possible page match"
+              : event.outcome === "first"
                 ? "New source"
                 : event.impacts?.[item.id]?.priority === "watch"
                   ? "Watch · Same value"

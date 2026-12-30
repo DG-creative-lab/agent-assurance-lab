@@ -1,15 +1,42 @@
 """Offline shadow check. A page match can warrant attention, never a new verdict."""
 
 import hashlib
+import re
 from datetime import date
+from urllib.parse import urlsplit
 
 from . import claim_change, market_code
 from .quality import page, reference_kind, snapshots
 
-POLICY = "source-change/v1"
+BASELINE = "source-change/v1"
+POLICY = "source-change/v2"
+# A hint for the review inbox only. Never change page identity, a saved link or a verdict.
+_GOOGLE_UK = re.compile(r"googsrc=ai-uk(?:&srsltid=[a-zA-Z0-9_-]{1,512})?")
 
 
-def match_source(files, incoming, captures, today, bindings=()):
+def _routes(captures, market, url, discovery):
+    exact, hints = [], []
+    allow_hint = discovery and market == "GB" and not url[2]
+    for key, capture in captures.items():
+        if market_code(capture["market"]).upper() != market:
+            continue
+        hint = False
+        for link in capture["citations"]:
+            if reference_kind(link) != "candidate":
+                continue
+            cited = page(link)
+            if cited == url:
+                exact.append(key)
+                break
+            if allow_hint and cited[:2] == url[:2] and _GOOGLE_UK.fullmatch(urlsplit(link).query):
+                hint = True
+        else:
+            if hint:
+                hints.append(key)
+    return exact, hints
+
+
+def match_source(files, incoming, captures, today, bindings=(), *, discovery=True):
     current = snapshots([incoming], today)
     if not current:
         return {"outcome": "ineligible", "cases": []}
@@ -22,15 +49,10 @@ def match_source(files, incoming, captures, today, bindings=()):
         "product": meta["product"],
         "market": market,
     }
-    matches = [
-        key
-        for key, capture in captures.items()
-        if market_code(capture["market"]).upper() == market
-        and any(
-            reference_kind(link) == "candidate" and page(link) == url
-            for link in capture["citations"]
-        )
-    ]
+    exact, hints = _routes(captures, market, url, discovery)
+    matches = exact + hints
+    if hints:
+        evidence["discovery_only"] = hints
     if not matches:
         return dict(evidence, outcome="unmatched", cases=[])
     prior = [
@@ -51,7 +73,7 @@ def match_source(files, incoming, captures, today, bindings=()):
     else:
         outcome = "changed"
     if outcome == "changed":
-        relevant = {key: captures[key] for key in matches}
+        relevant = {key: captures[key] for key in exact}
         evidence["claim_policy"] = claim_change.VERSION
         evidence["impacts"] = claim_change.impacts(
             bindings, relevant, prior, body, meta["product"], item["id"]
@@ -64,11 +86,15 @@ def eligible_sources(files, today):
 
 
 class SourceMonitor:
-    def __init__(self, today):
+    def __init__(self, today, *, discovery=True):
         self.today = today
+        self.discovery = discovery
 
     def check(self, files, incoming, captures, bindings):
-        return {"policy": POLICY, **match_source(files, incoming, captures, self.today, bindings)}
+        result = match_source(
+            files, incoming, captures, self.today, bindings, discovery=self.discovery
+        )
+        return {"policy": POLICY if self.discovery else BASELINE, **result}
 
     def eligible(self, files):
         return eligible_sources(files, self.today)

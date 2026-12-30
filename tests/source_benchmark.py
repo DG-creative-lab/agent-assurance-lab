@@ -11,7 +11,7 @@ from time import perf_counter_ns
 from urllib.parse import urlsplit
 
 from assurance_lab.commerce.domain.repeatability import schedule
-from assurance_lab.commerce.domain.source_change import POLICY, SourceMonitor
+from assurance_lab.commerce.domain.source_change import BASELINE, SourceMonitor
 from assurance_lab.contracts import Project
 from assurance_lab.projects.adapters.directory import Directory
 from assurance_lab.projects.application import change, create
@@ -140,10 +140,10 @@ def score(expected, found):
     }
 
 
-def record(page):
+def record(page, day=DAY):
     return (
         f"Record: web\nSource: {page['url']}\nMarket: GB\nProduct: {page['product']}\n"
-        f"Captured: {page['captured']}\nReview_by: {DAY}\n\n{page['text']}"
+        f"Captured: {page['captured']}\nReview_by: {day}\n\n{page['text']}"
     )
 
 
@@ -154,7 +154,7 @@ def forbidden(*args, **kwargs):
 class Replay:
     """Seed the minimum citation projection, then exercise the real project write and inbox."""
 
-    def __init__(self, root, name, captures):
+    def __init__(self, root, name, captures, *, day=DAY, discovery=True):
         self.store = Directory(root)
         self.project = Project("benchmark", name)
         state = create(self.store, self.project, name, "")
@@ -164,7 +164,7 @@ class Replay:
         ]
         state["revision"] = self.revision = 2
         self.store.commit(self.project, state, 1)
-        self.monitor = SourceMonitor(DAY)
+        self.monitor = SourceMonitor(day, discovery=discovery)
         self.times = []
 
     def write(self, action, **fields):
@@ -182,7 +182,7 @@ class Replay:
 
     def upload(self, page):
         start = perf_counter_ns()
-        self.write("upload", name="page.txt", text=record(page))
+        self.write("upload", name="page.txt", text=record(page, self.monitor.today))
         state = self.store.read(self.project)
         pending = lab.pending(state, self.monitor.eligible(state["files"]))
         latest = state["source_checks"][-1]
@@ -193,13 +193,15 @@ class Replay:
         return latest["outcome"], pending
 
 
-def routing(root, pages, pairs, captures, targets, candidate):
-    if candidate:
+def routing(root, pages, pairs, captures, targets, mode):
+    if mode not in {"baseline", "candidate", "discovery"}:
+        raise ValueError("Unknown routing study")
+    if mode == "candidate":
         captures = {
             k: {**c, "citations": [discovery_candidate(u) for u in c["citations"]]}
             for k, c in captures.items()
         }
-    run = Replay(root, "candidate" if candidate else "baseline", captures)
+    run = Replay(root, mode, captures, discovery=mode == "discovery")
     expected, found, breakdown = set(), set(), []
     for key, page in pages.items():
         status, pending = run.upload(page)
@@ -211,6 +213,10 @@ def routing(root, pages, pairs, captures, targets, candidate):
         state = run.store.read(run.project)
         first, revised = state["source_checks"][-2:]
         actual = {r["case"] for r in pending if r["event"] == revised["id"]}
+        if mode == "discovery":
+            hints = set(revised.get("discovery_only", []))
+            if hints != set(first.get("discovery_only", [])) or not hints <= actual:
+                raise AssertionError("Inconsistent discovery reminders")
         if any(r["event"] == first["id"] for r in pending):
             raise AssertionError("Old reminder survived the revision")
         expected.update((key, case) for case in targets[key])
@@ -225,6 +231,8 @@ def routing(root, pages, pairs, captures, targets, candidate):
                 "extras": sorted(actual - targets[key]),
             }
         )
+        if mode == "discovery":
+            breakdown[-1]["hints"] = sorted(hints)
     return {
         "score": score(expected, found),
         "answers": len({case for _, case in found}),
@@ -277,12 +285,12 @@ def benchmark():
     captures, targets = roster(pages)
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        baseline, times = routing(root, pages, pairs, captures, targets, False)
-        alternative, _ = routing(root, pages, pairs, captures, targets, True)
+        baseline, times = routing(root, pages, pairs, captures, targets, "baseline")
+        alternative, _ = routing(root, pages, pairs, captures, targets, "candidate")
         changes = revisions(root, pages, pairs)
     report = {
         "protocol": VERSION,
-        "policy": POLICY,
+        "policy": BASELINE,
         "day": str(DAY),
         "inputs": digest([pages, pairs, captures, RECHECKS]),
         "answers": len(captures),

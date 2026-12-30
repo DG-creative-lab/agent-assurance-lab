@@ -194,6 +194,7 @@ def history(state):
             row["recorded"],
             file=row["file"],
             cases=row["cases"],
+            discovery_only=row.get("discovery_only", []),
             policy=row["policy"],
             revision=row["revision"],
             previous=row.get("previous"),

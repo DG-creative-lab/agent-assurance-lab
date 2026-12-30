@@ -13,22 +13,22 @@ const names = {
 const percent = (value) =>
   value == null ? "Unmeasured" : Math.round(value * 100) + "%";
 
-function Routes({ study }) {
-  const { baseline, candidate, target_answers } = study;
+function Routes({ study, routing }) {
+  const { baseline, target_answers } = study;
   const [id, select] = useState("trio");
   const row = baseline.pages.find((p) => p.page === id);
-  const test = candidate.pages.find((p) => p.page === id);
+  const test = routing.pages.find((p) => p.page === id);
   return (
     <>
       <p>
         {target_answers} of {study.answers} answers cited at least one of the
-        seven pages under our proposed matching rule. The current workflow
-        reached {baseline.answers} of these answers. Each answer can cite
-        several pages.
+        seven pages under the study labels. The previous rule reached{" "}
+        {baseline.answers} answers. The updated inbox reached {routing.answers}.
+        Each answer can cite several pages.
       </p>
       <div className="evGrid">
         <div className="evChoices" aria-label="Merchant pages">
-          {baseline.pages.map((page) => (
+          {routing.pages.map((page) => (
             <button
               key={page.page}
               aria-pressed={id === page.page}
@@ -48,29 +48,29 @@ function Routes({ study }) {
           <h2>{names[id]}</h2>
           <div className="evSteps">
             <div>
-              <b>Current rule · {row.queued} queued</b>
+              <b>Previous rule · {row.queued} queued</b>
               <p>
-                The saved page has a clean URL. Tess ignores campaign tags but
-                keeps Google’s extra parameters.
+                The saved page has a clean URL. The original rule ignored
+                campaign tags and kept Google’s extra parameters.
               </p>
             </div>
             <div>
-              <b>Trial rule · {test.queued} queued</b>
+              <b>Current rule · {test.hints.length} additional leads</b>
               <p>
-                Ignore the two observed Google tracking formats when finding
-                cases. Preserve variant, country and currency. This rule is only
-                in the benchmark.
+                The inbox recognises two Google UK tracking formats. The
+                original citation is preserved. Possible matches require
+                verification before a claim can be assessed.
               </p>
             </div>
           </div>
           <a href={row.url} target="_blank" rel="noreferrer">
             Visit merchant page ↗
           </a>
-          {!!row.misses.length && (
+          {!!test.hints.length && (
             <details>
-              <summary>{row.misses.length} missed by the current rule</summary>
+              <summary>{test.hints.length} possible matches to verify</summary>
               <p>Study channel, question number and repeat</p>
-              <p>{row.misses.join(" · ")}</p>
+              <p>{test.hints.join(" · ")}</p>
             </details>
           )}
         </div>
@@ -160,52 +160,153 @@ function Revisions({ revisions, claims }) {
   );
 }
 
-export default function SourceLab({ study, claims }) {
-  const [review, choose] = useState(false);
-  const { baseline, candidate, revisions } = study;
+function Transfer({ holdout }) {
+  const [index, select] = useState(0);
+  const { products, overall, styles } = holdout;
+  const item = products[index];
+  return (
+    <>
+      <div className="study-metrics">
+        <div>
+          <strong>
+            {overall.tp}/{overall.tp + overall.missed}
+          </strong>
+          Price changes in Review
+        </div>
+        <div>
+          <strong>
+            {overall.stable_watch}/{overall.stable_watch + overall.extra}
+          </strong>
+          Stable prices on Watch
+        </div>
+        <div>
+          <strong>{percent(overall.precision)}</strong>Review precision
+        </div>
+      </div>
+      <p>
+        Adding the seller’s name in a second sentence sent{" "}
+        {styles.context.extra} unchanged prices to Review. Short notes sent{" "}
+        {styles.compact.extra}. Look at the same price in both formats below.
+      </p>
+      <div className="evGrid">
+        <div className="evChoices" aria-label="New products">
+          {products.map((p, i) => (
+            <button
+              key={p.url}
+              aria-pressed={i === index}
+              onClick={() => select(i)}
+            >
+              <strong>{p.product}</strong>
+              <small>
+                {p.seller} · £{p.reference} → £{p.advertised}
+              </small>
+            </button>
+          ))}
+        </div>
+        <div className="evDetail">
+          <div className="evMeta">{item.seller} · Simulated prior claim</div>
+          <h2>{item.claim}</h2>
+          <p>
+            One merchant page listed £{item.reference} as “{item.label}” and
+            advertised £{item.advertised}. We wrote four test notes from these
+            figures.
+          </p>
+          <div className="evSteps">
+            {item.trials.map((t) => (
+              <div key={t.style + String(t.changed)}>
+                <b>
+                  {t.changed ? "Changed price" : "Same price"} ·{" "}
+                  {t.priority === "watch" ? "Watch" : "Review"}
+                </b>
+                <p>{t.note}</p>
+                <details>
+                  <summary>
+                    {t.changed === (t.priority === "review")
+                      ? "Why this priority?"
+                      : "Why did Tess get this wrong?"}
+                  </summary>
+                  <p>
+                    {t.reason === "quote_missing" && !t.changed
+                      ? "The amount is identical. The additional sentence prevents a simple price comparison, so Tess asks for review."
+                      : impactReasons[t.reason]}
+                  </p>
+                </details>
+              </div>
+            ))}
+          </div>
+          <a href={item.url} target="_blank" rel="noreferrer">
+            Visit merchant page ↗
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function SourceLab({ study, claims, holdout }) {
+  const [panel, choose] = useState("transfer");
+  const { routing } = holdout;
+  const { baseline, revisions } = study;
   return (
     <div className="sourceReplay">
       <h2>Which source changes deserve a review?</h2>
       <p>
-        {study.day} · {study.policy} · {claims.policy} · Offline replay. These
-        are edited notes from public pages. A difference between notes cannot
-        establish when a merchant changed an offer.
+        Offline replay · {holdout.day} · {routing.policy} · {holdout.policy}
       </p>
-      <div className="study-metrics">
-        <div>
-          <strong>{percent(baseline.score.recall)}</strong>Current routing
-          recall
-        </div>
-        <div>
-          <strong>{percent(candidate.score.recall)}</strong>Trial routing recall
-        </div>
-        <div>
-          <strong>{percent(claims.score.precision)}</strong>Claim review
-          precision
-        </div>
-      </div>
       <div
         className="quality-tabs"
         role="group"
         aria-label="Benchmark question"
       >
-        <button aria-pressed={!review} onClick={() => choose(false)}>
+        <button
+          aria-pressed={panel === "transfer"}
+          onClick={() => choose("transfer")}
+        >
+          Eight new products
+        </button>
+        <button
+          aria-pressed={panel === "routes"}
+          onClick={() => choose("routes")}
+        >
           Did we find the cases?
         </button>
-        <button aria-pressed={review} onClick={() => choose(true)}>
+        <button
+          aria-pressed={panel === "notes"}
+          onClick={() => choose("notes")}
+        >
           Was a review useful?
         </button>
       </div>
-      {review ? (
-        <Revisions revisions={revisions} claims={claims} />
+      {panel === "transfer" ? (
+        <Transfer holdout={holdout} />
+      ) : panel === "routes" ? (
+        <>
+          <div className="study-metrics">
+            <div>
+              <strong>{baseline.score.tp}</strong>Previous matches
+            </div>
+            <div>
+              <strong>{routing.score.tp - baseline.score.tp}</strong>Possible
+              matches added
+            </div>
+            <div>
+              <strong>
+                {routing.score.tp}/{routing.score.tp + routing.score.missed}
+              </strong>
+              Expected links found
+            </div>
+          </div>
+          <Routes study={study} routing={routing} />
+        </>
       ) : (
-        <Routes study={study} />
+        <Revisions revisions={revisions} claims={claims} />
       )}
       <p className="quiet">
-        Exploratory labels · The trial rule was designed after inspecting these
-        links. The claim rules were developed on these same notes. The review
-        sample is balanced by design. Neither result estimates production
-        performance.
+        {panel === "transfer"
+          ? "The price rule was frozen before product selection. The 32 tests use eight products with constructed notes and prior assessments. They measure sensitivity to wording. They cannot establish a merchant’s price history."
+          : panel === "routes"
+            ? "These tracking formats came from the original study. The result measures discovery on those links. Matching page contents remain unverified."
+            : "The original claim rules were developed on these same notes. The sample is balanced by design. It cannot estimate production performance."}
       </p>
     </div>
   );

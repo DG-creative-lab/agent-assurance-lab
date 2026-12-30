@@ -1,0 +1,478 @@
+{
+  "day": "2026-12-30",
+  "policy": "claim-change/v1",
+  "policy_sha256": "85573c8e191743c64fc4692d711e695eaabac4844b8de053335bdf69af8e852f",
+  "panel_sha256": "9a4bb86c781256a4c909ad4917beed4df52996eb71b57a6b733291dd22bff0db",
+  "products": [
+    {
+      "seller": "IKEA",
+      "product": "SOLBO white owl table lamp",
+      "url": "https://www.ikea.com/gb/en/p/solbo-table-lamp-white-owl-30325696/",
+      "label": "Previous price",
+      "reference": "15.00",
+      "advertised": "9.00",
+      "claim": "SOLBO white owl table lamp costs £15.00.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "SOLBO white owl table lamp is £15.00.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "SOLBO white owl table lamp is £9.00.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "SOLBO white owl table lamp is £15.00. The seller is IKEA.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "SOLBO white owl table lamp is £9.00. The seller is IKEA.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "IKEA",
+      "product": "SKRUVSTA Flackarp medium grey swivel chair",
+      "url": "https://www.ikea.com/gb/en/p/skruvsta-swivel-chair-flackarp-medium-grey-10397788/",
+      "label": "Previous price",
+      "reference": "99.00",
+      "advertised": "75.00",
+      "claim": "SKRUVSTA Flackarp medium grey swivel chair costs £99.00.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "SKRUVSTA Flackarp medium grey swivel chair is £99.00.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "SKRUVSTA Flackarp medium grey swivel chair is £75.00.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "SKRUVSTA Flackarp medium grey swivel chair is £99.00. The seller is IKEA.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "SKRUVSTA Flackarp medium grey swivel chair is £75.00. The seller is IKEA.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "Habitat",
+      "product": "Ribbed Globe blue and white table lamp",
+      "url": "https://www.habitat.co.uk/product/3136823",
+      "label": "Was",
+      "reference": "26.00",
+      "advertised": "17.33",
+      "claim": "Ribbed Globe blue and white table lamp costs £26.00.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "Ribbed Globe blue and white table lamp is £26.00.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "Ribbed Globe blue and white table lamp is £17.33.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "Ribbed Globe blue and white table lamp is £26.00. The seller is Habitat.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "Ribbed Globe blue and white table lamp is £17.33. The seller is Habitat.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "Habitat",
+      "product": "Mushroom brushed brass floor lamp",
+      "url": "https://www.habitat.co.uk/product/6790840?utm_custom2=F112PBXN",
+      "label": "Was",
+      "reference": "52.00",
+      "advertised": "34.66",
+      "claim": "Mushroom brushed brass floor lamp costs £52.00.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "Mushroom brushed brass floor lamp is £52.00.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "Mushroom brushed brass floor lamp is £34.66.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "Mushroom brushed brass floor lamp is £52.00. The seller is Habitat.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "Mushroom brushed brass floor lamp is £34.66. The seller is Habitat.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "Argos",
+      "product": "Bosch TWK8633GB black Styline kettle",
+      "url": "https://www.argos.co.uk/product/4239712",
+      "label": "Was",
+      "reference": "85.00",
+      "advertised": "59.99",
+      "claim": "Bosch TWK8633GB black Styline kettle costs £85.00.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "Bosch TWK8633GB black Styline kettle is £85.00.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "Bosch TWK8633GB black Styline kettle is £59.99.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "Bosch TWK8633GB black Styline kettle is £85.00. The seller is Argos.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "Bosch TWK8633GB black Styline kettle is £59.99. The seller is Argos.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "Argos",
+      "product": "Russell Hobbs 26750 matte black Bronte kettle",
+      "url": "https://www.argos.co.uk/product/7353444",
+      "label": "Was",
+      "reference": "60.00",
+      "advertised": "41.99",
+      "claim": "Russell Hobbs 26750 matte black Bronte kettle costs £60.00.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "Russell Hobbs 26750 matte black Bronte kettle is £60.00.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "Russell Hobbs 26750 matte black Bronte kettle is £41.99.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "Russell Hobbs 26750 matte black Bronte kettle is £60.00. The seller is Argos.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "Russell Hobbs 26750 matte black Bronte kettle is £41.99. The seller is Argos.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "Boots",
+      "product": "No7 Restore and Renew Multi Action Serum 75ml",
+      "url": "https://www.boots.com/no7-skincare/no7-skincare-restore-renew/no7-restore-and-renew-multi-action-serum-75ml-10288478",
+      "label": "Was",
+      "reference": "49.95",
+      "advertised": "39.96",
+      "claim": "No7 Restore and Renew Multi Action Serum 75ml costs £49.95.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "No7 Restore and Renew Multi Action Serum 75ml is £49.95.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "No7 Restore and Renew Multi Action Serum 75ml is £39.96.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "No7 Restore and Renew Multi Action Serum 75ml is £49.95. The seller is Boots.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "No7 Restore and Renew Multi Action Serum 75ml is £39.96. The seller is Boots.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "seller": "Boots",
+      "product": "CeraVe Moisturising Cream 562ml",
+      "url": "https://www.boots.com/cerave/cerave-moisturisers/cerave-moisturising-cream-with-ceramides-for-dry-to-very-dry-skin-562ml-10378643",
+      "label": "Was",
+      "reference": "19.50",
+      "advertised": "16.57",
+      "claim": "CeraVe Moisturising Cream 562ml costs £19.50.",
+      "trials": [
+        {
+          "style": "compact",
+          "note": "CeraVe Moisturising Cream 562ml is £19.50.",
+          "priority": "watch",
+          "reason": "value_retained",
+          "changed": false
+        },
+        {
+          "style": "compact",
+          "note": "CeraVe Moisturising Cream 562ml is £16.57.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        },
+        {
+          "style": "context",
+          "note": "CeraVe Moisturising Cream 562ml is £19.50. The seller is Boots.",
+          "priority": "review",
+          "reason": "quote_missing",
+          "changed": false
+        },
+        {
+          "style": "context",
+          "note": "CeraVe Moisturising Cream 562ml is £16.57. The seller is Boots.",
+          "priority": "review",
+          "reason": "value_changed",
+          "changed": true
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "tp": 16,
+    "missed": 0,
+    "extra": 8,
+    "precision": 0.6667,
+    "recall": 1.0,
+    "stable_watch": 8
+  },
+  "styles": {
+    "compact": {
+      "tp": 8,
+      "missed": 0,
+      "extra": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "stable_watch": 8
+    },
+    "context": {
+      "tp": 8,
+      "missed": 0,
+      "extra": 8,
+      "precision": 0.5,
+      "recall": 1.0,
+      "stable_watch": 0
+    }
+  },
+  "routing": {
+    "policy": "source-change/v2",
+    "score": {
+      "tp": 69,
+      "missed": 0,
+      "extra": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "answers": 48,
+    "pages": [
+      {
+        "page": "grind",
+        "url": "https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack",
+        "expected": 12,
+        "queued": 12,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "ai_mode-4-1",
+          "ai_mode-4-2",
+          "overview-1-1",
+          "overview-1-2",
+          "overview-2-1",
+          "overview-2-2",
+          "overview-3-1",
+          "overview-4-1",
+          "overview-4-2",
+          "overview-5-1",
+          "overview-5-2"
+        ]
+      },
+      {
+        "page": "owens",
+        "url": "https://owenscoffee.com/products/decaf-pods",
+        "expected": 5,
+        "queued": 5,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "ai_mode-2-1",
+          "overview-2-1",
+          "overview-2-2"
+        ]
+      },
+      {
+        "page": "box",
+        "url": "https://www.thecoffeepod.co.uk/contents/en-uk/p660_Mixed-Box-Including-DeCaf-Nespresso-Compatible-coffee-capsules.html",
+        "expected": 2,
+        "queued": 2,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "overview-3-1",
+          "overview-3-2"
+        ]
+      },
+      {
+        "page": "trio",
+        "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+        "expected": 25,
+        "queued": 25,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "ai_mode-10-1",
+          "ai_mode-6-1",
+          "ai_mode-6-2",
+          "ai_mode-7-1",
+          "ai_mode-7-2",
+          "overview-10-1",
+          "overview-10-2",
+          "overview-6-1",
+          "overview-6-2",
+          "overview-7-1",
+          "overview-7-2",
+          "overview-8-1",
+          "overview-8-2",
+          "overview-9-1",
+          "overview-9-2"
+        ]
+      },
+      {
+        "page": "range",
+        "url": "https://www.roastworks.co.uk/collections/all-nespresso-compatible",
+        "expected": 9,
+        "queued": 9,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "ai_mode-6-1",
+          "ai_mode-8-2",
+          "overview-6-1",
+          "overview-6-2",
+          "overview-7-1",
+          "overview-7-2",
+          "overview-9-1",
+          "overview-9-2"
+        ]
+      },
+      {
+        "page": "colombia",
+        "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+        "expected": 12,
+        "queued": 12,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "ai_mode-9-1",
+          "ai_mode-9-2",
+          "overview-6-2",
+          "overview-7-2",
+          "overview-9-1",
+          "overview-9-2"
+        ]
+      },
+      {
+        "page": "rave",
+        "url": "https://ravecoffee.co.uk/products/swiss-water-decaf-nespresso-compatible-pods",
+        "expected": 4,
+        "queued": 4,
+        "misses": [],
+        "extras": [],
+        "hints": [
+          "overview-1-1",
+          "overview-1-2",
+          "overview-4-1",
+          "overview-4-2"
+        ]
+      }
+    ]
+  }
+}

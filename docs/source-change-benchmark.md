@@ -2,13 +2,13 @@
 
 [Open the operator replay](http://127.0.0.1:8765/#lab/sources) · [Source policy](../assurance_lab/commerce/domain/source_change.py) · [Replay code](../tests/source_benchmark.py) · [Recording](../web/src/source-benchmark.json)
 
-**29 December 2026 · Exploratory replay.** Keep the workflow in shadow mode. Tess missed 49 of 69 potential case–page links when the uploaded URL was clean. Once a page matched, the original rule queued every revision. The [claim-aware pilot](#claim-aware-priority) kept all twelve visible and moved two to Watch. Broadening URL matching alone could increase interruptions.
+**30 December 2026 · Shadow mode.** The updated inbox finds all 69 expected links in the UK replay, including 49 marked **Possible page match**. See the separate [test on eight unseen products](claim-holdout.md) for claim priority. Once a page matched, the original rule queued every revision. The [claim-aware pilot](#claim-aware-priority) kept all twelve visible and moved two to Watch. Broadening URL matching alone could increase interruptions.
 
 ## Finding affected cases
 
 The [UK study](uk-shopping-comparison.md) contains 80 attempts for ten questions. We used the 65 retained answers and all 258 citations, with the other 15 attempts still unknown. The replay treats each answer as one case. It uploads a dated note and then a revision at the clean address for each of seven public pages. We score the inbox after the revision and check that it displaced the first reminder. One answer can cite multiple pages.
 
-| Page and field checked | Expected pairs | Current | Trial |
+| Page and field checked | Expected pairs | Original | Updated |
 | --- | ---: | ---: | ---: |
 | [Grind](https://grind.co.uk/products/decaf-nespresso-pods-letterbox-pack) · blends and process | 12 | 1 | 12 |
 | [Owens](https://owenscoffee.com/products/decaf-pods) · machine fit | 5 | 2 | 5 |
@@ -19,9 +19,15 @@ The [UK study](uk-shopping-comparison.md) contains 80 attempts for ten questions
 | [RAVE](https://ravecoffee.co.uk/products/swiss-water-decaf-nespresso-compatible-pods) · larger pack price | 4 | 0 | 4 |
 | **Total** | **69** | **20** | **69** |
 
-- The [sanitised roster](uk-source-routes.csv) keeps every retained slot and the query shapes of 73 links to the selected paths. We excluded three variant-specific references from the generic-page target and counted one duplicate pair once. Of 48 answers with an expected match, the current rule reached 17 and the trial reached 48. No extra pairs appeared under these labels. This differs from the [earlier overlap audit](evidence-sufficiency.md) because the source set and the treatment of query parameters changed.
-- The current rule ignores fragments and UTM parameters. The trial also treats the observed `googsrc=ai-uk` query, alone or followed by `srsltid`, as a discovery hint. It preserves separate variants, currencies, markets and unknown query parameters. No stored citation was edited. The trial exists only in the benchmark.
-- We defined the proxy labels and trial rule after seeing these URLs. The 100% trial recall is an in-sample check of the proposed mapping. Equivalent page content has not been established for every link. Finding an affected case does not qualify a source to support a claim.
+- The [sanitised roster](uk-source-routes.csv) keeps every retained slot and the query shapes of 73 links to the selected paths. We excluded three variant-specific references from the generic-page target and counted one duplicate pair once. Of 48 answers with an expected match, the original rule reached 17 and the new rule reached 48. No extra pairs appeared under these labels. This differs from the [earlier overlap audit](evidence-sufficiency.md) because the source set and the treatment of query parameters changed.
+- The original rule ignores fragments and UTM parameters. The updated inbox also treats the observed `googsrc=ai-uk` query, alone or followed by `srsltid`, as a discovery hint. It preserves separate variants, currencies, markets and unknown query parameters. No stored citation was edited. The original benchmark simulated these hints by editing temporary links. The new replay supplies unchanged links to the application.
+- We defined the proxy labels and trial rule after seeing these URLs. The 100% discovery recall is an in-sample check of the proposed mapping. Equivalent page content has not been established for every link. Finding an affected case does not qualify a source to support a claim.
+
+### Discovery boundary
+
+On first or changed eligible uploads, `source-change/v2` first tries the existing citation rule. For GB cases only, an otherwise clean saved URL may also match a candidate citation with the same host and path and exactly `googsrc=ai-uk` or `googsrc=ai-uk&srsltid=TOKEN`. The token allows 1–512 ASCII letters, digits, underscores or hyphens. Any additional parameter in the citation disqualifies the shortcut. The rule is directional. A tracked upload cannot substitute for a clean citation.
+
+An exact match wins within a case even if a tracked link is listed first. The upload event records the affected case IDs in `discovery_only`. These leads never inherit a claim priority. The saved URL, source series, evidence eligibility and review checks are unchanged. To verify the claim, inspect and save the original cited page. Existing histories are unchanged. No automatic backfill runs.
 
 ## Deciding whether a review would help
 
@@ -61,11 +67,14 @@ Run from the repository root with Python 3.12 or later.
 ```sh
 python3 -B -m tests.source_benchmark
 python3 -B -m tests.claim_benchmark
-python3 -B -m unittest tests.test_source_benchmark tests.test_claim_change
+python3 -B -m tests.claim_holdout
+python3 -B -m unittest tests.test_source_benchmark tests.test_claim_change tests.test_discovery
 ```
 
 The replay seeds temporary project directories with the minimum citation projection and uses the real upload, activity, acknowledgement and inbox logic. It fixes the eligibility date, exercises no provider and bypasses identity and HTTP. The [endpoint suite](../tests/test_evaluation_lab.py) checks access separately. Timings include local manifest writes, rereads and inbox projection. They exclude merchant fetches, models and browser rendering.
 
-For a separate local cross-check we supplied the original 258 URLs in temporary directories, alternating rule order over ten runs. Both rules reproduced the public recording on every run. Across 140 uploads per rule, current median and p95 were 29.73 and 40.20 ms. Trial median and p95 were 29.31 and 36.92 ms. Treat this as a local timing observation. The sanitised replay drops unrelated links and replaces opaque values, so timings will differ. No raw provider output, client files or credentials are needed for the public replay.
+We reran the original 258 URLs locally from 65 saved answers in disposable projects over ten runs per rule, alternating order. Every run reproduced the public scores. The identity of every extra lead matched a previously missed case–page pair. This checks repeatability on the same sample. It does not give us independent URL labels. No raw provider data is required for the public replay.
 
-Next, freeze the proposed routing rule before collecting unseen URLs. Keep any relaxed match for discovery separate from exact citation review. Collect comparable timestamped snapshots for unseen cases with real prior reviews. Include stable and changed facts for each type of prior review. Have reviewers independently classify meaningful changes, unchanged facts, lost context and ambiguous evidence without seeing the priority. Measure false alerts and misses before enabling notifications.
+Across 140 local uploads per rule, the original median and p95 were 48.05 and 57.01 ms. The updated inbox measured 48.48 and 55.07 ms. These figures include manifest I/O and projection. They show no clear latency penalty in this run. The 29 December historical simulation had medians of 29.73 and 29.31 ms, with p95 of 40.20 and 36.92 ms. Compare rules within a run because machine load varies.
+
+Next, collect unseen URLs and check whether the two versions actually show the same product and terms. Measure false leads separately from missed page links and claim priority. Keep any relaxed match for discovery separate from exact citation review.
