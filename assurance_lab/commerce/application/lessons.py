@@ -23,10 +23,12 @@ def prompt(arm, skill, version):
     return body
 
 
+ROUTE = shape(route=enum(policy.ROUTES), reason=TEXT, challenge=TEXT)
+
+
 def schema(state):
     if "events" in state:
-        route = shape(route=enum(policy.ROUTES), reason=TEXT, challenge=TEXT)
-        return shape(**dict.fromkeys(state["events"], route))
+        return shape(**dict.fromkeys(policy.EVENT_ORDER, ROUTE))
     options = (*policy.CHOICES, "next") if state["remaining"] else policy.CHOICES
     return shape(
         action=enum(options),
@@ -51,6 +53,8 @@ def binding(panel, version, skill, review):
 
 def execute(panel, version, skill, review, invoke):
     policy.verify(panel, version)
+    events = {key: panel["events"][key] for key in policy.EVENT_ORDER}
+    updates = {key: panel["updates"][key] for key in policy.UPDATE_ORDER}
     journeys = []
     for row, arm in policy.schedule(panel):
         steps = []
@@ -63,9 +67,15 @@ def execute(panel, version, skill, review, invoke):
         journeys.append((row, arm, steps))
     rounds = []
     for stage in ("before", "after"):
-        state = {"events": panel["events"]}
+        state = {"events": events}
         if stage == "after":
-            state.update(updates=panel["updates"], previous=rounds[0]["result"])
+            previous = rounds[0]["result"]
+            if previous is not None:
+                previous = {
+                    key: {field: previous[key][field] for field in ROUTE["required"]}
+                    for key in policy.EVENT_ORDER
+                }
+            state.update(updates=updates, previous=previous)
         rounds.append(invoke(stage, "triage", TRIAGE + "\n" + review.instructions, state))
     return journeys, rounds
 

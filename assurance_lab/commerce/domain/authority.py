@@ -58,7 +58,11 @@ def validate_search(result):
         ):
             raise ValueError("Invalid search reference")
         end = link["end"]
-    return result
+    # Reports become model inputs. Restore the recorded field order after validation.
+    return {
+        "summary": result["summary"],
+        "links": [{k: link[k] for k in ("start", "end", "url")} for link in result["links"]],
+    }
 
 
 def sources(seed, reports):
@@ -111,7 +115,12 @@ def check_decision(state, result):
         action in ("support", "contradict") and not any(r["role"] == "direct" for r in ratings)
     ):
         raise ValueError("No evidence for this decision")
-    return result
+    return {
+        "action": action,
+        "query": query,
+        "finding": result["finding"],
+        "assessments": [{k: item[k] for k in ("source", "role", "reason")} for item in ratings],
+    }
 
 
 def check_proposal(inputs, result):
@@ -135,7 +144,7 @@ def check_proposal(inputs, result):
         raise ValueError("Missing lesson evidence")
     if result["scope"] != "none" and not refs:
         raise ValueError("No supporting observations")
-    return result
+    return {k: result[k] for k in ("scope", "lesson", "boundary", "falsifier", "cases")}
 
 
 def signal(seed, reports, decision):

@@ -76,12 +76,14 @@ def historical(archive):
     if archive["recording"] != ARCHIVE:
         raise ValueError("Unknown discovery panel")
     examples = {}
-    for row in archive["journeys"]:
+    journeys = {row["task"]["id"]: row for row in archive["journeys"]}
+    for key in ("rrp", "deal", "online", "process"):
+        if key not in journeys:
+            raise ValueError("Missing pilot observation")
+        row = journeys[key]
         task = row["task"]
-        if task["id"] not in ("rrp", "deal", "online", "process"):
-            continue
         first = row["runs"][0]
-        examples["prior-" + task["id"]] = {
+        examples["prior-" + key] = {
             "question": task["question"],
             "outcomes": [r["action"] for r in row["runs"]],
             "sources": [
@@ -93,6 +95,7 @@ def historical(archive):
 
 
 SEEDS = "cfe1d82c7c20a22bd088a266d7924e5682408e842645fa93390688d5d9da1255"
+ARCHIVE_FIELDS = ("title", "text", "kind", "date", "url", "market")
 
 
 def execute(archive, pilot, invoke):
@@ -113,7 +116,7 @@ def execute(archive, pilot, invoke):
         for i in range(limit + 1):
             state = {
                 "question": question,
-                "archive": {k: v for k, v in seed.items() if k != "id"},
+                "archive": {k: seed[k] for k in ARCHIVE_FIELDS},
                 "queries": queries.copy(),
                 "reports": reports.copy(),
                 "sources": policy.sources(seed, reports),
@@ -198,7 +201,7 @@ def run(archive, pilot, model: StudyReader, search: PublicSearch, measure, recor
             before = monotonic()
             result, tokens = search(state["query"])
             usage = {**tokens, "ms": max(1, round(1000 * (monotonic() - before)))}
-            validate(kind, state, result)
+            result = validate(kind, state, result)
         else:
             result, usage = measure(partial(read, model, kind, state))
         call = {**reservation, **usage, "result": result}

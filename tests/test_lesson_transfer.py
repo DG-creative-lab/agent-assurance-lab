@@ -1,5 +1,6 @@
 """Learning diagnostics run on frozen data with no release or project writes."""
 
+import json
 import unittest
 from copy import deepcopy
 from dataclasses import replace
@@ -62,6 +63,44 @@ class LessonTransferTests(unittest.TestCase):
                 )
             record.assert_not_called()
         model.complete.assert_not_called()
+
+    def test_reformatting_does_not_change_observation_requests_or_replay(self):
+        report = read_recording("lessons")["report"]
+
+        def requests(panel, calls):
+            model = Mock()
+            model.name = app.MODEL
+            model.complete.side_effect = [c["result"] for c in calls]
+            run = app.run(
+                **{**self.inputs, "panel": panel},
+                model=model,
+                measure=lambda f: (f(), {}),
+                record=Mock(),
+            )
+            self.assertEqual([c["input"] for c in run["calls"]], [c["input"] for c in calls])
+            return [json.dumps(c.args, ensure_ascii=False) for c in model.complete.call_args_list]
+
+        control = requests(self.panel, report["calls"])
+        self.assertEqual(len(control), 84)
+        _, state, schema, _ = json.loads(control[-1])
+        self.assertEqual(schema["required"], list("abcdefgh"))
+        self.assertEqual(list(state["updates"]), ["f", "b"])
+        self.assertEqual(list(state["previous"]), list("abcdefgh"))
+        self.assertEqual(list(state["previous"]["a"]), ["route", "reason", "challenge"])
+        for section in ("events", "updates", "previous"):
+            panel, saved = deepcopy(self.panel), deepcopy(report)
+            if section == "previous":
+                first = saved["calls"][-2]
+                first["result"] = {
+                    k: dict(reversed(list(v.items())))
+                    for k, v in reversed(list(first["result"].items()))
+                }
+            else:
+                panel[section] = dict(reversed(list(panel[section].items())))
+            with self.subTest(section=section):
+                self.assertEqual(requests(panel, saved["calls"]), control)
+                result = app.replay(**{**self.inputs, "panel": panel}, report=saved)
+                self.assertEqual([r["id"] for r in result["triage"]], list("abcdefgh"))
 
     def test_reservation_precedes_read_failure_and_no_retry(self):
         model = Mock()

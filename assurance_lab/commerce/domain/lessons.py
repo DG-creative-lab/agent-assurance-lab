@@ -11,6 +11,9 @@ ARMS = ("minimal", "skill", "lesson", "both")
 LIMIT = 98
 CHOICES = ("yes", "no", "conflict", "unknown")
 ROUTES = ("skip", "case", "merchant", "pattern", "harness")
+# The panel fingerprint sorts object keys. These orders are part of the v1 prompt.
+EVENT_ORDER = tuple("abcdefgh")
+UPDATE_ORDER = ("f", "b")
 
 
 def verify(panel, version):
@@ -174,8 +177,8 @@ def score(panel, journeys, rounds):
         )
     ]
     triage = []
-    for key, event in panel["events"].items():
-        item = {"id": key, "event": event, "update": panel["updates"].get(key)}
+    for key in EVENT_ORDER:
+        item = {"id": key, "event": panel["events"][key], "update": panel["updates"].get(key)}
         for stage, call in zip(("before", "after"), rounds, strict=True):
             choice = (call["result"] or {}).get(key)
             item[stage] = {

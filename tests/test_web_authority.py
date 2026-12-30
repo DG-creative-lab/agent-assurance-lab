@@ -1,5 +1,6 @@
 """Public authority experiment. No network or project credentials."""
 
+import json
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -52,6 +53,33 @@ class AuthorityStudy(unittest.TestCase):
             self.assertIn("[w1.1]", case["reports"][0]["display"])
         self.assertIn("scribd.com", online["sources"]["w1.1"])
         self.assertIn("playstation.com", rrp["sources"]["w1.1"])
+
+    def test_reformatted_archive_pilot_and_answers_preserve_serialized_requests(self):
+        def requests(archive, pilot, calls):
+            model = Mock()
+            model.name = app.MODEL
+            model.complete.side_effect = [c["result"] for c in calls if c["kind"] != "web"]
+            search = Mock(side_effect=[(c["result"], {}) for c in calls if c["kind"] == "web"])
+            run = app.run(archive, pilot, model, search, lambda f: (f(), {}), Mock())
+            self.assertEqual([c["input"] for c in run["calls"]], [c["input"] for c in calls])
+            return [json.dumps(c.args, ensure_ascii=False) for c in model.complete.call_args_list]
+
+        control = requests(self.archive, self.pilot, self.recording["calls"])
+        self.assertEqual(len(control), 8)
+        self.assertEqual(
+            list(json.loads(control[0])[1]["archive"]),
+            ["title", "text", "kind", "date", "url", "market"],
+        )
+        self.assertEqual(list(json.loads(control[-1])[1]["previous"]), app.PROPOSAL["required"])
+        originals = {"archive": self.archive, "pilot": self.pilot, "report": self.recording}
+        for name, value in originals.items():
+            with self.subTest(source=name):
+                data = {**originals, name: json.loads(json.dumps(value, sort_keys=True))}
+                archive, pilot, report = data["archive"], data["pilot"], data["report"]
+                self.assertEqual(requests(archive, pilot, report["calls"]), control)
+                self.assertEqual(app.replay(archive, pilot, report), self.replay())
+        self.archive["journeys"].reverse()
+        self.assertEqual(requests(self.archive, self.pilot, self.recording["calls"]), control)
 
     def test_unlinked_search_stops_without_polluting_memory(self):
         def invoke(kind, key, state):

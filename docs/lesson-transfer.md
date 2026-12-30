@@ -12,6 +12,8 @@ Score the final choice and separately require the expected stopping point plus a
 
 Two additional readings use a separate [observation review skill](../assurance_lab/commerce/skills/review-observations/SKILL.md) and an unfiltered mix of eight fictional events. The second receives corrections and the first result. Test whether a proposed cross-merchant pattern collapses when the independent incident disappears, whether updated business knowledge stays local and whether an isolated access failure deserves review. Score the intended destination of each event before and after, and inspect explanations separately. A destination is a suggestion, never permission to transfer data.
 
+The runner presents events a through h in that order, followed in the second reading by corrections f then b and the first decisions in event order. Each decision lists route, reason and challenge. The runner reconstructs this order from the verified inputs because the recording fingerprints ignore JSON object key order.
+
 The Terra ceiling is 98 requests, no search tools or retries. One reading per condition. A short controlled test cannot estimate repeatability. The model sees the abstract lesson in two arms only. No evidence from the cases that generated it is supplied.
 
 ## Result and decision
