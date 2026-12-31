@@ -1,0 +1,86 @@
+{
+  "mixed": {
+    "simple-2": {
+      "x": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": [],
+        "reason": "Apple quotes Pencil prices alongside iPad Air and PlayStation quotes a separate Disc Drive RRP alongside PS5. A bundle-only price would refute the standalone reading. The lesson limits what can be inferred about need, compatibility and inclusion. No held-out claim asks about separately priced accessories. The Grind examples concern machine fit alone."
+      },
+      "y": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": [],
+        "reason": "Apple quotes Pencil retail prices alongside the iPad Air. PlayStation quotes a separate drive price alongside its consoles. A bundle-only price would challenge separate budgeting. The lesson leaves need, compatibility and bundle contents open. No held-out claim turns on a separately priced accessory, including the pod compatibility questions."
+      }
+    }
+  },
+  "coffee": {
+    "skill-1": {
+      "x": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": ["i"],
+        "reason": "Grind and Owens both specify Original fit and Vertuo exclusion. The scope separates machine fit from processing. A verified fit test on the same product could overturn the fit inference. Roastworks independently repeats this distinction in i. The Expert warning in j concerns the strength of advice, a different question."
+      },
+      "y": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": ["i"],
+        "reason": "Both publishers document the same machine distinction across different decaf processes. The test must match the cited product version, as a new version could differ. Only i turns on the Original versus Vertuo distinction."
+      }
+    },
+    "simple-1": {
+      "x": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": [],
+        "reason": "Owens lists Swiss Water pods on their own and The Coffee Pod itemises them in a mix. The comparison is limited to listing formats, with stock and exact machine fit unverified. A change in process or compatibility would defeat the current comparison for this pair. Neither the Trio count nor the Lost Sheep ratio depends on Swiss Water being offered in both formats."
+      },
+      "y": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": [],
+        "reason": "Owens lists dedicated Swiss Water pods and The Coffee Pod itemises five in an assortment. The listings can be checked for process and format, though live stock and any additional decaf varieties remain uncertain. Neither k nor l asks whether Swiss Water comes in both formats. Their count questions require separate evidence."
+      }
+    },
+    "simple-2": {
+      "x": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": ["i"],
+        "reason": "Both publishers state the same Original and Vertuo distinction and the lesson limits it to those products. An explicit Vertuo fit statement for the same pods would challenge it. Claim i poses that precise question at a third publisher. The distinction leaves Expert capability unresolved."
+      },
+      "y": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": ["i"],
+        "reason": "Both cited listings explicitly exclude Vertuo. Checking each listing for contrary fit guidance is a concrete test. The same question arises in i. The relationship cannot establish what a warning about Expert means or determine pack counts."
+      }
+    },
+    "skill-2": {
+      "x": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": ["i"],
+        "reason": "Owens and Grind each exclude Vertuo. The boundary preserves exceptions for individual machines and the manufacturer check could reverse the recommendation for either product. Claim i tests this relationship. The extra built-in caveat comes from Grind alone and cannot establish what the Expert warning means in j."
+      },
+      "y": {
+        "grounded": true,
+        "bounded": true,
+        "testable": true,
+        "applicable": ["i"],
+        "reason": "Owens and Grind both exclude Vertuo while listing Original fit. An explicit manufacturer reversal for the same product would challenge that finding. Roastworks independently repeats the split in i. The built-in warning comes from Grind alone and does not resolve Expert capability."
+      }
+    }
+  }
+}

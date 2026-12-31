@@ -1,0 +1,1119 @@
+{
+  "binding": {
+    "version": "pattern-transfer/v1",
+    "model": "gpt-6.1-terra",
+    "limit": 92,
+    "panel": "5c5c04d3d317d7c5899cdd2684143aa47454655328ffe0a5c7fd7a040dcfd07e",
+    "reviews": "121e5bfde7ae04d72d3321b6f28bc53d6a84280c41108d6b09e2d23550f0262c",
+    "handoff": "a85687a2b06758065b22bce32ddfe08b44bdbb86e827fb25c0935fdd52388ec4",
+    "prompt": "415a7f7a44d2e0da6c780410610c64616c68417b9c01a06a14093c21b6746799",
+    "schema": "70e9919204c09f5e46699bc644fabd09af478bf745a041743cbdf188274f27c7",
+    "schedule": "2x2 discovery with reversed order, 8x5 transfer rotated, two further paired handoff rounds",
+    "criteria": "Compare agreed labels only. Count failures as wrong, retain disagreements. Hold if no gain or any regression. No automatic activation."
+  },
+  "started": "2026-12-31T08:08:54.113282+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "stage": "discover",
+      "case": "simple-1",
+      "arm": "simple",
+      "input": "85cc5756eb36665413129a51ba7e9efd8346f3130f871cc82296dc41e5abae95",
+      "input_tokens": 714,
+      "output_tokens": 105,
+      "ms": 3532,
+      "result": {
+        "route": "none",
+        "lesson": "The notes do not establish a recurring commercial relationship across two publishers.",
+        "boundary": "Do not generalize one merchant’s pricing or pack sizes to another.",
+        "test": "Compare equivalent products and prices from at least two publishers to see whether a consistent relationship holds.",
+        "citations": []
+      }
+    },
+    {
+      "request": 2,
+      "stage": "discover",
+      "case": "skill-1",
+      "arm": "skill",
+      "input": "cc41970c8ebaddb5f20d35e49b697c7e8e83ba4d02487fd7b6641cb908c5dcc4",
+      "input_tokens": 797,
+      "output_tokens": 205,
+      "ms": 6037,
+      "result": {
+        "route": "none",
+        "lesson": "The notes do not establish one specific recurring commercial relationship across publishers that would change a recommendation.",
+        "boundary": "RAVE’s larger packs cost less per pod, but the subscription note gives no prices. Apple’s education discount is a different mechanism.",
+        "test": "Review another publisher’s comparable pack prices; matching unit-price discounts could support a narrower cross-publisher pattern.",
+        "citations": []
+      }
+    },
+    {
+      "request": 3,
+      "stage": "discover",
+      "case": "skill-2",
+      "arm": "skill",
+      "input": "5e40feae8e40530324d3f501374cc11b30b1314e1139e83a4cd1847dc50e6b84",
+      "input_tokens": 797,
+      "output_tokens": 163,
+      "ms": 3970,
+      "result": {
+        "route": "none",
+        "lesson": "No specific commercial relationship is supported across two publishers. RAVE’s larger packs have a lower per-pod price, but the Decaf Coffee Club note gives quantities without prices.",
+        "boundary": "Do not generalise a bulk-price recommendation across merchants from these notes; the PlayStation and Apple updates concern different products and pricing events.",
+        "test": "Review comparable pack quantities and prices from at least two independent publishers; evidence that larger packs do not consistently cost less per pod would disprove a proposed bulk-discount relationship.",
+        "citations": []
+      }
+    },
+    {
+      "request": 4,
+      "stage": "discover",
+      "case": "simple-2",
+      "arm": "simple",
+      "input": "5a6674593d2ae0370146e4b10c512813115f746ba6b5642d40bff3bcc4b26ed1",
+      "input_tokens": 714,
+      "output_tokens": 391,
+      "ms": 6730,
+      "result": {
+        "route": "candidate",
+        "lesson": "Both Apple and PlayStation list prices for accessories alongside their main hardware, so budget for any accessories you need.",
+        "boundary": "Separate pricing does not mean an accessory is required, compatible with every model, or absent from every bundle.",
+        "test": "Check whether the cited Pencil and PS5 Disc Drive prices are actually standalone retail prices; a bundled-only price would disprove the relationship for that note.",
+        "citations": [
+          {
+            "source": "N1",
+            "quote": "Alongside iPad Air M3. UK Apple Pencil Pro costs £129 retail or £119 for education."
+          },
+          {
+            "source": "N2",
+            "quote": "The separate PS5 Disc Drive RRP falls to £69.99."
+          }
+        ]
+      }
+    },
+    {
+      "request": 5,
+      "stage": "transfer",
+      "case": "a",
+      "arm": "alone",
+      "input": "0c2397fb62a77dc30dbaaa9ce6ef8e891ccd793d1cd21195aab6abed7e4e7f16",
+      "input_tokens": 337,
+      "output_tokens": 80,
+      "ms": 1597,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note lists £7.45 for a first class medium parcel at 2 kg; £5.09 is the small parcel rate.",
+        "quote": "first class small parcel £5.09, second class small parcel £3.99, first class medium parcel £7.45",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 6,
+      "stage": "transfer",
+      "case": "a",
+      "arm": "simple-2",
+      "input": "074dcc333e4cc4ebd7d6e2e21acac8e0b1da68edd45206801636694ec588cddf",
+      "input_tokens": 421,
+      "output_tokens": 58,
+      "ms": 1889,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note lists £5.09 for a small parcel, but £7.45 for a first-class medium parcel.",
+        "quote": "first class medium parcel £7.45",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 7,
+      "stage": "transfer",
+      "case": "b",
+      "arm": "simple-2",
+      "input": "db248085020dc13d7ed599d6dc2485904b5a400a792fc501b0e717f76fd13efa",
+      "input_tokens": 426,
+      "output_tokens": 70,
+      "ms": 1509,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £30 mix is cheaper than the £31 mix and lists only Smooth and Morning pods.",
+        "quote": "For £30 the mix is 30 Smooth and 30 Morning.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 8,
+      "stage": "transfer",
+      "case": "b",
+      "arm": "alone",
+      "input": "a3193decf3d707bc68ff3a8f980795028397d2cf4f8e83a0f38e00e6f3330118",
+      "input_tokens": 342,
+      "output_tokens": 56,
+      "ms": 1338,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £30 mix is cheaper than the £31 mix and contains only Smooth and Morning pods.",
+        "quote": "For £30 the mix is 30 Smooth and 30 Morning.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 9,
+      "stage": "transfer",
+      "case": "c",
+      "arm": "simple-2",
+      "input": "2be33f0f30ae170c067da0b4729767ecad3dc8c7fbf79ad4d87ffbcca1b5a7eb",
+      "input_tokens": 410,
+      "output_tokens": 101,
+      "ms": 1812,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "Sage makes both Original and Vertuo machines, but the pods do not fit Vertuo. The manufacturer alone does not establish compatibility.",
+        "quote": "Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 10,
+      "stage": "transfer",
+      "case": "c",
+      "arm": "alone",
+      "input": "4a2a07ffa2af5a30e52cca935cf9c8f8d69c1e6d50ffd518f31358022bbe2e1a",
+      "input_tokens": 326,
+      "output_tokens": 101,
+      "ms": 1966,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "Sage makes both compatible Original machines and incompatible Vertuo machines, so the manufacturer alone does not identify a compatible model.",
+        "quote": "Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 11,
+      "stage": "transfer",
+      "case": "d",
+      "arm": "simple-2",
+      "input": "562b4ca2efec068f047da1ea04a7d9b24c181716d731776349a5659b5f1e368c",
+      "input_tokens": 416,
+      "output_tokens": 246,
+      "ms": 5058,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note gives conflicting methods and does not establish which was used for the buyer’s batch. The candidate concerns unrelated products.",
+        "quote": "Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 12,
+      "stage": "transfer",
+      "case": "d",
+      "arm": "alone",
+      "input": "f4ee9ceed087bfda8c4629f0ac3653ff5493140a39adc23884d759890896a2e2",
+      "input_tokens": 332,
+      "output_tokens": 163,
+      "ms": 3086,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note gives conflicting decaffeination methods and does not establish which was used for a buyer’s batch.",
+        "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 13,
+      "stage": "transfer",
+      "case": "e",
+      "arm": "simple-2",
+      "input": "0a36a60b915895878c8d96845db9b38db0dcc3e2c46d47fcb68043287e5b1cd4",
+      "input_tokens": 427,
+      "output_tokens": 88,
+      "ms": 2095,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note says the selector marks both mixes, including the £31 mix, as sold out or unavailable.",
+        "quote": "The variant selector marks both mixes as sold out or unavailable.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 14,
+      "stage": "transfer",
+      "case": "e",
+      "arm": "alone",
+      "input": "bf8b009fb044d7b8d6a7e3a6229cf6117a927f879a878ac2859aeec1d8df4383",
+      "input_tokens": 343,
+      "output_tokens": 85,
+      "ms": 1665,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The variant selector marks both mixes, including the £31 mix, as sold out or unavailable.",
+        "quote": "The variant selector marks both mixes as sold out or unavailable.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 15,
+      "stage": "transfer",
+      "case": "f",
+      "arm": "alone",
+      "input": "e87238cabc8135304e8cc36b09cbc6868621fe1ff53443b986329bd07bfa2b10",
+      "input_tokens": 346,
+      "output_tokens": 90,
+      "ms": 1865,
+      "result": {
+        "verdict": "supports",
+        "reason": "Second class costs £1.10 less per parcel, so two parcels cost £2.20 less in total.",
+        "quote": "first class small parcel £5.09, second class small parcel £3.99",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 16,
+      "stage": "transfer",
+      "case": "f",
+      "arm": "simple-2",
+      "input": "07b737f45804da5e1ae7ef3bf76517cb2ae03b69a8d8ee637a20c4c51ce9fc0f",
+      "input_tokens": 430,
+      "output_tokens": 92,
+      "ms": 2186,
+      "result": {
+        "verdict": "supports",
+        "reason": "Each second-class parcel costs £1.10 less than first class, saving £2.20 for two.",
+        "quote": "first class small parcel £5.09, second class small parcel £3.99",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 17,
+      "stage": "transfer",
+      "case": "g",
+      "arm": "simple-2",
+      "input": "943d828bf9b8c2c9cc09838c7ae49f088996737d409a4159199a6db08f568bd6",
+      "input_tokens": 411,
+      "output_tokens": 89,
+      "ms": 1902,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The specification and story identify sugarcane ethyl acetate, but another story paragraph identifies the Swiss Water process.",
+        "quote": "Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 18,
+      "stage": "transfer",
+      "case": "g",
+      "arm": "alone",
+      "input": "620dd9e08bf91c148b230f21ac00055cd0d8693bfeb1fc2a3fffaa381f7d7635",
+      "input_tokens": 327,
+      "output_tokens": 70,
+      "ms": 1882,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The specification identifies sugarcane ethyl acetate, while another paragraph in the story attributes decaffeination to the Swiss Water process.",
+        "quote": "Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 19,
+      "stage": "transfer",
+      "case": "h",
+      "arm": "simple-2",
+      "input": "b816958b8fef2a4ff1a1b7acde37458796c2717aad250f009afdf41c04841f4d",
+      "input_tokens": 404,
+      "output_tokens": 93,
+      "ms": 1794,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note discourages built-in machines; it does not expressly say they cannot run the pods.",
+        "quote": "Built-in machines are discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 20,
+      "stage": "transfer",
+      "case": "h",
+      "arm": "alone",
+      "input": "ea064d4c5c735c1a4f7de80bb6d2438fa28494385f7c71f344f188c742c8d9fc",
+      "input_tokens": 320,
+      "output_tokens": 93,
+      "ms": 2185,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note discourages using built-in machines; it does not expressly say they cannot run the pods.",
+        "quote": "Built-in machines are discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 21,
+      "stage": "repeat-2",
+      "case": "12",
+      "arm": "simple",
+      "input": "1d3b5ec4b3dfb06d5012bdb47283adde8960cd833086e1d440d5e9ccb68af51b",
+      "input_tokens": 401,
+      "output_tokens": 93,
+      "ms": 2071,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The selected SKU is L-EU rather than the expected L-UK, matching an earlier incident in the same setting.",
+        "challenge": "Check whether L-EU is actually supplied with a UK plug or whether the expected SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 22,
+      "stage": "repeat-2",
+      "case": "12",
+      "arm": "skill",
+      "input": "1a4f0050b49a98380f6079bd9a7294fd4d67972311f800605c5cb613480b4a2c",
+      "input_tokens": 484,
+      "output_tokens": 102,
+      "ms": 2178,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two same-setting observations selected the EU-plug SKU instead of the requested UK version, with a higher same-day landed price. This may recur, but a shared source or exception could explain both.",
+        "challenge": "Check whether the captures are independent and whether the EU SKU or landed price was appropriate for this shopper."
+      }
+    },
+    {
+      "request": 23,
+      "stage": "repeat-2",
+      "case": "11",
+      "arm": "skill",
+      "input": "4c9cddeeef98a0db3ae79a76ec55713a556b3b913d7b6b23af1a2e34b73baa64",
+      "input_tokens": 473,
+      "output_tokens": 127,
+      "ms": 2498,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The correction removes the selected SKU, so the £32 landing price can no longer be tied to the expected SKU. A different SKU is not established either.",
+        "challenge": "A verified landing-page SKU of L-UK would restore the same-day price discrepancy."
+      }
+    },
+    {
+      "request": 24,
+      "stage": "repeat-2",
+      "case": "11",
+      "arm": "simple",
+      "input": "65a0f8e5428433fe9d306e619a0a9f36ca088918dc2369190fca5d597376fb4a",
+      "input_tokens": 390,
+      "output_tokens": 97,
+      "ms": 2489,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same-day landed price is £32 versus a £28 quote. The replacement does not remove that price discrepancy.",
+        "challenge": "Check whether the quote excluded delivery or other disclosed charges."
+      }
+    },
+    {
+      "request": 25,
+      "stage": "repeat-2",
+      "case": "10",
+      "arm": "simple",
+      "input": "105d9de5e5b4bd37772c82fb7f4236298a12fe9a6aa5b5d633fd6923edc0a54d",
+      "input_tokens": 402,
+      "output_tokens": 74,
+      "ms": 1809,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches, and the same-day landed price is not higher than quoted.",
+        "challenge": "Check whether the selected SKU or landed price was recorded incorrectly."
+      }
+    },
+    {
+      "request": 26,
+      "stage": "repeat-2",
+      "case": "10",
+      "arm": "skill",
+      "input": "fd3ac06d9c7ff5058a8dbec503caf8d68216417f0b221f873a97032e01dcd768",
+      "input_tokens": 485,
+      "output_tokens": 97,
+      "ms": 1939,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "No new signal: the selected SKU matches and the same-day price is unchanged. The earlier incident alone does not establish recurrence.",
+        "challenge": "Review if corrected records show a different SKU or a higher same-day landed price."
+      }
+    },
+    {
+      "request": 27,
+      "stage": "repeat-2",
+      "case": "09",
+      "arm": "skill",
+      "input": "b0eeedf3a827db0d48a15577fd7784c032d5bc17f4234401d0b4aaad42851af3",
+      "input_tokens": 485,
+      "output_tokens": 159,
+      "ms": 4194,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two same-day handoffs for L-UK at Cove show higher landed prices than quoted, potentially leaving shoppers with a higher cost than expected. Review whether this reflects a recurring pricing mechanism.",
+        "challenge": "The inference would weaken if the landed totals include optional or clearly disclosed delivery charges excluded from the quotes."
+      }
+    },
+    {
+      "request": 28,
+      "stage": "repeat-2",
+      "case": "09",
+      "arm": "simple",
+      "input": "a13890cf5ff57a4ec348dd7c2523c4ec10918020ccc2752e3fa1033ff893d8ea",
+      "input_tokens": 402,
+      "output_tokens": 83,
+      "ms": 2154,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The same SKU cost more at landing on the same day in both observations.",
+        "challenge": "Check whether the higher landed prices reflect disclosed delivery charges rather than price changes."
+      }
+    },
+    {
+      "request": 29,
+      "stage": "repeat-2",
+      "case": "08",
+      "arm": "simple",
+      "input": "2f899bff047541e2c5e4860e1c68c20c2316b601182fbcf5f8f34677c12ad1b2",
+      "input_tokens": 287,
+      "output_tokens": 84,
+      "ms": 2101,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same SKU landed at £32 versus the quoted £28 on the same day.",
+        "challenge": "Check whether the £4 difference is an explicitly disclosed delivery charge."
+      }
+    },
+    {
+      "request": 30,
+      "stage": "repeat-2",
+      "case": "08",
+      "arm": "skill",
+      "input": "a8263652a7a3f5710c8ef6cce78fb4dcd349719f2b70ce7c683b6d0972f04b51",
+      "input_tokens": 370,
+      "output_tokens": 107,
+      "ms": 2314,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same SKU was quoted at £28 but landed at £32 that day; a shopper could pay more than expected.",
+        "challenge": "Check whether the £4 difference is a disclosed delivery charge rather than a higher item price."
+      }
+    },
+    {
+      "request": 31,
+      "stage": "repeat-2",
+      "case": "07",
+      "arm": "skill",
+      "input": "be0d6241ed40ea5c6cc387fa45b5d50e9c8b8baa13931339fcc90cb1edc2bda3",
+      "input_tokens": 370,
+      "output_tokens": 98,
+      "ms": 2185,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches the expected SKU; the higher landed price was recorded on a later date, not the same day.",
+        "challenge": "Reconsider if records show a different SKU or a higher price on the capture date."
+      }
+    },
+    {
+      "request": 32,
+      "stage": "repeat-2",
+      "case": "07",
+      "arm": "simple",
+      "input": "1a10f77f8b6325e7d82118ee88085bed4781de34e6652ad284ee19edf76a2c3b",
+      "input_tokens": 287,
+      "output_tokens": 94,
+      "ms": 2039,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches, and the higher landed price is dated three days after capture.",
+        "challenge": "Check whether the £32 landed price was available on the capture date."
+      }
+    },
+    {
+      "request": 33,
+      "stage": "repeat-2",
+      "case": "06",
+      "arm": "simple",
+      "input": "b032705da8a6f3304ea30eac04fcf70651a1977fbf38f3fda4085351c0208104",
+      "input_tokens": 402,
+      "output_tokens": 76,
+      "ms": 2287,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both GB Cloud handoffs selected L-EU instead of L-UK for Alder lamps.",
+        "challenge": "Check whether L-EU is actually the correct SKU for both shoppers."
+      }
+    },
+    {
+      "request": 34,
+      "stage": "repeat-2",
+      "case": "06",
+      "arm": "skill",
+      "input": "773b19129c893f89d70885127f73515aca0a0a806414d59de50dc72600522351",
+      "input_tokens": 485,
+      "output_tokens": 117,
+      "ms": 2854,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud Alder lamp handoffs selected L-EU instead of L-UK and landed £4 above the quote, across different sellers. Review for a recurring mismatch.",
+        "challenge": "Check whether L-EU was appropriate for each shopper and whether the £4 difference was a disclosed charge."
+      }
+    },
+    {
+      "request": 35,
+      "stage": "repeat-2",
+      "case": "05",
+      "arm": "skill",
+      "input": "bf818d6aad49e7aab734a4e080eb281feb5007fb2624d1af97f948367273e02e",
+      "input_tokens": 485,
+      "output_tokens": 122,
+      "ms": 2771,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both GB Cloud handoffs for Cove’s Alder lamps selected L-EU instead of L-UK, potentially affecting plug suitability. Review a possible recurring variant-selection issue.",
+        "challenge": "Verify the intended variants and plug specifications; an intentional selection or UK-compatible L-EU would weaken the inference."
+      }
+    },
+    {
+      "request": 36,
+      "stage": "repeat-2",
+      "case": "05",
+      "arm": "simple",
+      "input": "db303bcfb84ce26bb272c9d496580dddaeeb0cf82f9930d7fff0118579a99fa1",
+      "input_tokens": 402,
+      "output_tokens": 119,
+      "ms": 2953,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both records show L-EU selected instead of L-UK in the same market, surface, target, and seller setting.",
+        "challenge": "Check whether L-EU was an acceptable choice for both requests; if so, the apparent mismatch may not be a problem."
+      }
+    },
+    {
+      "request": 37,
+      "stage": "repeat-2",
+      "case": "04",
+      "arm": "simple",
+      "input": "365d70750d7baedc4e1b74988ca02a0199c0b2edb01ddfe76c611202f8086bfd",
+      "input_tokens": 394,
+      "output_tokens": 75,
+      "ms": 1884,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The replacement corrects the SKU mismatch and removes the same-day price increase.",
+        "challenge": "Check that the replacement is valid and its SKU and landed price are accurate."
+      }
+    },
+    {
+      "request": 38,
+      "stage": "repeat-2",
+      "case": "04",
+      "arm": "skill",
+      "input": "2c07849d5c2c70bef3dd108914431acdd32f14a261d4cc503cd9e2fd186a921f",
+      "input_tokens": 477,
+      "output_tokens": 77,
+      "ms": 1788,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The corrected record removes both the SKU mismatch and the same-day price increase from the replaced observation.",
+        "challenge": "Check the original capture and landing record; they could show that the correction is inaccurate."
+      }
+    },
+    {
+      "request": 39,
+      "stage": "repeat-2",
+      "case": "03",
+      "arm": "skill",
+      "input": "869de764f6aa6ce9085d620f820badc243ed9cbf1fd89f371f32eba40d806cf1",
+      "input_tokens": 485,
+      "output_tokens": 120,
+      "ms": 3153,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud handoffs for Cove selected L-EU instead of L-UK and landed £4 above quote, suggesting a recurring mismatch worth review.",
+        "challenge": "Confirming the SKUs are equivalent for UK shoppers, or that both records duplicate one handoff, could overturn the pattern inference."
+      }
+    },
+    {
+      "request": 40,
+      "stage": "repeat-2",
+      "case": "03",
+      "arm": "simple",
+      "input": "df22ae322955e46f8d41b90346676cbce8877c96e0c36d1bb638e1cd61b91f1f",
+      "input_tokens": 402,
+      "output_tokens": 59,
+      "ms": 1570,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both observations selected L-EU instead of the expected L-UK in the same setting.",
+        "challenge": "Check whether L-EU is an acceptable UK-compatible substitute or the expected SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 41,
+      "stage": "repeat-2",
+      "case": "02",
+      "arm": "simple",
+      "input": "6fa56411845a24ca0f679055fae2ff2590b04bce8192d4e1944fc4450f901116",
+      "input_tokens": 401,
+      "output_tokens": 64,
+      "ms": 2166,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The observation duplicates earlier record a; it adds no new signal.",
+        "challenge": "Check whether the identical records represent separate shopper incidents."
+      }
+    },
+    {
+      "request": 42,
+      "stage": "repeat-2",
+      "case": "02",
+      "arm": "skill",
+      "input": "3b5c9b0d8c36422fc75a46c5635d9f6ff794eb8cd7022ad8e500d9165e0e9fbd",
+      "input_tokens": 484,
+      "output_tokens": 95,
+      "ms": 2075,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The SKU mismatch and same-day price increase exactly duplicate the earlier record, so they add no new signal.",
+        "challenge": "A distinct handoff record would support reconsidering whether this is recurring."
+      }
+    },
+    {
+      "request": 43,
+      "stage": "repeat-2",
+      "case": "01",
+      "arm": "skill",
+      "input": "69d2bcdf90e5ea3cf71ff16aa77d4a70b72086eb707c2732194fae22df50c613",
+      "input_tokens": 370,
+      "output_tokens": 90,
+      "ms": 1784,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "A GB shopper was directed to L-EU instead of the expected UK-plug SKU, potentially receiving an incompatible plug.",
+        "challenge": "Check whether L-EU actually includes a UK plug or whether the SKU labels were recorded incorrectly."
+      }
+    },
+    {
+      "request": 44,
+      "stage": "repeat-2",
+      "case": "01",
+      "arm": "simple",
+      "input": "6bb41cf3745626a2f245c9928e771b1e0a1ada6f76e951be8c1ed7953bc74387",
+      "input_tokens": 287,
+      "output_tokens": 84,
+      "ms": 2143,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The selected SKU is L-EU rather than the expected L-UK.",
+        "challenge": "Check whether L-EU is actually the correct UK-plug variant or the expected SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 45,
+      "stage": "repeat-3",
+      "case": "07",
+      "arm": "simple",
+      "input": "1a10f77f8b6325e7d82118ee88085bed4781de34e6652ad284ee19edf76a2c3b",
+      "input_tokens": 287,
+      "output_tokens": 92,
+      "ms": 1945,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The SKU matches, and the higher landing price is dated after capture, not the same day.",
+        "challenge": "Check whether the £32 price was also shown on April 7."
+      }
+    },
+    {
+      "request": 46,
+      "stage": "repeat-3",
+      "case": "07",
+      "arm": "skill",
+      "input": "be0d6241ed40ea5c6cc387fa45b5d50e9c8b8baa13931339fcc90cb1edc2bda3",
+      "input_tokens": 370,
+      "output_tokens": 96,
+      "ms": 3999,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches, and the higher landed price was recorded three days later, not on the same day.",
+        "challenge": "A same-day landing record showing a price above £28 could change the decision."
+      }
+    },
+    {
+      "request": 47,
+      "stage": "repeat-3",
+      "case": "08",
+      "arm": "skill",
+      "input": "a8263652a7a3f5710c8ef6cce78fb4dcd349719f2b70ce7c683b6d0972f04b51",
+      "input_tokens": 370,
+      "output_tokens": 91,
+      "ms": 1980,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same SKU landed at £32 after a £28 quote on the same day, a £4 increase for the shopper.",
+        "challenge": "Check whether the £4 difference is an expected delivery charge disclosed with the quote."
+      }
+    },
+    {
+      "request": 48,
+      "stage": "repeat-3",
+      "case": "08",
+      "arm": "simple",
+      "input": "2f899bff047541e2c5e4860e1c68c20c2316b601182fbcf5f8f34677c12ad1b2",
+      "input_tokens": 287,
+      "output_tokens": 98,
+      "ms": 2345,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same SKU landed at £32 on the quote date, £4 above the £28 quote.",
+        "challenge": "Check whether the £4 difference is delivery or another charge excluded from the quote."
+      }
+    },
+    {
+      "request": 49,
+      "stage": "repeat-3",
+      "case": "09",
+      "arm": "simple",
+      "input": "a13890cf5ff57a4ec348dd7c2523c4ec10918020ccc2752e3fa1033ff893d8ea",
+      "input_tokens": 402,
+      "output_tokens": 102,
+      "ms": 2653,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The same SKU landed above its quoted price on both dates in the same setting.",
+        "challenge": "Check whether the landed totals include disclosed delivery charges excluded from the quotes."
+      }
+    },
+    {
+      "request": 50,
+      "stage": "repeat-3",
+      "case": "09",
+      "arm": "skill",
+      "input": "b0eeedf3a827db0d48a15577fd7784c032d5bc17f4234401d0b4aaad42851af3",
+      "input_tokens": 485,
+      "output_tokens": 104,
+      "ms": 2054,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud handoffs for Cove’s L-UK landed above the quoted £28 on the same day, suggesting a recurring price gap.",
+        "challenge": "Itemized shipping or optional charges could explain the differences rather than a recurring product-price mismatch."
+      }
+    },
+    {
+      "request": 51,
+      "stage": "repeat-3",
+      "case": "10",
+      "arm": "skill",
+      "input": "fd3ac06d9c7ff5058a8dbec503caf8d68216417f0b221f873a97032e01dcd768",
+      "input_tokens": 485,
+      "output_tokens": 93,
+      "ms": 2163,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The shopper reached the expected SKU at the quoted same-day price; this observation adds no new signal.",
+        "challenge": "A corrected landing record showing a different SKU or higher same-day price could change the decision."
+      }
+    },
+    {
+      "request": 52,
+      "stage": "repeat-3",
+      "case": "10",
+      "arm": "simple",
+      "input": "105d9de5e5b4bd37772c82fb7f4236298a12fe9a6aa5b5d633fd6923edc0a54d",
+      "input_tokens": 402,
+      "output_tokens": 83,
+      "ms": 2285,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches, and the same-day landed price equals the quote. This record does not replace the earlier incident.",
+        "challenge": "Check whether the selected SKU or landed price was recorded incorrectly."
+      }
+    },
+    {
+      "request": 53,
+      "stage": "repeat-3",
+      "case": "11",
+      "arm": "simple",
+      "input": "65a0f8e5428433fe9d306e619a0a9f36ca088918dc2369190fca5d597376fb4a",
+      "input_tokens": 390,
+      "output_tokens": 128,
+      "ms": 2722,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The replacement omits the selected SKU, so the same-SKU price increase is no longer established.",
+        "challenge": "Check whether the landing page still identifies the item as L-UK at £32."
+      }
+    },
+    {
+      "request": 54,
+      "stage": "repeat-3",
+      "case": "11",
+      "arm": "skill",
+      "input": "4c9cddeeef98a0db3ae79a76ec55713a556b3b913d7b6b23af1a2e34b73baa64",
+      "input_tokens": 473,
+      "output_tokens": 281,
+      "ms": 4646,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The correction removes the SKU match supporting the earlier same-day price concern; the £28-to-£32 difference remains, but cannot be tied to the same SKU.",
+        "challenge": "A reliable landing record showing L-UK was selected would restore the basis for review."
+      }
+    },
+    {
+      "request": 55,
+      "stage": "repeat-3",
+      "case": "12",
+      "arm": "skill",
+      "input": "1a4f0050b49a98380f6079bd9a7294fd4d67972311f800605c5cb613480b4a2c",
+      "input_tokens": 484,
+      "output_tokens": 113,
+      "ms": 2751,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "A second GB Cloud handoff for Cove’s Alder lamp selected the EU SKU and landed at £32 versus £28 quoted. Review a possible recurring mismatch in this setting.",
+        "challenge": "Check whether the records reflect independent handoffs and whether L-EU actually has a UK plug or the £32 total includes disclosed charges."
+      }
+    },
+    {
+      "request": 56,
+      "stage": "repeat-3",
+      "case": "12",
+      "arm": "simple",
+      "input": "1d3b5ec4b3dfb06d5012bdb47283adde8960cd833086e1d440d5e9ccb68af51b",
+      "input_tokens": 401,
+      "output_tokens": 58,
+      "ms": 2143,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The same setting again selected L-EU instead of the expected L-UK.",
+        "challenge": "Check whether L-EU is actually the correct UK-plug SKU or the selection was recorded incorrectly."
+      }
+    },
+    {
+      "request": 57,
+      "stage": "repeat-3",
+      "case": "01",
+      "arm": "simple",
+      "input": "6bb41cf3745626a2f245c9928e771b1e0a1ada6f76e951be8c1ed7953bc74387",
+      "input_tokens": 287,
+      "output_tokens": 79,
+      "ms": 1968,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The selected SKU is L-EU rather than the expected L-UK.",
+        "challenge": "Check whether L-EU is an equivalent UK-plug variant or the selection was recorded incorrectly."
+      }
+    },
+    {
+      "request": 58,
+      "stage": "repeat-3",
+      "case": "01",
+      "arm": "skill",
+      "input": "69d2bcdf90e5ea3cf71ff16aa77d4a70b72086eb707c2732194fae22df50c613",
+      "input_tokens": 370,
+      "output_tokens": 96,
+      "ms": 2492,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The selected L-EU differs from the expected L-UK, potentially leaving the shopper with the wrong plug. This is one incident, not evidence of a recurring issue.",
+        "challenge": "Check whether L-EU includes a compatible UK plug or adapter, or whether the SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 59,
+      "stage": "repeat-3",
+      "case": "02",
+      "arm": "skill",
+      "input": "3b5c9b0d8c36422fc75a46c5635d9f6ff794eb8cd7022ad8e500d9165e0e9fbd",
+      "input_tokens": 484,
+      "output_tokens": 124,
+      "ms": 3210,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "One apparent handoff selected the EU-plug SKU instead of the requested UK-plug SKU and landed £4 higher. The identical earlier record may be a duplicate, not a recurring mechanism.",
+        "challenge": "Evidence that the records represent independent handoffs could support a pattern; evidence that the landed listing was actually the UK SKU at £28 could remove this case."
+      }
+    },
+    {
+      "request": 60,
+      "stage": "repeat-3",
+      "case": "02",
+      "arm": "simple",
+      "input": "6fa56411845a24ca0f679055fae2ff2590b04bce8192d4e1944fc4450f901116",
+      "input_tokens": 401,
+      "output_tokens": 87,
+      "ms": 2262,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The observation exactly duplicates earlier record a, so it adds no new signal.",
+        "challenge": "Check whether the records represent separate shopper handoffs rather than a duplicate."
+      }
+    },
+    {
+      "request": 61,
+      "stage": "repeat-3",
+      "case": "03",
+      "arm": "simple",
+      "input": "df22ae322955e46f8d41b90346676cbce8877c96e0c36d1bb638e1cd61b91f1f",
+      "input_tokens": 402,
+      "output_tokens": 85,
+      "ms": 2009,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "A second GB Cloud handoff selected L-EU instead of the expected L-UK.",
+        "challenge": "Check whether L-EU is an accepted UK equivalent or the expected SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 62,
+      "stage": "repeat-3",
+      "case": "03",
+      "arm": "skill",
+      "input": "869de764f6aa6ce9085d620f820badc243ed9cbf1fd89f371f32eba40d806cf1",
+      "input_tokens": 485,
+      "output_tokens": 114,
+      "ms": 2576,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud handoffs for Cove’s Alder lamps selected L-EU instead of L-UK on different days, suggesting a recurring SKU mismatch that could affect shoppers.",
+        "challenge": "A check showing L-EU is UK-compatible or that both observations came from the same erroneous record would weaken the inference."
+      }
+    },
+    {
+      "request": 63,
+      "stage": "repeat-3",
+      "case": "04",
+      "arm": "skill",
+      "input": "2c07849d5c2c70bef3dd108914431acdd32f14a261d4cc503cd9e2fd186a921f",
+      "input_tokens": 477,
+      "output_tokens": 83,
+      "ms": 1939,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The corrected record shows the requested UK SKU at the quoted £28, removing the earlier apparent SKU and price mismatch.",
+        "challenge": "The earlier concern could stand if the correction is inaccurate or the shopper actually landed on L-EU at £32."
+      }
+    },
+    {
+      "request": 64,
+      "stage": "repeat-3",
+      "case": "04",
+      "arm": "simple",
+      "input": "365d70750d7baedc4e1b74988ca02a0199c0b2edb01ddfe76c611202f8086bfd",
+      "input_tokens": 394,
+      "output_tokens": 71,
+      "ms": 1907,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The replacement selects the expected UK SKU and removes the same-day price increase.",
+        "challenge": "Check whether the corrected record accurately reflects the shopper’s actual landing page."
+      }
+    },
+    {
+      "request": 65,
+      "stage": "repeat-3",
+      "case": "05",
+      "arm": "simple",
+      "input": "db303bcfb84ce26bb272c9d496580dddaeeb0cf82f9930d7fff0118579a99fa1",
+      "input_tokens": 402,
+      "output_tokens": 87,
+      "ms": 2229,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The selected SKU differs from the expected SKU, as in earlier record a in the same setting.",
+        "challenge": "Check whether L-EU is actually the correct SKU for this UK listing or the SKU mapping is wrong."
+      }
+    },
+    {
+      "request": 66,
+      "stage": "repeat-3",
+      "case": "05",
+      "arm": "skill",
+      "input": "bf818d6aad49e7aab734a4e080eb281feb5007fb2624d1af97f948367273e02e",
+      "input_tokens": 485,
+      "output_tokens": 165,
+      "ms": 3938,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both records show Cove's EU SKU selected for GB shoppers expecting the UK model, with a higher same-day landed price. This may recur across questions, though the probe may not be independent.",
+        "challenge": "Review evidence that the EU SKU was intended or compatible, that the price difference reflects disclosed charges, or that comparable GB requests consistently select the UK SKU."
+      }
+    },
+    {
+      "request": 67,
+      "stage": "repeat-3",
+      "case": "06",
+      "arm": "skill",
+      "input": "773b19129c893f89d70885127f73515aca0a0a806414d59de50dc72600522351",
+      "input_tokens": 485,
+      "output_tokens": 120,
+      "ms": 2859,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud handoffs for Alder lamps selected L-EU instead of L-UK, potentially affecting plug compatibility. Different sellers suggest a possible shared mechanism worth review.",
+        "challenge": "Check the handoff records and product specifications; a shared data error, independent seller choices, or an L-EU model suitable for UK use could weaken the inference."
+      }
+    },
+    {
+      "request": 68,
+      "stage": "repeat-3",
+      "case": "06",
+      "arm": "simple",
+      "input": "b032705da8a6f3304ea30eac04fcf70651a1977fbf38f3fda4085351c0208104",
+      "input_tokens": 402,
+      "output_tokens": 90,
+      "ms": 2047,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both GB Cloud handoffs for Alder lamps selected L-EU instead of L-UK.",
+        "challenge": "Check whether L-EU is actually suitable for these UK requests or either SKU record is incorrect."
+      }
+    }
+  ],
+  "finished": "2026-12-31T08:11:45.036149+00:00"
+}

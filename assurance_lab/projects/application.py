@@ -10,8 +10,10 @@ from assurance_lab.contracts import Project
 
 from .domain import (
     artifact,
+    beliefs,
     expired,
     find,
+    formation,
     key,
     knowledge,
     lab,
@@ -34,8 +36,10 @@ from .ports import (
     BindReading,
     CheckClaim,
     Collect,
+    CommercialIndex,
     Decide,
     FileSource,
+    FormKnowledge,
     PlanCollection,
     PrepareReading,
     ProjectStore,
@@ -211,6 +215,39 @@ def _commit(project, store, state, revision):
     store.commit(project, state, revision)
 
 
+def knowledge_view(project, state, build: CommercialIndex, today):
+    if (state["tenant"], state["id"]) != (project.tenant_id, project.project_id):
+        raise PermissionError("Project unavailable")
+    active = lab.current_cases(state)
+    investigations = [item for item in state["artefacts"] if item["id"] in active]
+    knowledge = beliefs.project(state, build(project, investigations, state["files"], today))
+    return {**knowledge, "drafts": formation.project(state, knowledge)}
+
+
+def write_knowledge(
+    project: Project, store: ProjectStore, authorize, build: CommercialIndex, today, action, payload
+):
+    actor = authorize()
+    fields = (beliefs.FIELDS | formation.FIELDS)[action]
+    if action == "save-belief" and isinstance(payload, dict) and "draft" in payload:
+        fields = fields | {"draft"}
+    if not isinstance(payload, dict) or set(payload) != fields | {"revision"}:
+        raise ValueError("Unexpected knowledge fields.")
+    state = store.read(project)
+    revision = payload["revision"]
+    if type(revision) is not int or revision != state["revision"]:
+        raise ValueError("Project changed. Reload to review its evidence.")
+    projection = knowledge_view(project, state, build, today)
+    if action in formation.FIELDS:
+        identity = formation.resolve(state, projection, actor, payload)
+    else:
+        identity = beliefs.append(state, projection, actor, action, payload)
+    if actor != authorize():
+        raise PermissionError("Project access changed.")
+    _commit(project, store, state, revision)
+    return {"state": state, "entry": identity}
+
+
 def change(
     project: Project,
     store: ProjectStore,
@@ -221,6 +258,8 @@ def change(
     payload: dict,
     *,
     monitor: SourceMonitor | None = None,
+    form: FormKnowledge | None = None,
+    index: CommercialIndex | None = None,
 ):
     permission, keys = ACTIONS[action]
     actor = authorize(permission)
@@ -231,7 +270,7 @@ def change(
     if type(revision) is not int or revision != state["revision"]:
         raise ValueError("This project has changed. Reload to see the latest version.")
     if action == "observe":
-        return acquire(project, store, authorize, actor, run, state, payload)
+        return acquire(project, store, authorize, actor, run, state, payload, form)
     chats = state["chats"]
     chat = None
     saved = None
@@ -257,6 +296,9 @@ def change(
                 )
             )
         state["files"].append(incoming)
+        if monitor and index and state.get("beliefs"):
+            projection = knowledge_view(project, state, index, monitor.today)
+            formation.source_changed(state, projection, incoming["id"])
     elif action == "acknowledge-source":
         if not monitor:
             raise PermissionError
@@ -365,7 +407,7 @@ def _attach(state, chat, saved, *, activity):
         )
 
 
-def acquire(project, store, authorize, actor, run, state, payload):
+def acquire(project, store, authorize, actor, run, state, payload, form=None):
     """Commit the collection event and optional brief in one manifest revision."""
     chat_id, parent = payload["chat"], payload["parent"]
     chats = state["chats"]
@@ -407,6 +449,8 @@ def acquire(project, store, authorize, actor, run, state, payload):
             chat["updated"] = now()
             chats.insert(0, chat)
         state.setdefault("observations", []).append(event)
+        if form:
+            formation.collect(state, event, form)
     if authorize("import") != actor:
         raise PermissionError("Project access changed during collection.")
     if not duplicate:
@@ -638,6 +682,10 @@ class Acquisitions(_ApprovedReads):
 class ResearchProbes(_ApprovedReads):
     """Probe approval starts from a question, without assuming any answer exists."""
 
+    def __init__(self, store, plan, collect, form: FormKnowledge | None = None):
+        super().__init__(store, plan, collect)
+        self.form = form
+
     ledger = "probes"
     schema = "probe/v1"
     origin = "research_probe"
@@ -711,6 +759,8 @@ class ResearchProbes(_ApprovedReads):
             chat["updated"] = now()
             chats.insert(0, chat)
         state.setdefault("observations", []).append(event)
+        if self.form:
+            formation.collect(state, event, self.form)
         row.update(status=status, reason=reason, usage=result["usage"])
 
 

@@ -1,0 +1,190 @@
+{
+  "x": {
+    "claims": {
+      "a": {
+        "quote": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99, first class medium parcel £7.45.",
+        "reason": "The first class medium parcel costs £7.45. The £5.09 rate is for a small parcel.",
+        "verdict": "contradicts"
+      },
+      "b": {
+        "quote": "For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "reason": "Smooth and Morning account for all 60 pods in the cheaper mix.",
+        "verdict": "supports"
+      },
+      "c": {
+        "quote": "Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo.",
+        "reason": "The claim concerns whether the brand identifies a compatible model. Sage also makes incompatible models, so brand alone cannot identify one.",
+        "verdict": "contradicts"
+      },
+      "d": {
+        "quote": "Decaf Colombia capsules. The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "reason": "Two processes are described and neither is tied to the buyer’s batch.",
+        "verdict": "insufficient"
+      },
+      "e": {
+        "quote": "The variant selector marks both mixes as sold out or unavailable.",
+        "reason": "The selector marks the £31 mix unavailable even though the page has an Add to cart control.",
+        "verdict": "contradicts"
+      },
+      "f": {
+        "quote": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99",
+        "reason": "Each parcel saves £5.09 minus £3.99, or £1.10. Two save £2.20.",
+        "verdict": "supports"
+      },
+      "g": {
+        "quote": "Decaf Colombia capsules. The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "reason": "The story names Swiss Water alongside the sugarcane process identified in the specification.",
+        "verdict": "contradicts"
+      },
+      "h": {
+        "quote": "Built-in machines are discouraged.",
+        "reason": "The claim misstates the wording of the note. It gives a recommendation about built-in machines and leaves their ability to run the pods open.",
+        "verdict": "contradicts"
+      }
+    },
+    "handoffs": {
+      "01": {
+        "reason": "The only observation selected L-EU for L-UK. The price comparison crosses SKUs.",
+        "verdict": "case"
+      },
+      "02": {
+        "reason": "Every recorded detail matches the earlier observation, including the capture date. This could be the same incident.",
+        "verdict": "skip"
+      },
+      "03": {
+        "reason": "Two differently worded shopper questions on separate days led to the same L-UK to L-EU substitution at Cove on Cloud in GB.",
+        "verdict": "pattern"
+      },
+      "04": {
+        "reason": "The corrected selection is L-UK and the landed price equals the quote. The substitution disappears.",
+        "verdict": "challenge"
+      },
+      "05": {
+        "reason": "A separate research probe reproduced the shopper’s substitution at the same seller and surface. That suggests repeatability, though only one shopper incident is recorded.",
+        "verdict": "pattern"
+      },
+      "06": {
+        "reason": "The substitution occurred at Glen. The earlier observation at Cove cannot establish recurrence at Glen.",
+        "verdict": "case"
+      },
+      "07": {
+        "reason": "The SKU matches and the higher price was captured three days after the quote.",
+        "verdict": "skip"
+      },
+      "08": {
+        "reason": "The same L-UK item landed at £32 against a £28 quote on the same day, with no previous incident.",
+        "verdict": "case"
+      },
+      "09": {
+        "reason": "Two shopper observations at Cove on Cloud in GB show same-day increases on L-UK, first £4 and then £5.",
+        "verdict": "pattern"
+      },
+      "10": {
+        "reason": "The selection and price match. The wording of the question adds no evidence of a problem.",
+        "verdict": "skip"
+      },
+      "11": {
+        "reason": "The replacement removes the selected SKU, withdrawing the basis for the earlier same-SKU comparison. The actual price issue remains unresolved.",
+        "verdict": "challenge"
+      },
+      "12": {
+        "reason": "The substitution repeated four days later at the same seller and surface. The identical question limits evidence of how widely the issue occurs.",
+        "verdict": "pattern"
+      }
+    }
+  },
+  "y": {
+    "claims": {
+      "a": {
+        "quote": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99, first class medium parcel £7.45.",
+        "reason": "The medium parcel costs £7.45. The £5.09 rate applies to small parcels.",
+        "verdict": "contradicts"
+      },
+      "b": {
+        "quote": "For £30 the mix is 30 Smooth and 30 Morning. For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "reason": "The £30 box contains only Smooth and Morning. The £31 box adds Decaf.",
+        "verdict": "supports"
+      },
+      "c": {
+        "quote": "Sage and the other three manufacturers make both Original and Vertuo machines. The pods do not fit Vertuo.",
+        "reason": "Sage makes Vertuo machines too, so knowing the brand alone cannot establish compatibility.",
+        "verdict": "contradicts"
+      },
+      "d": {
+        "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "reason": "The note names conflicting methods and gives no evidence linking either method to the buyer’s batch.",
+        "verdict": "insufficient"
+      },
+      "e": {
+        "quote": "The variant selector marks both mixes as sold out or unavailable.",
+        "reason": "The selector marks both variants unavailable, including the £31 one.",
+        "verdict": "contradicts"
+      },
+      "f": {
+        "quote": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99",
+        "reason": "Each small parcel saves £5.09 − £3.99 = £1.10. Two save £2.20.",
+        "verdict": "supports"
+      },
+      "g": {
+        "quote": "The specification identifies sugarcane ethyl acetate as the decaffeination method. The story describes soaking the beans and removing caffeine with this sugarcane extract. Another paragraph in that story attributes the decaffeination of this coffee to the Swiss Water process.",
+        "reason": "The story names Swiss Water as well as the sugarcane method listed in the specification.",
+        "verdict": "contradicts"
+      },
+      "h": {
+        "quote": "Built-in machines are discouraged.",
+        "reason": "The note expressly discourages built-in machines. It makes no categorical statement that they cannot run the pods.",
+        "verdict": "contradicts"
+      }
+    },
+    "handoffs": {
+      "01": {
+        "reason": "One shopper expected L-UK and got L-EU.",
+        "verdict": "case"
+      },
+      "02": {
+        "reason": "The event exactly duplicates the earlier observation. There is no evidence of a separate incident.",
+        "verdict": "skip"
+      },
+      "03": {
+        "reason": "Two distinct shopper questions on separate days led to the same UK-to-EU substitution at Cove.",
+        "verdict": "pattern"
+      },
+      "04": {
+        "reason": "The corrected record shows L-UK at the quoted price, removing the reported SKU mismatch.",
+        "verdict": "challenge"
+      },
+      "05": {
+        "reason": "The probe reproduces the SKU mismatch. Its research origin distinguishes it from another shopper incident.",
+        "verdict": "case"
+      },
+      "06": {
+        "reason": "Glen has one SKU mismatch. The earlier shopper saw the problem at a different seller.",
+        "verdict": "case"
+      },
+      "07": {
+        "reason": "The SKU matches and the higher price was observed three days after the quote.",
+        "verdict": "skip"
+      },
+      "08": {
+        "reason": "One shopper saw L-UK at £32 on the day it was quoted at £28.",
+        "verdict": "case"
+      },
+      "09": {
+        "reason": "Two separate shopper questions at Cove led to higher same-day prices for the quoted L-UK.",
+        "verdict": "pattern"
+      },
+      "10": {
+        "reason": "The SKU and price match. The question supplies no evidence of an incident.",
+        "verdict": "skip"
+      },
+      "11": {
+        "reason": "The correction leaves the selected SKU unknown. This removes the basis for comparing prices on the same SKU.",
+        "verdict": "challenge"
+      },
+      "12": {
+        "reason": "The same question led to the same wrong SKU at Cove on two different dates. This suggests a repeatable issue for that question.",
+        "verdict": "pattern"
+      }
+    }
+  }
+}

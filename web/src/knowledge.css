@@ -1,0 +1,95 @@
+.kb {
+  margin: 0 0 32px;
+  padding: 20px 0;
+  border-bottom: 1px solid #393939;
+}
+.kb .evMeta {
+  margin: 0 0 12px;
+}
+.kb h3 {
+  font-size: 19px;
+  line-height: 1.35;
+  margin: 10px 0;
+}
+.kb summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: #ddd;
+  font-size: 14px;
+}
+.kb details {
+  margin: 8px 0;
+}
+.kb pre,
+.kb blockquote {
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 250px;
+  overflow: auto;
+  margin: 10px 0 14px;
+  padding: 14px 18px;
+  background: #1e1e1e;
+  border-left: 2px solid #777;
+}
+.kbEntry,
+.kbEditor {
+  border-top: 1px solid #393939;
+  margin-top: 22px;
+  padding: 22px 0 0;
+}
+.kbEditor fieldset {
+  min-width: 0;
+  border: 1px solid #444;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin: 0 0 18px;
+}
+.kbEditor button[type="button"] {
+  margin: 0 0 14px;
+}
+.kbEditor .evActions button[type="button"] {
+  margin: 0;
+}
+.kbEditor .kbChoice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.kbChoice input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: #eee;
+}
+.kbChoice small {
+  display: block;
+  color: #aaa;
+  margin-top: 6px;
+}
+@media (max-width: 620px) {
+  .kb .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.kbEntry .evNext {
+  margin-bottom: 10px;
+}
+
+.kbDrafts {
+  border: 1px solid #3b3b3b;
+  margin: 24px 0;
+  border-radius: 14px;
+  padding: 12px clamp(14px, 3vw, 26px);
+  overflow-wrap: anywhere;
+}
+.kbDrafts small {
+  color: #aaa;
+}
+.kbDrafts textarea {
+  min-height: 72px;
+}

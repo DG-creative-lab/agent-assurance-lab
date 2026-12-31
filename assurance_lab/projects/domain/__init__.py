@@ -45,6 +45,8 @@ def knowledge(name, content):
         raise ValueError("Choose a UTF-8 file smaller than 250 KB")
     if suffix == "json":
         json.loads(content)
+    # Match universal-newline reads before source comparisons and revision digests.
+    content = content.replace("\r\n", "\n").replace("\r", "\n")
     return {"id": key(), "name": name, "text": content, "created": now()}
 
 

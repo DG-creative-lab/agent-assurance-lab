@@ -18,6 +18,8 @@ The [first MVP plan](build-map.md#proposed-first-mvp) defines a narrower supervi
 | 5 · Validation and attribution | Independent cases, blind checking, counterexamples and matched outcomes | Separate changes to evidence, knowledge, harness and evaluator. Report task-specific precision, recall, latency, costs and unknowns. No lift claim from one pair. |
 | 6 · Governed adaptation | Candidate policies, independent qualification, scoped release and rollback | Demonstrate failure containment, frozen evaluation criteria, separate release authority, cost controls and recovery before deployment. |
 
+The [commercial knowledge pilot](commercial-knowledge.md) exercises parts of Phases 2 and 3 in the local project. An analyst can bind a decision to dated offers, inspect corrections and propose patterns. [Offline knowledge formation](knowledge-formation.md) covers incident and pattern drafts, corrections and reviewer feedback. Field verification, broader pattern discovery and governed retrieval remain open.
+
 The [reading skill lifecycle](skill-lifecycle.md) exercises the Phase 6 decision path on a fictional panel while Phase 1 observation work continues. It does not close the field validation or hosted release requirements.
 
 Existing checks and labs supply regression baselines at multiple phases. Preserve their tests and historical results. An earlier capability can be useful while later release criteria remain open.

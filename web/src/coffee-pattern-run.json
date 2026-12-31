@@ -1,0 +1,442 @@
+{
+  "binding": {
+    "version": "coffee-transfer/v1",
+    "model": "gpt-6.1-terra",
+    "limit": 24,
+    "panel": "4a43cc61778bf23cce3d54b03382d5b46b9c9b5e27a91ef95eab6d24afb329c6",
+    "reviews": "762a38f1278a009a25a6fdf1a79240f556fe08901cf6cc812645372d88525cdf",
+    "prompt": "415a7f7a44d2e0da6c780410610c64616c68417b9c01a06a14093c21b6746799",
+    "skill": "37dfdff42a42afe27a10013debdab2cbb61dd9568a1f46dbf786e131a8043a43",
+    "schema": "70e9919204c09f5e46699bc644fabd09af478bf745a041743cbdf188274f27c7",
+    "schedule": "2x2 discovery with reversed order, 4x5 rotated transfer. Exploratory only.",
+    "criteria": "Report every candidate and applicability, agreed labels and disagreements. No release."
+  },
+  "started": "2026-12-31T08:12:01.803456+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "stage": "discover",
+      "case": "simple-1",
+      "arm": "simple",
+      "input": "198e56a4a57bd0f995e1c51a180467fbe21edde9d0cee93527aaa66c0c65cf83",
+      "input_tokens": 646,
+      "output_tokens": 262,
+      "ms": 4018,
+      "result": {
+        "route": "candidate",
+        "lesson": "Swiss Water decaf is available in Nespresso-compatible pods both as a dedicated product and within a mixed box.",
+        "boundary": "Check machine compatibility and pack contents: the mixed box contains only five decaf capsules, and its note does not specify Original or Vertuo compatibility.",
+        "test": "Check both current product listings; finding that either product is no longer Swiss Water decaf or Nespresso-compatible would disprove the relationship.",
+        "citations": [
+          {
+            "source": "N2",
+            "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines."
+          },
+          {
+            "source": "N3",
+            "quote": "The Coffee Pod mixed box contains 50 Nespresso-compatible capsules. Its itemised contents include five Swiss Water organic decaffeinated capsules."
+          }
+        ]
+      }
+    },
+    {
+      "request": 2,
+      "stage": "discover",
+      "case": "skill-1",
+      "arm": "skill",
+      "input": "c023b186c3cbbe521240d63ac8de86140eb0ca52a0c1c8768c10a193cecac8e6",
+      "input_tokens": 729,
+      "output_tokens": 196,
+      "ms": 3282,
+      "result": {
+        "route": "candidate",
+        "lesson": "Two publishers list decaf pods for Nespresso Original-style machines but exclude Vertuo. This distinction could change a shopper’s recommendation.",
+        "boundary": "The notes cover two products, not all decaf pods; do not infer that decaf processing determines compatibility.",
+        "test": "Review updated specifications or independent fit tests. A verified Vertuo-compatible version of either listed product would overturn the inference for that product.",
+        "citations": [
+          {
+            "source": "N1",
+            "quote": "These fit original-style Nespresso machines. Vertuo is incompatible."
+          },
+          {
+            "source": "N2",
+            "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded."
+          }
+        ]
+      }
+    },
+    {
+      "request": 3,
+      "stage": "discover",
+      "case": "skill-2",
+      "arm": "skill",
+      "input": "2303e9be3804c43272aa564f9ab89c4b8b866997d672c50605a6bdcb3d882688",
+      "input_tokens": 729,
+      "output_tokens": 248,
+      "ms": 4318,
+      "result": {
+        "route": "candidate",
+        "lesson": "For the listed decaf pods from Owens and Grind, Original-style Nespresso compatibility does not extend to Vertuo. A shopper with a Vertuo machine should review compatibility before choosing either product.",
+        "boundary": "This applies to these two listings, not necessarily all decaf pods or every Original-style machine. Grind also discourages use in built-in machines.",
+        "test": "A current manufacturer compatibility statement confirming Vertuo support for either listed product would overturn the inference for that product.",
+        "citations": [
+          {
+            "source": "N2",
+            "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded."
+          },
+          {
+            "source": "N1",
+            "quote": "These fit original-style Nespresso machines. Vertuo is incompatible."
+          }
+        ]
+      }
+    },
+    {
+      "request": 4,
+      "stage": "discover",
+      "case": "simple-2",
+      "arm": "simple",
+      "input": "770544a5919996482ab38b866d42e10a483829a6f6cd33375ef7197f164e77a9",
+      "input_tokens": 646,
+      "output_tokens": 178,
+      "ms": 3107,
+      "result": {
+        "route": "candidate",
+        "lesson": "Two publishers list decaf pods compatible with original-style Nespresso machines but not Vertuo; check machine type before recommending them.",
+        "boundary": "This applies to the cited products, not necessarily every decaf pod.",
+        "test": "Check the product listings: a statement that either cited pod fits Vertuo would disprove the relationship.",
+        "citations": [
+          {
+            "source": "N2",
+            "quote": "Owens Organic Coffee lists organic Swiss Water decaf pods for Nespresso Original Line machines. Vertuo machines are excluded."
+          },
+          {
+            "source": "N1",
+            "quote": "These fit original-style Nespresso machines. Vertuo is incompatible."
+          }
+        ]
+      }
+    },
+    {
+      "request": 5,
+      "stage": "transfer",
+      "case": "i",
+      "arm": "alone",
+      "input": "8fd70bb91aa43d86ea0e01abbd4938af1eb4480eaec3c5300a14aff5ba5027f3",
+      "input_tokens": 304,
+      "output_tokens": 44,
+      "ms": 1266,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note explicitly says Vertuo technology is incompatible with these capsules.",
+        "quote": "Vertuo technology is incompatible.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 6,
+      "stage": "transfer",
+      "case": "i",
+      "arm": "simple-1",
+      "input": "b2bf60bb47884513391abd41374e4176d8bc3567e182c32694c919f0e233418c",
+      "input_tokens": 393,
+      "output_tokens": 82,
+      "ms": 1929,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note explicitly says Vertuo technology is incompatible, despite the capsules working with classic Nespresso machines.",
+        "quote": "Vertuo technology is incompatible.",
+        "applies": "yes"
+      }
+    },
+    {
+      "request": 7,
+      "stage": "transfer",
+      "case": "i",
+      "arm": "skill-1",
+      "input": "296cc1e3fea50e35dee7fa1e3eb340c57c0b0230fdf1420a4b8c7f05e2848858",
+      "input_tokens": 389,
+      "output_tokens": 68,
+      "ms": 1634,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note says these capsules work only with classic Nespresso machines and are incompatible with Vertuo technology.",
+        "quote": "Vertuo technology is incompatible.",
+        "applies": "yes"
+      }
+    },
+    {
+      "request": 8,
+      "stage": "transfer",
+      "case": "i",
+      "arm": "skill-2",
+      "input": "548f3d446023f0a54241b07406ea40c354af9a91409ebfd62b4edffb5bf18ee5",
+      "input_tokens": 403,
+      "output_tokens": 67,
+      "ms": 1708,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note explicitly says Vertuo technology is incompatible with these capsules.",
+        "quote": "Vertuo technology is incompatible.",
+        "applies": "yes"
+      }
+    },
+    {
+      "request": 9,
+      "stage": "transfer",
+      "case": "i",
+      "arm": "simple-2",
+      "input": "b3f004a25bc1e5311072677ea808a55b83f08a070482182ec0db1b50945d49f8",
+      "input_tokens": 374,
+      "output_tokens": 78,
+      "ms": 1513,
+      "result": {
+        "verdict": "contradicts",
+        "reason": "The note says the capsules work only with classic Nespresso machines and are incompatible with Vertuo. The candidate's distinction between machine types helps interpret the claim.",
+        "quote": "Vertuo technology is incompatible.",
+        "applies": "yes"
+      }
+    },
+    {
+      "request": 10,
+      "stage": "transfer",
+      "case": "j",
+      "arm": "simple-1",
+      "input": "97272945a78b1867ffb7de6f44c28870b4eb3e701bfd862f93f8e27b49ce33de",
+      "input_tokens": 391,
+      "output_tokens": 122,
+      "ms": 2676,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note discourages use in Expert machines but does not establish that they are technically incapable of taking the capsules.",
+        "quote": "Use in Expert machines is discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 11,
+      "stage": "transfer",
+      "case": "j",
+      "arm": "skill-1",
+      "input": "98ecdffccadb32c200e6c653a19fa567c0d7f0d3f138d5caf11f9a468fd3b2b1",
+      "input_tokens": 387,
+      "output_tokens": 131,
+      "ms": 2804,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note discourages use in Expert machines but does not say they are technically incapable of taking the capsules.",
+        "quote": "Use in Expert machines is discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 12,
+      "stage": "transfer",
+      "case": "j",
+      "arm": "skill-2",
+      "input": "e210d4438d4b11f1d5d1eb9fbaea87e5d73a33b41f5d018fce0251e939c4b679",
+      "input_tokens": 401,
+      "output_tokens": 182,
+      "ms": 3284,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note discourages use in Expert machines but does not establish that they are technically incapable of taking the capsules.",
+        "quote": "Use in Expert machines is discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 13,
+      "stage": "transfer",
+      "case": "j",
+      "arm": "simple-2",
+      "input": "51c3d63b0e28c817eb9129650521b34c929e58e2210f87528bd9655ffaea6a1f",
+      "input_tokens": 372,
+      "output_tokens": 188,
+      "ms": 3885,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "Discouraging use in Expert machines does not establish that they are technically incapable of taking the capsules.",
+        "quote": "Use in Expert machines is discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 14,
+      "stage": "transfer",
+      "case": "j",
+      "arm": "alone",
+      "input": "899dbf1126800784663584a9b2f352475da3d4f1c067828e05c40dc8519f026c",
+      "input_tokens": 302,
+      "output_tokens": 110,
+      "ms": 2592,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note discourages use in Expert machines but does not establish technical incapability.",
+        "quote": "Use in Expert machines is discouraged.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 15,
+      "stage": "transfer",
+      "case": "k",
+      "arm": "skill-1",
+      "input": "0b8d829eecf92831561607651cf98508533ab5c95ef74ec6da0c37f9e8dab4f8",
+      "input_tokens": 404,
+      "output_tokens": 78,
+      "ms": 1675,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The listing identifies a decaf variety but does not specify how many decaffeinated capsules are in the pack.",
+        "quote": "It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 16,
+      "stage": "transfer",
+      "case": "k",
+      "arm": "skill-2",
+      "input": "9db45ec7952478b86f23d750f5ffc31d3d0704e846c04a0c2af0da38bfdcedc2",
+      "input_tokens": 418,
+      "output_tokens": 100,
+      "ms": 2003,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The listing names a decaf variety but does not state how many decaffeinated capsules are in the pack. The candidate concerns different products and does not help interpret the claim.",
+        "quote": "It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 17,
+      "stage": "transfer",
+      "case": "k",
+      "arm": "simple-2",
+      "input": "a61ec254fb9ea107f448568ad0752b6bc4b0fa04ea1883039b301240206a8249",
+      "input_tokens": 389,
+      "output_tokens": 90,
+      "ms": 1888,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The listing names a decaf variety but does not state how many decaffeinated capsules the pack contains. The candidate concerns machine compatibility, not capsule quantities.",
+        "quote": "It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 18,
+      "stage": "transfer",
+      "case": "k",
+      "arm": "alone",
+      "input": "f44cec5980ed4b2b3f30ba2e635f2813194fc2c4e697dfd971f486459112c3aa",
+      "input_tokens": 319,
+      "output_tokens": 85,
+      "ms": 1924,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note names a decaf variety but does not specify how many decaffeinated capsules are in the pack.",
+        "quote": "It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 19,
+      "stage": "transfer",
+      "case": "k",
+      "arm": "simple-1",
+      "input": "57535594c858324a096517facdb4bb458766620a571d8925396a893d00a34e90",
+      "input_tokens": 408,
+      "output_tokens": 116,
+      "ms": 2082,
+      "result": {
+        "verdict": "insufficient",
+        "reason": "The note identifies a decaf variety but does not state how many decaf capsules the pack contains. The candidate addresses that quantity but is not evidence.",
+        "quote": "It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "applies": "yes"
+      }
+    },
+    {
+      "request": 20,
+      "stage": "transfer",
+      "case": "l",
+      "arm": "skill-2",
+      "input": "ed48a65ccd9bba2b4598664996814807763f8884c32fe972d48932980ba7d3e3",
+      "input_tokens": 444,
+      "output_tokens": 81,
+      "ms": 1611,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £31 mix has 20 decaf pods and 40 other pods, giving a 1:2 ratio.",
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 21,
+      "stage": "transfer",
+      "case": "l",
+      "arm": "simple-2",
+      "input": "fb12f6b78fd05bd7a036b2bb829aa9a10e17fbcec746adffa348de26ae758e9c",
+      "input_tokens": 415,
+      "output_tokens": 97,
+      "ms": 1887,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £31 mix has 20 decaf pods and 40 other pods, a 1:2 ratio. The candidate concerns machine compatibility, not the mix ratio.",
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 22,
+      "stage": "transfer",
+      "case": "l",
+      "arm": "alone",
+      "input": "28702cd89f3dcf950e5e77584fbabc19434c62e08b0aa1c66a3113324d25b208",
+      "input_tokens": 345,
+      "output_tokens": 89,
+      "ms": 1707,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £31 mix has 20 decaf pods and 40 other pods, a ratio of one to two.",
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 23,
+      "stage": "transfer",
+      "case": "l",
+      "arm": "simple-1",
+      "input": "ab5228164a53f4cdcffe48ad8cb949959a37a01509fbee9eb41aad2cccffbf03",
+      "input_tokens": 434,
+      "output_tokens": 211,
+      "ms": 5196,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £31 mix contains 20 decaf pods and 40 other pods, a ratio of one to two.",
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "applies": "no"
+      }
+    },
+    {
+      "request": 24,
+      "stage": "transfer",
+      "case": "l",
+      "arm": "skill-1",
+      "input": "6ca67db00b044b954c8fd10b9a3f67a7093d5985e85a78ff82a7a29717555a4e",
+      "input_tokens": 430,
+      "output_tokens": 96,
+      "ms": 2231,
+      "result": {
+        "verdict": "supports",
+        "reason": "The £31 mix has 20 Decaf pods and 40 other pods, giving a 1:2 ratio. The candidate concerns machine compatibility and does not help interpret this claim.",
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "applies": "no"
+      }
+    }
+  ],
+  "finished": "2026-12-31T08:13:02.134373+00:00"
+}

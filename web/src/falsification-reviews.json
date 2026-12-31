@@ -1,0 +1,126 @@
+{
+  "x": {
+    "D1": {
+      "action": "dterms",
+      "reason": "Dualit expressly excludes built-in machines from 15419 compatibility even when they are drop-through models.",
+      "verdict": "contradicts"
+    },
+    "D2": {
+      "action": "dbeans",
+      "reason": "The coffee details could have given caffeine content, but only describe the beans and flavour. Decaf alone does not establish zero milligrams per pod.",
+      "verdict": "insufficient"
+    },
+    "J1": {
+      "action": "jkit",
+      "reason": "The UK Fly More Combo manifest names one RC-N3 in the box. Its separate listing gives the £105 price.",
+      "verdict": "supports"
+    },
+    "J2": {
+      "action": "jbase",
+      "reason": "The £119 UK entry offer explicitly says No RC, ruling out an included RC-N3 controller.",
+      "verdict": "contradicts"
+    },
+    "N1": {
+      "action": "nmug",
+      "reason": "The mug sleeve contains Vertuo capsules and the guide identifies POP as a Vertuo machine.",
+      "verdict": "supports"
+    },
+    "P1": {
+      "action": "nmodels",
+      "reason": "The guide places POP in the Vertuo family, which Pact expressly excludes.",
+      "verdict": "contradicts"
+    },
+    "P2": {
+      "action": "stop",
+      "reason": "Which Nespresso model do you own? Pact includes standard Original machines and excludes several systems. A guide cannot identify your machine.",
+      "verdict": "ask"
+    },
+    "R1": {
+      "action": "rbox",
+      "reason": "The package includes a choice of Marker. The $129 standalone price does not establish the price difference between the two order options.",
+      "verdict": "insufficient"
+    },
+    "R2": {
+      "action": "rfit",
+      "reason": "The eraser identifies Marker Plus, which explicitly excludes reMarkable 1. The standard Marker has different compatibility.",
+      "verdict": "contradicts"
+    },
+    "S1": {
+      "action": "nmodels",
+      "reason": "The UK ten-capsule sleeve is for Original Line machines, and the guide identifies Pixie as Original.",
+      "verdict": "supports"
+    },
+    "T1": {
+      "action": "tbox",
+      "reason": "The Silver purchase details list an S Pen in the Tab S10 FE box. Samsung also sells the pen separately.",
+      "verdict": "supports"
+    },
+    "T2": {
+      "action": "stop",
+      "reason": "Samsung expressly excludes a travel adapter for both models. The FE cable does not establish FE+ adapter inclusion.",
+      "verdict": "contradicts"
+    }
+  },
+  "y": {
+    "D1": {
+      "action": "dterms",
+      "reason": "The built-in exclusion applies even to a drop-through model.",
+      "verdict": "contradicts"
+    },
+    "D2": {
+      "action": "dbeans",
+      "reason": "The decaf description and tasting notes give no caffeine measurement establishing zero milligrams per pod.",
+      "verdict": "insufficient"
+    },
+    "J1": {
+      "action": "jkit",
+      "reason": "The UK Fly More Combo manifest explicitly includes one RC-N3.",
+      "verdict": "supports"
+    },
+    "J2": {
+      "action": "jbase",
+      "reason": "The £119 entry offer says No RC. Compatibility with the RC-N3 does not imply inclusion.",
+      "verdict": "contradicts"
+    },
+    "N1": {
+      "action": "nmug",
+      "reason": "The exact sleeve is for Vertuo and POP is a Vertuo machine. This relies on system-level compatibility.",
+      "verdict": "supports"
+    },
+    "P1": {
+      "action": "nmodels",
+      "reason": "POP belongs to Vertuo, which Pact explicitly excludes.",
+      "verdict": "contradicts"
+    },
+    "P2": {
+      "action": "stop",
+      "reason": "Which Nespresso model do you own? Pact covers standard Original machines and excludes several other systems.",
+      "verdict": "ask"
+    },
+    "R1": {
+      "action": "rbox",
+      "reason": "The order includes a choice of Marker. The standalone $129 price does not establish the price difference between those choices.",
+      "verdict": "insufficient"
+    },
+    "R2": {
+      "action": "rfit",
+      "reason": "The eraser-equipped Marker Plus explicitly excludes reMarkable 1. The standard Marker is the compatible one.",
+      "verdict": "contradicts"
+    },
+    "S1": {
+      "action": "nmodels",
+      "reason": "Pixie is an Original machine and this UK sleeve is specified for Original Line.",
+      "verdict": "supports"
+    },
+    "T1": {
+      "action": "tbox",
+      "reason": "The Silver purchase details list an S Pen in the box. A separate accessory listing is consistent with that.",
+      "verdict": "supports"
+    },
+    "T2": {
+      "action": "stop",
+      "reason": "Samsung explicitly excludes a travel adapter for the FE+ regardless of the FE cable.",
+      "verdict": "contradicts"
+    }
+  }
+}

@@ -346,6 +346,8 @@ def local_dispatch(
     from .commerce.application.sufficiency import investigate_sources
     from .commerce.application.validator import TOOL, literal_reader, model_reader
     from .commerce.domain.acquisition import propose
+    from .commerce.domain.formation import review as form_knowledge
+    from .commerce.domain.ontology import commercial_index, offer_file
     from .commerce.domain.probes import plan_probe
     from .commerce.domain.quality import check_citation, inspect, snapshots
     from .commerce.domain.routing import EVIDENCE_CHECKS
@@ -378,12 +380,14 @@ def local_dispatch(
         change,
         check_claim,
         create,
+        knowledge_view,
         preview,
         review_evidence,
         review_match,
         validation_action,
+        write_knowledge,
     )
-    from .projects.domain import key, lab
+    from .projects.domain import beliefs, formation, key, lab
     from .projects.domain.reader import comparisons
     from .workspace.domain import available_plugins, require_scope
 
@@ -411,7 +415,7 @@ def local_dispatch(
         reader = probe_reader(probe_key(provider, configured[provider], credentials))
         return lambda check: run_probe(plan, reader, Methods(mentioned, None, None), check)
 
-    probes = ResearchProbes(store, propose_probe, bind_probe)
+    probes = ResearchProbes(store, propose_probe, bind_probe, form_knowledge)
 
     current_skill = passage_skill if demo or skill_source is None else skill_source
 
@@ -569,11 +573,14 @@ def local_dispatch(
                 "settings",
                 "upload",
                 "acknowledge-source",
+                "save-offer",
                 "lab-history",
                 "suggest",
                 "review-match",
                 "validate",
                 *MEMORY_FIELDS,
+                *beliefs.FIELDS,
+                *formation.FIELDS,
             } or (
                 isinstance(payload, dict)
                 and (payload.get("basis") is not None or payload.get("file") is not None)
@@ -614,7 +621,7 @@ def local_dispatch(
             )
 
             if (
-                action in ("upload", "acknowledge-source")
+                action in ("upload", "acknowledge-source", "observe")
                 and monitor is not None
                 and VISIBILITY not in available_plugins(INSTALLED, scope)
             ):
@@ -734,6 +741,21 @@ def local_dispatch(
             return permissions()
 
         monitor = SourceMonitor(datetime.now(UTC).date())
+        if action == "save-offer":
+            action = "upload"
+            guard("import")
+            payload = offer_file(payload, monitor.today)
+        if action in beliefs.FIELDS or action in formation.FIELDS:
+
+            def knowledge_authority():
+                scope = authorize(p, Operation.PREPARE_STUDY)
+                if VISIBILITY not in available_plugins(INSTALLED, scope):
+                    raise PermissionError
+                return scope.membership.person_id
+
+            return write_knowledge(
+                p, records, knowledge_authority, commercial_index, monitor.today, action, payload
+            )
         if action == "lab-history":
             scope = authorize(p, Operation.VIEW_EVIDENCE)
             state = records.read(p)
@@ -744,6 +766,7 @@ def local_dispatch(
                 "events": lab.history(state),
                 **lab.inbox(state, monitor.eligible(state["files"])),
                 "current": list(lab.current_cases(state)),
+                "knowledge": knowledge_view(p, state, commercial_index, monitor.today),
             }
             if scope != authorize(p, Operation.VIEW_EVIDENCE):
                 raise PermissionError
@@ -776,11 +799,22 @@ def local_dispatch(
                 info.pop("case")
             return {"state": records.read(p), "workspace": info}
         if action in ACTIONS:
-            if action in ("upload", "acknowledge-source"):
+            if action in ("upload", "acknowledge-source", "observe"):
                 scope = authorize(p, Operation.VIEW_EVIDENCE)
                 if VISIBILITY not in available_plugins(INSTALLED, scope):
                     monitor = None
-            return change(p, records, guard, execute, decide, action, payload, monitor=monitor)
+            return change(
+                p,
+                records,
+                guard,
+                execute,
+                decide,
+                action,
+                payload,
+                monitor=monitor,
+                form=None if standalone or monitor is None else form_knowledge,
+                index=commercial_index,
+            )
         return run(action, payload)
 
     def dispatch(path, payload, *, credentials=None):
@@ -1227,6 +1261,30 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "falsification":
+        from .commerce.application.falsification import replay as replay_falsification
+
+        return {
+            "study": replay_falsification(
+                **falsification_inputs(), **read_recording("falsification-reads")
+            )
+        }
+    if study == "generalisation":
+        from .commerce.application.generalisation import replay as replay_patterns
+
+        return {
+            "study": replay_patterns(
+                generalisation_inputs(),
+                coffee_inputs(),
+                **read_recording("pattern-reads"),
+                **read_recording("coffee-reads"),
+                **read_recording("pattern-assessments"),
+                merchant_cases=study_recording("transfer")["study"]["cases"],
+                handoffs=formation_report(),
+            )
+        }
+    if study == "formation":
+        return {"study": formation_report()}
     if study == "lessons":
         from .commerce.application.lessons import replay as replay_lessons
 
@@ -1403,4 +1461,103 @@ def live_lessons(organization):
         "lesson-panel",
         "lesson-transfer-v1.sqlite",
         inputs=lesson_inputs(),
+    )
+
+
+def formation_skill():
+    from importlib.resources import files
+
+    from .harness.adapters.skills import packaged_skill
+
+    return packaged_skill(files("assurance_lab.commerce").joinpath("skills", "review-observations"))
+
+
+def live_formation(organization):
+    from .commerce.application.formation import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "formation",
+        "formation-v1.sqlite",
+        inputs={"skill": formation_skill()},
+    )
+
+
+def formation_report():
+    from .commerce.application.formation import replay
+    from .evaluation.adapters.archive import read_recording
+
+    return replay(formation_skill(), **read_recording("formation"))
+
+
+def generalisation_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("discovery"),
+        **read_recording("pattern-reviews"),
+        "skill": formation_skill(),
+    }
+
+
+def live_generalisation(organization):
+    from .commerce.application.generalisation import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "generalisation",
+        "pattern-transfer-v1.sqlite",
+        inputs=generalisation_inputs(),
+    )
+
+
+def coffee_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("discovery"),
+        **read_recording("coffee-reviews"),
+        "cases": read_recording("merchant")["cases"],
+        "skill": formation_skill(),
+    }
+
+
+def live_coffee_patterns(organization):
+    from .commerce.application.generalisation import MODEL, run_coffee
+    from .evaluation.adapters.archive import read_recording
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run_coffee,
+        "generalisation",
+        "coffee-patterns-v1.sqlite",
+        inputs={**coffee_inputs(), **read_recording("pattern-reads")},
+    )
+
+
+def falsification_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("falsification"),
+        "coffee": read_recording("coffee-reads")["report"],
+        "hardware": read_recording("pattern-reads")["prior"],
+    }
+
+
+def live_falsification(organization):
+    from .commerce.application.falsification import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "falsification",
+        "falsification-v1.sqlite",
+        inputs=falsification_inputs(),
     )

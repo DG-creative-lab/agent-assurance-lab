@@ -8,6 +8,10 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 
 ## Architecture and priorities
 
+- [Hypothesis testing](docs/falsification.md) follows a tentative prediction through one optional lookup to a supported answer, a question or an unresolved gap. [Compare the same cases with and without learned knowledge](http://127.0.0.1:8765/#lab/falsification).
+- [Independent pattern evaluation](docs/pattern-generalisation.md) tests whether a proposed lesson applies elsewhere and improves decisions. [Compare the merchant evidence](http://127.0.0.1:8765/#lab/generalisation).
+- [Automatic knowledge drafts](docs/knowledge-formation.md) flag handoff problems, propose scoped patterns and revisit them after corrections. [Compare offline checks and Terra](http://127.0.0.1:8765/#lab/formation).
+- [Commercial knowledge](docs/commercial-knowledge.md) connects a shopper question to exact merchant offers, decisions, evidence revisions and project patterns. [Open Knowledge](http://127.0.0.1:8765/#lab/knowledge/Commerce).
 - [Three orders of learning](docs/learning-system.md) covers external commerce, Tess’s world model and the harness that enables and evaluates it.
 - [Lesson transfer](docs/lesson-transfer.md) tests what Tess would keep, reconsider and reuse. [Compare the four conditions](http://127.0.0.1:8765/#lab/lessons).
 - [Web search and authority](docs/authority.md) separates a claim about a listing from one about a production batch. [Replay the searches](http://127.0.0.1:8765/#lab/authority) and [inspect the proposed lesson](http://127.0.0.1:8765/#lab/patterns).

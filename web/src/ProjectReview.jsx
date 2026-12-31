@@ -1,3 +1,4 @@
+import ProjectKnowledge from "./ProjectKnowledge";
 import React, { useState } from "react";
 import { firstChange, impactReasons, linkedClaim } from "./sourceChange.mjs";
 import { outcomes } from "./Investigation";
@@ -269,6 +270,12 @@ function Receipt({ entry, state, openItem }) {
           <p>{entry.detail || reasons[entry.status] || entry.status}</p>
           <FileText file={file} label="Saved file" />
         </div>
+        {entry.formation && (
+          <div>
+            <b>Offline knowledge review · {entry.formation.route}</b>
+            <p>{entry.formation.reason}</p>
+          </div>
+        )}
         {entry.usage?.requests != null && (
           <div>
             <b>Usage</b>
@@ -316,7 +323,7 @@ export default function ProjectReview(props) {
   if (page === "knowledge")
     return (
       <div className="evNotice">
-        <div className="evMeta">Project only</div>
+        <ProjectKnowledge key={state.id} {...props} />
         <h2>Knowledge files</h2>
         <p>
           Use a dated merchant page to check whether a cited source has changed.

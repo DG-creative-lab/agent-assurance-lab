@@ -8,6 +8,7 @@ from .bootstrap import (
     adjudication_report,
     challenge_report,
     completeness_report,
+    formation_report,
     live_authority,
     live_calibration,
     live_challenges,
@@ -132,6 +133,9 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--formation", action="store_true", help="Replay fictional knowledge formation offline"
+    )
+    modes.add_argument(
         "--lessons", action="store_true", help="Replay the held-out lesson comparison offline"
     )
     modes.add_argument(
@@ -202,6 +206,16 @@ def main() -> None:
     parser.add_argument("--reviewer")
     parser.add_argument("--reason")
     modes.add_argument("--demo", action="store_true", help="Run isolated BYOK demo on port 8767")
+    modes.add_argument(
+        "--generalisation",
+        action="store_true",
+        help="Replay pattern discovery and generalisation checks offline",
+    )
+    modes.add_argument(
+        "--falsification",
+        action="store_true",
+        help="Replay paired hypothesis tests on merchant notes offline",
+    )
     args = parser.parse_args()
     if args.challenger and not args.workspace:
         parser.error("--challenger is available only with --workspace.")
@@ -212,6 +226,9 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.falsification
+        or args.generalisation
+        or args.formation
         or args.lessons
         or args.lessons_openai
         or args.authority_openai
@@ -236,7 +253,13 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.lessons:
+            if args.falsification:
+                result = study_recording("falsification")["study"]
+            elif args.generalisation:
+                result = study_recording("generalisation")["study"]
+            elif args.formation:
+                result = formation_report()
+            elif args.lessons:
                 result = study_recording("lessons")["study"]
             elif args.lessons_openai:
                 result = live_lessons(args.lessons_openai)

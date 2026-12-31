@@ -59,6 +59,24 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "falsification": (
+        "Project review",
+        "Does a lesson help Tess test a claim?",
+        "12 claims about public merchant offers",
+        "Paired Terra replay",
+    ),
+    "generalisation": (
+        "Project review",
+        "Will a discovered pattern work for another merchant?",
+        "Dated UK offers and fictional handoffs",
+        "Offline comparison",
+    ),
+    "formation": (
+        "Project review",
+        "When does an incident become a pattern?",
+        "12 fictional handoffs",
+        "Recorded Terra comparison",
+    ),
     "lessons": (
         "Investigation policy",
         "What should Tess remember, and does it help?",
@@ -128,7 +146,7 @@ def catalogue(operator, project, can_run, can_prepare, can_import):
         "project": PROJECT if project else {},
         "platform": PLATFORM if operator else {},
         "actions": (["record"] if can_import and project else [])
-        + (["acknowledge"] if can_prepare and project else []),
+        + (["acknowledge", "write-knowledge"] if can_prepare and project else []),
         "studies": [
             {
                 "id": key,

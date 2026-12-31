@@ -2,7 +2,7 @@
 
 [Canonical map](learning-system.md) · [Versioning and evaluation](evaluation.md) · [Current storage](projects.md#storage-and-limits)
 
-**Phase 0 contracts with a [partial Phase 1 implementation](observations.md).** These are logical records and invariants. They do not require a graph database, a new service or changes to existing project files. The [inventory](architecture.md#implementation-inventory) separates working code from gaps.
+**Design contracts with local [observations](observations.md) and [commercial knowledge](commercial-knowledge.md) workflows.** These are logical records and invariants. They do not require a graph database, a new service or changes to existing project files. The [inventory](architecture.md#implementation-inventory) separates working code from gaps.
 
 ## Identity, authority and time
 

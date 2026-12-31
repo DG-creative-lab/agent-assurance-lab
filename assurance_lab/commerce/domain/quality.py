@@ -43,7 +43,7 @@ def page(url):
     return parts.netloc.lower(), parts.path, query
 
 
-def snapshots(files, today):
+def snapshots(files, today, *, include_expired=False):
     """Index dated, project-supplied page text. No network access or URL following."""
     index = {}
     for item in files:
@@ -61,10 +61,12 @@ def snapshots(files, today):
             if fields.get("record") != "web" or not fields.get("product"):
                 continue
             try:
+                captured = date.fromisoformat(fields["captured"])
+                deadline = date.fromisoformat(fields["review_by"])
                 if (
-                    not date.fromisoformat(fields["captured"])
-                    <= today
-                    <= date.fromisoformat(fields["review_by"])
+                    captured > today
+                    or captured > deadline
+                    or (not include_expired and today > deadline)
                 ):
                     continue
                 key = (market_code(fields["market"]).upper(), page(fields["source"]))

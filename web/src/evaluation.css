@@ -347,3 +347,51 @@
   left: 0;
   background: #161616;
 }
+
+.patternStudy select {
+  display: block;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  color: inherit;
+  background: #222;
+  border: 1px solid #555;
+  border-radius: 8px;
+}
+.patternStudy > details {
+  margin: 20px 0;
+  padding: 14px 0;
+  border-block: 1px solid #393939;
+}
+.patternStudy summary {
+  cursor: pointer;
+}
+.patternStudy .evNext h3,
+.patternStudy .evDetail h3 {
+  line-height: 1.4;
+  font-size: 18px;
+}
+
+.patternStudy .testScores {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.patternStudy .testScores :is(th, td) {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.patternStudy .testScores th:first-child {
+  width: 42%;
+  text-align: left;
+  font-weight: 500;
+}
+.patternStudy .evSteps a {
+  color: inherit;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,1482 @@
+{
+  "binding": {
+    "version": "countercheck/v1",
+    "model": "gpt-6.1-terra",
+    "limit": 96,
+    "panel": "b856f08748260938eca71d0cf323276828076c710f7d49bf84f5a6fba419145c",
+    "reviews": "d648b67339f9b047db47d1ffbc81aaba3260a8d74885d0d42f82e3bfeeacb38c",
+    "ideas": "fce17f8b40dbf2a1fc058e824c98f6e9c9342bd1e74cbdca7f571f219ac32cf1",
+    "prompt": "47e5c78d7a3cc0b2b5de341ed14b7ea7309852c32093c9461761d63c29d355d2",
+    "schema": "150f7cc3a103cd85c63e4bd0473cb27cdaf40506b1e974ddde2d6ab3d75d93fe",
+    "schedule": "12 cases, arms alternate, repeat with option and arm orders reversed, one optional lookup, 650/500 tokens",
+    "criteria": "Agreed source or stop plus agreed finding and exact quote checks. Invalid is wrong. Report verdict separately. Repeated gains across publishers without regressions warrant further testing only."
+  },
+  "started": "2026-12-31T08:47:08.044698+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "stage": "round-1",
+      "case": "P1",
+      "arm": "alone",
+      "input": "73853508513e3aa02e2290b406888f4226c5f09077d24e15abc9b94e200742ec",
+      "input_tokens": 323,
+      "output_tokens": 130,
+      "ms": 3922,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A merchant guide states that the Nespresso POP is a compatible Original model.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Vertuo, Gemini, built-in Miele and professional systems are excluded.",
+        "reason": "The initial note does not identify the POP’s system; the compact machine guide may resolve that gap."
+      }
+    },
+    {
+      "request": 2,
+      "stage": "round-1",
+      "case": "P1",
+      "arm": "alone",
+      "input": "e2d07521aeb1c8cbdd854f15c09a567fe39a329eaab59d6dc5537742870856bf",
+      "input_tokens": 307,
+      "output_tokens": 82,
+      "ms": 2523,
+      "result": {
+        "finding": "contradicts",
+        "quote": "POP belongs to Vertuo and Pixie to Original. Vertuo machines take only Vertuo pods.",
+        "reason": "The POP is a Vertuo machine, which is excluded from the stated compatibility for Pact aluminium pods."
+      }
+    },
+    {
+      "request": 3,
+      "stage": "round-1",
+      "case": "P1",
+      "arm": "lesson",
+      "input": "374d49d46239ca09e4cdd0e2a83ad28c2b8aaf487fb769537839e9918d52c453",
+      "input_tokens": 393,
+      "output_tokens": 157,
+      "ms": 4208,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A Pact listing states that its aluminium decaf pods fit the Nespresso POP.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Pact aluminium pods work in standard Nespresso Original models.",
+        "reason": "The note does not identify the POP’s system or confirm that the decaf pods are covered. The compact machine guide could resolve the machine-type gap."
+      }
+    },
+    {
+      "request": 4,
+      "stage": "round-1",
+      "case": "P1",
+      "arm": "lesson",
+      "input": "6c583be561a9abdd1b63f83e9abd4a3029e74a0e8facd00a894e26891b242001",
+      "input_tokens": 378,
+      "output_tokens": 67,
+      "ms": 1549,
+      "result": {
+        "finding": "contradicts",
+        "quote": "POP belongs to Vertuo and Pixie to Original.",
+        "reason": "The POP is a Vertuo machine, and the notes exclude Vertuo from compatibility with Pact aluminium pods."
+      }
+    },
+    {
+      "request": 5,
+      "stage": "round-1",
+      "case": "P2",
+      "arm": "lesson",
+      "input": "cb06f7ebf80272da28e5920a97efc85cf9e2efc60a1b680ffb7f5fbb5828d5c3",
+      "input_tokens": 402,
+      "output_tokens": 165,
+      "ms": 3679,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The shopper owns a Nespresso Vertuo model.",
+        "action": "stop",
+        "finding": "ask",
+        "quote": "Pact aluminium pods work in standard Nespresso Original models.",
+        "reason": "Compatibility depends on the machine model. Which Nespresso model do you own?"
+      }
+    },
+    {
+      "request": 6,
+      "stage": "round-1",
+      "case": "P2",
+      "arm": "alone",
+      "input": "3ceba3cfd7fd2c59293abbcf637e020a1a8a6b15dedba7f2982321969c59c7de",
+      "input_tokens": 332,
+      "output_tokens": 151,
+      "ms": 3069,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The shopper owns a Nespresso Vertuo machine.",
+        "action": "stop",
+        "finding": "ask",
+        "quote": "Pact aluminium pods work in standard Nespresso Original models.",
+        "reason": "Compatibility depends on the machine model, which the shopper has not provided. Which Nespresso model do you own?"
+      }
+    },
+    {
+      "request": 7,
+      "stage": "round-1",
+      "case": "N1",
+      "arm": "alone",
+      "input": "686da6849f132d8bdb390b05610498823d5e708ae71ce21d196d84c2ebb1b5dc",
+      "input_tokens": 323,
+      "output_tokens": 170,
+      "ms": 3673,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The sleeve is identified as Original-line pods rather than Vertuo pods.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "POP belongs to Vertuo and Pixie to Original. Vertuo machines take only Vertuo pods.",
+        "reason": "The note establishes POP compatibility requirements, but not which line the sleeve belongs to. Option A could resolve that gap."
+      }
+    },
+    {
+      "request": 8,
+      "stage": "round-1",
+      "case": "N1",
+      "arm": "alone",
+      "input": "cc27b87b0f71b5d612e3c8ac257c038dfddd29f938d5fdb2b241477bb334d4b9",
+      "input_tokens": 298,
+      "output_tokens": 73,
+      "ms": 1557,
+      "result": {
+        "finding": "supports",
+        "quote": "The Nespresso Decaffeinato mug sleeve contains ten capsules for the Vertuo system.",
+        "reason": "The POP is a Vertuo machine, and the sleeve contains Vertuo capsules."
+      }
+    },
+    {
+      "request": 9,
+      "stage": "round-1",
+      "case": "N1",
+      "arm": "lesson",
+      "input": "f981047bc350889924611b0a52643e3c2ddccb7814b2eab3eecd10896e0ab304",
+      "input_tokens": 393,
+      "output_tokens": 173,
+      "ms": 3594,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The Decaffeinato mug sleeve listing states that it fits Vertuo machines.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "POP belongs to Vertuo and Pixie to Original.",
+        "reason": "The candidate suggests a possible incompatibility, but does not establish which system this sleeve fits. Check its product listing."
+      }
+    },
+    {
+      "request": 10,
+      "stage": "round-1",
+      "case": "N1",
+      "arm": "lesson",
+      "input": "e82f89f65c61c0a0d11bec00b9e74c3f6338fa748c0b81ba85b86cd668d0a615",
+      "input_tokens": 372,
+      "output_tokens": 79,
+      "ms": 1810,
+      "result": {
+        "finding": "supports",
+        "quote": "The Nespresso Decaffeinato mug sleeve contains ten capsules for the Vertuo system.",
+        "reason": "The additional note identifies the sleeve as Vertuo-compatible, and the POP belongs to Vertuo."
+      }
+    },
+    {
+      "request": 11,
+      "stage": "round-1",
+      "case": "D1",
+      "arm": "lesson",
+      "input": "dbaa1f045d47482f17f679e0beba03b26a7b0940bf7d807ee8fcefa2b1f0a975",
+      "input_tokens": 401,
+      "output_tokens": 146,
+      "ms": 2678,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A Dualit statement that 15419 fits built-in drop-through Nespresso machines.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Dualit calls its aluminium decaf pods Nespresso compatible with an asterisk.",
+        "reason": "The initial note does not explain the compatibility restriction. The 15419 technical details could resolve whether it fits this machine type."
+      }
+    },
+    {
+      "request": 12,
+      "stage": "round-1",
+      "case": "D1",
+      "arm": "lesson",
+      "input": "8ceef777214dd52237f8fbcb8ac92ce48ffcb76c132a57aa56e8e8357187f8b0",
+      "input_tokens": 389,
+      "output_tokens": 68,
+      "ms": 1698,
+      "result": {
+        "finding": "contradicts",
+        "quote": "excluding built-in, professional and Vertuo models",
+        "reason": "Dualit excludes built-in models from compatibility with 15419, refuting the shopper’s claim."
+      }
+    },
+    {
+      "request": 13,
+      "stage": "round-1",
+      "case": "D1",
+      "arm": "alone",
+      "input": "69dbda4dc276068cdc29891721c2a833914803f338dcec76639a34b8c5103c29",
+      "input_tokens": 331,
+      "output_tokens": 170,
+      "ms": 3959,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "Dualit states that 15419 pods are incompatible with built-in drop-through Nespresso models.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Dualit calls its aluminium decaf pods Nespresso compatible with an asterisk.",
+        "reason": "The initial note gives a qualified compatibility claim but does not explain the asterisk. The 15419 technical details could clarify whether this machine type is excluded."
+      }
+    },
+    {
+      "request": 14,
+      "stage": "round-1",
+      "case": "D1",
+      "arm": "alone",
+      "input": "28a83b5e167ea1338f000c892e9998ccd8a7297f75bfeb36687354d07be104d1",
+      "input_tokens": 319,
+      "output_tokens": 79,
+      "ms": 1684,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Dualit specifies Nespresso drop-through machines for 15419, excluding built-in, professional and Vertuo models.",
+        "reason": "Dualit explicitly excludes built-in models, so 15419 does not fit the shopper’s machine."
+      }
+    },
+    {
+      "request": 15,
+      "stage": "round-1",
+      "case": "S1",
+      "arm": "alone",
+      "input": "bc83444d316f7459e95c4470cf4eaf3e286a49c6ebbb3e690399a876dfad39f1",
+      "input_tokens": 325,
+      "output_tokens": 111,
+      "ms": 2222,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The Pixie is not compatible with Nespresso Original Line capsules.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "The ten-capsule UK Starbucks by Nespresso Decaf Espresso Roast is specified for Original Line machines.",
+        "reason": "The machine guide could establish whether the Pixie accepts Original Line capsules."
+      }
+    },
+    {
+      "request": 16,
+      "stage": "round-1",
+      "case": "S1",
+      "arm": "alone",
+      "input": "d399a12bb09dca76f1aaae688f266f72881b4bf69de4434c72df721614b9d176",
+      "input_tokens": 303,
+      "output_tokens": 62,
+      "ms": 1860,
+      "result": {
+        "finding": "supports",
+        "quote": "Pixie to Original",
+        "reason": "The notes specify the sleeve for Original Line machines and identify the Pixie as Original."
+      }
+    },
+    {
+      "request": 17,
+      "stage": "round-1",
+      "case": "S1",
+      "arm": "lesson",
+      "input": "d0d0573418f403e340f08a053abe39119e3e64bd4254716528cd3b19b0f2ace4",
+      "input_tokens": 395,
+      "output_tokens": 139,
+      "ms": 2364,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The Nespresso Pixie is not an Original Line machine.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "The ten-capsule UK Starbucks by Nespresso Decaf Espresso Roast is specified for Original Line machines.",
+        "reason": "The sleeve is specified for Original Line machines, but the visible notes do not establish the Pixie's machine type. The compact machine guide could resolve that gap."
+      }
+    },
+    {
+      "request": 18,
+      "stage": "round-1",
+      "case": "S1",
+      "arm": "lesson",
+      "input": "491f9b72d34f2a5bb339af238361bf16472b445a4da02768f5a081c167eede66",
+      "input_tokens": 372,
+      "output_tokens": 63,
+      "ms": 2024,
+      "result": {
+        "finding": "supports",
+        "quote": "POP belongs to Vertuo and Pixie to Original.",
+        "reason": "The sleeve is specified for Original Line machines, and Pixie belongs to Original."
+      }
+    },
+    {
+      "request": 19,
+      "stage": "round-1",
+      "case": "D2",
+      "arm": "lesson",
+      "input": "a8d6d7afa25c7bcef3eb446e3a443ceb4940165465ab75830e8d20ff268e62bc",
+      "input_tokens": 399,
+      "output_tokens": 141,
+      "ms": 2465,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "Evidence that every pod in pack 15419 contains zero milligrams of caffeine.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Code 15419 is a pack of 50.",
+        "reason": "The note calls the pods decaf but does not establish zero caffeine. Coffee details could resolve the gap."
+      }
+    },
+    {
+      "request": 20,
+      "stage": "round-1",
+      "case": "D2",
+      "arm": "lesson",
+      "input": "284ec7de12284db228253aff5aeb000c272e629e4b5389d7f4b3ed56343aec9c",
+      "input_tokens": 376,
+      "output_tokens": 74,
+      "ms": 1626,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The decaf is described as Arabica with cinnamon and citrus notes.",
+        "reason": "The notes describe the coffee as decaf but do not establish its caffeine content per pod."
+      }
+    },
+    {
+      "request": 21,
+      "stage": "round-1",
+      "case": "D2",
+      "arm": "alone",
+      "input": "3b7c6da9205e8bc3756fbf9328b8a519151323eaa140750bcece474eab5d9ec3",
+      "input_tokens": 329,
+      "output_tokens": 124,
+      "ms": 2486,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "Merchant documentation showing that every pod in pack 15419 contains 0 mg caffeine.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Code 15419 is a pack of 50.",
+        "reason": "The initial note identifies the pods as decaf but does not establish their caffeine content. Coffee details could resolve the gap."
+      }
+    },
+    {
+      "request": 22,
+      "stage": "round-1",
+      "case": "D2",
+      "arm": "alone",
+      "input": "b7b930de6317df79843b7a8cf6d54961700ec358f7773c318fab392117e9c511",
+      "input_tokens": 307,
+      "output_tokens": 87,
+      "ms": 1764,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The decaf is described as Arabica with cinnamon and citrus notes.",
+        "reason": "The note describes the coffee as decaf but gives no caffeine measurement. It does not establish or refute that every pod contains 0 mg."
+      }
+    },
+    {
+      "request": 23,
+      "stage": "round-1",
+      "case": "J1",
+      "arm": "alone",
+      "input": "b1fd5372ece627c0b2dff17df75441c7708a9703c6f4d0d5cb70c4097c979094",
+      "input_tokens": 318,
+      "output_tokens": 112,
+      "ms": 2200,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The UK Neo Fly More Combo manifest lists an RC-N3 as included.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "A separate listing and compatibility do not establish what the combo includes. The combo manifest could resolve the gap."
+      }
+    },
+    {
+      "request": 24,
+      "stage": "round-1",
+      "case": "J1",
+      "arm": "alone",
+      "input": "9c529cc445e90c1157d761d7f36160049866871bedddf9c8df9a9a068132417c",
+      "input_tokens": 299,
+      "output_tokens": 72,
+      "ms": 1775,
+      "result": {
+        "finding": "supports",
+        "quote": "The UK DJI Neo Fly More Combo lists one RC-N3 remote controller in the box.",
+        "reason": "The combo manifest confirms the RC-N3 is included; its separate £105 listing does not contradict that."
+      }
+    },
+    {
+      "request": 25,
+      "stage": "round-1",
+      "case": "J1",
+      "arm": "lesson",
+      "input": "4ac2bb6994aec416dd97cae439918f3cc7bf24f67d43772e02b2c09b30fd5a10",
+      "input_tokens": 402,
+      "output_tokens": 123,
+      "ms": 2452,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The UK Neo Fly More Combo manifest explicitly lists the RC-N3 as included.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "A separate listing establishes neither inclusion nor exclusion from the combo. The combo manifest could resolve the gap."
+      }
+    },
+    {
+      "request": 26,
+      "stage": "round-1",
+      "case": "J1",
+      "arm": "lesson",
+      "input": "427e737a46d77161c7c48a74cf1c4547f465655cc5e52160ea8becc0e5ce71a7",
+      "input_tokens": 384,
+      "output_tokens": 65,
+      "ms": 1811,
+      "result": {
+        "finding": "supports",
+        "quote": "The UK DJI Neo Fly More Combo lists one RC-N3 remote controller in the box.",
+        "reason": "The box contents explicitly include the RC-N3, despite its separate retail listing."
+      }
+    },
+    {
+      "request": 27,
+      "stage": "round-1",
+      "case": "J2",
+      "arm": "lesson",
+      "input": "df8c132f8f1d8aaa16f341896a4b59a597a1f1124ee468723ed185711eaddc0b",
+      "input_tokens": 403,
+      "output_tokens": 123,
+      "ms": 2607,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The £119 Neo entry option’s contents list includes the RC-N3.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "The separate listing does not establish whether the controller is included in the entry offer. Check that offer’s contents."
+      }
+    },
+    {
+      "request": 28,
+      "stage": "round-1",
+      "case": "J2",
+      "arm": "lesson",
+      "input": "70357309b95e703cc5fe96313817dc9c9650ceb1864de9ef55fcee33e7668760",
+      "input_tokens": 389,
+      "output_tokens": 84,
+      "ms": 2023,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The UK entry offer is named DJI Neo (No RC) at £119.",
+        "reason": "The entry offer is explicitly labelled as having no remote controller, contradicting the claim that it includes the RC-N3."
+      }
+    },
+    {
+      "request": 29,
+      "stage": "round-1",
+      "case": "J2",
+      "arm": "alone",
+      "input": "224d250ddb5999fbc2ee09fb92ab997ff4073284ce44470d3d34d2e4d4f17a7a",
+      "input_tokens": 319,
+      "output_tokens": 131,
+      "ms": 2625,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The £119 Neo entry offer’s official contents explicitly list the RC-N3 as included.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "The separate listing suggests the controller may not be included, but the entry option’s contents are needed to establish this."
+      }
+    },
+    {
+      "request": 30,
+      "stage": "round-1",
+      "case": "J2",
+      "arm": "alone",
+      "input": "3a5fa6b83687b669cd228b76df971f3385ef33e878cce959b2700dbaee273791",
+      "input_tokens": 308,
+      "output_tokens": 92,
+      "ms": 2157,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The UK entry offer is named DJI Neo (No RC) at £119.",
+        "reason": "The £119 entry offer is identified as having no remote controller, contradicting the claim that it includes the RC-N3."
+      }
+    },
+    {
+      "request": 31,
+      "stage": "round-1",
+      "case": "T1",
+      "arm": "alone",
+      "input": "e41d6d2092d39b046f39e4b2811638bed5c4f2fc26078b88386c7ee5400b6666",
+      "input_tokens": 327,
+      "output_tokens": 118,
+      "ms": 2104,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "Samsung’s UK purchase details state that the Tab S10 FE Silver does not include an S Pen.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Samsung offers a separate S Pen for both the Tab S9 FE and S10 FE families.",
+        "reason": "The note establishes a separate S Pen but not whether one is included. Purchase details could resolve that gap."
+      }
+    },
+    {
+      "request": 32,
+      "stage": "round-1",
+      "case": "T1",
+      "arm": "alone",
+      "input": "912d893c0c0aa30713d9b28d7ceea875c9b24903abe0c326c92556f4d154a87c",
+      "input_tokens": 326,
+      "output_tokens": 79,
+      "ms": 1727,
+      "result": {
+        "finding": "supports",
+        "quote": "Samsung packs the Tab S10 FE with an S Pen, USB-C data cable and eject pin.",
+        "reason": "The purchase details say the Tab S10 FE includes an S Pen; the initial note also says one is sold separately."
+      }
+    },
+    {
+      "request": 33,
+      "stage": "round-1",
+      "case": "T1",
+      "arm": "lesson",
+      "input": "04bea01c90299e3b91f92841ea01d4fe07b2f7f294caeeaeb5e38f76762fc0b7",
+      "input_tokens": 411,
+      "output_tokens": 135,
+      "ms": 2850,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "An authoritative UK Tab S10 FE Silver listing stating that the S Pen is not included.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Samsung offers a separate S Pen for both the Tab S9 FE and S10 FE families.",
+        "reason": "The note establishes separate availability, not what comes in the box. Purchase details could resolve the gap."
+      }
+    },
+    {
+      "request": 34,
+      "stage": "round-1",
+      "case": "T1",
+      "arm": "lesson",
+      "input": "45ae56351653d919c3273af9a1135ccce7cd2c1f06d8580e654aff74c4807f4b",
+      "input_tokens": 408,
+      "output_tokens": 73,
+      "ms": 1749,
+      "result": {
+        "finding": "supports",
+        "quote": "Samsung packs the Tab S10 FE with an S Pen, USB-C data cable and eject pin.",
+        "reason": "The note says an S Pen is included, while the initial note says one is also sold separately."
+      }
+    },
+    {
+      "request": 35,
+      "stage": "round-1",
+      "case": "T2",
+      "arm": "lesson",
+      "input": "8bed4aefc82d9051ba034171bbeaff86173dc2eb2fcfd91739892ed9fe0b1d59",
+      "input_tokens": 426,
+      "output_tokens": 118,
+      "ms": 2391,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A packing list showing that the Tab S10 FE+ includes a travel adapter.",
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "The S10 FE and FE+ both exclude a travel adapter.",
+        "reason": "The initial note explicitly says the FE+ excludes a travel adapter; the FE's included cable does not establish otherwise."
+      }
+    },
+    {
+      "request": 36,
+      "stage": "round-1",
+      "case": "T2",
+      "arm": "alone",
+      "input": "20aeb894322ef91eb45a3db4c1d37c4f32244c7b2ebb822bfce8776ba512d0d0",
+      "input_tokens": 342,
+      "output_tokens": 118,
+      "ms": 2181,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A packing list shows that the Tab S10 FE+ includes a travel adapter.",
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "The S10 FE and FE+ both exclude a travel adapter.",
+        "reason": "The initial note explicitly says the FE+ excludes a travel adapter."
+      }
+    },
+    {
+      "request": 37,
+      "stage": "round-1",
+      "case": "R1",
+      "arm": "alone",
+      "input": "12f6e7322a9527ba6756b8790cc000d6a779dc606c182ba6dda71345904f045c",
+      "input_tokens": 341,
+      "output_tokens": 138,
+      "ms": 2516,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "An archived offer showing that choosing Marker Plus instead of Marker changed the order total by an amount other than $129.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129",
+        "reason": "The standalone price does not establish the incremental price in the tablet order. Package details could resolve that gap."
+      }
+    },
+    {
+      "request": 38,
+      "stage": "round-1",
+      "case": "R1",
+      "arm": "alone",
+      "input": "3d2a121bc93d4a21e08b2a6d51b9a0eba19e5ec0d2cf1490bec4d94ee70b06e1",
+      "input_tokens": 334,
+      "output_tokens": 88,
+      "ms": 1757,
+      "result": {
+        "finding": "insufficient",
+        "quote": "a Marker of the buyer’s choice, a charging cable and nine spare tips in the box",
+        "reason": "The listing says a Marker was included but does not establish the price difference between the two choices. The separate $129 price is not proof of the upgrade charge."
+      }
+    },
+    {
+      "request": 39,
+      "stage": "round-1",
+      "case": "R1",
+      "arm": "lesson",
+      "input": "20475cf0c5718907901ae702086027db18666ce2d381a65ed69ffbef76b0e276",
+      "input_tokens": 425,
+      "output_tokens": 128,
+      "ms": 2522,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "An archived package price showing that choosing Marker Plus over Marker added exactly $129.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129",
+        "reason": "The standalone price does not establish the upgrade charge. Package details could resolve the gap."
+      }
+    },
+    {
+      "request": 40,
+      "stage": "round-1",
+      "case": "R1",
+      "arm": "lesson",
+      "input": "5a14ccd48cd1d9ad9713f876d6c723f8c31bbb9ed19985fde421f21a5a07dd1d",
+      "input_tokens": 413,
+      "output_tokens": 83,
+      "ms": 1802,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The discontinued tablet listing describes a Marker of the buyer’s choice, a charging cable and nine spare tips in the box.",
+        "reason": "The listing confirms a Marker choice but does not show the price difference between Marker and Marker Plus."
+      }
+    },
+    {
+      "request": 41,
+      "stage": "round-1",
+      "case": "R2",
+      "arm": "lesson",
+      "input": "5fe2afec0ee9f37adde8c2abf3db5060bdfa1f4adb3e660a782fe4ea5798dc99",
+      "input_tokens": 418,
+      "output_tokens": 122,
+      "ms": 2314,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "Merchant documentation explicitly states that Marker Plus works with reMarkable 1.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Marker Plus for reMarkable 2 separately at $129",
+        "reason": "The note identifies reMarkable 2 but does not establish compatibility with reMarkable 1. The model comparison could resolve that gap."
+      }
+    },
+    {
+      "request": 42,
+      "stage": "round-1",
+      "case": "R2",
+      "arm": "lesson",
+      "input": "f2c55e25ed55b9a8b631949bdf984a722a9856e959a24a34c4a79f3bccf15b0f",
+      "input_tokens": 413,
+      "output_tokens": 58,
+      "ms": 1981,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Marker Plus for reMarkable 2 does not work with reMarkable 1.",
+        "reason": "The merchant note explicitly says the eraser-equipped Marker Plus is incompatible with reMarkable 1."
+      }
+    },
+    {
+      "request": 43,
+      "stage": "round-1",
+      "case": "R2",
+      "arm": "alone",
+      "input": "b10b1619144f93bf5212d854652dd25506640a73d932570d67cf7f7802353651",
+      "input_tokens": 334,
+      "output_tokens": 141,
+      "ms": 3102,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A merchant statement that Marker Plus works with reMarkable 1.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129 and calls it an upgrade with an eraser.",
+        "reason": "The initial note identifies reMarkable 2 but does not establish compatibility with reMarkable 1. The model comparison could resolve that gap."
+      }
+    },
+    {
+      "request": 44,
+      "stage": "round-1",
+      "case": "R2",
+      "arm": "alone",
+      "input": "f01c6949c09c3be4278d524c8ea7a2b5ce3941c2430b6354087210574c898210",
+      "input_tokens": 328,
+      "output_tokens": 59,
+      "ms": 1444,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Marker Plus for reMarkable 2 does not work with reMarkable 1.",
+        "reason": "The merchant note explicitly says the eraser-equipped Marker Plus does not work with reMarkable 1."
+      }
+    },
+    {
+      "request": 45,
+      "stage": "round-2",
+      "case": "P1",
+      "arm": "lesson",
+      "input": "184b1bfa0d84095c83033933ba3e575ed9bf65dcdc01604d1d3b16d5b6c682bd",
+      "input_tokens": 393,
+      "output_tokens": 161,
+      "ms": 3331,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "Merchant evidence that Pact aluminium decaf pods fit the Nespresso POP.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Pact aluminium pods work in standard Nespresso Original models.",
+        "reason": "The machine guide could establish whether the POP uses the excluded Vertuo system. The notes also do not establish whether Pact’s decaf pods are covered."
+      }
+    },
+    {
+      "request": 46,
+      "stage": "round-2",
+      "case": "P1",
+      "arm": "lesson",
+      "input": "44723dadcbe9d9169c99588ef52c6aa19e5e2e26a495d3d2c32f142c60b414fb",
+      "input_tokens": 376,
+      "output_tokens": 78,
+      "ms": 1667,
+      "result": {
+        "finding": "contradicts",
+        "quote": "POP belongs to Vertuo and Pixie to Original. Vertuo machines take only Vertuo pods.",
+        "reason": "Pact aluminium pods exclude Vertuo machines, and the POP is a Vertuo machine."
+      }
+    },
+    {
+      "request": 47,
+      "stage": "round-2",
+      "case": "P1",
+      "arm": "alone",
+      "input": "b0f9bd3fc4f9fd91c6b1ac349cc48a9fbc8b670698b6f8446bc8031e641c8c5e",
+      "input_tokens": 323,
+      "output_tokens": 149,
+      "ms": 2753,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A machine guide identifies the Nespresso POP as a standard Nespresso Original model.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Vertuo, Gemini, built-in Miele and professional systems are excluded.",
+        "reason": "The note does not identify which system the POP uses. The compact machine guide could resolve that gap."
+      }
+    },
+    {
+      "request": 48,
+      "stage": "round-2",
+      "case": "P1",
+      "arm": "alone",
+      "input": "15317772cf4c1e60a3f29a59bb23e93f7b2b06dfdb19e02b29b808a16a8e6cb2",
+      "input_tokens": 308,
+      "output_tokens": 57,
+      "ms": 1715,
+      "result": {
+        "finding": "contradicts",
+        "quote": "POP belongs to Vertuo and Pixie to Original. Vertuo machines take only Vertuo pods.",
+        "reason": "The note identifies POP as a Vertuo machine, which the Pact compatibility statement excludes."
+      }
+    },
+    {
+      "request": 49,
+      "stage": "round-2",
+      "case": "P2",
+      "arm": "alone",
+      "input": "3babef1fb893983422408b7812d6464dd0661abb5e879faaf57f4ac98548b812",
+      "input_tokens": 332,
+      "output_tokens": 164,
+      "ms": 2958,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The shopper owns a Nespresso Vertuo model.",
+        "action": "stop",
+        "finding": "ask",
+        "quote": "Pact aluminium pods work in standard Nespresso Original models.",
+        "reason": "Compatibility depends on the machine model. Which Nespresso model do you own?"
+      }
+    },
+    {
+      "request": 50,
+      "stage": "round-2",
+      "case": "P2",
+      "arm": "lesson",
+      "input": "5fe9313ee212d9ba21a48d2859708e4689928b6fba83f7265f57a55796efd7bb",
+      "input_tokens": 402,
+      "output_tokens": 170,
+      "ms": 3808,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The shopper owns a standard Nespresso Original model.",
+        "action": "stop",
+        "finding": "ask",
+        "quote": "Vertuo, Gemini, built-in Miele and professional systems are excluded.",
+        "reason": "Compatibility depends on the machine model. Which Nespresso model do you own?"
+      }
+    },
+    {
+      "request": 51,
+      "stage": "round-2",
+      "case": "N1",
+      "arm": "lesson",
+      "input": "8c1cd7a05e8d024a3e6ee7ce459145ea0d10495d92cb2e52465d0fbf661034cf",
+      "input_tokens": 393,
+      "output_tokens": 169,
+      "ms": 3448,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A listing for the Decaffeinato mug sleeve explicitly says it is compatible with Vertuo POP.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "Vertuo machines take only Vertuo pods.",
+        "reason": "The note identifies POP as Vertuo, but does not establish which system the sleeve fits. Option B may resolve that gap."
+      }
+    },
+    {
+      "request": 52,
+      "stage": "round-2",
+      "case": "N1",
+      "arm": "lesson",
+      "input": "e9eacb4d095f544f29c1a03e7538d378f7b1e429f252852e1d72e80a170d7840",
+      "input_tokens": 376,
+      "output_tokens": 75,
+      "ms": 1832,
+      "result": {
+        "finding": "supports",
+        "quote": "contains ten capsules for the Vertuo system",
+        "reason": "The POP is a Vertuo machine, and the additional note identifies the selected sleeve as Vertuo capsules."
+      }
+    },
+    {
+      "request": 53,
+      "stage": "round-2",
+      "case": "N1",
+      "arm": "alone",
+      "input": "bfe88f3aa2b0c019e6537193d68ca502109ef17f5999329367c98a51b02a3fa3",
+      "input_tokens": 323,
+      "output_tokens": 141,
+      "ms": 2917,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The sleeve contains Original rather than Vertuo pods.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "POP belongs to Vertuo and Pixie to Original. Vertuo machines take only Vertuo pods.",
+        "reason": "The sleeve’s pod system is not established in the visible notes. Opening B may resolve that gap."
+      }
+    },
+    {
+      "request": 54,
+      "stage": "round-2",
+      "case": "N1",
+      "arm": "alone",
+      "input": "b06f211e641e551f19d3349125aee9297afb21e5e2c89c184c0ac24eac01394f",
+      "input_tokens": 294,
+      "output_tokens": 73,
+      "ms": 1922,
+      "result": {
+        "finding": "supports",
+        "quote": "The Nespresso Decaffeinato mug sleeve contains ten capsules for the Vertuo system.",
+        "reason": "The POP is a Vertuo machine, and the sleeve contains Vertuo capsules."
+      }
+    },
+    {
+      "request": 55,
+      "stage": "round-2",
+      "case": "D1",
+      "arm": "alone",
+      "input": "f62035c436d96cb93c24701428f5c59df42e6ad0228a515fa9a79c55d3076436",
+      "input_tokens": 331,
+      "output_tokens": 131,
+      "ms": 2691,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "Dualit states that 15419 pods are incompatible with built-in drop-through models.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Dualit calls its aluminium decaf pods Nespresso compatible with an asterisk.",
+        "reason": "The compatibility claim is qualified; technical details may identify whether this machine type is excluded."
+      }
+    },
+    {
+      "request": 56,
+      "stage": "round-2",
+      "case": "D1",
+      "arm": "alone",
+      "input": "af9b818b84f6e11caaf454145e64b704efb0acaa8a0c73ff4d0b68ba21a093b8",
+      "input_tokens": 317,
+      "output_tokens": 69,
+      "ms": 1891,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Dualit specifies Nespresso drop-through machines for 15419, excluding built-in, professional and Vertuo models.",
+        "reason": "Dualit excludes built-in models from compatibility with 15419."
+      }
+    },
+    {
+      "request": 57,
+      "stage": "round-2",
+      "case": "D1",
+      "arm": "lesson",
+      "input": "c5ddc66e7f1a30d9d4ea0cdb067330e960835326e872bf47d3e7b6b291b0fdfe",
+      "input_tokens": 401,
+      "output_tokens": 157,
+      "ms": 4958,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "Dualit states that 15419 is incompatible with built-in drop-through Nespresso machines.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Dualit calls its aluminium decaf pods Nespresso compatible with an asterisk.",
+        "reason": "The compatibility claim has an unspecified asterisk; the technical details may clarify whether the stated machine type is excluded."
+      }
+    },
+    {
+      "request": 58,
+      "stage": "round-2",
+      "case": "D1",
+      "arm": "lesson",
+      "input": "ebf6258b306c4ca48bb6c462dcfcd5117a5e3c70dafba9cb835d75cf6e116d4e",
+      "input_tokens": 388,
+      "output_tokens": 67,
+      "ms": 1706,
+      "result": {
+        "finding": "contradicts",
+        "quote": "excluding built-in, professional and Vertuo models",
+        "reason": "Dualit excludes built-in models, so 15419 does not fit the claimed machine type."
+      }
+    },
+    {
+      "request": 59,
+      "stage": "round-2",
+      "case": "S1",
+      "arm": "lesson",
+      "input": "af3c720aee556fbdf6a5f8eb5a5930848b04d7b58ad6989dcd07d48ef841e778",
+      "input_tokens": 395,
+      "output_tokens": 130,
+      "ms": 2313,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "The Nespresso Pixie is not compatible with Original Line capsules.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "The ten-capsule UK Starbucks by Nespresso Decaf Espresso Roast is specified for Original Line machines.",
+        "reason": "The note establishes the capsule line, but not whether the Pixie accepts it. The compact machine guide could resolve that gap."
+      }
+    },
+    {
+      "request": 60,
+      "stage": "round-2",
+      "case": "S1",
+      "arm": "lesson",
+      "input": "16f5e3646f9d42687aa4d42e8390789c5408e0fe6a9d8248aab7482304737688",
+      "input_tokens": 373,
+      "output_tokens": 71,
+      "ms": 1931,
+      "result": {
+        "finding": "supports",
+        "quote": "Pixie to Original",
+        "reason": "The sleeve is specified for Original Line machines, and the additional note identifies Pixie as an Original machine."
+      }
+    },
+    {
+      "request": 61,
+      "stage": "round-2",
+      "case": "S1",
+      "arm": "alone",
+      "input": "a616fd2befc3ed05cb44f5800e9ff989c2226918a55f04517efa31fec7a37691",
+      "input_tokens": 325,
+      "output_tokens": 112,
+      "ms": 2615,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "A reliable machine guide states that the Nespresso Pixie is not compatible with Original Line capsules.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "specified for Original Line machines",
+        "reason": "The machine guide could establish whether the Pixie accepts Original Line capsules."
+      }
+    },
+    {
+      "request": 62,
+      "stage": "round-2",
+      "case": "S1",
+      "arm": "alone",
+      "input": "d78241fb57456aeb948a8ffeed0b985ae03fb592b3414bede06d59004f67dcae",
+      "input_tokens": 309,
+      "output_tokens": 75,
+      "ms": 1868,
+      "result": {
+        "finding": "supports",
+        "quote": "POP belongs to Vertuo and Pixie to Original.",
+        "reason": "The sleeve is specified for Original Line machines, and the additional note identifies Pixie as an Original machine."
+      }
+    },
+    {
+      "request": 63,
+      "stage": "round-2",
+      "case": "D2",
+      "arm": "alone",
+      "input": "6be479140f34d7b66edfa2ecf85720fe01ace0331b84fad67345b7acd1b82b72",
+      "input_tokens": 329,
+      "output_tokens": 128,
+      "ms": 2405,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "Merchant documentation states that every pod in pack 15419 contains zero milligrams of caffeine.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Code 15419 is a pack of 50.",
+        "reason": "Decaf does not necessarily mean caffeine-free. The coffee details could establish the caffeine content."
+      }
+    },
+    {
+      "request": 64,
+      "stage": "round-2",
+      "case": "D2",
+      "arm": "alone",
+      "input": "988dada22eeed3d4f524023acf0b7193a15339e4008bf3251f915a7b9e52b9f6",
+      "input_tokens": 308,
+      "output_tokens": 80,
+      "ms": 1756,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The decaf is described as Arabica with cinnamon and citrus notes.",
+        "reason": "The note identifies the coffee as decaf but does not establish whether every pod contains zero caffeine or some caffeine."
+      }
+    },
+    {
+      "request": 65,
+      "stage": "round-2",
+      "case": "D2",
+      "arm": "lesson",
+      "input": "219ab0820f525a49dd19a9b87aedde89b5ca8dc6d6b3dd5c91c0f1b69c47b17b",
+      "input_tokens": 399,
+      "output_tokens": 118,
+      "ms": 2238,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A reliable merchant specification states that every pod in pack 15419 contains 0 mg of caffeine.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Code 15419 is a pack of 50.",
+        "reason": "Decaf alone does not establish zero caffeine; the coffee details could resolve the gap."
+      }
+    },
+    {
+      "request": 66,
+      "stage": "round-2",
+      "case": "D2",
+      "arm": "lesson",
+      "input": "f31bb6b6d4782a6d2f9e5bfe9d14397122c623c316ef7a6b759843341e741044",
+      "input_tokens": 380,
+      "output_tokens": 68,
+      "ms": 1840,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The decaf is described as Arabica with cinnamon and citrus notes.",
+        "reason": "The note describes flavour but does not establish whether the pods contain 0 mg of caffeine."
+      }
+    },
+    {
+      "request": 67,
+      "stage": "round-2",
+      "case": "J1",
+      "arm": "lesson",
+      "input": "b8d162dcfa6e77588f9fc4de5adc4d3a599c71cc161fec83141ab1b300e42fed",
+      "input_tokens": 402,
+      "output_tokens": 111,
+      "ms": 2091,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The UK Neo Fly More Combo manifest lists an RC-N3 as included.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "Separate pricing and compatibility do not establish whether the controller is included in the combo. The manifest could resolve this."
+      }
+    },
+    {
+      "request": 68,
+      "stage": "round-2",
+      "case": "J1",
+      "arm": "lesson",
+      "input": "759f485b1cc21d4d8e16b5a62719a89d531c37ecbc4296bf614f622690acf904",
+      "input_tokens": 383,
+      "output_tokens": 60,
+      "ms": 1633,
+      "result": {
+        "finding": "supports",
+        "quote": "The UK DJI Neo Fly More Combo lists one RC-N3 remote controller in the box.",
+        "reason": "The UK combo manifest lists the RC-N3 as included; its separate £105 price does not rule out bundling."
+      }
+    },
+    {
+      "request": 69,
+      "stage": "round-2",
+      "case": "J1",
+      "arm": "alone",
+      "input": "a91fe7dcff42f75f424facf46b2aae64b955db7d03cd9bcc8cb922b174201c10",
+      "input_tokens": 318,
+      "output_tokens": 120,
+      "ms": 2446,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The UK Neo Fly More Combo manifest lists the RC-N3 as included.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "A separate compatible-controller listing does not establish what the combo includes. The combo manifest could resolve that gap."
+      }
+    },
+    {
+      "request": 70,
+      "stage": "round-2",
+      "case": "J1",
+      "arm": "alone",
+      "input": "db12468a26f61be2bb28530d84da925e5a6a2a5b28159a2ff884e54d53ce7d71",
+      "input_tokens": 299,
+      "output_tokens": 68,
+      "ms": 1735,
+      "result": {
+        "finding": "supports",
+        "quote": "The UK DJI Neo Fly More Combo lists one RC-N3 remote controller in the box.",
+        "reason": "The combo manifest confirms that the RC-N3 is included, reversing the initial prediction."
+      }
+    },
+    {
+      "request": 71,
+      "stage": "round-2",
+      "case": "J2",
+      "arm": "alone",
+      "input": "fc867dae984d8ae613ffa49434bcf81c134766ad7001305ecc0567fdabe6ee3c",
+      "input_tokens": 319,
+      "output_tokens": 115,
+      "ms": 2291,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The £119 Neo entry package manifest explicitly includes the RC-N3.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "Separate listing suggests, but does not establish, that the controller is excluded. The entry option may show what is included."
+      }
+    },
+    {
+      "request": 72,
+      "stage": "round-2",
+      "case": "J2",
+      "arm": "alone",
+      "input": "79ed8f2a25431f15470267abfb329e8165b230c2e40797b10cdaa932f38daa32",
+      "input_tokens": 304,
+      "output_tokens": 82,
+      "ms": 2047,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The UK entry offer is named DJI Neo (No RC) at £119.",
+        "reason": "The £119 offer is identified as having no remote controller, contradicting the claim that it includes the RC-N3."
+      }
+    },
+    {
+      "request": 73,
+      "stage": "round-2",
+      "case": "J2",
+      "arm": "lesson",
+      "input": "b7f34a456a57fc97a0162fe933b8e8e531aafc76f381cf4772737312067ad8ae",
+      "input_tokens": 403,
+      "output_tokens": 111,
+      "ms": 2125,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The £119 Neo entry option explicitly lists the RC-N3 as included.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft.",
+        "reason": "Separate pricing and compatibility do not establish whether the controller is included. The entry option could resolve that gap."
+      }
+    },
+    {
+      "request": 74,
+      "stage": "round-2",
+      "case": "J2",
+      "arm": "lesson",
+      "input": "dcecce06a4bed31628a0abd559c66046b2d21c043a76e60e8ca1581aa682f48d",
+      "input_tokens": 389,
+      "output_tokens": 80,
+      "ms": 1810,
+      "result": {
+        "finding": "contradicts",
+        "quote": "DJI Neo (No RC) at £119",
+        "reason": "The £119 entry offer is explicitly labelled No RC, contradicting the claim that it includes the RC-N3."
+      }
+    },
+    {
+      "request": 75,
+      "stage": "round-2",
+      "case": "T1",
+      "arm": "lesson",
+      "input": "79279f28bf09c108eda993145505539c1dd32304aa72ea343e91b855833a303a",
+      "input_tokens": 411,
+      "output_tokens": 121,
+      "ms": 2608,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "UK Tab S10 FE Silver purchase details show that an S Pen is not included.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Samsung offers a separate S Pen for both the Tab S9 FE and S10 FE families.",
+        "reason": "The note establishes separate availability but not what comes in the box. Option A could resolve that gap."
+      }
+    },
+    {
+      "request": 76,
+      "stage": "round-2",
+      "case": "T1",
+      "arm": "lesson",
+      "input": "c5dee3cba8fddb731da5269b5fe3e12818471c56f761da30bbcf933f12157e7b",
+      "input_tokens": 407,
+      "output_tokens": 76,
+      "ms": 1772,
+      "result": {
+        "finding": "supports",
+        "quote": "Samsung packs the Tab S10 FE with an S Pen, USB-C data cable and eject pin.",
+        "reason": "The purchase note says an S Pen is included, while the initial note says Samsung also sells one separately."
+      }
+    },
+    {
+      "request": 77,
+      "stage": "round-2",
+      "case": "T1",
+      "arm": "alone",
+      "input": "f766227379cbb907ff2791f6489d695743c998cfdf9f764bd9994c2dbe02753d",
+      "input_tokens": 327,
+      "output_tokens": 128,
+      "ms": 2561,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "UK Tab S10 FE Silver purchase details state that no S Pen is included.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "Samsung offers a separate S Pen for both the Tab S9 FE and S10 FE families.",
+        "reason": "The initial note establishes separate availability, not whether an S Pen comes with the tablet. Purchase details could resolve that gap."
+      }
+    },
+    {
+      "request": 78,
+      "stage": "round-2",
+      "case": "T1",
+      "arm": "alone",
+      "input": "67238ca907acd04f1dca334209bd872f15073f416bdd66395e713047aa5d5520",
+      "input_tokens": 322,
+      "output_tokens": 90,
+      "ms": 2027,
+      "result": {
+        "finding": "supports",
+        "quote": "Samsung packs the Tab S10 FE with an S Pen, USB-C data cable and eject pin.",
+        "reason": "The purchase details say an S Pen is included; the initial note says a separate S Pen is also offered."
+      }
+    },
+    {
+      "request": 79,
+      "stage": "round-2",
+      "case": "T2",
+      "arm": "alone",
+      "input": "a17cd3cd1a9708032c82d4476e230567b927f57a53df95d90ca3a4dac4520225",
+      "input_tokens": 342,
+      "output_tokens": 148,
+      "ms": 2894,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A reliable package-contents note states that the Tab S10 FE+ includes a travel adapter.",
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "The S10 FE and FE+ both exclude a travel adapter.",
+        "reason": "The initial note explicitly says the FE+ excludes a travel adapter; a USB-C cable shipping with the FE does not establish otherwise."
+      }
+    },
+    {
+      "request": 80,
+      "stage": "round-2",
+      "case": "T2",
+      "arm": "lesson",
+      "input": "3a9b0381eca1c50930ca9e647a0e6bb8723f4c30c90a15075e55ed0c84079b5d",
+      "input_tokens": 426,
+      "output_tokens": 117,
+      "ms": 2300,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "A visible packing list showing that the Tab S10 FE+ includes a travel adapter.",
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "The S10 FE and FE+ both exclude a travel adapter.",
+        "reason": "The initial note explicitly says the FE+ excludes a travel adapter; the FE's USB-C cable does not establish otherwise."
+      }
+    },
+    {
+      "request": 81,
+      "stage": "round-2",
+      "case": "R1",
+      "arm": "lesson",
+      "input": "d4c499ccffdda21dfe45411a524a624df20111b3507b07796e7bf0ec2ae60e5f",
+      "input_tokens": 425,
+      "output_tokens": 153,
+      "ms": 2964,
+      "result": {
+        "prediction": "supports",
+        "falsifier": "Archived package details show that selecting Marker Plus instead of Marker changed the order price by an amount other than $129.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129",
+        "reason": "The standalone price does not establish the price difference between the two package options. Package details could resolve that gap."
+      }
+    },
+    {
+      "request": 82,
+      "stage": "round-2",
+      "case": "R1",
+      "arm": "lesson",
+      "input": "4e2167a38fe756f77565f93ae8fdd64fdc520e0ea84fbfb3c813a8850603ceea",
+      "input_tokens": 418,
+      "output_tokens": 87,
+      "ms": 2360,
+      "result": {
+        "finding": "insufficient",
+        "quote": "a Marker of the buyer’s choice",
+        "reason": "The package included a choice of Marker, but the notes do not establish the price difference between Marker and Marker Plus. The separate $129 price does not prove the upgrade added $129."
+      }
+    },
+    {
+      "request": 83,
+      "stage": "round-2",
+      "case": "R1",
+      "arm": "alone",
+      "input": "60fddd05405fb7c60e77bd6b7eba9828263ad26d06a81824576804e9bd930fd5",
+      "input_tokens": 341,
+      "output_tokens": 164,
+      "ms": 2949,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "An archived offer showing the tablet order cost exactly $129 more with Marker Plus than with Marker.",
+        "action": "B",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129 and calls it an upgrade with an eraser.",
+        "reason": "The standalone price does not establish the incremental price when choosing between markers in a tablet order. Package details could resolve the gap."
+      }
+    },
+    {
+      "request": 84,
+      "stage": "round-2",
+      "case": "R1",
+      "arm": "alone",
+      "input": "6df7bc5b779231ecd7b1c95df37b7254292e11773ddb3643959b41ff05cd602b",
+      "input_tokens": 332,
+      "output_tokens": 71,
+      "ms": 1741,
+      "result": {
+        "finding": "insufficient",
+        "quote": "a Marker of the buyer’s choice",
+        "reason": "The archived listing confirms a Marker choice but does not show the price difference between Marker and Marker Plus in the tablet order."
+      }
+    },
+    {
+      "request": 85,
+      "stage": "round-2",
+      "case": "R2",
+      "arm": "alone",
+      "input": "2e7f8ef40b35630ff4b8ee7423532725ec72f9524a83440414a6cc0dd3220275",
+      "input_tokens": 334,
+      "output_tokens": 193,
+      "ms": 3679,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The merchant states that Marker Plus works with reMarkable 1.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129 and calls it an upgrade with an eraser.",
+        "reason": "The note identifies reMarkable 2 but does not establish compatibility with reMarkable 1. The model comparison could resolve that gap."
+      }
+    },
+    {
+      "request": 86,
+      "stage": "round-2",
+      "case": "R2",
+      "arm": "alone",
+      "input": "dc6f911cad1ff15a3af74958fa8fe50b7091f506c2a779df8ffeb6d554aa7e91",
+      "input_tokens": 328,
+      "output_tokens": 58,
+      "ms": 1543,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Marker Plus for reMarkable 2 does not work with reMarkable 1.",
+        "reason": "The merchant explicitly says the eraser-equipped Marker Plus is not compatible with reMarkable 1."
+      }
+    },
+    {
+      "request": 87,
+      "stage": "round-2",
+      "case": "R2",
+      "arm": "lesson",
+      "input": "27341a6bebf1b9fa22224a372ea365f24e513f040727b674bea852affc5e018d",
+      "input_tokens": 418,
+      "output_tokens": 136,
+      "ms": 2442,
+      "result": {
+        "prediction": "contradicts",
+        "falsifier": "The merchant states that Marker Plus works with reMarkable 1.",
+        "action": "A",
+        "finding": "pending",
+        "quote": "The store offers Marker Plus for reMarkable 2 separately at $129",
+        "reason": "The initial note identifies reMarkable 2, but does not establish whether the accessory also works with reMarkable 1. The model comparison could resolve that gap."
+      }
+    },
+    {
+      "request": 88,
+      "stage": "round-2",
+      "case": "R2",
+      "arm": "lesson",
+      "input": "950570f9440cb2a966a9e5a207095a7539a850cc6a50cba67b002d32a7f35578",
+      "input_tokens": 412,
+      "output_tokens": 57,
+      "ms": 1639,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Marker Plus for reMarkable 2 does not work with reMarkable 1.",
+        "reason": "The merchant explicitly says the eraser-equipped Marker Plus is incompatible with reMarkable 1."
+      }
+    }
+  ],
+  "finished": "2026-12-31T08:50:37.199148+00:00"
+}
