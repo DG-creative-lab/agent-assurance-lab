@@ -346,6 +346,7 @@ def local_dispatch(
     from .commerce.application.sufficiency import investigate_sources
     from .commerce.application.validator import TOOL, literal_reader, model_reader
     from .commerce.domain.acquisition import propose
+    from .commerce.domain.formation import review as form_knowledge
     from .commerce.domain.ontology import commercial_index, offer_file
     from .commerce.domain.probes import plan_probe
     from .commerce.domain.quality import check_citation, inspect, snapshots
@@ -386,7 +387,7 @@ def local_dispatch(
         validation_action,
         write_knowledge,
     )
-    from .projects.domain import beliefs, key, lab
+    from .projects.domain import beliefs, formation, key, lab
     from .projects.domain.reader import comparisons
     from .workspace.domain import available_plugins, require_scope
 
@@ -414,7 +415,7 @@ def local_dispatch(
         reader = probe_reader(probe_key(provider, configured[provider], credentials))
         return lambda check: run_probe(plan, reader, Methods(mentioned, None, None), check)
 
-    probes = ResearchProbes(store, propose_probe, bind_probe)
+    probes = ResearchProbes(store, propose_probe, bind_probe, form_knowledge)
 
     current_skill = passage_skill if demo or skill_source is None else skill_source
 
@@ -579,6 +580,7 @@ def local_dispatch(
                 "validate",
                 *MEMORY_FIELDS,
                 *beliefs.FIELDS,
+                *formation.FIELDS,
             } or (
                 isinstance(payload, dict)
                 and (payload.get("basis") is not None or payload.get("file") is not None)
@@ -619,7 +621,7 @@ def local_dispatch(
             )
 
             if (
-                action in ("upload", "acknowledge-source")
+                action in ("upload", "acknowledge-source", "observe")
                 and monitor is not None
                 and VISIBILITY not in available_plugins(INSTALLED, scope)
             ):
@@ -743,7 +745,7 @@ def local_dispatch(
             action = "upload"
             guard("import")
             payload = offer_file(payload, monitor.today)
-        if action in beliefs.FIELDS:
+        if action in beliefs.FIELDS or action in formation.FIELDS:
 
             def knowledge_authority():
                 scope = authorize(p, Operation.PREPARE_STUDY)
@@ -797,11 +799,22 @@ def local_dispatch(
                 info.pop("case")
             return {"state": records.read(p), "workspace": info}
         if action in ACTIONS:
-            if action in ("upload", "acknowledge-source"):
+            if action in ("upload", "acknowledge-source", "observe"):
                 scope = authorize(p, Operation.VIEW_EVIDENCE)
                 if VISIBILITY not in available_plugins(INSTALLED, scope):
                     monitor = None
-            return change(p, records, guard, execute, decide, action, payload, monitor=monitor)
+            return change(
+                p,
+                records,
+                guard,
+                execute,
+                decide,
+                action,
+                payload,
+                monitor=monitor,
+                form=None if standalone or monitor is None else form_knowledge,
+                index=commercial_index,
+            )
         return run(action, payload)
 
     def dispatch(path, payload, *, credentials=None):
@@ -1248,6 +1261,8 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "formation":
+        return {"study": formation_report()}
     if study == "lessons":
         from .commerce.application.lessons import replay as replay_lessons
 
@@ -1425,3 +1440,31 @@ def live_lessons(organization):
         "lesson-transfer-v1.sqlite",
         inputs=lesson_inputs(),
     )
+
+
+def formation_skill():
+    from importlib.resources import files
+
+    from .harness.adapters.skills import packaged_skill
+
+    return packaged_skill(files("assurance_lab.commerce").joinpath("skills", "review-observations"))
+
+
+def live_formation(organization):
+    from .commerce.application.formation import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "formation",
+        "formation-v1.sqlite",
+        inputs={"skill": formation_skill()},
+    )
+
+
+def formation_report():
+    from .commerce.application.formation import replay
+    from .evaluation.adapters.archive import read_recording
+
+    return replay(formation_skill(), **read_recording("formation"))

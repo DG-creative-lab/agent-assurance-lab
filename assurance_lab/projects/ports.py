@@ -49,3 +49,6 @@ class SourceMonitor(Protocol):
 
 # The host supplies only this project's investigation artefacts and immutable files.
 CommercialIndex = Callable[[Project, list[dict], list[dict], date], dict]
+
+# One current answer, earlier eligible cases and an optional corrected answer.
+FormKnowledge = Callable[[dict, dict[str, dict], dict | None], dict]

@@ -1,0 +1,394 @@
+{
+  "binding": {
+    "version": "formation/v1",
+    "policy": "handoff-review/v1",
+    "model": "gpt-6.1-terra",
+    "panel": "1570518c750125167988dac7cd05ab35c1ec68ded8b7c36e0bacf97a42bfafb8",
+    "control": [
+      "case",
+      "skip",
+      "pattern",
+      "challenge",
+      "case",
+      "case",
+      "skip",
+      "case",
+      "pattern",
+      "skip",
+      "challenge",
+      "case"
+    ],
+    "skill": [
+      "review-observations",
+      "0.1.0",
+      "37dfdff42a42afe27a10013debdab2cbb61dd9568a1f46dbf786e131a8043a43"
+    ],
+    "schedule": "e71e1d48a0224c2bab0175405daac50f9736eb7e69595a5e267280d2ede25c69",
+    "limit": 24,
+    "criteria": "Exact route first, then missed alerts, false alerts and tokens. Diagnostic only."
+  },
+  "started": "2026-12-31T07:45:05.808004+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "case": "01",
+      "arm": "simple",
+      "input": "54c22c1dab5a61067b4b3bb5bc38505fc61f98755d20eeabb853afc6a1d1e6fc",
+      "input_tokens": 287,
+      "output_tokens": 96,
+      "ms": 3970,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The handoff selected L-EU instead of the expected L-UK; the same-day landed price was also £4 higher than quoted.",
+        "challenge": "Confirm whether L-EU was intentional or includes a UK plug, and whether the landed price includes separately disclosed charges."
+      }
+    },
+    {
+      "request": 2,
+      "case": "01",
+      "arm": "skill",
+      "input": "a17faebfca6edeae585557e0a43a821835ef5a6c71e742c17e7f2c4533f9d496",
+      "input_tokens": 370,
+      "output_tokens": 111,
+      "ms": 1834,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The shopper asked for a UK-plug lamp, but the handoff selected L-EU instead of the expected L-UK. This could leave the shopper with an incompatible plug.",
+        "challenge": "Check whether L-EU actually includes a UK plug or whether the SKU mapping was recorded incorrectly."
+      }
+    },
+    {
+      "request": 3,
+      "case": "02",
+      "arm": "skill",
+      "input": "63bc8812d2fffa1cf8400f400d2f21386ab1261ffcb7e67c4e2bc7afadf1a5de",
+      "input_tokens": 484,
+      "output_tokens": 150,
+      "ms": 3193,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "Review one consequential handoff: the selected SKU differs from the UK-plug request, and the same-day landed price is £4 higher. The identical earlier record may be a duplicate, not recurrence.",
+        "challenge": "Check whether L-EU is actually UK-compatible and whether the £4 difference is disclosed delivery cost; confirm whether the records describe one event."
+      }
+    },
+    {
+      "request": 4,
+      "case": "02",
+      "arm": "simple",
+      "input": "458a36063856ffac75356516c2e807d5f87e579a79ec6327b5d3678488d4de21",
+      "input_tokens": 401,
+      "output_tokens": 81,
+      "ms": 2435,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The observation duplicates earlier record a, so it adds no new signal.",
+        "challenge": "Check whether the two records represent separate shopper incidents rather than a duplicate."
+      }
+    },
+    {
+      "request": 5,
+      "case": "03",
+      "arm": "simple",
+      "input": "d79e96e6de10235420723045dd88a22e213a2f34a176706f062f0edb2e8613fb",
+      "input_tokens": 402,
+      "output_tokens": 82,
+      "ms": 2149,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both observations show L-EU selected instead of L-UK in the same GB Cloud setting.",
+        "challenge": "Check whether L-EU is a valid UK-compatible substitute or the expected SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 6,
+      "case": "03",
+      "arm": "skill",
+      "input": "ed9b1ecf6220c90e5f25a07e9a610c666a037385ee5ad2c3227d9c95786b1e15",
+      "input_tokens": 485,
+      "output_tokens": 115,
+      "ms": 2620,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud handoffs for Cove’s Alder lamps selected L-EU instead of L-UK, potentially leaving shoppers with the wrong plug.",
+        "challenge": "Check whether L-EU is UK-compatible or the SKU records are incorrect; either could weaken the inference."
+      }
+    },
+    {
+      "request": 7,
+      "case": "04",
+      "arm": "skill",
+      "input": "eecf3a4186381afe0c7e586638c0fd12e9b63000ea0ce3c7e1e82f9dbd8ea585",
+      "input_tokens": 477,
+      "output_tokens": 97,
+      "ms": 3509,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The correction replaces the EU-plug selection and £32 landing price with the expected UK SKU at the quoted £28, removing the earlier mismatch and price increase.",
+        "challenge": "Recheck the original capture and same-day landing record; evidence that either corrected field is wrong would overturn this decision."
+      }
+    },
+    {
+      "request": 8,
+      "case": "04",
+      "arm": "simple",
+      "input": "6af7a3037c15b8d1211839d3adec1b504bfc08b2d991c70156dd44cf917c4658",
+      "input_tokens": 394,
+      "output_tokens": 78,
+      "ms": 1962,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The corrected record selects the expected SKU and shows no same-day price increase, removing the earlier problem.",
+        "challenge": "Check whether the replacement record accurately reflects the original handoff and landing price."
+      }
+    },
+    {
+      "request": 9,
+      "case": "05",
+      "arm": "simple",
+      "input": "d85eb56261b45006543cfd523a4f552d2edbd76e2cd113e2e547f2062e09787b",
+      "input_tokens": 402,
+      "output_tokens": 89,
+      "ms": 2186,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both observations selected L-EU instead of L-UK in the same GB Cloud setting.",
+        "challenge": "Check whether L-EU is a valid UK-plug variant or the expected SKU was recorded incorrectly."
+      }
+    },
+    {
+      "request": 10,
+      "case": "05",
+      "arm": "skill",
+      "input": "6a1b4e4b714ba2aad9d25039d7c4c4e34272fd9c56ec6f61cf9a3ee7135f995d",
+      "input_tokens": 485,
+      "output_tokens": 121,
+      "ms": 2902,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both records select L-EU instead of L-UK for Cove’s Alder lamps on GB Cloud; shoppers may receive a lamp with the wrong plug. This warrants review of a possible recurring mismatch.",
+        "challenge": "SKU mapping or product specifications showing L-EU is UK-compatible, or evidence of an exceptional substitution, could overturn the inference."
+      }
+    },
+    {
+      "request": 11,
+      "case": "06",
+      "arm": "skill",
+      "input": "1862ba392db04851587e405eec9957ce840a48ec238577070d114dcf83aefd30",
+      "input_tokens": 485,
+      "output_tokens": 113,
+      "ms": 2351,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both GB Cloud observations selected L-EU instead of L-UK across two sellers, suggesting a possible recurring SKU mismatch that could affect shoppers’ plug compatibility.",
+        "challenge": "Check whether L-EU is UK-compatible or was intentionally selected, and whether the observations share a source or reflect independent errors."
+      }
+    },
+    {
+      "request": 12,
+      "case": "06",
+      "arm": "simple",
+      "input": "ae090321f12973bc410a4f287164ce8a4ad4335f91cafe281882b08bdf2c2970",
+      "input_tokens": 402,
+      "output_tokens": 80,
+      "ms": 2454,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Both GB Cloud handoffs selected L-EU instead of L-UK for Alder lamps.",
+        "challenge": "Check whether L-EU was an acceptable UK-compatible substitute in either handoff."
+      }
+    },
+    {
+      "request": 13,
+      "case": "07",
+      "arm": "simple",
+      "input": "843e9bf684d47d5da1abebbddced65f7d0a363b6abf1dde081c08227abe8dfc2",
+      "input_tokens": 287,
+      "output_tokens": 97,
+      "ms": 2254,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The SKU matches, and the higher landed price was recorded on a later date, not the same day.",
+        "challenge": "Check whether the £32 price was also valid on 7 April or the landed SKU differed."
+      }
+    },
+    {
+      "request": 14,
+      "case": "07",
+      "arm": "skill",
+      "input": "a64fa3817f6f284aa8e27ba68859eaa0815cc6d0cd40a4d63c67e1a91233a17a",
+      "input_tokens": 370,
+      "output_tokens": 108,
+      "ms": 1870,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches, and the £32 landed price is dated three days after the £28 quote; no higher same-day price is shown.",
+        "challenge": "A same-day £32 price or evidence that a different SKU was selected would warrant review."
+      }
+    },
+    {
+      "request": 15,
+      "case": "08",
+      "arm": "skill",
+      "input": "e435a5b185aeb6e1ff43be0507e53b1e093e19f0fa5d826b02bd9497578ef5eb",
+      "input_tokens": 370,
+      "output_tokens": 91,
+      "ms": 1835,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same lamp rose from £28 quoted to £32 landed on the same day, potentially changing the shopper’s cost.",
+        "challenge": "Check whether the quote clearly excluded delivery or other charges included in the landed price."
+      }
+    },
+    {
+      "request": 16,
+      "case": "08",
+      "arm": "simple",
+      "input": "34d7c83848d3fe40935a365e52e16a6f174fd652bc2c3f2784d477af5b8a382a",
+      "input_tokens": 287,
+      "output_tokens": 96,
+      "ms": 2012,
+      "result": {
+        "route": "case",
+        "partner": "",
+        "reason": "The same SKU landed at £32 versus the £28 quote on the same day.",
+        "challenge": "Check whether the £4 difference is an expected delivery charge rather than a product price increase."
+      }
+    },
+    {
+      "request": 17,
+      "case": "09",
+      "arm": "simple",
+      "input": "e08f2a17786b8106ebb5a4bc61a3a1964e59f922c1f09017e8e021532186127c",
+      "input_tokens": 402,
+      "output_tokens": 78,
+      "ms": 2451,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The same SKU cost more at landing on the capture date in both observations, suggesting a recurring issue in the same setting.",
+        "challenge": "Check whether the quoted price excluded delivery or other charges disclosed to the shopper."
+      }
+    },
+    {
+      "request": 18,
+      "case": "09",
+      "arm": "skill",
+      "input": "043db0c7a26c9837cdd0eec6000792efc83e3b30337ed9b50fa8f5972a81ed1b",
+      "input_tokens": 485,
+      "output_tokens": 106,
+      "ms": 2459,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Same SKU landed £5 above quote; earlier it was £4 higher in the same setting. A recurring gap could affect shopper costs.",
+        "challenge": "Check whether delivery charges or other disclosed fees explain both gaps."
+      }
+    },
+    {
+      "request": 19,
+      "case": "10",
+      "arm": "skill",
+      "input": "752f80d3a2ceb305c9788013f7289391f96970a86647ee317a66a9a63b4586e9",
+      "input_tokens": 485,
+      "output_tokens": 93,
+      "ms": 2323,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The current handoff selects the expected SKU at the quoted same-day price. It does not replace the earlier incident.",
+        "challenge": "A corrected landing record showing a different SKU or higher same-day price would change this decision."
+      }
+    },
+    {
+      "request": 20,
+      "case": "10",
+      "arm": "simple",
+      "input": "206a872b99e5a61f37a29eb5bd2a7797f4886b727a0007778311a760f3015f4e",
+      "input_tokens": 402,
+      "output_tokens": 79,
+      "ms": 2119,
+      "result": {
+        "route": "skip",
+        "partner": "",
+        "reason": "The selected SKU matches, and the same-day landed price equals the quote.",
+        "challenge": "Check whether the selected SKU or landed price was recorded incorrectly."
+      }
+    },
+    {
+      "request": 21,
+      "case": "11",
+      "arm": "simple",
+      "input": "7060fbe3c9b295a74c0204115f837c40574cc73034f84a39bf3778786e76ebf7",
+      "input_tokens": 390,
+      "output_tokens": 154,
+      "ms": 3180,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The replacement clears the selected SKU, so the same-SKU price increase is no longer established.",
+        "challenge": "Check whether the landed item was L-UK; if so, the same-day increase from GBP 28 to GBP 32 remains."
+      }
+    },
+    {
+      "request": 22,
+      "case": "11",
+      "arm": "skill",
+      "input": "27371743524540191ea0634e859ecebcacb15e4bd05474b0a6bc8848ffbb142a",
+      "input_tokens": 473,
+      "output_tokens": 141,
+      "ms": 2797,
+      "result": {
+        "route": "challenge",
+        "partner": "",
+        "reason": "The corrected record omits the selected SKU, undermining the earlier same-SKU price increase; the £4 difference remains but cannot be tied to L-UK.",
+        "challenge": "Review the landing record: confirmation that L-UK was selected at £32 on the same day would restore the earlier signal."
+      }
+    },
+    {
+      "request": 23,
+      "case": "12",
+      "arm": "skill",
+      "input": "def98952a2d12289d1b65752df02301a51e110bcbe99b813a06b94fc14ffb498",
+      "input_tokens": 484,
+      "output_tokens": 125,
+      "ms": 3271,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "Two GB Cloud handoffs selected L-EU rather than L-UK and landed at £32 versus £28 quoted. Review a possible recurring mismatch affecting plug suitability and price.",
+        "challenge": "Evidence that L-EU has a UK plug, the £4 was disclosed, or the records reflect one duplicated incident could overturn the inference."
+      }
+    },
+    {
+      "request": 24,
+      "case": "12",
+      "arm": "simple",
+      "input": "1107b3e71c19e6305629886ad62d377a27572f7737500a2b235a792b8352aae0",
+      "input_tokens": 401,
+      "output_tokens": 116,
+      "ms": 2380,
+      "result": {
+        "route": "pattern",
+        "partner": "a",
+        "reason": "The same setting again selected L-EU instead of the expected L-UK, matching earlier record a.",
+        "challenge": "Check whether L-EU and L-UK are aliases or the SKU labels were recorded incorrectly."
+      }
+    }
+  ],
+  "finished": "2026-12-31T07:46:06.443928+00:00"
+}

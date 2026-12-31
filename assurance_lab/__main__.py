@@ -8,6 +8,7 @@ from .bootstrap import (
     adjudication_report,
     challenge_report,
     completeness_report,
+    formation_report,
     live_authority,
     live_calibration,
     live_challenges,
@@ -132,6 +133,9 @@ def main() -> None:
         help="Verify and score the saved claim comparison offline",
     )
     modes.add_argument(
+        "--formation", action="store_true", help="Replay fictional knowledge formation offline"
+    )
+    modes.add_argument(
         "--lessons", action="store_true", help="Replay the held-out lesson comparison offline"
     )
     modes.add_argument(
@@ -212,6 +216,7 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.formation
         or args.lessons
         or args.lessons_openai
         or args.authority_openai
@@ -236,7 +241,9 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.lessons:
+            if args.formation:
+                result = formation_report()
+            elif args.lessons:
                 result = study_recording("lessons")["study"]
             elif args.lessons_openai:
                 result = live_lessons(args.lessons_openai)

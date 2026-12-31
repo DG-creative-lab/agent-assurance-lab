@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import KnowledgeDrafts from "./KnowledgeDrafts";
 import "./knowledge.css";
 
 const statuses = {
@@ -79,13 +80,14 @@ function OfferFields({ source, today }) {
 
 const emptyRef = () => ({ file: "", quote: "", role: "support" });
 function Evidence({ offers, prior }) {
-  const [refs, set] = useState(
-    () =>
-      prior?.facts.map(({ file, quote, role }) =>
-        offers.some((o) => o.file === file)
-          ? { file, quote, role }
-          : emptyRef(),
-      ) || [emptyRef()],
+  const [refs, set] = useState(() =>
+    prior?.facts.length
+      ? prior.facts.map(({ file, quote, role }) =>
+          offers.some((o) => o.file === file)
+            ? { file, quote, role }
+            : emptyRef(),
+        )
+      : [emptyRef()],
   );
   const update = (i, patch) =>
     set(refs.map((v, j) => (i === j ? { ...v, ...patch } : v)));
@@ -244,6 +246,7 @@ function Editor({ mode, prior, knowledge, change, cancel, state }) {
       };
       if (mode === "belief") {
         action = "save-belief";
+        if (prior?.fromDraft) payload.draft = prior.fromDraft;
         Object.assign(payload, {
           case: form.get("case"),
           decision: form.get("decision"),
@@ -269,7 +272,7 @@ function Editor({ mode, prior, knowledge, change, cancel, state }) {
   }
   return (
     <form className="kbEditor" onSubmit={save}>
-      <h2>{prior ? "Revise record" : heading[mode]}</h2>
+      <h2>{prior && !prior.draft ? "Revise record" : heading[mode]}</h2>
       {mode === "offer" ? (
         <OfferFields source={prior} today={knowledge.as_of} />
       ) : (
@@ -350,6 +353,12 @@ function Trace({ item, knowledge, state, edit }) {
         Revision {item.revision}
       </div>
       <h3>{item.statement}</h3>
+      {item.draft && (
+        <p>
+          Based on a reviewed Tess draft from revision{" "}
+          {knowledge.drafts[item.draft].revision}.
+        </p>
+      )}
       {mission ? (
         <p>{item.decision}</p>
       ) : (
@@ -539,6 +548,10 @@ export default function ProjectKnowledge({
               )}
             </div>
           )}
+          <KnowledgeDrafts
+            {...{ knowledge, state, change }}
+            edit={canWrite ? edit : null}
+          />
           {!items.length && (
             <p>
               Link a saved answer to an exact merchant passage to record your

@@ -76,6 +76,18 @@ def _pattern(projection, data):
 def append(state, projection, actor, action, data):
     group = "beliefs" if action == "save-belief" else "patterns"
     entry = _belief(projection, data) if group == "beliefs" else _pattern(projection, data)
+    if "draft" in data:
+        draft = projection["drafts"].get(text(data["draft"]))
+        if (
+            not draft
+            or draft["status"] != "kept"
+            or draft["route"] == "pattern"
+            or draft["decision"]
+            or draft["case"] != entry.get("case")
+            or draft.get("belief") != data["previous"]
+        ):
+            raise ValueError("Choose a kept draft for this decision.")
+        entry["draft"] = draft["id"]
     previous = data["previous"]
     if previous is not None:
         earlier = projection[group].get(text(previous))

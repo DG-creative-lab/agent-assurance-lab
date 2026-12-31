@@ -79,3 +79,17 @@
 .kbEntry .evNext {
   margin-bottom: 10px;
 }
+
+.kbDrafts {
+  border: 1px solid #3b3b3b;
+  margin: 24px 0;
+  border-radius: 14px;
+  padding: 12px clamp(14px, 3vw, 26px);
+  overflow-wrap: anywhere;
+}
+.kbDrafts small {
+  color: #aaa;
+}
+.kbDrafts textarea {
+  min-height: 72px;
+}

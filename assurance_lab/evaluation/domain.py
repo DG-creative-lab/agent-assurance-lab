@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "formation": (
+        "Project review",
+        "When does an incident become a pattern?",
+        "12 fictional handoffs",
+        "Recorded Terra comparison",
+    ),
     "lessons": (
         "Investigation policy",
         "What should Tess remember, and does it help?",

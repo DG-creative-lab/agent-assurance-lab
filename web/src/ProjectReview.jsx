@@ -270,6 +270,12 @@ function Receipt({ entry, state, openItem }) {
           <p>{entry.detail || reasons[entry.status] || entry.status}</p>
           <FileText file={file} label="Saved file" />
         </div>
+        {entry.formation && (
+          <div>
+            <b>Offline knowledge review · {entry.formation.route}</b>
+            <p>{entry.formation.reason}</p>
+          </div>
+        )}
         {entry.usage?.requests != null && (
           <div>
             <b>Usage</b>

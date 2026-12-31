@@ -167,6 +167,7 @@ def history(state):
             origin=row["origin"],
             reason=row.get("reason"),
             correction_of=row["correction_of"],
+            formation=state.get("formation_checks", {}).get(row["id"]),
         )
     for ledger, label in [
         ("collections", "Variant lookup"),
@@ -236,6 +237,29 @@ def history(state):
             row["recorded"],
             event=row["event"],
             file=row.get("file"),
+        )
+    for row in state.get("drafts", []):
+        emit(
+            {**row, "artefact": row["case"], "actor": "Tess"},
+            "Knowledge draft",
+            "Offline evidence review",
+            row["route"],
+            row["recorded"],
+            detail=row["statement"],
+            revision=row["revision"],
+            policy=row["policy"],
+            usage={"requests": 0},
+        )
+    for row in state.get("draft_reviews", []):
+        emit(
+            row,
+            "Draft reviewed",
+            "Analyst review",
+            row["choice"],
+            row["recorded"],
+            detail=row["note"],
+            revision=row["revision"],
+            draft=row["draft"],
         )
     for group, label in (("beliefs", "Belief recorded"), ("patterns", "Pattern proposed")):
         for row in state.get(group, []):
