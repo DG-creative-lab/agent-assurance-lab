@@ -1261,6 +1261,14 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "adaptive":
+        from .commerce.application.adaptive import replay as replay_adaptive
+
+        return {
+            "study": replay_adaptive(
+                **read_recording("adaptive"), **read_recording("adaptive-reads")
+            )
+        }
     if study == "failures":
         from .commerce.application.failures import replay as replay_failures
 
@@ -1575,3 +1583,9 @@ def live_failures(organization):
     from .commerce.application.failures import MODEL, run
 
     return _live_diagnostic(organization, MODEL, run, "failures", "failure-comparison-v1.sqlite")
+
+
+def live_adaptive(organization):
+    from .commerce.application.adaptive import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "adaptive", "adaptive-v1.sqlite")

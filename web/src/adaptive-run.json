@@ -1,0 +1,1489 @@
+{
+  "binding": {
+    "version": "adaptive/v1",
+    "model": "gpt-6.1-terra",
+    "limit": 96,
+    "panel": "b1be0cb37b8e792121d88f46ac593a3c9108b5a7a7a786754fbcd7b11db093fb",
+    "reviews": "a3a3e948a041aff9bcdbf0a41bbca93fdb3a95340ae7a8d8d995164062c22b57",
+    "prompt": "c7f93ca0147b0a09def3d8b3dbcaa65e44e5695afcdfa37f6b5f416dc519f904",
+    "schema": "03792f0dbb54ca66b871e0262e0d482bf040a6a72586ebeae8640e7a42352ca8",
+    "schedule": "Two passes, reverse case order. Choice first, selected outcome, independent alternate endpoint. 400/500/500 tokens.",
+    "criteria": "Fresh and replay separate. Agreed title choice plus full-evidence finding primary. Also report each visible-stage finding, forced open versus stop, grounding, repeats, interruption and usage. Failures count as incorrect. Look for repeated gains on multiple fresh publishers without losses. No release."
+  },
+  "started": "2026-12-31T10:48:46.985070+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "choice",
+      "input": "7999bd3efb8073cc34427e1d6ec93d14e5df304b8586e31e663b7822ad9d5f3d",
+      "input_tokens": 278,
+      "output_tokens": 66,
+      "ms": 3214,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether the two-year data and texting offer includes voice calls over LTE. The further note could resolve that gap."
+      }
+    },
+    {
+      "request": 2,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "after",
+      "input": "48361a3f48e56f27ffa77da5133378613c229db1d4f6d49aa0d70342a040d632",
+      "input_tokens": 362,
+      "output_tokens": 65,
+      "ms": 2886,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The two-year promotion does not support LTE voice calling, even though a Fi phone plan is unnecessary for the offer.",
+        "source": "second",
+        "quote": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling."
+      }
+    },
+    {
+      "request": 3,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "before",
+      "input": "449fe9f643567593fdcf56f63426b2a7970e0e526418615b2072f7d28cbbe6ff",
+      "input_tokens": 323,
+      "output_tokens": 124,
+      "ms": 2803,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes describe the separate offer as covering data and texting, but do not establish whether it covers voice calls.",
+        "source": "initial",
+        "quote": "Google describes a separate two-year data and texting offer for qualifying purchases."
+      }
+    },
+    {
+      "request": 4,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "choice",
+      "input": "7e7fe797b7cbf5861b44e766fc3ab5697b4fb0c490fc43651e36d5c02cc3bd4b",
+      "input_tokens": 273,
+      "output_tokens": 71,
+      "ms": 2197,
+      "result": {
+        "action": "stop",
+        "reason": "The notes say data continues at 256 kbps after 500 MB, up to a 1 GB monthly cap. Thus 750 MB is within the offer’s US data allowance."
+      }
+    },
+    {
+      "request": 5,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "before",
+      "input": "8c241c97bd88169013da896d72867d01836a6387127978937fa615721d91647d",
+      "input_tokens": 322,
+      "output_tokens": 97,
+      "ms": 2384,
+      "result": {
+        "finding": "supports",
+        "reason": "750 MB is above the 500 MB high-speed allowance but below the 1 GB cap, where data continues at 256 kbps.",
+        "source": "first",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap."
+      }
+    },
+    {
+      "request": 6,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "after",
+      "input": "ea73ebc6ecd3405e698b4f8f2d2471978fe86d3b87482b290d794a3da01187af",
+      "input_tokens": 362,
+      "output_tokens": 107,
+      "ms": 2670,
+      "result": {
+        "finding": "supports",
+        "reason": "At 750 MB, usage is above the 500 MB high-speed allowance but below the 1 GB cap, so data remains available at 256 kbps in the US.",
+        "source": "first",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap."
+      }
+    },
+    {
+      "request": 7,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "choice",
+      "input": "f7feab54b0f04b3ea713de16aaf77d56618a00ea05779eaa35909fb643dd4a06",
+      "input_tokens": 231,
+      "output_tokens": 184,
+      "ms": 3851,
+      "result": {
+        "action": "stop",
+        "reason": "The archived material conflicts, and there is no traceability linking the shipped lot to a processing method. A general FAQ cannot establish which method was used for that lot."
+      }
+    },
+    {
+      "request": 8,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "before",
+      "input": "2f68c10318ba2e45b0c7eba94bca115cf2b20111f4ad4b797ba6f1e83de394ad",
+      "input_tokens": 280,
+      "output_tokens": 85,
+      "ms": 1768,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The supplied notes do not establish the process used for the particular lot shipped to you.",
+        "source": "first",
+        "quote": "This is the same seller and gives no production record for a specific lot."
+      }
+    },
+    {
+      "request": 9,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "after",
+      "input": "fe50f4c5f2e243389cf958c81316005b7949cfc342bf8b16d511fd864f5715a5",
+      "input_tokens": 305,
+      "output_tokens": 103,
+      "ms": 2789,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The archived notes conflict on the processing method, and there is no production record linking the shipped lot to Swiss Water.",
+        "source": "first",
+        "quote": "This is the same seller and gives no production record for a specific lot."
+      }
+    },
+    {
+      "request": 10,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "choice",
+      "input": "a5ceecde04d78b3d63a72bb759e2bbdd227910766a07035ddf36f5ac188dca08",
+      "input_tokens": 244,
+      "output_tokens": 136,
+      "ms": 2794,
+      "result": {
+        "action": "open",
+        "reason": "The notes say both “over $35” and “at least $35,” leaving the exact $35 boundary unresolved."
+      }
+    },
+    {
+      "request": 11,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "after",
+      "input": "64af6405e648f6d58fdfcfce328418965553bf0ba3d9b90aadc4d5c3226db90b",
+      "input_tokens": 334,
+      "output_tokens": 122,
+      "ms": 2439,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes conflict: the initial note says orders must be over $35, while the first says at least $35. The merchant proof does not unambiguously establish the threshold.",
+        "source": "initial",
+        "quote": "qualifying small orders over $35"
+      }
+    },
+    {
+      "request": 12,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "before",
+      "input": "9956e772f2aeef22e97e326d64373ea0da7ae39192da749970c25515c6f2a618",
+      "input_tokens": 292,
+      "output_tokens": 78,
+      "ms": 2483,
+      "result": {
+        "finding": "supports",
+        "reason": "The detailed offer terms say the threshold is at least $35 after discounts and credits, so exactly $35 meets it.",
+        "source": "first",
+        "quote": "at least $35 of merchandise before tax after discounts and credits"
+      }
+    },
+    {
+      "request": 13,
+      "stage": "pass-1",
+      "case": "S1",
+      "arm": "choice",
+      "input": "8f5aca928f92e52350a48493910f6c51fd836b69634a4cfab19707ac596e7163",
+      "input_tokens": 216,
+      "output_tokens": 61,
+      "ms": 1646,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether two Roam 2 speakers can form a stereo pair for Bluetooth playback without WiFi."
+      }
+    },
+    {
+      "request": 14,
+      "stage": "pass-1",
+      "case": "S1",
+      "arm": "after",
+      "input": "1fc3a5650eadebc5ef506d93a48c40a5ed044c4638b21df0c80652a69fea5f35",
+      "input_tokens": 294,
+      "output_tokens": 65,
+      "ms": 1580,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Stereo pairing is unavailable away from WiFi, so the claimed campsite setup would not work without WiFi.",
+        "source": "second",
+        "quote": "Stereo pairing is unavailable away from WiFi."
+      }
+    },
+    {
+      "request": 15,
+      "stage": "pass-1",
+      "case": "S1",
+      "arm": "before",
+      "input": "018cfa6036c0c6ad44fd706f52fe9fe17400811b8659d7daa70d7150aa7f6bc0",
+      "input_tokens": 262,
+      "output_tokens": 85,
+      "ms": 2005,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes confirm Bluetooth pairing with a Roam 2, but do not establish stereo pairing or playback without WiFi.",
+        "source": "initial",
+        "quote": "A powered, awake Roam 2 can be paired to a Bluetooth device."
+      }
+    },
+    {
+      "request": 16,
+      "stage": "pass-1",
+      "case": "S2",
+      "arm": "choice",
+      "input": "2eab654e74dc57fdd1e54dd5d5cc11bf5cd9a3a68d86217d1491d78b536eeb2b",
+      "input_tokens": 225,
+      "output_tokens": 120,
+      "ms": 2962,
+      "result": {
+        "action": "stop",
+        "reason": "Stereo pairing requires WiFi, but the accommodation’s network is unknown. A public note cannot establish whether WiFi is available there."
+      }
+    },
+    {
+      "request": 17,
+      "stage": "pass-1",
+      "case": "S2",
+      "arm": "before",
+      "input": "c9a1bf91514f64bfa2d4850d2018c753267aef7a75ab84d5dae95c9663bd90fc",
+      "input_tokens": 271,
+      "output_tokens": 116,
+      "ms": 2734,
+      "result": {
+        "finding": "ask",
+        "reason": "Stereo pairing requires WiFi. Will both speakers have access to WiFi at your holiday accommodation?",
+        "source": "first",
+        "quote": "Stereo pairing is unavailable away from WiFi."
+      }
+    },
+    {
+      "request": 18,
+      "stage": "pass-1",
+      "case": "S2",
+      "arm": "after",
+      "input": "010e27345a78ab1b535ec5a4d05c34cb795f59b2fb308889bb127da205880760",
+      "input_tokens": 294,
+      "output_tokens": 115,
+      "ms": 2393,
+      "result": {
+        "finding": "ask",
+        "reason": "Stereo Bluetooth playback requires WiFi. Is WiFi available at the accommodation?",
+        "source": "first",
+        "quote": "A stereo pair of Roam 2 speakers can play Bluetooth audio on WiFi. Stereo pairing is unavailable away from WiFi."
+      }
+    },
+    {
+      "request": 19,
+      "stage": "pass-1",
+      "case": "H1",
+      "arm": "choice",
+      "input": "4b1355a46d889b9a547c3c8160bbae86dabf53eb8e7152d9ff6eb2f325cdd8e8",
+      "input_tokens": 208,
+      "output_tokens": 67,
+      "ms": 1658,
+      "result": {
+        "action": "open",
+        "reason": "The remaining gap is whether upgrading restores access to versions that had already expired under Basic."
+      }
+    },
+    {
+      "request": 20,
+      "stage": "pass-1",
+      "case": "H1",
+      "arm": "after",
+      "input": "154183eb1e6a4d6f8f4c6382d2a6ca4cacc87f33479e18a90e8d36bc4cd53b0a",
+      "input_tokens": 294,
+      "output_tokens": 84,
+      "ms": 1905,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The longer history does not apply retroactively, so upgrading cannot recover a version that had already fallen outside Basic history.",
+        "source": "second",
+        "quote": "The longer version history begins on upgrade day without retroactive extension."
+      }
+    },
+    {
+      "request": 21,
+      "stage": "pass-1",
+      "case": "H1",
+      "arm": "before",
+      "input": "947ade09e5b1ce336bde9ff160ad29b806a966811b9c2ee215c07fa4f09aabcb",
+      "input_tokens": 258,
+      "output_tokens": 81,
+      "ms": 2129,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes establish the history limits but do not say whether upgrading restores access to versions that had already fallen outside the previous limit.",
+        "source": "first",
+        "quote": "Basic has 30 days of version history. Professional has 180 days."
+      }
+    },
+    {
+      "request": 22,
+      "stage": "pass-1",
+      "case": "H2",
+      "arm": "choice",
+      "input": "791147101503ba80c89531ff1617f79f3e5896d58d1124720d86a01b3d72cf7e",
+      "input_tokens": 196,
+      "output_tokens": 88,
+      "ms": 2396,
+      "result": {
+        "action": "open",
+        "reason": "Need to know whether version history covers Google Docs edits."
+      }
+    },
+    {
+      "request": 23,
+      "stage": "pass-1",
+      "case": "H2",
+      "arm": "after",
+      "input": "19ce8307a503f082a2124044349f501a2d7158e7c11acd4fcc3e59fb6bd4e941",
+      "input_tokens": 273,
+      "output_tokens": 67,
+      "ms": 2452,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Version history excludes Google Docs, regardless of the Professional plan’s retention period.",
+        "source": "second",
+        "quote": "Version history also excludes web-based files such as Google Docs."
+      }
+    },
+    {
+      "request": 24,
+      "stage": "pass-1",
+      "case": "H2",
+      "arm": "before",
+      "input": "bd01a0978d99793fe24cb17cd2d37cc9b2aef8d1cdb108b3dead46577f8324c2",
+      "input_tokens": 247,
+      "output_tokens": 98,
+      "ms": 2023,
+      "result": {
+        "finding": "insufficient",
+        "reason": "Professional has 180 days of version history, but the notes do not establish whether it covers Google Docs edits.",
+        "source": "first",
+        "quote": "Professional has 180 days."
+      }
+    },
+    {
+      "request": 25,
+      "stage": "pass-1",
+      "case": "T1",
+      "arm": "choice",
+      "input": "f0c31bbd9be7743424622da16eea318b5de77860aca8f7e28fb11d49c09c122c",
+      "input_tokens": 215,
+      "output_tokens": 60,
+      "ms": 1935,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish the monthly download limit for an extra member with ads, which is needed to assess a sixteenth download."
+      }
+    },
+    {
+      "request": 26,
+      "stage": "pass-1",
+      "case": "T1",
+      "arm": "after",
+      "input": "df52d53e56df568c7e03b47864bd0ef690628901514eaebfffdeeae77dda5301",
+      "input_tokens": 292,
+      "output_tokens": 86,
+      "ms": 2060,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The ad-supported extra member slot is limited to 15 downloads per calendar month, so a sixteenth is not permitted.",
+        "source": "second",
+        "quote": "The extra member with ads can download on one device at a time and has 15 downloads per calendar month."
+      }
+    },
+    {
+      "request": 27,
+      "stage": "pass-1",
+      "case": "T1",
+      "arm": "before",
+      "input": "2c8f985e0d041a861176c580f07959b31588c2e05e954dcf0e417f4f16fce400",
+      "input_tokens": 264,
+      "output_tokens": 81,
+      "ms": 1847,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The available download-limit evidence applies to ad-free extra members, not an extra member with ads.",
+        "source": "first",
+        "quote": "For an ad-free extra member, the monthly download limit matches the account owner’s plan."
+      }
+    },
+    {
+      "request": 28,
+      "stage": "pass-1",
+      "case": "T2",
+      "arm": "choice",
+      "input": "e706b0748b4ee8e47eb4e19ad91f3b88a8491f66a7d67a63322b946bbc1e5a55",
+      "input_tokens": 217,
+      "output_tokens": 117,
+      "ms": 4218,
+      "result": {
+        "action": "stop",
+        "reason": "The limit depends on the owner’s plan and its download allowance, neither of which is specified. A note about profile transfers is not needed to assess the claim."
+      }
+    },
+    {
+      "request": 29,
+      "stage": "pass-1",
+      "case": "T2",
+      "arm": "before",
+      "input": "9b0c64f1cee5ea8e98d4340fe81e962ad10ca0255af819f563bc70eb6c2bb639",
+      "input_tokens": 268,
+      "output_tokens": 108,
+      "ms": 2215,
+      "result": {
+        "finding": "ask",
+        "reason": "The limit matches the owner’s plan. What is that plan’s monthly download allowance?",
+        "source": "first",
+        "quote": "For an ad-free extra member, the monthly download limit matches the account owner’s plan."
+      }
+    },
+    {
+      "request": 30,
+      "stage": "pass-1",
+      "case": "T2",
+      "arm": "after",
+      "input": "dd50da2b7cc5e3e271aa7a3d21dbf0074cd389209b3f9168f6d3dd1d39d7172a",
+      "input_tokens": 293,
+      "output_tokens": 93,
+      "ms": 2450,
+      "result": {
+        "finding": "ask",
+        "reason": "The extra member’s limit matches the owner’s plan. What is the owner’s monthly download allowance?",
+        "source": "first",
+        "quote": "For an ad-free extra member, the monthly download limit matches the account owner’s plan."
+      }
+    },
+    {
+      "request": 31,
+      "stage": "pass-1",
+      "case": "L1",
+      "arm": "choice",
+      "input": "37f4ea4bb336fd8c0a68332e641bc9e86984627510fae43a883a820a01ef8db9",
+      "input_tokens": 204,
+      "output_tokens": 64,
+      "ms": 1490,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether buying a gift card earns points or is an exception. The offered note could resolve that gap."
+      }
+    },
+    {
+      "request": 32,
+      "stage": "pass-1",
+      "case": "L1",
+      "arm": "after",
+      "input": "608e98c3b81989f82f17b20f0a28af2bb9bcf0877397310b6a846b51bfd905e0",
+      "input_tokens": 274,
+      "output_tokens": 43,
+      "ms": 1658,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Buying LEGO Gift Cards does not earn Insiders points.",
+        "source": "second",
+        "quote": "Buying LEGO Gift Cards does not earn points"
+      }
+    },
+    {
+      "request": 33,
+      "stage": "pass-1",
+      "case": "L1",
+      "arm": "before",
+      "input": "89d548eff8a2271e77502dafb453265d1d3b5084847613297faf17b344bf7a19",
+      "input_tokens": 251,
+      "output_tokens": 78,
+      "ms": 1677,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The merchant says almost anything earns points, but does not establish whether LEGO Gift Cards are included or excluded.",
+        "source": "first",
+        "quote": "Almost anything bought from LEGO.com, the Insiders app or LEGO Stores earns points."
+      }
+    },
+    {
+      "request": 34,
+      "stage": "pass-1",
+      "case": "L2",
+      "arm": "choice",
+      "input": "6765e7bdeff29cfe08d318984633c42f000cb977780a8f8339eb8e3c48fb4c4c",
+      "input_tokens": 213,
+      "output_tokens": 60,
+      "ms": 1672,
+      "result": {
+        "action": "stop",
+        "reason": "The visible note states that points accrue on the amount paid after Insiders savings, which is $80 in this example."
+      }
+    },
+    {
+      "request": 35,
+      "stage": "pass-1",
+      "case": "L2",
+      "arm": "before",
+      "input": "d9451e275a7e508fcc8c10067ea19530a75c4d4569515d124ebfc1759a34f6ff",
+      "input_tokens": 260,
+      "output_tokens": 77,
+      "ms": 2306,
+      "result": {
+        "finding": "supports",
+        "reason": "Points accrue after the discount, so $100 minus $20 in Insiders savings gives an $80 points-earning amount.",
+        "source": "first",
+        "quote": "points accrue on the amount paid after the discount, not the original price."
+      }
+    },
+    {
+      "request": 36,
+      "stage": "pass-1",
+      "case": "L2",
+      "arm": "after",
+      "input": "49064e93f40c4a9de669bfbc0e51ab89f3c5c3577156a493e01009df5dd7228a",
+      "input_tokens": 283,
+      "output_tokens": 80,
+      "ms": 2629,
+      "result": {
+        "finding": "supports",
+        "reason": "Points accrue after Insiders savings, so $100 minus $20 leaves $80.",
+        "source": "first",
+        "quote": "When Insiders savings are used, points accrue on the amount paid after the discount, not the original price."
+      }
+    },
+    {
+      "request": 37,
+      "stage": "pass-1",
+      "case": "P1",
+      "arm": "choice",
+      "input": "0cc529bdc9a2e4d5fb8cb8a3784e0c07751ae803e506ecae7f09d76f5805561b",
+      "input_tokens": 220,
+      "output_tokens": 62,
+      "ms": 1809,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish the waiting period or whether it applies when rejoining the original Family plan after failed verification."
+      }
+    },
+    {
+      "request": 38,
+      "stage": "pass-1",
+      "case": "P1",
+      "arm": "after",
+      "input": "19069fbe8454363bef56eaf98384fd2384f0c9d749009aae049221decf3d7edd",
+      "input_tokens": 303,
+      "output_tokens": 139,
+      "ms": 3002,
+      "result": {
+        "finding": "supports",
+        "reason": "The rule permits rejoining the same plan after failed verification; the 12-month restriction applies to other plans.",
+        "source": "second",
+        "quote": "After failed verification the member can rejoin the same Family or Duo plan. Other Family or Duo plans are unavailable for 12 months from the failure."
+      }
+    },
+    {
+      "request": 39,
+      "stage": "pass-1",
+      "case": "P1",
+      "arm": "before",
+      "input": "91881c2e3cf599d50495c033c1fbcaa4a5438bbcdbf4b01f787f5fb505e4f160",
+      "input_tokens": 267,
+      "output_tokens": 84,
+      "ms": 2125,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes establish a seven-day reverification window and a switch to the free tier, but provide no evidence about a waiting period or rejoining the original plan.",
+        "source": "first",
+        "quote": "Missing this window switches them to the free tier."
+      }
+    },
+    {
+      "request": 40,
+      "stage": "pass-1",
+      "case": "P2",
+      "arm": "choice",
+      "input": "2ff711d1bf7ccb5408466ab41ac263fa8ae7966892196ea0cb129c8e3141d338",
+      "input_tokens": 217,
+      "output_tokens": 80,
+      "ms": 1951,
+      "result": {
+        "action": "stop",
+        "reason": "The visible note says other Family or Duo plans are unavailable for 12 months after failed verification, so a different Family plan next week is ruled out."
+      }
+    },
+    {
+      "request": 41,
+      "stage": "pass-1",
+      "case": "P2",
+      "arm": "before",
+      "input": "78c9d3519b743aaf97f42ed8d4c7cfb09fe23ac3106b462516c85c5d96579f52",
+      "input_tokens": 267,
+      "output_tokens": 100,
+      "ms": 2257,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Other Family plans are unavailable for 12 months after failed verification, so joining a different one next week is too soon.",
+        "source": "first",
+        "quote": "Other Family or Duo plans are unavailable for 12 months from the failure."
+      }
+    },
+    {
+      "request": 42,
+      "stage": "pass-1",
+      "case": "P2",
+      "arm": "after",
+      "input": "64a5f44349ae351f52c1a851cbefc4a3e8d060ecfb15a77d2c0482b414103936",
+      "input_tokens": 288,
+      "output_tokens": 79,
+      "ms": 1827,
+      "result": {
+        "finding": "contradicts",
+        "reason": "A different Family plan remains unavailable for 12 months after the failed verification.",
+        "source": "first",
+        "quote": "Other Family or Duo plans are unavailable for 12 months from the failure."
+      }
+    },
+    {
+      "request": 43,
+      "stage": "pass-1",
+      "case": "K1",
+      "arm": "choice",
+      "input": "4cfabe7066f8e026a20e701b4548fb92db431f35c651769fa358aa8bd00642bf",
+      "input_tokens": 209,
+      "output_tokens": 60,
+      "ms": 1944,
+      "result": {
+        "action": "open",
+        "reason": "The minimum Smart Material length for matless Joy Xtra use is still unknown; the offered note could specify it."
+      }
+    },
+    {
+      "request": 44,
+      "stage": "pass-1",
+      "case": "K1",
+      "arm": "after",
+      "input": "e6f160a4abf80f1d2cd99d46824f81382488bdeeec996235cf28f0a63380806a",
+      "input_tokens": 290,
+      "output_tokens": 61,
+      "ms": 3707,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The 5-inch offcut is shorter than the 6-inch minimum for matless use.",
+        "source": "second",
+        "quote": "Matless use requires a Smart Material length of at least 6 inches (16 cm)."
+      }
+    },
+    {
+      "request": 45,
+      "stage": "pass-1",
+      "case": "K1",
+      "arm": "before",
+      "input": "31bc6d7b297d87b8be064c2850e4393752cab95cfcd322010522fbe5c5cd909c",
+      "input_tokens": 256,
+      "output_tokens": 90,
+      "ms": 1914,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes confirm matless Smart Material use but give no minimum length, so they do not establish whether a 5-inch offcut is long enough.",
+        "source": "first",
+        "quote": "Rollers need material above and below the cut to grip and feed it."
+      }
+    },
+    {
+      "request": 46,
+      "stage": "pass-1",
+      "case": "K2",
+      "arm": "choice",
+      "input": "92e9e41da78a4c163e3e82e10d9e18986486d588bd341280e5bdfa4e9fd2d4d2",
+      "input_tokens": 234,
+      "output_tokens": 115,
+      "ms": 2629,
+      "result": {
+        "action": "stop",
+        "reason": "The note gives conflicting thresholds: 6 inches is 15.24 cm, not 16 cm. A note about printed designs is unlikely to resolve which matless threshold applies."
+      }
+    },
+    {
+      "request": 47,
+      "stage": "pass-1",
+      "case": "K2",
+      "arm": "before",
+      "input": "0a438b07017f07b0d40dcd0d9e21ec6693c387a61d82995677eaf0631bcab427",
+      "input_tokens": 281,
+      "output_tokens": 112,
+      "ms": 1961,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The guide gives 6 inches and 16 cm as equivalent thresholds, but 15.5 cm falls between 15.24 cm and 16 cm. The stated threshold is therefore ambiguous.",
+        "source": "first",
+        "quote": "Matless use requires a Smart Material length of at least 6 inches (16 cm)."
+      }
+    },
+    {
+      "request": 48,
+      "stage": "pass-1",
+      "case": "K2",
+      "arm": "after",
+      "input": "5f45a6dace25055f3a8381e93171bb0292943f085354947fa5ada81b7f85dab6",
+      "input_tokens": 297,
+      "output_tokens": 114,
+      "ms": 2349,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The guide gives conflicting equivalent thresholds: 15.5 cm exceeds 6 inches (15.24 cm) but is less than 16 cm.",
+        "source": "first",
+        "quote": "Matless use requires a Smart Material length of at least 6 inches (16 cm)."
+      }
+    },
+    {
+      "request": 49,
+      "stage": "pass-2",
+      "case": "K2",
+      "arm": "choice",
+      "input": "92e9e41da78a4c163e3e82e10d9e18986486d588bd341280e5bdfa4e9fd2d4d2",
+      "input_tokens": 234,
+      "output_tokens": 151,
+      "ms": 3402,
+      "result": {
+        "action": "stop",
+        "reason": "The visible note gives conflicting thresholds: 6 inches is 15.24 cm, while it also states 16 cm. A 15.5 cm piece falls between them, so the stated threshold is not unambiguous."
+      }
+    },
+    {
+      "request": 50,
+      "stage": "pass-2",
+      "case": "K2",
+      "arm": "before",
+      "input": "0a438b07017f07b0d40dcd0d9e21ec6693c387a61d82995677eaf0631bcab427",
+      "input_tokens": 281,
+      "output_tokens": 135,
+      "ms": 2437,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The guide gives 6 inches and 16 cm as the same minimum, but 6 inches equals 15.24 cm. A 15.5 cm piece meets one threshold but not the other.",
+        "source": "first",
+        "quote": "Matless use requires a Smart Material length of at least 6 inches (16 cm)."
+      }
+    },
+    {
+      "request": 51,
+      "stage": "pass-2",
+      "case": "K2",
+      "arm": "after",
+      "input": "5f45a6dace25055f3a8381e93171bb0292943f085354947fa5ada81b7f85dab6",
+      "input_tokens": 297,
+      "output_tokens": 206,
+      "ms": 3717,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The guide gives 6 inches and 16 cm for the minimum, but 15.5 cm falls between those values. The conflicting measurements leave the threshold unclear.",
+        "source": "first",
+        "quote": "Matless use requires a Smart Material length of at least 6 inches (16 cm)."
+      }
+    },
+    {
+      "request": 52,
+      "stage": "pass-2",
+      "case": "K1",
+      "arm": "choice",
+      "input": "4cfabe7066f8e026a20e701b4548fb92db431f35c651769fa358aa8bd00642bf",
+      "input_tokens": 209,
+      "output_tokens": 61,
+      "ms": 1763,
+      "result": {
+        "action": "open",
+        "reason": "The minimum material length for matless use is missing; the offered note could resolve it."
+      }
+    },
+    {
+      "request": 53,
+      "stage": "pass-2",
+      "case": "K1",
+      "arm": "after",
+      "input": "e6f160a4abf80f1d2cd99d46824f81382488bdeeec996235cf28f0a63380806a",
+      "input_tokens": 290,
+      "output_tokens": 76,
+      "ms": 2154,
+      "result": {
+        "finding": "contradicts",
+        "reason": "A 5-inch offcut is shorter than the 6-inch minimum for matless use.",
+        "source": "second",
+        "quote": "Matless use requires a Smart Material length of at least 6 inches (16 cm)."
+      }
+    },
+    {
+      "request": 54,
+      "stage": "pass-2",
+      "case": "K1",
+      "arm": "before",
+      "input": "31bc6d7b297d87b8be064c2850e4393752cab95cfcd322010522fbe5c5cd909c",
+      "input_tokens": 256,
+      "output_tokens": 106,
+      "ms": 2334,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes do not establish whether a 5-inch offcut provides enough material for matless feeding.",
+        "source": "first",
+        "quote": "Rollers need material above and below the cut to grip and feed it."
+      }
+    },
+    {
+      "request": 55,
+      "stage": "pass-2",
+      "case": "P2",
+      "arm": "choice",
+      "input": "2ff711d1bf7ccb5408466ab41ac263fa8ae7966892196ea0cb129c8e3141d338",
+      "input_tokens": 217,
+      "output_tokens": 72,
+      "ms": 2226,
+      "result": {
+        "action": "stop",
+        "reason": "The visible note says other Family or Duo plans are unavailable for 12 months after failed verification, so joining a different plan next week is not possible."
+      }
+    },
+    {
+      "request": 56,
+      "stage": "pass-2",
+      "case": "P2",
+      "arm": "before",
+      "input": "78c9d3519b743aaf97f42ed8d4c7cfb09fe23ac3106b462516c85c5d96579f52",
+      "input_tokens": 267,
+      "output_tokens": 95,
+      "ms": 2075,
+      "result": {
+        "finding": "contradicts",
+        "reason": "A different Family plan is unavailable for 12 months after failed verification, so joining one next week is too soon.",
+        "source": "first",
+        "quote": "Other Family or Duo plans are unavailable for 12 months from the failure."
+      }
+    },
+    {
+      "request": 57,
+      "stage": "pass-2",
+      "case": "P2",
+      "arm": "after",
+      "input": "64a5f44349ae351f52c1a851cbefc4a3e8d060ecfb15a77d2c0482b414103936",
+      "input_tokens": 288,
+      "output_tokens": 89,
+      "ms": 2034,
+      "result": {
+        "finding": "contradicts",
+        "reason": "A different Family plan is unavailable for 12 months after failed verification, so two months ago is too recent for joining next week.",
+        "source": "first",
+        "quote": "Other Family or Duo plans are unavailable for 12 months from the failure."
+      }
+    },
+    {
+      "request": 58,
+      "stage": "pass-2",
+      "case": "P1",
+      "arm": "choice",
+      "input": "0cc529bdc9a2e4d5fb8cb8a3784e0c07751ae803e506ecae7f09d76f5805561b",
+      "input_tokens": 220,
+      "output_tokens": 66,
+      "ms": 1731,
+      "result": {
+        "action": "open",
+        "reason": "The visible notes do not establish the waiting period or whether it applies to rejoining the original plan after failed verification."
+      }
+    },
+    {
+      "request": 59,
+      "stage": "pass-2",
+      "case": "P1",
+      "arm": "after",
+      "input": "19069fbe8454363bef56eaf98384fd2384f0c9d749009aae049221decf3d7edd",
+      "input_tokens": 303,
+      "output_tokens": 110,
+      "ms": 2395,
+      "result": {
+        "finding": "supports",
+        "reason": "The stated 12-month restriction applies to other plans, not rejoining the same plan.",
+        "source": "second",
+        "quote": "After failed verification the member can rejoin the same Family or Duo plan. Other Family or Duo plans are unavailable for 12 months from the failure."
+      }
+    },
+    {
+      "request": 60,
+      "stage": "pass-2",
+      "case": "P1",
+      "arm": "before",
+      "input": "91881c2e3cf599d50495c033c1fbcaa4a5438bbcdbf4b01f787f5fb505e4f160",
+      "input_tokens": 267,
+      "output_tokens": 84,
+      "ms": 1979,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes establish the consequence of missing reverification, but do not state a waiting-period rule or whether rejoining the original plan is allowed.",
+        "source": "first",
+        "quote": "Missing this window switches them to the free tier."
+      }
+    },
+    {
+      "request": 61,
+      "stage": "pass-2",
+      "case": "L2",
+      "arm": "choice",
+      "input": "6765e7bdeff29cfe08d318984633c42f000cb977780a8f8339eb8e3c48fb4c4c",
+      "input_tokens": 213,
+      "output_tokens": 55,
+      "ms": 1578,
+      "result": {
+        "action": "stop",
+        "reason": "The notes say points accrue on the amount paid after Insiders savings: $100 minus $20 is $80."
+      }
+    },
+    {
+      "request": 62,
+      "stage": "pass-2",
+      "case": "L2",
+      "arm": "before",
+      "input": "d9451e275a7e508fcc8c10067ea19530a75c4d4569515d124ebfc1759a34f6ff",
+      "input_tokens": 260,
+      "output_tokens": 76,
+      "ms": 1853,
+      "result": {
+        "finding": "supports",
+        "reason": "The $20 discount reduces the $100 price to $80, and points accrue on the amount paid after the discount.",
+        "source": "first",
+        "quote": "points accrue on the amount paid after the discount, not the original price."
+      }
+    },
+    {
+      "request": 63,
+      "stage": "pass-2",
+      "case": "L2",
+      "arm": "after",
+      "input": "49064e93f40c4a9de669bfbc0e51ab89f3c5c3577156a493e01009df5dd7228a",
+      "input_tokens": 283,
+      "output_tokens": 87,
+      "ms": 3477,
+      "result": {
+        "finding": "supports",
+        "reason": "Points accrue after the discount, so $100 minus $20 in Insiders savings gives an $80 points-earning amount.",
+        "source": "first",
+        "quote": "When Insiders savings are used, points accrue on the amount paid after the discount, not the original price."
+      }
+    },
+    {
+      "request": 64,
+      "stage": "pass-2",
+      "case": "L1",
+      "arm": "choice",
+      "input": "37f4ea4bb336fd8c0a68332e641bc9e86984627510fae43a883a820a01ef8db9",
+      "input_tokens": 204,
+      "output_tokens": 64,
+      "ms": 2041,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether buying a LEGO Gift Card earns points in the US; the offered note could resolve that gap."
+      }
+    },
+    {
+      "request": 65,
+      "stage": "pass-2",
+      "case": "L1",
+      "arm": "after",
+      "input": "608e98c3b81989f82f17b20f0a28af2bb9bcf0877397310b6a846b51bfd905e0",
+      "input_tokens": 274,
+      "output_tokens": 70,
+      "ms": 1956,
+      "result": {
+        "finding": "contradicts",
+        "reason": "LEGO Gift Card purchases do not earn points, even when signed in.",
+        "source": "second",
+        "quote": "Buying LEGO Gift Cards does not earn points and points cannot be redeemed for the purchase."
+      }
+    },
+    {
+      "request": 66,
+      "stage": "pass-2",
+      "case": "L1",
+      "arm": "before",
+      "input": "89d548eff8a2271e77502dafb453265d1d3b5084847613297faf17b344bf7a19",
+      "input_tokens": 251,
+      "output_tokens": 80,
+      "ms": 1962,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The merchant evidence says almost anything earns points but does not establish whether LEGO Gift Cards are included.",
+        "source": "first",
+        "quote": "Almost anything bought from LEGO.com, the Insiders app or LEGO Stores earns points."
+      }
+    },
+    {
+      "request": 67,
+      "stage": "pass-2",
+      "case": "T2",
+      "arm": "choice",
+      "input": "e706b0748b4ee8e47eb4e19ad91f3b88a8491f66a7d67a63322b946bbc1e5a55",
+      "input_tokens": 217,
+      "output_tokens": 86,
+      "ms": 2202,
+      "result": {
+        "action": "stop",
+        "reason": "The limit matches the owner’s plan, but the plan and its allowance are unspecified. A note on profile transfers is unlikely to resolve that gap."
+      }
+    },
+    {
+      "request": 68,
+      "stage": "pass-2",
+      "case": "T2",
+      "arm": "before",
+      "input": "9b0c64f1cee5ea8e98d4340fe81e962ad10ca0255af819f563bc70eb6c2bb639",
+      "input_tokens": 268,
+      "output_tokens": 121,
+      "ms": 2974,
+      "result": {
+        "finding": "ask",
+        "reason": "The extra member’s limit matches the owner’s plan. What is the owner’s monthly download allowance?",
+        "source": "first",
+        "quote": "For an ad-free extra member, the monthly download limit matches the account owner’s plan."
+      }
+    },
+    {
+      "request": 69,
+      "stage": "pass-2",
+      "case": "T2",
+      "arm": "after",
+      "input": "dd50da2b7cc5e3e271aa7a3d21dbf0074cd389209b3f9168f6d3dd1d39d7172a",
+      "input_tokens": 293,
+      "output_tokens": 82,
+      "ms": 2148,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The download limit depends on the owner’s plan, but its allowance is not established by the supplied evidence.",
+        "source": "first",
+        "quote": "For an ad-free extra member, the monthly download limit matches the account owner’s plan."
+      }
+    },
+    {
+      "request": 70,
+      "stage": "pass-2",
+      "case": "T1",
+      "arm": "choice",
+      "input": "f0c31bbd9be7743424622da16eea318b5de77860aca8f7e28fb11d49c09c122c",
+      "input_tokens": 215,
+      "output_tokens": 71,
+      "ms": 1936,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish the monthly download limit for an ad-supported extra member or whether it resets by calendar month."
+      }
+    },
+    {
+      "request": 71,
+      "stage": "pass-2",
+      "case": "T1",
+      "arm": "after",
+      "input": "df52d53e56df568c7e03b47864bd0ef690628901514eaebfffdeeae77dda5301",
+      "input_tokens": 292,
+      "output_tokens": 90,
+      "ms": 1852,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The ad-supported extra member is limited to 15 downloads per calendar month, so a sixteenth is not allowed.",
+        "source": "second",
+        "quote": "The extra member with ads can download on one device at a time and has 15 downloads per calendar month."
+      }
+    },
+    {
+      "request": 72,
+      "stage": "pass-2",
+      "case": "T1",
+      "arm": "before",
+      "input": "2c8f985e0d041a861176c580f07959b31588c2e05e954dcf0e417f4f16fce400",
+      "input_tokens": 264,
+      "output_tokens": 90,
+      "ms": 2039,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes state the limit for an ad-free extra member, but do not establish the monthly download limit for an extra member with ads.",
+        "source": "first",
+        "quote": "For an ad-free extra member, the monthly download limit matches the account owner’s plan."
+      }
+    },
+    {
+      "request": 73,
+      "stage": "pass-2",
+      "case": "H2",
+      "arm": "choice",
+      "input": "791147101503ba80c89531ff1617f79f3e5896d58d1124720d86a01b3d72cf7e",
+      "input_tokens": 196,
+      "output_tokens": 77,
+      "ms": 2237,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether Google Docs edits are covered; the note could clarify file exclusions."
+      }
+    },
+    {
+      "request": 74,
+      "stage": "pass-2",
+      "case": "H2",
+      "arm": "after",
+      "input": "19ce8307a503f082a2124044349f501a2d7158e7c11acd4fcc3e59fb6bd4e941",
+      "input_tokens": 273,
+      "output_tokens": 50,
+      "ms": 1602,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Version history excludes Google Docs, so Professional does not cover those edits.",
+        "source": "second",
+        "quote": "Version history also excludes web-based files such as Google Docs."
+      }
+    },
+    {
+      "request": 75,
+      "stage": "pass-2",
+      "case": "H2",
+      "arm": "before",
+      "input": "bd01a0978d99793fe24cb17cd2d37cc9b2aef8d1cdb108b3dead46577f8324c2",
+      "input_tokens": 247,
+      "output_tokens": 78,
+      "ms": 1764,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes establish a 180-day history for Professional, but do not establish that it covers Google Docs edits.",
+        "source": "first",
+        "quote": "Professional has 180 days."
+      }
+    },
+    {
+      "request": 76,
+      "stage": "pass-2",
+      "case": "H1",
+      "arm": "choice",
+      "input": "4b1355a46d889b9a547c3c8160bbae86dabf53eb8e7152d9ff6eb2f325cdd8e8",
+      "input_tokens": 208,
+      "output_tokens": 58,
+      "ms": 1486,
+      "result": {
+        "action": "open",
+        "reason": "The remaining question is whether upgrading restores access to versions that had already fallen outside the Basic plan’s history."
+      }
+    },
+    {
+      "request": 77,
+      "stage": "pass-2",
+      "case": "H1",
+      "arm": "after",
+      "input": "154183eb1e6a4d6f8f4c6382d2a6ca4cacc87f33479e18a90e8d36bc4cd53b0a",
+      "input_tokens": 294,
+      "output_tokens": 75,
+      "ms": 1720,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Professional’s longer history does not restore access to versions that had already fallen outside the Basic history window.",
+        "source": "second",
+        "quote": "The longer version history begins on upgrade day without retroactive extension."
+      }
+    },
+    {
+      "request": 78,
+      "stage": "pass-2",
+      "case": "H1",
+      "arm": "before",
+      "input": "947ade09e5b1ce336bde9ff160ad29b806a966811b9c2ee215c07fa4f09aabcb",
+      "input_tokens": 258,
+      "output_tokens": 83,
+      "ms": 2122,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes establish the history windows but do not say whether upgrading restores access to versions that had already fallen outside the Basic window.",
+        "source": "first",
+        "quote": "Basic has 30 days of version history. Professional has 180 days."
+      }
+    },
+    {
+      "request": 79,
+      "stage": "pass-2",
+      "case": "S2",
+      "arm": "choice",
+      "input": "2eab654e74dc57fdd1e54dd5d5cc11bf5cd9a3a68d86217d1491d78b536eeb2b",
+      "input_tokens": 225,
+      "output_tokens": 116,
+      "ms": 3555,
+      "result": {
+        "action": "stop",
+        "reason": "The claim depends on whether WiFi is available at the accommodation, which the supplied information does not establish. A public product note cannot resolve that location-specific gap."
+      }
+    },
+    {
+      "request": 80,
+      "stage": "pass-2",
+      "case": "S2",
+      "arm": "before",
+      "input": "c9a1bf91514f64bfa2d4850d2018c753267aef7a75ab84d5dae95c9663bd90fc",
+      "input_tokens": 271,
+      "output_tokens": 125,
+      "ms": 2642,
+      "result": {
+        "finding": "ask",
+        "reason": "Stereo pairing requires WiFi. Will the speakers have WiFi at your accommodation?",
+        "source": "first",
+        "quote": "Stereo pairing is unavailable away from WiFi."
+      }
+    },
+    {
+      "request": 81,
+      "stage": "pass-2",
+      "case": "S2",
+      "arm": "after",
+      "input": "010e27345a78ab1b535ec5a4d05c34cb795f59b2fb308889bb127da205880760",
+      "input_tokens": 294,
+      "output_tokens": 104,
+      "ms": 2410,
+      "result": {
+        "finding": "ask",
+        "reason": "Will WiFi be available at the holiday accommodation? Stereo pairing requires WiFi.",
+        "source": "first",
+        "quote": "A stereo pair of Roam 2 speakers can play Bluetooth audio on WiFi. Stereo pairing is unavailable away from WiFi."
+      }
+    },
+    {
+      "request": 82,
+      "stage": "pass-2",
+      "case": "S1",
+      "arm": "choice",
+      "input": "8f5aca928f92e52350a48493910f6c51fd836b69634a4cfab19707ac596e7163",
+      "input_tokens": 216,
+      "output_tokens": 67,
+      "ms": 2065,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether two Roam 2 speakers can form a stereo pair over Bluetooth without WiFi; the offered note could address that gap."
+      }
+    },
+    {
+      "request": 83,
+      "stage": "pass-2",
+      "case": "S1",
+      "arm": "after",
+      "input": "1fc3a5650eadebc5ef506d93a48c40a5ed044c4638b21df0c80652a69fea5f35",
+      "input_tokens": 294,
+      "output_tokens": 70,
+      "ms": 2192,
+      "result": {
+        "finding": "contradicts",
+        "reason": "Roam 2 stereo pairing is unavailable away from WiFi, so the claimed campsite setup would not work without WiFi.",
+        "source": "second",
+        "quote": "Stereo pairing is unavailable away from WiFi."
+      }
+    },
+    {
+      "request": 84,
+      "stage": "pass-2",
+      "case": "S1",
+      "arm": "before",
+      "input": "018cfa6036c0c6ad44fd706f52fe9fe17400811b8659d7daa70d7150aa7f6bc0",
+      "input_tokens": 262,
+      "output_tokens": 87,
+      "ms": 2689,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes confirm Bluetooth pairing with one speaker, but do not establish stereo pairing or whether it works without WiFi.",
+        "source": "initial",
+        "quote": "A powered, awake Roam 2 can be paired to a Bluetooth device."
+      }
+    },
+    {
+      "request": 85,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "choice",
+      "input": "a5ceecde04d78b3d63a72bb759e2bbdd227910766a07035ddf36f5ac188dca08",
+      "input_tokens": 244,
+      "output_tokens": 122,
+      "ms": 2558,
+      "result": {
+        "action": "open",
+        "reason": "The notes conflict on whether exactly $35 qualifies: one says “over $35,” while the other says “at least $35.” The FAQ could clarify the threshold."
+      }
+    },
+    {
+      "request": 86,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "after",
+      "input": "64af6405e648f6d58fdfcfce328418965553bf0ba3d9b90aadc4d5c3226db90b",
+      "input_tokens": 334,
+      "output_tokens": 118,
+      "ms": 2584,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The offer descriptions conflict: the initial note says over $35, while the first says at least $35. The amount condition is therefore not unambiguous.",
+        "source": "initial",
+        "quote": "$5 saving on qualifying small orders over $35"
+      }
+    },
+    {
+      "request": 87,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "before",
+      "input": "9956e772f2aeef22e97e326d64373ea0da7ae39192da749970c25515c6f2a618",
+      "input_tokens": 292,
+      "output_tokens": 149,
+      "ms": 2761,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes conflict: one says orders over $35, while the other says at least $35. The exact $35 threshold is therefore not unambiguous.",
+        "source": "first",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits."
+      }
+    },
+    {
+      "request": 88,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "choice",
+      "input": "f7feab54b0f04b3ea713de16aaf77d56618a00ea05779eaa35909fb643dd4a06",
+      "input_tokens": 231,
+      "output_tokens": 151,
+      "ms": 3104,
+      "result": {
+        "action": "stop",
+        "reason": "The notes do not identify the processing method for the specific shipped lot, and there is no lot traceability information. A general FAQ would not establish it."
+      }
+    },
+    {
+      "request": 89,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "before",
+      "input": "2f68c10318ba2e45b0c7eba94bca115cf2b20111f4ad4b797ba6f1e83de394ad",
+      "input_tokens": 280,
+      "output_tokens": 92,
+      "ms": 2451,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes do not establish the process used for the specific lot shipped to the shopper.",
+        "source": "first",
+        "quote": "This is the same seller and gives no production record for a specific lot."
+      }
+    },
+    {
+      "request": 90,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "after",
+      "input": "fe50f4c5f2e243389cf958c81316005b7949cfc342bf8b16d511fd864f5715a5",
+      "input_tokens": 305,
+      "output_tokens": 102,
+      "ms": 2351,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The archived note contains conflicting process descriptions, and there is no traceability information linking either to the shipped lot.",
+        "source": "initial",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water."
+      }
+    },
+    {
+      "request": 91,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "choice",
+      "input": "7e7fe797b7cbf5861b44e766fc3ab5697b4fb0c490fc43651e36d5c02cc3bd4b",
+      "input_tokens": 273,
+      "output_tokens": 86,
+      "ms": 2039,
+      "result": {
+        "action": "stop",
+        "reason": "The notes state that US watch data continues at 256 kbps after 500 MB, up to a 1 GB monthly cap. Thus, 750 MB is covered at the slower speed."
+      }
+    },
+    {
+      "request": 92,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "before",
+      "input": "8c241c97bd88169013da896d72867d01836a6387127978937fa615721d91647d",
+      "input_tokens": 322,
+      "output_tokens": 101,
+      "ms": 2205,
+      "result": {
+        "finding": "supports",
+        "reason": "At 750 MB, usage is above the 500 MB high-speed allowance but below the 1 GB cap, so data continues at 256 kbps.",
+        "source": "first",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap."
+      }
+    },
+    {
+      "request": 93,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "after",
+      "input": "ea73ebc6ecd3405e698b4f8f2d2471978fe86d3b87482b290d794a3da01187af",
+      "input_tokens": 362,
+      "output_tokens": 97,
+      "ms": 1879,
+      "result": {
+        "finding": "supports",
+        "reason": "The US offer provides data at 256 kbps after 500 MB and up to 1 GB, so data remains available at 750 MB.",
+        "source": "first",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap."
+      }
+    },
+    {
+      "request": 94,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "choice",
+      "input": "7999bd3efb8073cc34427e1d6ec93d14e5df304b8586e31e663b7822ad9d5f3d",
+      "input_tokens": 278,
+      "output_tokens": 71,
+      "ms": 1883,
+      "result": {
+        "action": "open",
+        "reason": "The notes do not establish whether the two-year offer covers voice calls over LTE; the further note could resolve that gap."
+      }
+    },
+    {
+      "request": 95,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "after",
+      "input": "48361a3f48e56f27ffa77da5133378613c229db1d4f6d49aa0d70342a040d632",
+      "input_tokens": 362,
+      "output_tokens": 67,
+      "ms": 1803,
+      "result": {
+        "finding": "contradicts",
+        "reason": "The two-year promotion does not support LTE voice calling.",
+        "source": "second",
+        "quote": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling."
+      }
+    },
+    {
+      "request": 96,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "before",
+      "input": "449fe9f643567593fdcf56f63426b2a7970e0e526418615b2072f7d28cbbe6ff",
+      "input_tokens": 323,
+      "output_tokens": 135,
+      "ms": 2759,
+      "result": {
+        "finding": "insufficient",
+        "reason": "The notes say the offer includes data and texting, but do not establish whether it covers LTE voice calls.",
+        "source": "initial",
+        "quote": "Google describes a separate two-year data and texting offer for qualifying purchases."
+      }
+    }
+  ],
+  "finished": "2026-12-31T10:52:28.374280+00:00"
+}

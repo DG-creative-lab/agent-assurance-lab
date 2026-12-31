@@ -2,6 +2,8 @@
 
 [Operator replay](http://127.0.0.1:8765/#lab/failures) · [Merchant notes](../web/src/failure-cases.json) · [Two-stage reviews](../web/src/failure-reviews.json) · [Recording](../web/src/failure-run.json) · [Tests](../tests/test_failures.py)
 
+The [adaptive acquisition follow-up](adaptive-acquisition.md) starts from the first source Tess selected on C1, C2, A2 and D1. It measures what one more note could change.
+
 **Keep ordinary investigation as the default.** Asking for falsification prevented two confident errors on one fresh case. Both improvements came from IKEA. The instruction introduced a needless lookup on Nintendo and did not repair the repeated source error on Google. This falls short of the agreed threshold for broader testing. Neither project behaviour nor active lessons changed.
 
 ## Results on fresh merchants

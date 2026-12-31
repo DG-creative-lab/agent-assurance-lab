@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "adaptive": (
+        "Project review",
+        "When should Tess open another source?",
+        "Public merchant evidence",
+        "Paired Terra replay",
+    ),
     "failures": (
         "Project review",
         "Does asking Tess to falsify a hypothesis help?",

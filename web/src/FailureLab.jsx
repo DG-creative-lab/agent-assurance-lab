@@ -278,6 +278,9 @@ export default function FailureLab({ study, setStudy }) {
           ? "Eight new claims across four merchants test whether improvements transfer."
           : "Four questions revisit previous failures in interpreting a listing, a lot, a price change and a sales channel."}
       </p>
+      <button className="evBack" onClick={() => setStudy("adaptive")}>
+        Test a second lookup
+      </button>
       <Group key={split} study={study} split={split} />
       <p>
         Offline replay · {study.usage.requests} recorded requests · No
