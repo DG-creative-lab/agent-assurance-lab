@@ -73,10 +73,13 @@ def decide(snapshot):
     def question(r):
         return " ".join(r["question"].casefold().split())
 
+    def prices(r):
+        return tuple(amount(v) if v else None for v in (r["quoted"], r["landed"]))
+
     if any(
         row["captured"] == r["captured"]
         and question(row) == question(r)
-        and (row["quoted"], row["landed"]) == (r["quoted"], r["landed"])
+        and prices(row) == prices(r)
         for _, r in related
     ):
         return "skip", None

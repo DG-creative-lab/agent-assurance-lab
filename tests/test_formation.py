@@ -111,6 +111,37 @@ class Stream(unittest.TestCase):
         self.assertEqual(self.drafts()[0]["status"], "withdrawn")
         self.assertEqual(len(self.drafts()), 5)
 
+    def test_repeated_price_alerts_compare_amounts_and_keep_original_text(self):
+        for key, quoted, landed, expected in (
+            ("first", "12.50", "13", "case"),
+            ("padded", "12.50", "13.00", "skip"),
+            ("short", "12.5", "13.0", "skip"),
+            ("changed", "12.5", "13.10", "case"),
+            ("repeat", "12.50", "13.1", "skip"),
+        ):
+            with self.subTest(key=key):
+                self.observe(key, selected_sku="A", quoted=quoted, landed=landed)
+                checks = self.history()["events"]
+                latest = next(e["formation"] for e in checks if "formation" in e)
+                self.assertEqual(latest["route"], expected)
+        first, changed = self.drafts()
+        self.assertIn("quoted 12.50", first["statement"])
+        self.assertIn("GBP 13.10", changed["statement"])
+
+    def test_variant_repeats_distinguish_missing_prices_from_zero(self):
+        self.observe("missing", landed="")
+        self.observe("zero", landed="0")
+        self.observe("repeat", landed="0.00")
+        self.observe("no-quote", landed="0", quoted="")
+        self.assertEqual(
+            [
+                e["formation"]["route"]
+                for e in reversed(self.history()["events"])
+                if "formation" in e
+            ],
+            ["case", "case", "skip", "case"],
+        )
+
     def test_price_increase_and_explicit_review_cannot_activate_or_reopen(self):
         self.observe("price", selected_sku="A")
         (draft,) = self.drafts()

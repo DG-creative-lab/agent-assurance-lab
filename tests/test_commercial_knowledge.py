@@ -147,6 +147,45 @@ class ProjectKnowledgeTests(unittest.TestCase):
         events = self.app(BASE + "lab-history", {"revision": self.revision})["events"]
         self.assertEqual(events[0]["trigger"], "Analyst revision")
 
+    def _check_replacement_newlines(self, action):
+        case = self.observe()
+        first = self.offer()
+        belief = self.belief(case, quote(first))
+        body = "Includes regular.\r\nNew description.\rSee label."
+        if action == "save-offer":
+            incoming = self.offer(body=body)
+        else:
+            original = Directory(self.root).read(self.project)["files"][-1]
+            headers, _ = original["text"].split("\n\n", 1)
+            raw = headers.replace("\n", "\r\n") + "\r\n\r\n" + body
+            result = self.write("upload", name="updated.txt", text=raw)
+            incoming = result["state"]["files"][-1]["id"]
+
+        self.app = local_dispatch(self.root)
+        view = self.view()
+        expected = "Includes regular.\nNew description.\nSee label."
+        self.assertEqual(view["offers"][incoming]["body"], expected)
+        (draft,) = [d for d in view["drafts"].values() if d.get("belief") == belief]
+        self.assertEqual((draft["trigger"], draft["status"]), (incoming, "pending"))
+        revised = self.belief(case, quote(incoming, wording=expected), previous=belief)
+        self.assertEqual(self.view()["beliefs"][belief]["successor"], revised)
+
+    def test_save_offer_newlines_survive_restart_and_revision(self):
+        self._check_replacement_newlines("save-offer")
+
+    def test_structured_upload_newlines_survive_restart_and_revision(self):
+        self._check_replacement_newlines("upload")
+
+    def test_edited_replacement_still_invalidates_draft(self):
+        case = self.observe()
+        self.belief(case, quote(self.offer()))
+        incoming = self.offer(body="Includes regular.\r\nNew description.")
+        self.view()
+        path = Directory(self.root).folder(self.project) / "files" / f"{incoming}.txt"
+        path.write_text(path.read_text().replace("regular", "decaf"))
+        with self.assertRaisesRegex(ValueError, "Draft source changed"):
+            self.view()
+
     def test_expiry_narrows_then_expires_without_writing_or_resurrecting_old_terms(self):
         case = self.observe()
         today = datetime.now(UTC)

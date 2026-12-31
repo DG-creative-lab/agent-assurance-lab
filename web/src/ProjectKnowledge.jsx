@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { emptyRef, initialEvidence } from "./beliefEvidence.mjs";
 import KnowledgeDrafts from "./KnowledgeDrafts";
 import "./knowledge.css";
 
@@ -78,17 +79,8 @@ function OfferFields({ source, today }) {
   );
 }
 
-const emptyRef = () => ({ file: "", quote: "", role: "support" });
 function Evidence({ offers, prior }) {
-  const [refs, set] = useState(() =>
-    prior?.facts.length
-      ? prior.facts.map(({ file, quote, role }) =>
-          offers.some((o) => o.file === file)
-            ? { file, quote, role }
-            : emptyRef(),
-        )
-      : [emptyRef()],
-  );
+  const [refs, set] = useState(() => initialEvidence(offers, prior?.facts));
   const update = (i, patch) =>
     set(refs.map((v, j) => (i === j ? { ...v, ...patch } : v)));
   return (
