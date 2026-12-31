@@ -216,6 +216,11 @@ def main() -> None:
         action="store_true",
         help="Replay paired hypothesis tests on merchant notes offline",
     )
+    modes.add_argument(
+        "--failures",
+        action="store_true",
+        help="Compare ordinary investigation and explicit falsification offline",
+    )
     args = parser.parse_args()
     if args.challenger and not args.workspace:
         parser.error("--challenger is available only with --workspace.")
@@ -226,6 +231,7 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.failures
         or args.falsification
         or args.generalisation
         or args.formation
@@ -253,7 +259,9 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.falsification:
+            if args.failures:
+                result = study_recording("failures")["study"]
+            elif args.falsification:
                 result = study_recording("falsification")["study"]
             elif args.generalisation:
                 result = study_recording("generalisation")["study"]

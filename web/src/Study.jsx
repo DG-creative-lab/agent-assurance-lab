@@ -1,3 +1,4 @@
+import FailureLab from "./FailureLab";
 import FalsificationLab from "./FalsificationLab";
 import GeneralisationLab from "./GeneralisationLab";
 import FormationLab from "./FormationLab";
@@ -26,6 +27,7 @@ const recordings = {
   formation: FormationLab,
   generalisation: GeneralisationLab,
   falsification: FalsificationLab,
+  failures: FailureLab,
   authority: AuthorityLab,
   discovery: DiscoveryLab,
   calibration: CalibrationLab,

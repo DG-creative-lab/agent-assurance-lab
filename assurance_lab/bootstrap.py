@@ -1261,6 +1261,14 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "failures":
+        from .commerce.application.failures import replay as replay_failures
+
+        return {
+            "study": replay_failures(
+                **read_recording("failures"), **read_recording("failure-reads")
+            )
+        }
     if study == "falsification":
         from .commerce.application.falsification import replay as replay_falsification
 
@@ -1561,3 +1569,9 @@ def live_falsification(organization):
         "falsification-v1.sqlite",
         inputs=falsification_inputs(),
     )
+
+
+def live_failures(organization):
+    from .commerce.application.failures import MODEL, run
+
+    return _live_diagnostic(organization, MODEL, run, "failures", "failure-comparison-v1.sqlite")

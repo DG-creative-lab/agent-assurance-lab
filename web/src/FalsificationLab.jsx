@@ -166,6 +166,9 @@ export default function FalsificationLab({ study, setStudy }) {
           {scores.lesson.eligible} with the lesson.
         </p>
       </div>
+      <button className="evBack" onClick={() => setStudy("failures")}>
+        Compare ordinary investigation with explicit falsification
+      </button>
       <Scorecard scores={scores} />
       <details>
         <summary>Did either lesson help across merchants?</summary>

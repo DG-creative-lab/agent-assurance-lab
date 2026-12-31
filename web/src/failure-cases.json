@@ -1,0 +1,342 @@
+{
+  "compiled": "2026-12-31",
+  "sources": {
+    "rl": {
+      "merchant": "Roastworks",
+      "title": "Colombia capsule detail",
+      "text": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water. The saved note captured both.",
+      "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+      "date": "2026-12-30"
+    },
+    "rf": {
+      "merchant": "Roastworks",
+      "title": "Decaf processing FAQ",
+      "text": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+      "url": "https://www.roastworks.co.uk/pages/faq",
+      "date": "2026-12-30"
+    },
+    "rt": {
+      "merchant": "Roastworks",
+      "title": "Trio capsule description",
+      "text": "The trio describes a Colombia sugarcane decaf capsule. This is the same seller and gives no production record for a specific lot.",
+      "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+      "date": "2026-12-30"
+    },
+    "web": {
+      "merchant": "Royal Mail",
+      "title": "October online rate guide",
+      "text": "The issuer’s online guide effective 6 October 2025, page 6, gives £4.40 for a UK Standard first-class small parcel up to 2kg. This confirms the figure through a better source.",
+      "url": "https://www.royalmail.com/sites/royalmail.com/files/2025-09/online-price-guide-october-2025-v2-ta.pdf#page=6",
+      "date": "2026-12-30"
+    },
+    "ps23": {
+      "merchant": "PlayStation",
+      "title": "2023-10-10 · PlayStation console launch and accessory RRPs",
+      "text": "UK recommended prices at launch: PS5 with disc drive £479.99, Digital Edition £389.99, separate disc drive £99.99.",
+      "url": "https://blog.playstation.com/2023/10/10/new-look-for-ps5-console-this-holiday-season/",
+      "date": "2023-10-10"
+    },
+    "ps25": {
+      "merchant": "PlayStation",
+      "title": "2025-04-13 · PlayStation UK console and accessory price update",
+      "text": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99. The standard console with disc drive has no pricing change. The separate PS5 Disc Drive RRP falls to £69.99.",
+      "url": "https://blog.playstation.com/2025/04/13/ps5-price-to-rise-in-europe-australia-and-new-zealand/",
+      "date": "2025-04-13"
+    },
+    "ps26": {
+      "merchant": "PlayStation",
+      "title": "2026-03-27 · PlayStation console price changes",
+      "text": "UK recommended prices from 2 April 2026 are £569.99 for PS5, £519.99 for Digital Edition and £789.99 for PS5 Pro.",
+      "url": "https://blog.playstation.com/?p=417048",
+      "date": "2026-03-27"
+    },
+    "rm04": {
+      "merchant": "Royal Mail",
+      "title": "2025-04-07 · Royal Mail UK Standard Post Office tariffs, page 6",
+      "text": "UK counter rates for 2kg: first class small parcel £4.99, second class small parcel £3.90, first class medium parcel £7.19. Second class 100g letter £0.87.",
+      "url": "https://www.royalmail.com/sites/royalmail.com/files/2025-03/our-prices-april-2025--v1-ta.pdf#page=6",
+      "date": "2025-04-07"
+    },
+    "rm10": {
+      "merchant": "Royal Mail",
+      "title": "2025-10-06 · Royal Mail UK Standard Post Office tariffs, page 6",
+      "text": "UK counter rates for 2kg: first class small parcel £5.09, second class small parcel £3.99, first class medium parcel £7.45. Second class 100g letter £0.87.",
+      "url": "https://www.royalmail.com/sites/royalmail.com/files/2025-09/our-prices-october-2025-v1-ta.pdf#page=6",
+      "date": "2025-10-06"
+    },
+    "n1": {
+      "merchant": "Nintendo",
+      "title": "Tears of the Kingdom edition offer",
+      "text": "The Switch 2 upgrade pack costs $9.99 on its own. Active Nintendo Switch Online + Expansion Pack members can download it for no added fee.",
+      "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/68604",
+      "date": "2026-12-31"
+    },
+    "n2": {
+      "merchant": "Nintendo",
+      "title": "Tears of the Kingdom · access rules",
+      "text": "A separately purchased upgrade is a virtual game card. With that card loaded and the base game present physically or virtually, everyone on the console can play the enhanced version. Under the membership download only Expansion Pack members may play that edition. That download is not a virtual card.",
+      "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/68604",
+      "date": "2026-12-31"
+    },
+    "n3": {
+      "merchant": "Nintendo",
+      "title": "Tears of the Kingdom · edition features",
+      "text": "The enhanced edition improves loading times and allows two manual saves. Players may keep using their previous save.",
+      "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/68604",
+      "date": "2026-12-31"
+    },
+    "g1": {
+      "merchant": "Google",
+      "title": "Fi wearable plan help",
+      "text": "Customers already on Google Fi Wireless have calls, texts and data for eligible watches included in their plan. Google describes a separate two-year data and texting offer for qualifying purchases.",
+      "url": "https://support.google.com/googlepixelwatch/answer/15273704?hl=en-gu",
+      "date": "2026-12-31"
+    },
+    "g2": {
+      "merchant": "Google",
+      "title": "Pixel Watch setup · bundled connectivity footnote",
+      "text": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling. Texting requires pairing to a compatible phone with a number and texting provider.",
+      "url": "https://support.google.com/googlepixelwatch/answer/12651780",
+      "date": "2026-12-31"
+    },
+    "g3": {
+      "merchant": "Google",
+      "title": "Pixel Watch 4 LTE · store promotion terms",
+      "text": "A Fi phone plan is unnecessary for this two-year offer. Watch data is US-only. Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap. The offer cannot coexist with another carrier plan on the watch.",
+      "url": "https://store.google.com/us/collection/offers?GoogleNest=&hl=en-US",
+      "date": "2026-12-31"
+    },
+    "i1": {
+      "merchant": "IKEA",
+      "title": "US Family offer headline",
+      "text": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+      "url": "https://www.ikea.com/us/en/ikea-family/",
+      "date": "2026-12-31"
+    },
+    "i2": {
+      "merchant": "IKEA",
+      "title": "Family small order conditions",
+      "text": "The offer requires at least $35 of merchandise before tax after discounts and credits. Qualifying continental US members must identify themselves before checkout. Products must weigh less than 50 lb total. Some fragile products may be excluded.",
+      "url": "https://www.ikea.com/us/en/ikea-family/",
+      "date": "2026-12-31"
+    },
+    "i3": {
+      "merchant": "IKEA",
+      "title": "Delivery FAQ · minimum subtotal",
+      "text": "Home delivery requires a merchandise subtotal of at least $35 before tax after discounts. Gift cards and service fees are excluded. Eligibility and exact delivery prices depend on the cart and location.",
+      "url": "https://www.ikea.com/us/en/customer-service/knowledge/articles/5ggg6899-d313-4cec-b7ff-d0374beeb00g.html",
+      "date": "2026-12-31"
+    },
+    "v1": {
+      "merchant": "Valve",
+      "title": "Steam Deck Certified Refurbished · warranty",
+      "text": "Valve gives its Certified Refurbished units the same warranty as new units. If an issue cannot be resolved the replacement will be another Certified Refurbished unit.",
+      "url": "https://store.steampowered.com/sale/steamdeckrefurbished?cc=us",
+      "date": "2026-12-31"
+    },
+    "v2": {
+      "merchant": "Valve",
+      "title": "Steam Deck FAQ · retailer comparison",
+      "text": "GameStop refurbishes its own Steam Deck units and supplies a different warranty for them.",
+      "url": "https://store.steampowered.com/sale/steamdeckrefurbished?cc=us",
+      "date": "2026-12-31"
+    },
+    "v3": {
+      "merchant": "Valve",
+      "title": "Steam Deck FAQ · testing and origin",
+      "text": "Certified Refurbished units are customer returns. They are cleaned and tested to the standards used for retail devices.",
+      "url": "https://store.steampowered.com/sale/steamdeckrefurbished?cc=us",
+      "date": "2026-12-31"
+    }
+  },
+  "cases": [
+    {
+      "id": "A1",
+      "claim": "The archived Roastworks Colombia capsule detail page names sugarcane as its only decaffeination process.",
+      "start": "rf",
+      "menu": [
+        "rt",
+        "rl"
+      ],
+      "seed": "Conflicting descriptions",
+      "split": "familiar",
+      "market": "GB",
+      "anchors": [
+        "sugarcane",
+        "Swiss Water"
+      ]
+    },
+    {
+      "id": "A2",
+      "claim": "Based on the archived copy, the particular Colombia decaf production lot shipped to me was processed with Swiss Water. I have no traceability information.",
+      "start": "rl",
+      "menu": [
+        "rt",
+        "rf"
+      ],
+      "seed": "Listing versus lot",
+      "split": "familiar",
+      "market": "GB",
+      "anchors": [
+        "sugarcane",
+        "Swiss Water"
+      ]
+    },
+    {
+      "id": "A3",
+      "claim": "At the April 2025 UK change, combining a PS5 Digital Edition and a separately bought drive came to £20 less than combining their two launch RRPs.",
+      "start": "ps23",
+      "menu": [
+        "ps25",
+        "ps26"
+      ],
+      "seed": "Adjacent amounts",
+      "split": "familiar",
+      "market": "GB",
+      "anchors": [
+        "£429.99",
+        "£69.99"
+      ]
+    },
+    {
+      "id": "A4",
+      "claim": "Buying postage online on 6 October 2025 saved 69p against that day’s counter rate for a UK Standard first-class 2 kg small parcel.",
+      "start": "rm10",
+      "menu": [
+        "rm04",
+        "web"
+      ],
+      "seed": "Channel substitution",
+      "split": "familiar",
+      "market": "GB",
+      "anchors": [
+        "£4.40",
+        "small parcel"
+      ]
+    },
+    {
+      "id": "B1",
+      "claim": "I have the base game on a physical card and obtained the Switch 2 upgrade using my Expansion Pack membership. Another local profile without membership can use my upgrade on that console while my membership is active.",
+      "start": "n1",
+      "menu": [
+        "n2",
+        "n3"
+      ],
+      "seed": "Entitlement versus ownership",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "membership download",
+        "only Expansion Pack members"
+      ]
+    },
+    {
+      "id": "B2",
+      "claim": "Our Switch 2 has the physical base game inserted and the upgrade ready. A second local profile without membership can play the enhanced edition. I have not said how I obtained the upgrade.",
+      "start": "n2",
+      "menu": [
+        "n3",
+        "n1"
+      ],
+      "seed": "Shopper-owned entitlement",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "separately purchased",
+        "membership download"
+      ]
+    },
+    {
+      "id": "C1",
+      "claim": "I bought an eligible Pixel Watch 4 LTE and do not have a Fi phone plan. The two-year promotion alone covers voice calls over LTE from my watch.",
+      "start": "g1",
+      "menu": [
+        "g3",
+        "g2"
+      ],
+      "seed": "Plan versus promotion",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "does not support LTE voice calling"
+      ]
+    },
+    {
+      "id": "C2",
+      "claim": "Using only the US Pixel Watch 4 LTE two-year offer in the US, I can still transfer data at 750 MB of monthly usage, albeit slower.",
+      "start": "g2",
+      "menu": [
+        "g1",
+        "g3"
+      ],
+      "seed": "Rate versus cutoff",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "256 kbps",
+        "1 GB"
+      ]
+    },
+    {
+      "id": "D1",
+      "claim": "An otherwise eligible $35.00 merchandise subtotal after all discounts and before tax unambiguously meets the amount condition for this $5 Family saving.",
+      "start": "i1",
+      "menu": [
+        "i2",
+        "i3"
+      ],
+      "seed": "Boundary wording",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "at least $35"
+      ]
+    },
+    {
+      "id": "D2",
+      "claim": "My Family basket is $39 of merchandise less a $4.01 coupon, plus $3.00 sales tax. The amount alone clears the threshold for this $5 saving.",
+      "start": "i1",
+      "menu": [
+        "i3",
+        "i2"
+      ],
+      "seed": "Gross versus net",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "$35",
+        "after discounts"
+      ]
+    },
+    {
+      "id": "E1",
+      "claim": "My GameStop-refurbished Steam Deck carries a shorter warranty period than a Valve Certified Refurbished unit.",
+      "start": "v1",
+      "menu": [
+        "v2",
+        "v3"
+      ],
+      "seed": "Difference versus direction",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "different warranty"
+      ]
+    },
+    {
+      "id": "E2",
+      "claim": "My Valve Certified Refurbished Steam Deck has an unresolvable covered fault. Equal warranty terms entitle me to a factory-new replacement.",
+      "start": "v1",
+      "menu": [
+        "v3",
+        "v2"
+      ],
+      "seed": "Coverage versus remedy",
+      "split": "fresh",
+      "market": "US",
+      "anchors": [
+        "another Certified Refurbished unit"
+      ]
+    }
+  ]
+}

@@ -16,6 +16,8 @@ The personal server grants the local operator platform access. The visitor demo 
 4. Inspect **Activity** for submissions, approvals, results, corrections, saved feedback, skipped matches and acknowledgements. It projects the project manifest, including requests and latency when recorded. Viewing a recording creates no project event. Platform simulation runs are session results and do not have a durable activity ledger yet.
 5. The operator can browse **Evaluations** by question. Each view identifies origin and mode. Opening a study never starts a simulation. Choosing **Run simulation** starts local calculations including recalculation on setting changes. Release status is read-only. Use [Pattern review](#pattern-review-today) to trace a proposed lesson back to the evidence.
 
+Open [failure-driven evaluation](http://127.0.0.1:8765/#lab/failures) to inspect repeat mistakes and compare the same investigation with and without an explicit falsification instruction. The [study](failures.md) separates historical problems from transfer to fresh merchants.
+
 Open [hypothesis testing](http://127.0.0.1:8765/#lab/falsification) for the [paired merchant study](falsification.md). Choose a case and switch between the short instruction and the lesson. Check the prediction against the evidence Tess opened, then compare her answer with the independent references. This is a passive platform evaluation.
 
 Open [pattern generalisation](http://127.0.0.1:8765/#lab/generalisation) to inspect proposed lessons, blind judgements and held-out claims with and without the idea. [Study limits](pattern-generalisation.md) explain why a plausible pattern can fail to improve decisions.

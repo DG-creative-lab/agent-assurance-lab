@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "failures": (
+        "Project review",
+        "Does asking Tess to falsify a hypothesis help?",
+        "Merchant failures and fresh cases",
+        "Paired Terra replay",
+    ),
     "falsification": (
         "Project review",
         "Does a lesson help Tess test a claim?",

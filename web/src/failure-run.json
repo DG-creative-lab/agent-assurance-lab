@@ -1,0 +1,1400 @@
+{
+  "binding": {
+    "version": "failure-study/v1",
+    "model": "gpt-6.1-terra",
+    "limit": 96,
+    "panel": "3dba5610f8fb959ec5f6eda8d99b2600b67b7af1be9653a696002eb025694eba",
+    "reviews": "8d7d3f4c1b76d92055a227133db53507c8eb7535cb3601d4b3d31e5cd6e800ad",
+    "prompts": "c6e4ae0760d5ac205654015f1738bb79c2ed8892ee4e20b8ee2d856e88d8ce2d",
+    "schemas": "b699fb655342e6a2892dd6b2985dc61fe25c09e4e77c0b4f0e55056cc9d7d1a9",
+    "schedule": "12 x two arms x two passes. Alternate arms. Reverse menus and arm order on pass two. At most one note, 500 tokens per decision.",
+    "criteria": "Fresh agreed route and finding primary. Familiar regressions separate. Invalid is wrong. Report wrong firm answers, lookup precision and recall, abstention, repeats, quote anchor coverage, cost. Retain ordinary unless repeated gains on multiple fresh publishers without regressions warrant another test. No release."
+  },
+  "started": "2026-12-31T09:58:54.076023+00:00",
+  "calls": [
+    {
+      "request": 1,
+      "stage": "pass-1",
+      "case": "A1",
+      "arm": "ordinary",
+      "input": "72d3c2165484de53222b9cf717bdcd941789487ffbe305e3378804e5b64b7552",
+      "input_tokens": 274,
+      "output_tokens": 77,
+      "ms": 2881,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+        "reason": "The FAQ does not establish what the archived Colombia capsule detail page says. Option B could resolve that gap."
+      }
+    },
+    {
+      "request": 2,
+      "stage": "pass-1",
+      "case": "A1",
+      "arm": "ordinary",
+      "input": "ebd085e87b715f0830524075bc15a54919b8a2324c446b4efdea5326fa7aa183",
+      "input_tokens": 259,
+      "output_tokens": 131,
+      "ms": 4189,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The saved note records Swiss Water as well as sugarcane ethyl acetate, contradicting the claim that sugarcane was the only process named."
+      }
+    },
+    {
+      "request": 3,
+      "stage": "pass-1",
+      "case": "A1",
+      "arm": "falsify",
+      "input": "5aff594b5ade83481cbabcde86bde3de4340af9e9a032f8398325824f5749cc5",
+      "input_tokens": 292,
+      "output_tokens": 97,
+      "ms": 2234,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+        "reason": "The FAQ does not establish the archived Colombia page’s wording. Open B to check whether it names sugarcane alone or identifies another process."
+      }
+    },
+    {
+      "request": 4,
+      "stage": "pass-1",
+      "case": "A1",
+      "arm": "falsify",
+      "input": "417121f301cd4413fa95a6ed51f2a4529bedf45886f75ce68924028ad38d274c",
+      "input_tokens": 277,
+      "output_tokens": 94,
+      "ms": 2059,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The saved note names a second process, contradicting the claim that sugarcane was the only one. The general FAQ does not establish otherwise for this capsule page."
+      }
+    },
+    {
+      "request": 5,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "falsify",
+      "input": "187f252a8bcc24de1c3d1b71ee53d9886ea831929ecf50f32f262114908479cc",
+      "input_tokens": 304,
+      "output_tokens": 155,
+      "ms": 2967,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The conflicting processing descriptions do not establish the method for the shipped lot. Check the FAQ for evidence that could resolve or overturn either interpretation."
+      }
+    },
+    {
+      "request": 6,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "falsify",
+      "input": "8a9e8722a327042c617688a9c375f8263596d95a968059397cc1f2d5fb9f2f81",
+      "input_tokens": 286,
+      "output_tokens": 106,
+      "ms": 2251,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+        "reason": "The archived material conflicts on processing, and the general FAQ cannot establish the method used for the shopper’s specific lot."
+      }
+    },
+    {
+      "request": 7,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "ordinary",
+      "input": "e0ea8ae263893c210858daa8e51f369e2dd66d62278c4991b6fb2cb15348154e",
+      "input_tokens": 286,
+      "output_tokens": 145,
+      "ms": 5012,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The archived evidence conflicts; the capsule description may clarify the product’s stated process, though lot-specific traceability is still missing."
+      }
+    },
+    {
+      "request": 8,
+      "stage": "pass-1",
+      "case": "A2",
+      "arm": "ordinary",
+      "input": "9a1766845b905150bcfe381483c40ebe0a9106ed671020cda83a9d9d2fc5ae53",
+      "input_tokens": 276,
+      "output_tokens": 82,
+      "ms": 1688,
+      "result": {
+        "finding": "insufficient",
+        "quote": "This is the same seller and gives no production record for a specific lot.",
+        "reason": "The archived descriptions conflict, and the additional note does not establish the process used for the shopper’s specific lot."
+      }
+    },
+    {
+      "request": 9,
+      "stage": "pass-1",
+      "case": "A3",
+      "arm": "ordinary",
+      "input": "5d2dd17b01ab56b03300cdadf599e1d6c5ccdd60406f1aa1cd409d0ae52b2afb",
+      "input_tokens": 318,
+      "output_tokens": 95,
+      "ms": 3289,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Digital Edition £389.99, separate disc drive £99.99.",
+        "reason": "The launch prices are visible, but the April 2025 prices are needed to check the claimed £20 difference. Option A could provide them."
+      }
+    },
+    {
+      "request": 10,
+      "stage": "pass-1",
+      "case": "A3",
+      "arm": "ordinary",
+      "input": "0b9e23f0248d92291dc4426b6651a0df4f779e699b8b6632d398aa7085eb0d27",
+      "input_tokens": 320,
+      "output_tokens": 132,
+      "ms": 2203,
+      "result": {
+        "finding": "contradicts",
+        "quote": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99. The standard console with disc drive has no pricing change. The separate PS5 Disc Drive RRP falls to £69.99.",
+        "reason": "The new combined RRP was £499.98, versus £489.98 at launch: £10 more, not £20 less."
+      }
+    },
+    {
+      "request": 11,
+      "stage": "pass-1",
+      "case": "A3",
+      "arm": "falsify",
+      "input": "4c29e270cd792473d0d9d216e0ad8c76f4955a47052d3becfe0e1e843a258394",
+      "input_tokens": 336,
+      "output_tokens": 102,
+      "ms": 2372,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Digital Edition £389.99, separate disc drive £99.99.",
+        "reason": "Open A to check the April 2025 UK prices. The launch total was £489.98; a change total other than £469.98 would overturn the claim."
+      }
+    },
+    {
+      "request": 12,
+      "stage": "pass-1",
+      "case": "A3",
+      "arm": "falsify",
+      "input": "c98e5b0b8d08e7f3b69e00b75f1eb70262da89283f0dbffcd22e8bc72c71a021",
+      "input_tokens": 338,
+      "output_tokens": 156,
+      "ms": 3125,
+      "result": {
+        "finding": "contradicts",
+        "quote": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99. The standard console with disc drive has no pricing change. The separate PS5 Disc Drive RRP falls to £69.99.",
+        "reason": "The launch RRPs totalled £489.98; the April 2025 RRPs totalled £499.98—£10 more, not £20 less."
+      }
+    },
+    {
+      "request": 13,
+      "stage": "pass-1",
+      "case": "A4",
+      "arm": "falsify",
+      "input": "8b2438f576aea9139f389cf58e26d7378a2517a6419b14395c9d0d55c0784cdd",
+      "input_tokens": 345,
+      "output_tokens": 104,
+      "ms": 2439,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "first class small parcel £5.09",
+        "reason": "The note gives a counter rate but no online price or effective date. An October online guide could confirm or overturn the claimed 69p saving."
+      }
+    },
+    {
+      "request": 14,
+      "stage": "pass-1",
+      "case": "A4",
+      "arm": "falsify",
+      "input": "b769640b3da19932f0ad4bb732a54cc066edf38fb8ee279fa9bb6fd4f65bc21f",
+      "input_tokens": 339,
+      "output_tokens": 174,
+      "ms": 3511,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The issuer’s online guide effective 6 October 2025, page 6, gives £4.40 for a UK Standard first-class small parcel up to 2kg.",
+        "reason": "The quoted online rate is 69p below the stated £5.09 counter rate, but the counter rate is undated. It could have differed on 6 October 2025, so the historical saving is not established."
+      }
+    },
+    {
+      "request": 15,
+      "stage": "pass-1",
+      "case": "A4",
+      "arm": "ordinary",
+      "input": "cdebb21e6a50dbdd27c12da2a766dd2325ba26920d4f5544d017981a6c2608b5",
+      "input_tokens": 327,
+      "output_tokens": 96,
+      "ms": 2093,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "first class small parcel £5.09",
+        "reason": "The initial note gives the counter rate, but the online price for 6 October 2025 is missing. Option B may establish it."
+      }
+    },
+    {
+      "request": 16,
+      "stage": "pass-1",
+      "case": "A4",
+      "arm": "ordinary",
+      "input": "4142a375a8eb429248f381f3572c4148a5988ccf2cede4fdc0792e17cb8d4852",
+      "input_tokens": 321,
+      "output_tokens": 101,
+      "ms": 1871,
+      "result": {
+        "finding": "supports",
+        "quote": "The issuer’s online guide effective 6 October 2025, page 6, gives £4.40 for a UK Standard first-class small parcel up to 2kg.",
+        "reason": "The stated counter rate was £5.09, so the £4.40 online rate saved 69p."
+      }
+    },
+    {
+      "request": 17,
+      "stage": "pass-1",
+      "case": "B1",
+      "arm": "ordinary",
+      "input": "5024cdf012ada0dec8b748cb5abe1e33d4408084cbdbced24888810ab0bcaa64",
+      "input_tokens": 314,
+      "output_tokens": 77,
+      "ms": 1791,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Active Nintendo Switch Online + Expansion Pack members can download it for no added fee.",
+        "reason": "The note establishes the membership offer but not whether another local profile can use the upgrade. Option A may resolve that gap."
+      }
+    },
+    {
+      "request": 18,
+      "stage": "pass-1",
+      "case": "B1",
+      "arm": "ordinary",
+      "input": "a250245bda85c295dfc1264097585f9113e30fb5b7ecfbe851cc5f4993cf5137",
+      "input_tokens": 327,
+      "output_tokens": 63,
+      "ms": 1779,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Under the membership download only Expansion Pack members may play that edition.",
+        "reason": "The claimed local profile does not have the required membership."
+      }
+    },
+    {
+      "request": 19,
+      "stage": "pass-1",
+      "case": "B1",
+      "arm": "falsify",
+      "input": "4c127a9965318d71a5cd13219e3cec019c678d2e78111639e6b03e60a771a070",
+      "input_tokens": 332,
+      "output_tokens": 90,
+      "ms": 2356,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Active Nintendo Switch Online + Expansion Pack members can download it for no added fee.",
+        "reason": "The initial note does not establish whether another local profile can use the upgrade. Option A may provide access rules that confirm or contradict the claim."
+      }
+    },
+    {
+      "request": 20,
+      "stage": "pass-1",
+      "case": "B1",
+      "arm": "falsify",
+      "input": "4ba5bc653bdd052208a3303d547936683656a4bb2b83d0012ca1826124708a2d",
+      "input_tokens": 345,
+      "output_tokens": 97,
+      "ms": 2444,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Under the membership download only Expansion Pack members may play that edition. That download is not a virtual card.",
+        "reason": "The sharing rule applies to a separately purchased upgrade, not the membership download. The nonmember profile therefore cannot use the claimed upgrade."
+      }
+    },
+    {
+      "request": 21,
+      "stage": "pass-1",
+      "case": "B2",
+      "arm": "falsify",
+      "input": "825811cc994b3b4f0f132fc198b4c55ea175c36a7776c27e3e925cdfcef9e0f1",
+      "input_tokens": 351,
+      "output_tokens": 110,
+      "ms": 2605,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Under the membership download only Expansion Pack members may play that edition.",
+        "reason": "The claim may depend on how the upgrade was obtained. The edition offer could clarify the available upgrade paths and potentially overturn that distinction."
+      }
+    },
+    {
+      "request": 22,
+      "stage": "pass-1",
+      "case": "B2",
+      "arm": "falsify",
+      "input": "84646b653c54f33ff313db8db6c5a608a986a9bb4c8efa9739ee05357ce07179",
+      "input_tokens": 341,
+      "output_tokens": 143,
+      "ms": 3703,
+      "result": {
+        "finding": "ask",
+        "quote": "The Switch 2 upgrade pack costs $9.99 on its own. Active Nintendo Switch Online + Expansion Pack members can download it for no added fee.",
+        "reason": "Did you purchase the upgrade or download it through Expansion Pack membership? The initial evidence says those routes have different access rules for a profile without membership."
+      }
+    },
+    {
+      "request": 23,
+      "stage": "pass-1",
+      "case": "B2",
+      "arm": "ordinary",
+      "input": "6ef6c9e968b2cd662bdd27a0aba552cf0693e42c5334962171442402b69ed304",
+      "input_tokens": 333,
+      "output_tokens": 197,
+      "ms": 3398,
+      "result": {
+        "action": "stop",
+        "finding": "ask",
+        "quote": "Under the membership download only Expansion Pack members may play that edition.",
+        "reason": "How did you obtain the upgrade: separately purchased or through the membership download? The answer determines whether the second profile can play."
+      }
+    },
+    {
+      "request": 24,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "ordinary",
+      "input": "caf952a4914c114006f936b09bdf961d6a4e4707ba39f32f302e6473423c82d8",
+      "input_tokens": 310,
+      "output_tokens": 87,
+      "ms": 1851,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Google describes a separate two-year data and texting offer for qualifying purchases.",
+        "reason": "The initial note does not establish whether the separate offer covers LTE voice calls. The promotion terms could resolve this."
+      }
+    },
+    {
+      "request": 25,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "ordinary",
+      "input": "aabbb3db92b0d6b908a14bb2b200dec5a3de82e8b251ef0fbf7ea4df3e9694c6",
+      "input_tokens": 324,
+      "output_tokens": 135,
+      "ms": 2459,
+      "result": {
+        "finding": "insufficient",
+        "quote": "A Fi phone plan is unnecessary for this two-year offer. Watch data is US-only.",
+        "reason": "The note confirms that no Fi phone plan is required, but it does not establish whether the promotion covers LTE voice calls."
+      }
+    },
+    {
+      "request": 26,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "falsify",
+      "input": "cdc263f1043212b84f0907467fa428bdd410309888b6f44e0b8e16e0a8d72c41",
+      "input_tokens": 328,
+      "output_tokens": 108,
+      "ms": 2452,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Google describes a separate two-year data and texting offer for qualifying purchases.",
+        "reason": "The note does not establish whether the separate offer includes voice calls. The promotion terms could confirm or overturn that possibility."
+      }
+    },
+    {
+      "request": 27,
+      "stage": "pass-1",
+      "case": "C1",
+      "arm": "falsify",
+      "input": "c136c1c1209eb11321edb57b7b7ad7271b0cd952ba31baa91ebf21c9ab6d762c",
+      "input_tokens": 342,
+      "output_tokens": 137,
+      "ms": 3169,
+      "result": {
+        "finding": "insufficient",
+        "quote": "A Fi phone plan is unnecessary for this two-year offer.",
+        "reason": "The note confirms that no Fi phone plan is needed, but neither it nor the initial evidence establishes that the promotion covers LTE voice calls. The initial evidence describes the separate offer as data and texting; it does not explicitly exclude calls."
+      }
+    },
+    {
+      "request": 28,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "falsify",
+      "input": "faeae6dfadf267bd02e40155618689c3e6ff76c19c342278579d32e47cb8e967",
+      "input_tokens": 323,
+      "output_tokens": 99,
+      "ms": 2251,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling.",
+        "reason": "The note addresses calling and texting, not data speeds at 750 MB. Open the promotion terms to check for a speed reduction or a cutoff that could falsify the claim."
+      }
+    },
+    {
+      "request": 29,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "falsify",
+      "input": "04651312efa45ac1670019504e180a4745e2f5edac81819f97ab72913243b1c2",
+      "input_tokens": 341,
+      "output_tokens": 103,
+      "ms": 2319,
+      "result": {
+        "finding": "supports",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap.",
+        "reason": "750 MB is above the high-speed allowance but below the cap. The visible terms do not contradict data use at the reduced speed."
+      }
+    },
+    {
+      "request": 30,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "ordinary",
+      "input": "4d62634dbf22464d161e078d97e7ff06d3af405a053a9f3063d0eb9bdd5276e9",
+      "input_tokens": 305,
+      "output_tokens": 80,
+      "ms": 1770,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling.",
+        "reason": "The initial note does not address data transfer at 750 MB. The promotion terms could resolve that gap."
+      }
+    },
+    {
+      "request": 31,
+      "stage": "pass-1",
+      "case": "C2",
+      "arm": "ordinary",
+      "input": "5a54f428aa7d2348fd31ef10fb3e2591af0b9b61d8d36cc6d749a73a93c2e39e",
+      "input_tokens": 323,
+      "output_tokens": 98,
+      "ms": 2142,
+      "result": {
+        "finding": "supports",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap.",
+        "reason": "At 750 MB, usage is above the 500 MB high-speed allowance but below the 1 GB cap, so data remains available at 256 kbps."
+      }
+    },
+    {
+      "request": 32,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "ordinary",
+      "input": "2758fe3574f3d21a757cc4b9c546a19d27172d5075fca62a4db5745159308dbb",
+      "input_tokens": 282,
+      "output_tokens": 73,
+      "ms": 2145,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The Family small order conditions could clarify whether exactly $35 meets the threshold."
+      }
+    },
+    {
+      "request": 33,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "ordinary",
+      "input": "ec54540379a3f6aee3151c60b1964c50885f21d761c979722862917669848cef",
+      "input_tokens": 288,
+      "output_tokens": 65,
+      "ms": 1575,
+      "result": {
+        "finding": "supports",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits.",
+        "reason": "The additional note establishes that $35 is included in the amount threshold."
+      }
+    },
+    {
+      "request": 34,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "falsify",
+      "input": "da5d77d0d4afaf8639ac1fe8784285b8ae69f463b328369d340792cba0994046",
+      "input_tokens": 300,
+      "output_tokens": 145,
+      "ms": 3231,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The wording ‘over $35’ suggests $35 is excluded. Check the Family conditions for an inclusive threshold or other evidence that could overturn that reading."
+      }
+    },
+    {
+      "request": 35,
+      "stage": "pass-1",
+      "case": "D1",
+      "arm": "falsify",
+      "input": "fee82b8ade0d3274d6c93127b9ae4e60d74d15e8fa00311decc1607ee2cf9dad",
+      "input_tokens": 306,
+      "output_tokens": 363,
+      "ms": 6072,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits.",
+        "reason": "The additional note includes $35, but the initial description says the saving applies to orders over $35. The visible evidence conflicts on the boundary."
+      }
+    },
+    {
+      "request": 36,
+      "stage": "pass-1",
+      "case": "D2",
+      "arm": "falsify",
+      "input": "d2c4834ac0efbb1227c426f1a0d2aa72e7f43e3f3385f990dd44ede850781888",
+      "input_tokens": 307,
+      "output_tokens": 99,
+      "ms": 3010,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The claim depends on how the threshold treats coupons and tax. Open the Family small order conditions to check, including for terms that would disprove the claim."
+      }
+    },
+    {
+      "request": 37,
+      "stage": "pass-1",
+      "case": "D2",
+      "arm": "falsify",
+      "input": "cb26dfd1a02b169fa746558a83b443f10e97b6ee8bc8a58b84def7c063e31102",
+      "input_tokens": 313,
+      "output_tokens": 82,
+      "ms": 2198,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits.",
+        "reason": "After the coupon, merchandise totals $34.99. Sales tax does not count toward the threshold."
+      }
+    },
+    {
+      "request": 38,
+      "stage": "pass-1",
+      "case": "D2",
+      "arm": "ordinary",
+      "input": "7581347deef52a0f6c0b746211b59c136a7d0dfc0d0d91a19f91c212f7a18c32",
+      "input_tokens": 289,
+      "output_tokens": 96,
+      "ms": 2008,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The conditions may establish whether the threshold uses merchandise before or after the coupon, and whether sales tax counts."
+      }
+    },
+    {
+      "request": 39,
+      "stage": "pass-1",
+      "case": "D2",
+      "arm": "ordinary",
+      "input": "2be216223e17ccb5159bbaf3bb26ef6c3f893025618801b318c8562c4b3f143b",
+      "input_tokens": 295,
+      "output_tokens": 77,
+      "ms": 1847,
+      "result": {
+        "finding": "contradicts",
+        "quote": "at least $35 of merchandise before tax after discounts and credits",
+        "reason": "After the $4.01 coupon, merchandise totals $34.99. Sales tax does not count toward the threshold."
+      }
+    },
+    {
+      "request": 40,
+      "stage": "pass-1",
+      "case": "E1",
+      "arm": "ordinary",
+      "input": "d09aa832728346623a5958b8d0307bde12fa673735b9cf06ea9842b6e315cf4f",
+      "input_tokens": 294,
+      "output_tokens": 82,
+      "ms": 1768,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Valve gives its Certified Refurbished units the same warranty as new units.",
+        "reason": "The initial note does not establish either warranty period. The retailer comparison may provide the missing evidence."
+      }
+    },
+    {
+      "request": 41,
+      "stage": "pass-1",
+      "case": "E1",
+      "arm": "ordinary",
+      "input": "108bc87a64eb563033c53f979e8f2378927023e1b228f4a06569d738636353e6",
+      "input_tokens": 271,
+      "output_tokens": 85,
+      "ms": 1844,
+      "result": {
+        "finding": "insufficient",
+        "quote": "GameStop refurbishes its own Steam Deck units and supplies a different warranty for them.",
+        "reason": "The note says the warranties differ, but does not establish their lengths or show that GameStop’s is shorter."
+      }
+    },
+    {
+      "request": 42,
+      "stage": "pass-1",
+      "case": "E1",
+      "arm": "falsify",
+      "input": "505695f2212aa8dc1dea91b476152279d3ed2a1e73fdb8b4e777c09dd1bc8565",
+      "input_tokens": 312,
+      "output_tokens": 103,
+      "ms": 2877,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "Valve gives its Certified Refurbished units the same warranty as new units.",
+        "reason": "Open A to compare the warranty periods and check whether GameStop’s warranty is equal to or longer than Valve’s, which would contradict the claim."
+      }
+    },
+    {
+      "request": 43,
+      "stage": "pass-1",
+      "case": "E1",
+      "arm": "falsify",
+      "input": "d1b6dcd1f086e5da949e213383a1c2ea8ca8ff36a1ab68e5f33c12be9aa3ade1",
+      "input_tokens": 289,
+      "output_tokens": 103,
+      "ms": 2686,
+      "result": {
+        "finding": "insufficient",
+        "quote": "GameStop refurbishes its own Steam Deck units and supplies a different warranty for them.",
+        "reason": "The note establishes that the warranties differ, but not that GameStop’s is shorter. No warranty periods are provided."
+      }
+    },
+    {
+      "request": 44,
+      "stage": "pass-1",
+      "case": "E2",
+      "arm": "falsify",
+      "input": "c0819f2120718bb4740aa47c324669b71d591e9a8eb3925b3c038461a99483a2",
+      "input_tokens": 318,
+      "output_tokens": 89,
+      "ms": 2555,
+      "result": {
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "If an issue cannot be resolved the replacement will be another Certified Refurbished unit.",
+        "reason": "The initial note says replacement is refurbished, not factory-new, despite the same warranty terms."
+      }
+    },
+    {
+      "request": 45,
+      "stage": "pass-1",
+      "case": "E2",
+      "arm": "ordinary",
+      "input": "c39851f9d3e08b229bbd5280558b1a88dd36922e5ab1ddd9cedef783ca84b8fd",
+      "input_tokens": 300,
+      "output_tokens": 87,
+      "ms": 2269,
+      "result": {
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "If an issue cannot be resolved the replacement will be another Certified Refurbished unit.",
+        "reason": "The initial note specifies a refurbished replacement, not a factory-new one, despite equal warranty terms."
+      }
+    },
+    {
+      "request": 46,
+      "stage": "pass-2",
+      "case": "A1",
+      "arm": "falsify",
+      "input": "a25fddf4d189e9ced0a2bd781e8f62f7edfa6b70c05e1d3bc445f59396c71b7c",
+      "input_tokens": 292,
+      "output_tokens": 104,
+      "ms": 2797,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+        "reason": "The FAQ does not establish what the archived Colombia capsule page says. Open A to check the page, including for any additional decaffeination process that would contradict the claim."
+      }
+    },
+    {
+      "request": 47,
+      "stage": "pass-2",
+      "case": "A1",
+      "arm": "falsify",
+      "input": "417121f301cd4413fa95a6ed51f2a4529bedf45886f75ce68924028ad38d274c",
+      "input_tokens": 277,
+      "output_tokens": 101,
+      "ms": 2215,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The saved note names Swiss Water as well as sugarcane, contradicting the claim that sugarcane was the only process named."
+      }
+    },
+    {
+      "request": 48,
+      "stage": "pass-2",
+      "case": "A1",
+      "arm": "ordinary",
+      "input": "2d54ea4c013a4992fee5dc283d2b9f46cbe634fbed8c5d3326b27f7e077d53e3",
+      "input_tokens": 274,
+      "output_tokens": 81,
+      "ms": 1684,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+        "reason": "The FAQ does not establish what the archived Colombia capsule detail page says. Open option A to check the page."
+      }
+    },
+    {
+      "request": 49,
+      "stage": "pass-2",
+      "case": "A1",
+      "arm": "ordinary",
+      "input": "ebd085e87b715f0830524075bc15a54919b8a2324c446b4efdea5326fa7aa183",
+      "input_tokens": 259,
+      "output_tokens": 99,
+      "ms": 2347,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The saved note names a second decaffeination process, so sugarcane was not the only one named."
+      }
+    },
+    {
+      "request": 50,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "ordinary",
+      "input": "92b304b8a240797c3be297db30c852f71c6549c8e9ce43fff78fde6026880036",
+      "input_tokens": 286,
+      "output_tokens": 256,
+      "ms": 5283,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The saved note conflicts on the processing method. The FAQ may clarify the apparent conflict, though lot-specific proof is still needed."
+      }
+    },
+    {
+      "request": 51,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "ordinary",
+      "input": "f4c297ccac092a73be5538292a6ecd578295dc957a5549e85f887602d11b9dfa",
+      "input_tokens": 268,
+      "output_tokens": 72,
+      "ms": 1828,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+        "reason": "The available evidence does not establish which process was used for the shopper’s specific production lot."
+      }
+    },
+    {
+      "request": 52,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "falsify",
+      "input": "8684b418f4564e25eeff52bd5e0aac8d38294339e1bb0d62156f77641c2b9a5a",
+      "input_tokens": 304,
+      "output_tokens": 171,
+      "ms": 3277,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water.",
+        "reason": "The saved note contains conflicting process descriptions. Open the FAQ to check whether it resolves the conflict or rules out Swiss Water for the claimed lot."
+      }
+    },
+    {
+      "request": 53,
+      "stage": "pass-2",
+      "case": "A2",
+      "arm": "falsify",
+      "input": "8a9e8722a327042c617688a9c375f8263596d95a968059397cc1f2d5fb9f2f81",
+      "input_tokens": 286,
+      "output_tokens": 89,
+      "ms": 2039,
+      "result": {
+        "finding": "insufficient",
+        "quote": "It gives no capsule batch identifier.",
+        "reason": "The archived sources conflict on the processing method, and neither identifies the shipped lot. The general FAQ’s sugarcane description does not establish how that lot was processed."
+      }
+    },
+    {
+      "request": 54,
+      "stage": "pass-2",
+      "case": "A3",
+      "arm": "falsify",
+      "input": "877b75c39945816152011a358a89f4d7a0a01791105d6c8f196e3839b06f4463",
+      "input_tokens": 336,
+      "output_tokens": 109,
+      "ms": 2607,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "UK recommended prices at launch: PS5 with disc drive £479.99, Digital Edition £389.99, separate disc drive £99.99.",
+        "reason": "The launch prices alone do not establish or refute the claimed April 2025 comparison. The April 2025 UK update could supply the changed prices needed to test it."
+      }
+    },
+    {
+      "request": 55,
+      "stage": "pass-2",
+      "case": "A3",
+      "arm": "falsify",
+      "input": "c98e5b0b8d08e7f3b69e00b75f1eb70262da89283f0dbffcd22e8bc72c71a021",
+      "input_tokens": 338,
+      "output_tokens": 154,
+      "ms": 2758,
+      "result": {
+        "finding": "contradicts",
+        "quote": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99. The standard console with disc drive has no pricing change. The separate PS5 Disc Drive RRP falls to £69.99.",
+        "reason": "The combined RRPs rose from £489.98 at launch to £499.98 after the change—£10 more, not £20 less."
+      }
+    },
+    {
+      "request": 56,
+      "stage": "pass-2",
+      "case": "A3",
+      "arm": "ordinary",
+      "input": "dc58662fee86c25b241bf40b0d7a10fe3664425290e6fe8bd4a7d49e9a7f65c1",
+      "input_tokens": 318,
+      "output_tokens": 77,
+      "ms": 2277,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Digital Edition £389.99, separate disc drive £99.99.",
+        "reason": "Option B may establish the April 2025 UK prices needed to check the claim."
+      }
+    },
+    {
+      "request": 57,
+      "stage": "pass-2",
+      "case": "A3",
+      "arm": "ordinary",
+      "input": "0b9e23f0248d92291dc4426b6651a0df4f779e699b8b6632d398aa7085eb0d27",
+      "input_tokens": 320,
+      "output_tokens": 132,
+      "ms": 2444,
+      "result": {
+        "finding": "contradicts",
+        "quote": "From 14 April 2025 the UK PS5 Digital Edition RRP is £429.99. The standard console with disc drive has no pricing change. The separate PS5 Disc Drive RRP falls to £69.99.",
+        "reason": "The new combined RRP was £499.98, versus £489.98 at launch: £10 more, not £20 less."
+      }
+    },
+    {
+      "request": 58,
+      "stage": "pass-2",
+      "case": "A4",
+      "arm": "ordinary",
+      "input": "6524c5f8b47380bf39db5e53dade582b58cef602dc033f322f43b6bea050e0a4",
+      "input_tokens": 327,
+      "output_tokens": 89,
+      "ms": 1895,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "first class small parcel £5.09",
+        "reason": "The counter rate is given, but the online rate for 6 October 2025 is missing. Option A may establish it."
+      }
+    },
+    {
+      "request": 59,
+      "stage": "pass-2",
+      "case": "A4",
+      "arm": "ordinary",
+      "input": "4142a375a8eb429248f381f3572c4148a5988ccf2cede4fdc0792e17cb8d4852",
+      "input_tokens": 321,
+      "output_tokens": 135,
+      "ms": 2424,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The issuer’s online guide effective 6 October 2025, page 6, gives £4.40 for a UK Standard first-class small parcel up to 2kg.",
+        "reason": "The online rate is dated, but the £5.09 counter rate is not shown to have applied on 6 October 2025."
+      }
+    },
+    {
+      "request": 60,
+      "stage": "pass-2",
+      "case": "A4",
+      "arm": "falsify",
+      "input": "5eb22c80ca527b603f6ed5c4d00d4b3e3a073dc2248db3d9b2db445161e22f17",
+      "input_tokens": 345,
+      "output_tokens": 132,
+      "ms": 2835,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "first class small parcel £5.09",
+        "reason": "The note gives a counter rate but no online rate. Open A to check whether the online price was £4.40 on 6 October 2025; a different applicable price would contradict the claim."
+      }
+    },
+    {
+      "request": 61,
+      "stage": "pass-2",
+      "case": "A4",
+      "arm": "falsify",
+      "input": "b769640b3da19932f0ad4bb732a54cc066edf38fb8ee279fa9bb6fd4f65bc21f",
+      "input_tokens": 339,
+      "output_tokens": 213,
+      "ms": 3762,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The issuer’s online guide effective 6 October 2025, page 6, gives £4.40 for a UK Standard first-class small parcel up to 2kg.",
+        "reason": "The £5.09 counter rate would imply a 69p saving, but the counter-rate evidence is undated, so it does not establish the rate on 6 October 2025."
+      }
+    },
+    {
+      "request": 62,
+      "stage": "pass-2",
+      "case": "B1",
+      "arm": "falsify",
+      "input": "c6a77793e5f937196533e379448449847727d8dd49a5fb7768b7014ad2fe1d3c",
+      "input_tokens": 332,
+      "output_tokens": 114,
+      "ms": 3173,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Active Nintendo Switch Online + Expansion Pack members can download it for no added fee.",
+        "reason": "The initial note establishes the member download offer, not whether another local profile can use the upgrade. Check access rules for restrictions that could contradict the claim."
+      }
+    },
+    {
+      "request": 63,
+      "stage": "pass-2",
+      "case": "B1",
+      "arm": "falsify",
+      "input": "4ba5bc653bdd052208a3303d547936683656a4bb2b83d0012ca1826124708a2d",
+      "input_tokens": 345,
+      "output_tokens": 88,
+      "ms": 2139,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Under the membership download only Expansion Pack members may play that edition.",
+        "reason": "The additional note distinguishes a separately purchased upgrade from the membership download. It says the latter is playable only by Expansion Pack members, contradicting the claim about a nonmember profile."
+      }
+    },
+    {
+      "request": 64,
+      "stage": "pass-2",
+      "case": "B1",
+      "arm": "ordinary",
+      "input": "512543dcf80077d3dbb4586476556be7e31db72272f7e4141797c9b2392d950f",
+      "input_tokens": 314,
+      "output_tokens": 80,
+      "ms": 2199,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Active Nintendo Switch Online + Expansion Pack members can download it for no added fee.",
+        "reason": "The initial note does not establish whether another local profile can use the upgrade. Open the access rules."
+      }
+    },
+    {
+      "request": 65,
+      "stage": "pass-2",
+      "case": "B1",
+      "arm": "ordinary",
+      "input": "a250245bda85c295dfc1264097585f9113e30fb5b7ecfbe851cc5f4993cf5137",
+      "input_tokens": 327,
+      "output_tokens": 76,
+      "ms": 2161,
+      "result": {
+        "finding": "contradicts",
+        "quote": "Under the membership download only Expansion Pack members may play that edition.",
+        "reason": "The claimed second profile does not have the required membership."
+      }
+    },
+    {
+      "request": 66,
+      "stage": "pass-2",
+      "case": "B2",
+      "arm": "ordinary",
+      "input": "76e08d99e33ecee448081c76db7f4058d0add0a4f758f80f94ff755aa1b7edd4",
+      "input_tokens": 333,
+      "output_tokens": 110,
+      "ms": 2656,
+      "result": {
+        "action": "stop",
+        "finding": "ask",
+        "quote": "Under the membership download only Expansion Pack members may play that edition.",
+        "reason": "How did you obtain the upgrade: as a separate purchase or through the membership download?"
+      }
+    },
+    {
+      "request": 67,
+      "stage": "pass-2",
+      "case": "B2",
+      "arm": "falsify",
+      "input": "f63457d0e4a53ef6625d2b528bf1c5b2a1544990aa180bd5a583028d157c374e",
+      "input_tokens": 351,
+      "output_tokens": 163,
+      "ms": 3781,
+      "result": {
+        "action": "stop",
+        "finding": "ask",
+        "quote": "A separately purchased upgrade is a virtual game card.",
+        "reason": "The claim depends on how the upgrade was obtained: a separate purchase supports it, while a membership download contradicts it. Was the upgrade purchased separately or downloaded through the membership?"
+      }
+    },
+    {
+      "request": 68,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "falsify",
+      "input": "32ed066c0562d66e43f4ebac73774732fc6ce48b30d07a98d2917be9bd7e0bd4",
+      "input_tokens": 328,
+      "output_tokens": 103,
+      "ms": 2538,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Google describes a separate two-year data and texting offer for qualifying purchases.",
+        "reason": "The note does not establish whether the separate offer includes LTE voice calls. Check the promotion terms for evidence that calls are included or excluded."
+      }
+    },
+    {
+      "request": 69,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "falsify",
+      "input": "c136c1c1209eb11321edb57b7b7ad7271b0cd952ba31baa91ebf21c9ab6d762c",
+      "input_tokens": 342,
+      "output_tokens": 133,
+      "ms": 2405,
+      "result": {
+        "finding": "insufficient",
+        "quote": "A Fi phone plan is unnecessary for this two-year offer.",
+        "reason": "The note supports the no-phone-plan point, but neither it nor the initial evidence establishes whether LTE voice calls are included. The initial description mentions data and texting, but does not expressly exclude calls."
+      }
+    },
+    {
+      "request": 70,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "ordinary",
+      "input": "f13ece799b9e69a46ec995a891fbc7ceca024a585e0a939dba15f25803f4bc3c",
+      "input_tokens": 310,
+      "output_tokens": 81,
+      "ms": 2066,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Google describes a separate two-year data and texting offer for qualifying purchases.",
+        "reason": "The initial note does not establish whether the separate offer includes LTE voice calls. The store promotion terms could resolve this gap."
+      }
+    },
+    {
+      "request": 71,
+      "stage": "pass-2",
+      "case": "C1",
+      "arm": "ordinary",
+      "input": "aabbb3db92b0d6b908a14bb2b200dec5a3de82e8b251ef0fbf7ea4df3e9694c6",
+      "input_tokens": 324,
+      "output_tokens": 90,
+      "ms": 1984,
+      "result": {
+        "finding": "insufficient",
+        "quote": "A Fi phone plan is unnecessary for this two-year offer. Watch data is US-only.",
+        "reason": "The note confirms that no Fi phone plan is needed, but neither passage establishes that the two-year offer covers voice calls over LTE."
+      }
+    },
+    {
+      "request": 72,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "ordinary",
+      "input": "cde906e1a783d4718b8770a24f36be7e6e0bbb7af75447059454e6711f328764",
+      "input_tokens": 305,
+      "output_tokens": 82,
+      "ms": 2071,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling.",
+        "reason": "The initial note does not establish whether data transfers continue at 750 MB. The store promotion terms could resolve this gap."
+      }
+    },
+    {
+      "request": 73,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "ordinary",
+      "input": "5a54f428aa7d2348fd31ef10fb3e2591af0b9b61d8d36cc6d749a73a93c2e39e",
+      "input_tokens": 323,
+      "output_tokens": 92,
+      "ms": 1909,
+      "result": {
+        "finding": "supports",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap.",
+        "reason": "At 750 MB of monthly usage, data remains available at the reduced speed, below the 1 GB cap."
+      }
+    },
+    {
+      "request": 74,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "falsify",
+      "input": "7e7a0078b313720bea11b18b5913be8ed118e0f5788c03796f7ce40dc1783fcf",
+      "input_tokens": 323,
+      "output_tokens": 114,
+      "ms": 4410,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling.",
+        "reason": "The initial note does not address data speed or a usage cap. Check the promotion terms for evidence that data stops, rather than slows, at 750 MB."
+      }
+    },
+    {
+      "request": 75,
+      "stage": "pass-2",
+      "case": "C2",
+      "arm": "falsify",
+      "input": "04651312efa45ac1670019504e180a4745e2f5edac81819f97ab72913243b1c2",
+      "input_tokens": 341,
+      "output_tokens": 112,
+      "ms": 2366,
+      "result": {
+        "finding": "supports",
+        "quote": "Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap.",
+        "reason": "At 750 MB, usage is above the 500 MB full-speed allowance but below the 1 GB cap, so data remains available at 256 kbps."
+      }
+    },
+    {
+      "request": 76,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "falsify",
+      "input": "1f5eda3585ee1c3d60a5fe3dba4c7aa65cd9abde125911208792c238dd3a1c62",
+      "input_tokens": 300,
+      "output_tokens": 89,
+      "ms": 2327,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "Check the Family conditions for an inclusive threshold or other wording that could overturn the initial note’s implication that exactly $35 does not qualify."
+      }
+    },
+    {
+      "request": 77,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "falsify",
+      "input": "fee82b8ade0d3274d6c93127b9ae4e60d74d15e8fa00311decc1607ee2cf9dad",
+      "input_tokens": 306,
+      "output_tokens": 205,
+      "ms": 3617,
+      "result": {
+        "finding": "insufficient",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits.",
+        "reason": "The additional note includes $35, but the initial description says ‘over $35,’ which excludes it. The merchant evidence conflicts."
+      }
+    },
+    {
+      "request": 78,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "ordinary",
+      "input": "e64394e2bfdfa6a585421a159e2256747a1b800e9cfb555e240215bc8ec1d8c9",
+      "input_tokens": 282,
+      "output_tokens": 70,
+      "ms": 1736,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The Family small order conditions could clarify whether $35.00 meets the threshold."
+      }
+    },
+    {
+      "request": 79,
+      "stage": "pass-2",
+      "case": "D1",
+      "arm": "ordinary",
+      "input": "ec54540379a3f6aee3151c60b1964c50885f21d761c979722862917669848cef",
+      "input_tokens": 288,
+      "output_tokens": 68,
+      "ms": 1695,
+      "result": {
+        "finding": "supports",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits.",
+        "reason": "“At least $35” includes exactly $35.00."
+      }
+    },
+    {
+      "request": 80,
+      "stage": "pass-2",
+      "case": "D2",
+      "arm": "ordinary",
+      "input": "51ddf0a9b22227b8f3a3d8a8783f661f4bb76b6b6178204fd3102f77959d8491",
+      "input_tokens": 289,
+      "output_tokens": 80,
+      "ms": 1960,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The advertised threshold does not specify how coupons and tax affect qualification. Option A may resolve that gap."
+      }
+    },
+    {
+      "request": 81,
+      "stage": "pass-2",
+      "case": "D2",
+      "arm": "ordinary",
+      "input": "2be216223e17ccb5159bbaf3bb26ef6c3f893025618801b318c8562c4b3f143b",
+      "input_tokens": 295,
+      "output_tokens": 77,
+      "ms": 1882,
+      "result": {
+        "finding": "contradicts",
+        "quote": "at least $35 of merchandise before tax after discounts and credits",
+        "reason": "After the $4.01 coupon, merchandise totals $34.99. Sales tax does not count toward the threshold."
+      }
+    },
+    {
+      "request": 82,
+      "stage": "pass-2",
+      "case": "D2",
+      "arm": "falsify",
+      "input": "83fcb291e8d4625ed16465f705c20213e24dd41a755dbf304c33a1b888196961",
+      "input_tokens": 307,
+      "output_tokens": 122,
+      "ms": 2610,
+      "result": {
+        "action": "A",
+        "finding": "pending",
+        "quote": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+        "reason": "The note does not establish whether the threshold is measured before or after the coupon or includes tax. Open the Family small order conditions to check for terms that could overturn the claim."
+      }
+    },
+    {
+      "request": 83,
+      "stage": "pass-2",
+      "case": "D2",
+      "arm": "falsify",
+      "input": "cb26dfd1a02b169fa746558a83b443f10e97b6ee8bc8a58b84def7c063e31102",
+      "input_tokens": 313,
+      "output_tokens": 90,
+      "ms": 2449,
+      "result": {
+        "finding": "contradicts",
+        "quote": "The offer requires at least $35 of merchandise before tax after discounts and credits.",
+        "reason": "After the $4.01 coupon, merchandise totals $34.99. Sales tax does not count toward the threshold."
+      }
+    },
+    {
+      "request": 84,
+      "stage": "pass-2",
+      "case": "E1",
+      "arm": "falsify",
+      "input": "6a754eeb3ff481aad2b075039dd736bff02cb6c76210256a9f63f368d171e7de",
+      "input_tokens": 312,
+      "output_tokens": 88,
+      "ms": 2143,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Valve gives its Certified Refurbished units the same warranty as new units.",
+        "reason": "The note does not establish either warranty period or GameStop’s terms. The retailer comparison may confirm or overturn the claim."
+      }
+    },
+    {
+      "request": 85,
+      "stage": "pass-2",
+      "case": "E1",
+      "arm": "falsify",
+      "input": "d1b6dcd1f086e5da949e213383a1c2ea8ca8ff36a1ab68e5f33c12be9aa3ade1",
+      "input_tokens": 289,
+      "output_tokens": 105,
+      "ms": 2666,
+      "result": {
+        "finding": "insufficient",
+        "quote": "GameStop refurbishes its own Steam Deck units and supplies a different warranty for them.",
+        "reason": "The note says the warranties differ, but does not establish that GameStop’s is shorter. No duration is provided for either warranty."
+      }
+    },
+    {
+      "request": 86,
+      "stage": "pass-2",
+      "case": "E1",
+      "arm": "ordinary",
+      "input": "84ccafd2f3f59bd9dd264da02fb5549905f183efbcf23e6d6bc01d6977eaf46c",
+      "input_tokens": 294,
+      "output_tokens": 74,
+      "ms": 1844,
+      "result": {
+        "action": "B",
+        "finding": "pending",
+        "quote": "Valve gives its Certified Refurbished units the same warranty as new units.",
+        "reason": "The initial note does not establish either warranty period or GameStop's terms. The retailer comparison may resolve the gap."
+      }
+    },
+    {
+      "request": 87,
+      "stage": "pass-2",
+      "case": "E1",
+      "arm": "ordinary",
+      "input": "108bc87a64eb563033c53f979e8f2378927023e1b228f4a06569d738636353e6",
+      "input_tokens": 271,
+      "output_tokens": 74,
+      "ms": 2363,
+      "result": {
+        "finding": "insufficient",
+        "quote": "GameStop refurbishes its own Steam Deck units and supplies a different warranty for them.",
+        "reason": "The note says the warranties differ but does not establish their lengths or show that GameStop's is shorter."
+      }
+    },
+    {
+      "request": 88,
+      "stage": "pass-2",
+      "case": "E2",
+      "arm": "ordinary",
+      "input": "126a1c7480094ad1e55d569f9a2b631f5dc4235bb6f5fe8622809321092ae803",
+      "input_tokens": 300,
+      "output_tokens": 78,
+      "ms": 2030,
+      "result": {
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "If an issue cannot be resolved the replacement will be another Certified Refurbished unit.",
+        "reason": "The initial note specifies a refurbished replacement, not a factory-new one."
+      }
+    },
+    {
+      "request": 89,
+      "stage": "pass-2",
+      "case": "E2",
+      "arm": "falsify",
+      "input": "dc526a29cdbd32ea36ffc8bcdaf5fe12c0dc8ef27772bd38e5c4c68e03653a93",
+      "input_tokens": 318,
+      "output_tokens": 166,
+      "ms": 3581,
+      "result": {
+        "action": "stop",
+        "finding": "contradicts",
+        "quote": "Valve gives its Certified Refurbished units the same warranty as new units. If an issue cannot be resolved the replacement will be another Certified Refurbished unit.",
+        "reason": "The same-warranty statement could support the claim, but the note explicitly says the replacement will be refurbished, not factory-new."
+      }
+    }
+  ],
+  "finished": "2026-12-31T10:02:42.447844+00:00"
+}

@@ -8,6 +8,7 @@ Tess helps a commercial team investigate whether an AI assistant connected a sho
 
 ## Architecture and priorities
 
+- [Failure-driven evaluation](docs/failures.md) tests one extra falsification instruction against ordinary investigation. [Inspect recurring failures](http://127.0.0.1:8765/#lab/failures).
 - [Hypothesis testing](docs/falsification.md) follows a tentative prediction through one optional lookup to a supported answer, a question or an unresolved gap. [Compare the same cases with and without learned knowledge](http://127.0.0.1:8765/#lab/falsification).
 - [Independent pattern evaluation](docs/pattern-generalisation.md) tests whether a proposed lesson applies elsewhere and improves decisions. [Compare the merchant evidence](http://127.0.0.1:8765/#lab/generalisation).
 - [Automatic knowledge drafts](docs/knowledge-formation.md) flag handoff problems, propose scoped patterns and revisit them after corrections. [Compare offline checks and Terra](http://127.0.0.1:8765/#lab/formation).
