@@ -1261,6 +1261,14 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "falsification":
+        from .commerce.application.falsification import replay as replay_falsification
+
+        return {
+            "study": replay_falsification(
+                **falsification_inputs(), **read_recording("falsification-reads")
+            )
+        }
     if study == "generalisation":
         from .commerce.application.generalisation import replay as replay_patterns
 
@@ -1529,4 +1537,27 @@ def live_coffee_patterns(organization):
         "generalisation",
         "coffee-patterns-v1.sqlite",
         inputs={**coffee_inputs(), **read_recording("pattern-reads")},
+    )
+
+
+def falsification_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("falsification"),
+        "coffee": read_recording("coffee-reads")["report"],
+        "hardware": read_recording("pattern-reads")["prior"],
+    }
+
+
+def live_falsification(organization):
+    from .commerce.application.falsification import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "falsification",
+        "falsification-v1.sqlite",
+        inputs=falsification_inputs(),
     )

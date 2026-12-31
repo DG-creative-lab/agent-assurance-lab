@@ -371,3 +371,27 @@
   line-height: 1.4;
   font-size: 18px;
 }
+
+.patternStudy .testScores {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.patternStudy .testScores :is(th, td) {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.patternStudy .testScores th:first-child {
+  width: 42%;
+  text-align: left;
+  font-weight: 500;
+}
+.patternStudy .evSteps a {
+  color: inherit;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}

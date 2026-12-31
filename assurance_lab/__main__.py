@@ -211,6 +211,11 @@ def main() -> None:
         action="store_true",
         help="Replay pattern discovery and generalisation checks offline",
     )
+    modes.add_argument(
+        "--falsification",
+        action="store_true",
+        help="Replay paired hypothesis tests on merchant notes offline",
+    )
     args = parser.parse_args()
     if args.challenger and not args.workspace:
         parser.error("--challenger is available only with --workspace.")
@@ -221,6 +226,7 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.falsification
         or args.generalisation
         or args.formation
         or args.lessons
@@ -247,7 +253,9 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.generalisation:
+            if args.falsification:
+                result = study_recording("falsification")["study"]
+            elif args.generalisation:
                 result = study_recording("generalisation")["study"]
             elif args.formation:
                 result = formation_report()

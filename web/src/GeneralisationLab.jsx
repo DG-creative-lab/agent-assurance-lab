@@ -349,6 +349,9 @@ export default function GeneralisationLab({ study, setStudy }) {
         readings. It applied to one Roastworks claim. Terra could already answer
         that claim from the merchant note alone.
       </p>
+      <button className="evBack" onClick={() => setStudy("falsification")}>
+        Test the ideas on harder cases
+      </button>
       <h2>What did Tess discover in coffee?</h2>
       <p>
         Exploratory follow-up · Four publishers for discovery, two different

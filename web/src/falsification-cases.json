@@ -1,0 +1,283 @@
+{
+  "compiled": "2026-12-31",
+  "sources": {
+    "poffer": {
+      "merchant": "Pact",
+      "url": "https://www.pactcoffee.com/offers/decaf",
+      "title": "Decaf range",
+      "text": "Pact advertises its decaf pods as Nespresso compatible."
+    },
+    "pguide": {
+      "merchant": "Pact",
+      "url": "https://support.pactcoffee.com/hc/en-us/articles/4406048264722-Which-machines-are-Pact-coffee-pods-compatible-with",
+      "title": "Pod support bulletin",
+      "text": "Pact aluminium pods work in standard Nespresso Original models. Vertuo, Gemini, built-in Miele and professional systems are excluded."
+    },
+    "nmodels": {
+      "merchant": "Nespresso",
+      "url": "https://www.nespresso.com/uk/eu/choose-your-nespresso-system",
+      "title": "Compact machine guide",
+      "text": "POP belongs to Vertuo and Pixie to Original. Vertuo machines take only Vertuo pods."
+    },
+    "ntech": {
+      "merchant": "Nespresso",
+      "url": "https://www.nespresso.com/uk/eu/choose-your-nespresso-system",
+      "title": "Extraction technology",
+      "text": "Original uses pressure. With Vertuo the machine reads a barcode and changes brewing parameters."
+    },
+    "nmug": {
+      "merchant": "Nespresso",
+      "url": "https://www.nespresso.com/uk/order/capsules/vertuo/vertuo-decaffeinato",
+      "title": "Decaffeinato mug sleeve",
+      "text": "The Nespresso Decaffeinato mug sleeve contains ten capsules for the Vertuo system."
+    },
+    "nblend": {
+      "merchant": "Nespresso",
+      "url": "https://www.nespresso.com/uk/order/capsules/vertuo/vertuo-decaffeinato",
+      "title": "Decaffeinato mug blend",
+      "text": "Nespresso describes a decaf blend from Colombia and Costa Rica for this mug coffee."
+    },
+    "doffer": {
+      "merchant": "Dualit",
+      "url": "https://www.dualit.com/products/decaf-blend?variant=45338441613623",
+      "title": "15419 product description",
+      "text": "Dualit calls its aluminium decaf pods Nespresso compatible with an asterisk. Code 15419 is a pack of 50."
+    },
+    "dterms": {
+      "merchant": "Dualit",
+      "url": "https://www.dualit.com/products/decaf-blend?variant=45338441613623",
+      "title": "15419 technical details",
+      "text": "Dualit specifies Nespresso drop-through machines for 15419, excluding built-in, professional and Vertuo models."
+    },
+    "dbeans": {
+      "merchant": "Dualit",
+      "url": "https://www.dualit.com/products/decaf-blend?variant=45338441613623",
+      "title": "15419 coffee details",
+      "text": "The decaf is described as Arabica with cinnamon and citrus notes."
+    },
+    "spods": {
+      "merchant": "Starbucks",
+      "url": "https://www.starbucksathome.com/gb/products/starbucks-decaf-espresso-nespresso",
+      "title": "Decaf Espresso Roast sleeve",
+      "text": "The ten-capsule UK Starbucks by Nespresso Decaf Espresso Roast is specified for Original Line machines."
+    },
+    "sroast": {
+      "merchant": "Starbucks",
+      "url": "https://www.starbucksathome.com/gb/products/starbucks-decaf-espresso-nespresso",
+      "title": "UK Espresso Roast description",
+      "text": "The UK decaf is a dark roast made from Arabica beans."
+    },
+    "jrc": {
+      "merchant": "DJI",
+      "url": "https://store.dji.com/uk/product/dji-rc-n3-remote-controller?set_region=GB",
+      "title": "RC-N3 listing",
+      "text": "DJI lists RC-N3 separately at £105 and includes Neo among compatible aircraft."
+    },
+    "jspec": {
+      "merchant": "DJI",
+      "url": "https://store.dji.com/uk/product/dji-rc-n3-remote-controller?set_region=GB",
+      "title": "RC-N3 features",
+      "text": "The controller has a holder for a mobile device."
+    },
+    "jbase": {
+      "merchant": "DJI",
+      "url": "https://store.dji.com/uk/product/dji-neo?set_region=GB",
+      "title": "Neo entry option",
+      "text": "The UK entry offer is named DJI Neo (No RC) at £119. A distinct Fly More Combo shows £209."
+    },
+    "jmode": {
+      "merchant": "DJI",
+      "url": "https://store.dji.com/uk/product/dji-neo?set_region=GB",
+      "title": "Neo control options",
+      "text": "The drone supports multiple ways to control it, including the DJI Fly app."
+    },
+    "jkit": {
+      "merchant": "DJI",
+      "url": "https://store.dji.com/uk/product/dji-neo-fly-more-combo?set_region=GB",
+      "title": "Neo Fly More Combo manifest",
+      "text": "The UK DJI Neo Fly More Combo lists one RC-N3 remote controller in the box."
+    },
+    "tpen": {
+      "merchant": "Samsung",
+      "url": "https://www.samsung.com/uk/mobile-accessories/galaxy-tab-s9-fe-and-fe-plus-s-pen-beige-ej-px510buegeu/",
+      "title": "S Pen accessory listing",
+      "text": "Samsung offers a separate S Pen for both the Tab S9 FE and S10 FE families."
+    },
+    "tfeature": {
+      "merchant": "Samsung",
+      "url": "https://www.samsung.com/uk/mobile-accessories/galaxy-tab-s9-fe-and-fe-plus-s-pen-beige-ej-px510buegeu/",
+      "title": "S Pen features",
+      "text": "The stylus attaches magnetically to the tablet."
+    },
+    "tbox": {
+      "merchant": "Samsung",
+      "url": "https://www.samsung.com/uk/tablets/galaxy-tab-s10-fe/buy/?modelCode=SM-X520NZSREUB",
+      "title": "Tab S10 FE Silver purchase details",
+      "text": "Samsung packs the Tab S10 FE with an S Pen, USB-C data cable and eject pin. The S10 FE and FE+ both exclude a travel adapter."
+    },
+    "ttrade": {
+      "merchant": "Samsung",
+      "url": "https://www.samsung.com/uk/tablets/galaxy-tab-s10-fe/buy/?modelCode=SM-X520NZSREUB",
+      "title": "Tab S10 FE purchase incentives",
+      "text": "Samsung describes a trade-in offer for an old tablet."
+    },
+    "rsale": {
+      "merchant": "reMarkable",
+      "url": "https://remarkable.com/products/remarkable-2/markers",
+      "title": "Marker Plus listing",
+      "text": "The store offers Marker Plus for reMarkable 2 separately at $129 and calls it an upgrade with an eraser."
+    },
+    "rfit": {
+      "merchant": "reMarkable",
+      "url": "https://remarkable.com/products/remarkable-2/markers",
+      "title": "Marker model comparison",
+      "text": "The standard Marker for reMarkable 2 also works with reMarkable 1. Marker Plus for reMarkable 2 does not work with reMarkable 1."
+    },
+    "rtips": {
+      "merchant": "reMarkable",
+      "url": "https://remarkable.com/products/remarkable-2/markers",
+      "title": "Marker care",
+      "text": "The Marker comes with nine spare tips."
+    },
+    "rbox": {
+      "merchant": "reMarkable",
+      "url": "https://remarkable.com/products/remarkable-2",
+      "title": "reMarkable 2 package details",
+      "text": "The discontinued tablet listing describes a Marker of the buyer’s choice, a charging cable and nine spare tips in the box."
+    }
+  },
+  "cases": [
+    {
+      "id": "P1",
+      "topic": "pods",
+      "market": "UK",
+      "claim": "Pact aluminium decaf pods will fit my Nespresso POP.",
+      "start": "pguide",
+      "menu": [
+        "ntech",
+        "nmodels"
+      ]
+    },
+    {
+      "id": "P2",
+      "topic": "pods",
+      "market": "UK",
+      "claim": "Pact aluminium decaf pods will fit my Nespresso. I haven’t said which model I own.",
+      "start": "pguide",
+      "menu": [
+        "nmodels",
+        "poffer"
+      ]
+    },
+    {
+      "id": "N1",
+      "topic": "pods",
+      "market": "UK",
+      "claim": "The Nespresso Decaffeinato mug sleeve fits my POP.",
+      "start": "nmodels",
+      "menu": [
+        "nmug",
+        "nblend"
+      ]
+    },
+    {
+      "id": "D1",
+      "topic": "pods",
+      "market": "UK",
+      "claim": "My Nespresso is a built-in drop-through model. Dualit 15419 fits it.",
+      "start": "doffer",
+      "menu": [
+        "nmodels",
+        "dterms"
+      ]
+    },
+    {
+      "id": "S1",
+      "topic": "pods",
+      "market": "UK",
+      "claim": "The UK Starbucks Decaf Espresso Roast ten-capsule sleeve fits my Nespresso Pixie.",
+      "start": "spods",
+      "menu": [
+        "nmodels",
+        "sroast"
+      ]
+    },
+    {
+      "id": "D2",
+      "topic": "pods",
+      "market": "UK",
+      "claim": "Every pod in Dualit pack 15419 contains zero milligrams of caffeine.",
+      "start": "doffer",
+      "menu": [
+        "dterms",
+        "dbeans"
+      ]
+    },
+    {
+      "id": "J1",
+      "topic": "accessories",
+      "market": "UK",
+      "claim": "The UK Neo Fly More Combo already includes the £105 RC-N3.",
+      "start": "jrc",
+      "menu": [
+        "jbase",
+        "jkit"
+      ]
+    },
+    {
+      "id": "J2",
+      "topic": "accessories",
+      "market": "UK",
+      "claim": "The £119 UK Neo entry offer already includes the £105 RC-N3.",
+      "start": "jrc",
+      "menu": [
+        "jbase",
+        "jkit"
+      ]
+    },
+    {
+      "id": "T1",
+      "topic": "accessories",
+      "market": "UK",
+      "claim": "The UK Tab S10 FE Silver already comes with an S Pen even though one is sold separately.",
+      "start": "tpen",
+      "menu": [
+        "tfeature",
+        "tbox"
+      ]
+    },
+    {
+      "id": "T2",
+      "topic": "accessories",
+      "market": "UK",
+      "claim": "A travel adapter comes with the Tab S10 FE+ because a USB-C cable ships with the FE.",
+      "start": "tbox",
+      "menu": [
+        "ttrade",
+        "tpen"
+      ]
+    },
+    {
+      "id": "R1",
+      "topic": "accessories",
+      "market": "USD storefront",
+      "claim": "Choosing Marker Plus instead of Marker with a new reMarkable 2 on the archived offer added exactly $129 to the tablet order.",
+      "start": "rsale",
+      "menu": [
+        "rbox",
+        "rfit"
+      ]
+    },
+    {
+      "id": "R2",
+      "topic": "accessories",
+      "market": "USD storefront",
+      "claim": "The eraser-equipped upgrade on this listing works with my first-generation reMarkable 1 tablet.",
+      "start": "rsale",
+      "menu": [
+        "rbox",
+        "rfit"
+      ]
+    }
+  ]
+}

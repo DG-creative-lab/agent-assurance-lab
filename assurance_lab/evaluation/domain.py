@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "falsification": (
+        "Project review",
+        "Does a lesson help Tess test a claim?",
+        "12 claims about public merchant offers",
+        "Paired Terra replay",
+    ),
     "generalisation": (
         "Project review",
         "Will a discovered pattern work for another merchant?",

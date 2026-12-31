@@ -47,7 +47,7 @@ The first row measures unsolicited suggestions only. The previous manual workflo
 
 Both Terra conditions grouped a research probe with a shopper (05), two sellers (06) and a repeated question (12). Each identified a reason to review, yet only two of their five pattern calls matched the reference. Both correctly challenged a correction that removed the selected SKU (11). The only flip from adding the skill was a regression on the duplicate (02). There were no corrections from the added skill.
 
-**Decision.** Keep the narrow offline pilot. Hold both model routes. The next test should ask blind reviewers whether a shared cause across sellers deserves a separate investigation and whether repeated prompts provide useful replication. Compare explicit scope constraints against the short prompt on independently labelled, dated cases, including legitimate substitutions, price terms and unchanged quotes with reversed meaning. Repeat the reads and audit skipped cases before considering any [substitution](substitution-governance.md).
+**Decision.** Keep the narrow offline pilot. The [independent follow-up](pattern-generalisation.md) supports using the short instruction as the default for model experiments. Retain the review skill for reproducing old comparisons. The [hypothesis study](falsification.md) tests learned content separately. A change to the project policy still requires [qualification](substitution-governance.md).
 
 Run the saved study and event tests offline from the repository root.
 

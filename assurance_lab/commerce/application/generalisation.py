@@ -104,8 +104,8 @@ def execute(data, skill, invoke):
             invoke(stage, key, arm, prompt, state, schema, lambda s, r: formation.valid(r, s), 500)
 
 
-def reserve(i, stage, key, arm, prompt, state, schema, tokens):
-    if i >= LIMIT:
+def reserve(i, stage, key, arm, prompt, state, schema, tokens, *, limit=LIMIT):
+    if i >= limit:
         raise ValueError("Pattern study budget exhausted.")
     return {
         "request": i + 1,
@@ -127,7 +127,7 @@ def read(model, prompt, state, schema, valid, tokens):
 
 
 def run(data, skill, reviews, model: StudyReader, measure, record):
-    return _record(
+    return record_study(
         binding(data, skill, reviews),
         PROTOCOL,
         partial(execute, data, skill),
@@ -138,9 +138,13 @@ def run(data, skill, reviews, model: StudyReader, measure, record):
     )
 
 
-def _record(protocol, expected, schedule, limit, model, measure, record):
+def record_study(protocol, expected, schedule, limit, model, measure, record):
     start = {"binding": protocol, "started": datetime.now(UTC).isoformat()}
-    if model.name != MODEL or fingerprint(start["binding"]) != expected:
+    if (
+        model.name != MODEL
+        or fingerprint(start["binding"]) != expected
+        or limit != protocol["limit"]
+    ):
         raise ValueError("Unexpected pattern study protocol.")
     record("started", start)
     calls = []
@@ -148,7 +152,7 @@ def _record(protocol, expected, schedule, limit, model, measure, record):
     def invoke(stage, key, arm, prompt, state, schema, valid, tokens):
         if len(calls) >= limit:
             raise ValueError("Exceeded study allowance.")
-        item = reserve(len(calls), stage, key, arm, prompt, state, schema, tokens)
+        item = reserve(len(calls), stage, key, arm, prompt, state, schema, tokens, limit=limit)
         record("reserved", item)
         result, usage = measure(partial(read, model, prompt, state, schema, valid, tokens))
         call = {**item, **usage, "result": result}
@@ -207,7 +211,7 @@ def coffee_binding(data, cases, reviews, skill):
 def run_coffee(data, cases, reviews, skill, prior, model: StudyReader, measure, record):
     if fingerprint(prior) != RECORDING or len(prior["calls"]) + COFFEE_LIMIT > LIMIT:
         raise ValueError("Unexpected prior study or insufficient budget.")
-    return _record(
+    return record_study(
         coffee_binding(data, cases, reviews, skill),
         COFFEE_PROTOCOL,
         partial(discover, *policy.coffee_split(data, cases), skill),
@@ -233,7 +237,9 @@ def verify(report, expected, protocol, identity, schedule):
         call = next(calls, None)
         if not call:
             raise ValueError("Missing scheduled read.")
-        reservation = reserve(index, stage, key, arm, prompt, state, schema, tokens)
+        reservation = reserve(
+            index, stage, key, arm, prompt, state, schema, tokens, limit=expected["limit"]
+        )
         index += 1
         if (
             any(call[k] != v for k, v in reservation.items())
@@ -247,9 +253,10 @@ def verify(report, expected, protocol, identity, schedule):
         return call["result"]
 
     index = 0
-    schedule(invoke)
+    traces = schedule(invoke)
     if next(calls, None) is not None:
         raise ValueError("Unscheduled read.")
+    return traces
 
 
 def usage(calls):
