@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "cost": (
+        "Project review",
+        "Is another lookup worth the cost?",
+        "Saved merchant evidence",
+        "Paired Terra replay",
+    ),
     "adaptive": (
         "Project review",
         "When should Tess open another source?",

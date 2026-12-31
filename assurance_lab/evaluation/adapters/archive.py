@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 FILES = {
+    "cost-reads": {"report": "cost-run"},
     "adaptive": {"panel": "adaptive-cases", "reviews": "adaptive-reviews"},
     "adaptive-reads": {"report": "adaptive-run"},
     "failures": {"panel": "failure-cases", "reviews": "failure-reviews"},

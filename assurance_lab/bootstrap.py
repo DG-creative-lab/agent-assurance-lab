@@ -1261,6 +1261,10 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "cost":
+        from .commerce.application.cost_study import replay as replay_cost
+
+        return {"study": replay_cost(**cost_inputs(), **read_recording("cost-reads"))}
     if study == "adaptive":
         from .commerce.application.adaptive import replay as replay_adaptive
 
@@ -1589,3 +1593,21 @@ def live_adaptive(organization):
     from .commerce.application.adaptive import MODEL, run
 
     return _live_diagnostic(organization, MODEL, run, "adaptive", "adaptive-v1.sqlite")
+
+
+def cost_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("adaptive"),
+        "control": read_recording("adaptive-reads")["report"],
+        "searches": read_recording("authority")["report"],
+    }
+
+
+def live_cost_study(organization):
+    from .commerce.application.cost_study import MODEL, run
+
+    return _live_diagnostic(
+        organization, MODEL, run, "cost", "cost-study-v1.sqlite", inputs=cost_inputs()
+    )

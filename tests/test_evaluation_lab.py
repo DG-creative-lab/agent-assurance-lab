@@ -58,7 +58,8 @@ class EvaluationLabTests(unittest.TestCase):
         ):
             cat = self.app(BASE + "catalogue", {})
             self.assertIn("evaluations", cat["platform"])
-            self.assertEqual(len(cat["studies"]), 24)
+            self.assertEqual(len(cat["studies"]), 25)
+            self.assertIn("cost", {s["id"] for s in cat["studies"]})
             self.assertIn("adaptive", {s["id"] for s in cat["studies"]})
             self.assertIn("failures", {s["id"] for s in cat["studies"]})
             self.assertIn("falsification", {s["id"] for s in cat["studies"]})

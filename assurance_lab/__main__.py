@@ -226,6 +226,9 @@ def main() -> None:
         action="store_true",
         help="Replay the adaptive acquisition study offline",
     )
+    modes.add_argument(
+        "--cost-study", action="store_true", help="Replay investigation costs offline"
+    )
     args = parser.parse_args()
     if args.challenger and not args.workspace:
         parser.error("--challenger is available only with --workspace.")
@@ -236,6 +239,7 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.cost_study
         or args.adaptive
         or args.failures
         or args.falsification
@@ -265,7 +269,9 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.adaptive:
+            if args.cost_study:
+                result = study_recording("cost")["study"]
+            elif args.adaptive:
                 result = study_recording("adaptive")["study"]
             elif args.failures:
                 result = study_recording("failures")["study"]

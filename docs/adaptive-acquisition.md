@@ -33,7 +33,7 @@ On eight replay attempts Tess chose four extra notes and matched all eight actio
 - **Roastworks A2.** Both stopped and withheld. A general FAQ cannot establish which process was used for the shipped lot.
 - **IKEA D1.** Both sought clarification from the additional merchant note. It covered general delivery and could not reconcile the exact discount boundary. The answer changed on the first pass but cited the original evidence. This might reflect sampling variation.
 
-The live comparison used 96 Terra requests, 34,446 reported tokens and no failed calls. Individual call p95 was 3.555 seconds. Those totals include both endpoint controls. No new search or merchant action happened during measurement. This study does not measure billed currency, live acquisition latency or realised shopper impact. The small gain over always opening needs replication with ambiguous source titles, unavailable pages, realistic acquisition costs and human labels. A useful next control combines the choice and a stop answer in one call, so completed investigations can avoid the second round trip.
+The live comparison used 96 Terra requests, 34,446 reported tokens and no failed calls. Individual call p95 was 3.555 seconds. Those totals include both endpoint controls. No new search or merchant action happened during measurement. This study does not measure billed currency, live acquisition latency or realised shopper impact. The small gain over always opening needs replication with ambiguous source titles, unavailable pages, realistic acquisition costs and human labels. The [follow-up study](cost-study.md) combines the choice and a stop answer in one call and tests spending limits and unavailable sources.
 
 ## The decision under test
 

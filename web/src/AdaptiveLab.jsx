@@ -263,6 +263,9 @@ export default function AdaptiveLab({ study, setStudy }) {
           ? "On both passes Tess checked the Google footnote for voice calls and stopped at the promotion terms for data speed. The first source was held fixed."
           : "Tess chose the reference action on every pass. One Cricut verdict differed. Always opening used fewer model calls here because all notes were already saved."}
       </p>
+      <button className="evBack" onClick={() => setStudy("cost")}>
+        Compare combined calls and acquisition costs →
+      </button>
       <Comparison summary={summary} />
       <div className="evGrid">
         <div className="evChoices">
