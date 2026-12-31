@@ -47,7 +47,7 @@ function Observation({ name, row }) {
   );
 }
 
-export default function FormationLab({ study }) {
+export default function FormationLab({ study, setStudy }) {
   const [selected, pick] = useState("05");
   const item = study.cases.find((row) => row.id === selected);
   const { event, earlier, replaces } = item.snapshot;
@@ -86,6 +86,17 @@ export default function FormationLab({ study }) {
             </div>
           );
         })}
+      </div>
+      <div className="evNext">
+        <b>Follow-up · Two more readings and blind review</b>
+        <p>
+          Both reviewers counted the same question on another day as evidence of
+          repetition. They disagreed on mixing research probes and shopper
+          incidents.
+        </p>
+        <button className="evBack" onClick={() => setStudy("generalisation")}>
+          Compare independent findings
+        </button>
       </div>
       <h2>Inspect a decision</h2>
       <div className="evGrid">

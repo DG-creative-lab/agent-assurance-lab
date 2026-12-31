@@ -206,6 +206,11 @@ def main() -> None:
     parser.add_argument("--reviewer")
     parser.add_argument("--reason")
     modes.add_argument("--demo", action="store_true", help="Run isolated BYOK demo on port 8767")
+    modes.add_argument(
+        "--generalisation",
+        action="store_true",
+        help="Replay pattern discovery and generalisation checks offline",
+    )
     args = parser.parse_args()
     if args.challenger and not args.workspace:
         parser.error("--challenger is available only with --workspace.")
@@ -216,6 +221,7 @@ def main() -> None:
         parser.error("Review metadata requires a release decision.")
     if (
         args.reader_challenges
+        or args.generalisation
         or args.formation
         or args.lessons
         or args.lessons_openai
@@ -241,7 +247,9 @@ def main() -> None:
         or args.repeat_openai
     ):
         try:
-            if args.formation:
+            if args.generalisation:
+                result = study_recording("generalisation")["study"]
+            elif args.formation:
                 result = formation_report()
             elif args.lessons:
                 result = study_recording("lessons")["study"]

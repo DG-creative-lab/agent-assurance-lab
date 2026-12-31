@@ -59,6 +59,12 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "generalisation": (
+        "Project review",
+        "Will a discovered pattern work for another merchant?",
+        "Dated UK offers and fictional handoffs",
+        "Offline comparison",
+    ),
     "formation": (
         "Project review",
         "When does an incident become a pattern?",

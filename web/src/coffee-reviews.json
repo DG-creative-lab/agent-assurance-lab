@@ -1,0 +1,50 @@
+{
+  "x": {
+    "claims": {
+      "i": {
+        "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible.",
+        "reason": "The range-wide warning explicitly excludes Vertuo machines despite their Nespresso branding.",
+        "verdict": "contradicts"
+      },
+      "j": {
+        "quote": "Use in Expert machines is discouraged.",
+        "reason": "The warning advises against use in Expert machines. It leaves their technical ability to accept capsules unresolved.",
+        "verdict": "insufficient"
+      },
+      "k": {
+        "quote": "The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "reason": "Three can refer to the named varieties. The listing gives no unambiguous count of individual capsules per variety.",
+        "verdict": "insufficient"
+      },
+      "l": {
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "reason": "There are 20 Decaf pods for 40 other pods. Dividing both counts by 20 gives one for every two.",
+        "verdict": "supports"
+      }
+    }
+  },
+  "y": {
+    "claims": {
+      "i": {
+        "quote": "Roastworks capsules work only with classic Nespresso machines. Vertuo technology is incompatible.",
+        "reason": "The listing explicitly excludes Vertuo regardless of the Nespresso brand.",
+        "verdict": "contradicts"
+      },
+      "j": {
+        "quote": "Use in Expert machines is discouraged.",
+        "reason": "The warning advises against use in Expert machines and leaves technical compatibility unresolved.",
+        "verdict": "insufficient"
+      },
+      "k": {
+        "quote": "The description says “Explore three distinctive Nespresso® compatible capsules in one pack.” It names The Bold, The Truth and Colombia Sugarcane Decaf.",
+        "reason": "The three names identify varieties. The wording leaves the number of individual capsules per variety unclear.",
+        "verdict": "insufficient"
+      },
+      "l": {
+        "quote": "For £31 it is 20 Smooth, 20 Morning and 20 Decaf.",
+        "reason": "The 20 Decaf pods and 40 other pods give a ratio of one to two.",
+        "verdict": "supports"
+      }
+    }
+  }
+}

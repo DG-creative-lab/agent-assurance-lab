@@ -1261,6 +1261,20 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "generalisation":
+        from .commerce.application.generalisation import replay as replay_patterns
+
+        return {
+            "study": replay_patterns(
+                generalisation_inputs(),
+                coffee_inputs(),
+                **read_recording("pattern-reads"),
+                **read_recording("coffee-reads"),
+                **read_recording("pattern-assessments"),
+                merchant_cases=study_recording("transfer")["study"]["cases"],
+                handoffs=formation_report(),
+            )
+        }
     if study == "formation":
         return {"study": formation_report()}
     if study == "lessons":
@@ -1468,3 +1482,51 @@ def formation_report():
     from .evaluation.adapters.archive import read_recording
 
     return replay(formation_skill(), **read_recording("formation"))
+
+
+def generalisation_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("discovery"),
+        **read_recording("pattern-reviews"),
+        "skill": formation_skill(),
+    }
+
+
+def live_generalisation(organization):
+    from .commerce.application.generalisation import MODEL, run
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run,
+        "generalisation",
+        "pattern-transfer-v1.sqlite",
+        inputs=generalisation_inputs(),
+    )
+
+
+def coffee_inputs():
+    from .evaluation.adapters.archive import read_recording
+
+    return {
+        **read_recording("discovery"),
+        **read_recording("coffee-reviews"),
+        "cases": read_recording("merchant")["cases"],
+        "skill": formation_skill(),
+    }
+
+
+def live_coffee_patterns(organization):
+    from .commerce.application.generalisation import MODEL, run_coffee
+    from .evaluation.adapters.archive import read_recording
+
+    return _live_diagnostic(
+        organization,
+        MODEL,
+        run_coffee,
+        "generalisation",
+        "coffee-patterns-v1.sqlite",
+        inputs={**coffee_inputs(), **read_recording("pattern-reads")},
+    )

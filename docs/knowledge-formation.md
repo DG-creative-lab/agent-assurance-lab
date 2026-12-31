@@ -2,6 +2,8 @@
 
 [Project drafts](http://127.0.0.1:8765/#lab/knowledge/Commerce) · [Operator comparison](http://127.0.0.1:8765/#lab/formation) · [MVP issue #10, item 3](https://github.com/DG-creative-lab/agent-assurance-lab/issues/10) · [Acceptance tests](../tests/test_formation.py)
 
+The [independent follow-up](pattern-generalisation.md) changes how we interpret the original labels. Both blind reviewers accepted a repeated question as evidence of narrow replication. The two prompts made identical pattern selections across three readings.
+
 A shopper asks for a UK plug. The answer points them to a lamp with an EU plug. One incident deserves investigation even if it never happens again. A similar outcome for a second question may warrant a project hypothesis. A copied capture adds no support. If the first selection was recorded incorrectly, recheck the hypothesis and preserve the second incident.
 
 ## Project workflow
