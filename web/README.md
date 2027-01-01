@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Source options and limits](../docs/market-and-integrations.md) · [Evaluation protocol](../docs/commerce-pilot.md)
 
-Run from the repository root with Python 3.12+, Node.js and npm. The install needs registry access or a populated npm cache. After installation the build and Rules mode run offline. A configured personal workspace starts in billable OpenAI mode.
+Run from the repository root with Python 3.12+, Node.js 22.18+ (22.x or 24+) and npm. The install needs registry access or a populated npm cache. After installation the build and Rules mode run offline. A configured personal workspace starts in billable OpenAI mode.
 
 ```sh
 npm --prefix web ci
@@ -111,3 +111,7 @@ python3 -B -m assurance_lab.commerce.adapters.shopify mock.shop slides 436957103
 ```
 
 For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evaluations → Where did a single journey break down?** and change the headphone budget from £80 to £45. No network access is needed for that experiment.
+
+## Converting a feature
+
+Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then migrate the component and its callers. Remove each converted source or test from `web/scripts/legacy.txt`. This temporary inventory keeps the remaining JavaScript visible. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md).

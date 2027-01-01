@@ -3,14 +3,28 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --loader:.html=text --minify --outdir=dist --define:process.env.NODE_ENV='\"production\"'"
+    "build": "esbuild src/main.jsx --bundle --tsconfig-raw={} --loader:.html=text --minify --outdir=dist --define:process.env.NODE_ENV='\"production\"'",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/check-legacy.mjs && eslint . --max-warnings 0",
+    "format:check": "prettier --check \"**/*.{ts,tsx}\" eslint.config.mjs scripts/*.mjs tsconfig.json",
+    "check": "npm run typecheck && npm run lint && npm run format:check"
   },
   "dependencies": {
+    "lucide-react": "^0.577.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lucide-react": "^0.577.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "esbuild": "^0.27.0"
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "^0.27.0",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.79.0"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24"
   }
 }

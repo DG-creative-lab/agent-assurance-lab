@@ -10,6 +10,11 @@ class SelectionTests(unittest.TestCase):
     def test_impact(self):
         for paths, expected in [
             (["README.md", "docs/workspace.md"], []),
+            (["web/src/Reader.tsx"], ["web"]),
+            (["web/tests/reader.test.ts"], ["web"]),
+            (["web/tsconfig.json"], ["web"]),
+            (["web/eslint.config.mjs"], ["web"]),
+            (["web/vite.config.ts"], ["web"]),
             (["web/src/Reader.jsx"], ["web"]),
             (["web/package-lock.json"], ["web"]),
             (["docs/uk-shopping-quality.csv"], ["python"]),

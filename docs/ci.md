@@ -13,7 +13,7 @@ The job always tests the selection rules and checks local Markdown links, simple
 | Change | Additional checks | Consequence under test |
 | --- | --- | --- |
 | Root, web or application READMEs and Markdown in docs | None | Contributors can still follow the local documentation. Moving a linked file can break a guide even if no Markdown changed. |
-| Web code, assets, tests or npm manifests | Node tests and production build | Observation states, validation decisions and the client bundle still work. |
+| Web code, assets, tests or npm manifests | Strict TypeScript, ESLint, Prettier, Node tests and production build | Observation states, validation decisions and the client bundle still work. |
 | Shopping CSVs in docs, commerce, planning, projects, harness and ordinary Python tests | Offline Python suite and Ruff | Approvals constrain external effects, revocation stops follow-ups, repeat approvals reuse receipts, evidence stays scoped and offline study results remain reproducible. Application skills count as runtime inputs. |
 | JSON under web/src | Python and web | Recorded cases are shared by the study replay and the client. |
 | Workspace, evidence, experiments, plugins, shared contracts and database test contracts | Python and PostgreSQL | Memory and database adapters uphold the same scope, history and retry rules. Real connections also exercise pooling, rollback, privilege boundaries and concurrent writes. |
@@ -36,6 +36,7 @@ ruff check assurance_lab tests ci
 ruff format --check assurance_lab tests ci
 make check-postgres PYTHON=.venv/bin/python
 npm --prefix web ci --ignore-scripts --no-audit --no-fund
+npm --prefix web run check
 node --test web/tests/*.test.mjs
 npm --prefix web run build
 ```

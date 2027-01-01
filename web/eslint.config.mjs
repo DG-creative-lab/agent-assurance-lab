@@ -1,0 +1,19 @@
+import ts from "typescript-eslint";
+
+export default [
+  { ignores: ["dist/**", "node_modules/**"] },
+  ...ts.configs.recommended.map((config) => ({
+    ...config,
+    files: ["**/*.{ts,tsx}"],
+  })),
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        { "ts-expect-error": "allow-with-description" },
+      ],
+    },
+  },
+];
