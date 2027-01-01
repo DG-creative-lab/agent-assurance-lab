@@ -288,7 +288,13 @@ class ProjectInvestigationTests(unittest.TestCase):
             return response("missing", "") | {"usage": USAGE}
 
         self.post.side_effect = change
-        row = self.approve(self.preview())["receipt"]
+        preview = self.preview()
+        with self.assertRaisesRegex(ValueError, "content changed"):
+            self.approve(preview)
+        # No state can be delivered until the original bytes are restored.
+        path = self.root / "local/Commerce/files" / (self.files[1]["id"] + ".txt")
+        path.write_text(OTHER)
+        row = self.approve(preview)["receipt"]
         self.post.assert_called_once()
         self.assertEqual(row["status"], "discarded")
         self.assertEqual(row["usage"], USAGE)

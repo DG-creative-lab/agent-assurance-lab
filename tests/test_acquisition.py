@@ -10,6 +10,7 @@ from unittest.mock import patch
 from assurance_lab.bootstrap import local_dispatch
 from assurance_lab.commerce.adapters import shopify
 from assurance_lab.projects.adapters.directory import Directory
+from assurance_lab.projects.domain.history import ContentError
 from assurance_lab.workspace.domain import VerifiedIdentity
 from tests.test_shopper_outcomes import observation
 
@@ -251,8 +252,32 @@ class AcquisitionTests(unittest.TestCase):
         self.http.request.side_effect = correcting
         result = self.approve(plan)
         self.assertEqual(result["receipt"]["status"], "discarded")
+        self.assertEqual(result["receipt"]["usage"], {"requests": 1})
         self.assertNotIn("offer", result["receipt"])
         self.assertEqual(len(self.state()["observations"]), 2)
+        self.http.request.assert_called_once()
+
+    def test_changed_artefact_closes_merchant_receipt_without_attaching_an_offer(self):
+        self.save()
+        plan = self.plan(handle="pods")
+        path = self.root / "local/Commerce/artefacts" / (self.item + ".json")
+        original = path.read_bytes()
+
+        def corrupt(size):
+            path.write_bytes(b"{}")
+            return self.response.read.return_value
+
+        self.response.read.side_effect = corrupt
+        with self.assertRaises(ContentError):
+            self.approve(plan)
+        path.write_bytes(original)
+        result = self.approve(plan)
+        self.assertTrue(result["duplicate"])
+        row = result["receipt"]
+        self.assertEqual(row["status"], "discarded")
+        self.assertEqual(row["usage"], {"requests": 1})
+        self.assertNotIn("offer", row)
+        self.assertNotIn("source_revision", row)
         self.http.request.assert_called_once()
 
     def test_revocation_during_io_leaves_pending_then_close_without_replay(self):

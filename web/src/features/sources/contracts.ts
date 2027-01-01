@@ -73,44 +73,54 @@ const common = {
   elapsed_ms: z.nullish(z.number()),
   reason: maybe,
 };
-export const probeReceipt = z.looseObject({
-  ...common,
-  artefact: maybe,
-  plan: z.looseObject(probe),
-  status: z.enum([
-    "pending",
-    "failed",
-    "unknown",
-    "denied",
-    "timed_out",
-    "unavailable",
-    "observed",
-    "quarantined",
-  ]),
-  usage: z.nullish(
-    z.looseObject({
-      requests: n,
-      provider_ids: z.array(s),
-      input_tokens: count,
-      output_tokens: count,
-      web_search_calls: count,
-      completed_search_events: count,
-      account_checks: count,
-    }),
-  ),
-  quarantine: z.nullish(
-    z.looseObject({
-      capture: z.looseObject({ answer: s, citations: z.array(s) }),
-    }),
-  ),
-  resolution: z.nullish(
-    z.looseObject({
-      decision: z.enum(["exclude", "retest"]),
-      actor: s,
-      recorded: s,
-    }),
-  ),
-});
+export const probeReceipt = z
+  .looseObject({
+    ...common,
+    artefact: maybe,
+    plan: z.looseObject(probe),
+    status: z.enum([
+      "pending",
+      "failed",
+      "unknown",
+      "denied",
+      "timed_out",
+      "unavailable",
+      "observed",
+      "quarantined",
+      "discarded",
+    ]),
+    usage: z.nullish(
+      z.looseObject({
+        requests: n,
+        provider_ids: z.optional(z.array(s)),
+        input_tokens: count,
+        output_tokens: count,
+        web_search_calls: count,
+        completed_search_events: count,
+        account_checks: count,
+      }),
+    ),
+    quarantine: z.nullish(
+      z.looseObject({
+        capture: z.looseObject({ answer: s, citations: z.array(s) }),
+      }),
+    ),
+    resolution: z.nullish(
+      z.looseObject({
+        decision: z.enum(["exclude", "retest"]),
+        actor: s,
+        recorded: s,
+      }),
+    ),
+  })
+  .check(
+    z.refine(
+      (row) =>
+        row.status === "discarded" ||
+        !row.usage ||
+        row.usage.provider_ids !== undefined,
+    ),
+  );
 const target = z.object({
   store: s,
   handle: s,

@@ -38,6 +38,25 @@ for t in (ProbeTests(), AcquisitionTests()):
     state = stateSchema.parse(raw[1]);
   expect(state.probes?.[0]?.id).toBe(plan.id);
   expect(state.probes?.[0]?.usage?.requests).toBe(1);
+  const discarded = stateSchema.parse({
+    ...state,
+    probes: [
+      {
+        ...state.probes?.[0],
+        artefact: null,
+        status: "discarded",
+        usage: { requests: 1, input_tokens: 54, output_tokens: 79 },
+      },
+    ],
+  });
+  expect(discarded.probes?.[0]?.usage?.input_tokens).toBe(54);
+  expect(discarded.probes?.[0]?.usage?.provider_ids).toBeUndefined();
+  expect(
+    stateSchema.safeParse({
+      ...state,
+      probes: [{ ...state.probes?.[0], usage: { requests: 1 } }],
+    }).success,
+  ).toBe(false);
   expect(state.observations?.[0]?.probe).toBe(plan.id);
   expect(state.observations?.[0]?.source_time).toBeTruthy();
   const merchant = lookup.parse(raw[2]),

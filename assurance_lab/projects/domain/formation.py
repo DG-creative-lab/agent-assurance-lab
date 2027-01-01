@@ -11,7 +11,12 @@ def _stamp(state, item):
 
 
 def _append(state, collection, **fields):
-    item = dict(**fields, revision=state["revision"] + 1, recorded=now())
+    item = dict(
+        **fields,
+        settings_revision=state["settings_revision"],
+        revision=state["revision"] + 1,
+        recorded=now(),
+    )
     identity = _stamp(state, item)
     state.setdefault(collection, []).append({**item, "id": identity})
     return identity

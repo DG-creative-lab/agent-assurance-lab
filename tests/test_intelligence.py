@@ -208,12 +208,17 @@ class IntelligenceTests(unittest.TestCase):
         self.assertEqual(sum(bool(r["review"]) for r in self.find(q)["matches"]), 2)
         # Simulate an operator replacing one file behind the immutable local UI.
         file = self.root / "local" / "Commerce" / "files" / (hits[1]["id"] + ".txt")
-        file.write_text(file.read_text() + " New terms apply.")
-        now = {r["id"]: r["review"] for r in self.find(q)["matches"]}
-        self.assertIsNone(now[hits[1]["id"]])
-        self.assertEqual(now[hits[0]["id"]]["value"], "insufficient")
-        with self.assertRaises(ValueError):
+        original = file.read_bytes()
+        file.write_bytes(original + b" New terms apply.")
+        with self.assertRaisesRegex(ValueError, "content changed"):
+            self.find(q)
+        with self.assertRaisesRegex(ValueError, "content changed"):
             self.rate(q, hits[1], "useful")
+        file.write_bytes(original)
+        now = {r["id"]: r["review"] for r in self.find(q)["matches"]}
+        self.assertEqual(now[hits[1]["id"]]["value"], "useful")
+        self.assertEqual(now[hits[0]["id"]]["value"], "insufficient")
+        self.rate(q, hits[1], None)
         cleared = self.rate(q, hits[0], None)["preview"]["matches"]
         self.assertTrue(all(r["review"] is None for r in cleared))
         self.assertEqual([r["rank"] for r in cleared], [1, 2])

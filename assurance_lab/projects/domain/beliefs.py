@@ -98,6 +98,7 @@ def append(state, projection, actor, action, data):
         "id": key(),
         "previous": previous,
         "actor": actor,
+        "settings_revision": state["settings_revision"],
         "recorded": now(),
         "statement": text(data["statement"], 1000).strip(),
         "challenge": text(data["challenge"], 700).strip(),

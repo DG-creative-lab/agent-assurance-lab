@@ -3,7 +3,7 @@ import { catalogueSchema, type Catalogue, type Project } from "./app/contracts";
 import type { History, ReviewProps } from "./features/knowledge/contracts";
 type Visit = (id: string) => void;
 type Props = Omit<ReviewProps, "page" | "log" | "actions" | "visit"> & {
-  state: { name: string };
+  state: { name: string; legacy_baseline?: number };
 } & Omit<React.ComponentProps<typeof Study>, "item" | "setStudy"> & {
     projects: Project[];
     projectId: string;
@@ -237,7 +237,7 @@ export default function EvaluationLab(props: Props) {
         Select project
       </option>
       {projects.map((p) => (
-        <option key={p.id} value={p.id}>
+        <option key={p.id} value={p.id} disabled={p.unavailable}>
           {p.name}
         </option>
       ))}
@@ -293,6 +293,12 @@ export default function EvaluationLab(props: Props) {
           )}
         </header>
         <div className="evBody">
+          {project && state.legacy_baseline && (
+            <p role="note">
+              Content checks began at revision {state.legacy_baseline}. Earlier
+              settings and contents are unverified.
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
           {!catalogue ? (
             !error && <p role="status">Opening Lab…</p>

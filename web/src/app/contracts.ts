@@ -18,6 +18,8 @@ import {
 import { evidenceHistory } from "../features/knowledge/contracts";
 import {
   library,
+  projectFile,
+  settingsHistory,
   planSchema,
   productSchema,
   suggestionSchema,
@@ -27,7 +29,11 @@ import { ApiError, post, validate } from "../shared/api";
 
 const text = z.string().check(z.minLength(1));
 const projectId = text.check(z.regex(/^[A-Za-z0-9_-]+$/));
-const project = z.object({ id: projectId, name: text });
+const project = z.object({
+  id: projectId,
+  name: text,
+  unavailable: z.optional(z.boolean()),
+});
 export type Project = z.infer<typeof project>;
 const create = z.strictObject({ name: z.string(), instructions: z.string() });
 
@@ -44,6 +50,7 @@ export const stateSchema = z.looseObject({
   name: text,
   instructions: z.string(),
   revision: z.int().check(z.nonnegative()),
+  legacy_baseline: z.optional(z.int().check(z.positive())),
   ...library,
   ...evidenceHistory,
   ...sources,
@@ -65,6 +72,15 @@ const opened = z.object({
   }),
 });
 export type Opened = z.infer<typeof opened>;
+const legacy = z.object({
+  status: z.literal("unverified"),
+  name: text,
+  revision: z.int().check(z.positive()),
+  files: z.int().check(z.nonnegative()),
+  artefacts: z.int().check(z.nonnegative()),
+  baseline: text.check(z.regex(/^[a-f0-9]{64}$/)),
+});
+export type Legacy = z.infer<typeof legacy>;
 export const catalogueSchema = z.object({
   project: fields,
   platform: fields,
@@ -88,10 +104,18 @@ export function prefix(scope: Scope) {
     : "p/" + validate(projectId, scope.project) + "/";
 }
 export async function openWorkspace(scope: Scope, signal?: AbortSignal) {
-  const result = await post(prefix(scope) + "open", {}, opened, {
-    readOnly: true,
-    signal,
-  });
+  const result = await post(
+    prefix(scope) + "open",
+    {},
+    z.union([opened, z.strictObject({ legacy })]),
+    {
+      readOnly: true,
+      signal,
+    },
+  );
+  return "legacy" in result ? result : checkedWorkspace(scope, result);
+}
+export function checkedWorkspace(scope: Scope, result: Opened) {
   const { workspace, state } = result;
   if (
     (scope.project !== null && state.id !== scope.project) ||
@@ -112,6 +136,7 @@ export const catalogue = (scope: Scope, signal?: AbortSignal) =>
 const changed = z.looseObject({ state: stateSchema });
 const updated = z.looseObject({ state: stateSchema, chat: z.nullable(text) });
 const writes = {
+  "upgrade-project": opened,
   "remember-check": z.object({ state: stateSchema, case: text }),
   "approve-reader": changed,
   "approve-evidence": changed,
@@ -148,6 +173,9 @@ export type Mutation = keyof typeof writes;
 const payload = z.looseObject({});
 const responses = {
   ...writes,
+  "settings-history": settingsHistory,
+  download: projectFile,
+  export: z.object({ state: stateSchema }),
   catalogue: catalogueSchema,
   "plan-reader": readerPreview,
   "plan-evidence": evidencePreview,

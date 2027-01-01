@@ -17,6 +17,7 @@ type Props = {
   fileData: typeof readFile;
   save: typeof download;
   savePlan: () => Promise<void>;
+  verifiedExport: () => Promise<unknown>;
   capture: (plan: Plan, scenario: Plan["scenarios"][number]) => void;
   probe:
     | ((data: { question: string; target: string; market: string }) => void)
@@ -47,6 +48,7 @@ export default function Planner({
   fileData,
   save,
   savePlan,
+  verifiedExport,
   capture,
   probe,
 }: Props) {
@@ -374,13 +376,26 @@ export default function Planner({
           )}
           {plan && (
             <button
-              onClick={() =>
-                save(
-                  "plan.json",
-                  "application/json",
-                  JSON.stringify(plan, null, 2),
-                )
-              }
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  // Preserve unsaved query edits only after rechecking the source snapshot.
+                  await verifiedExport();
+                  save(
+                    "plan.json",
+                    "application/json",
+                    JSON.stringify(plan, null, 2),
+                  );
+                } catch (err) {
+                  setError(
+                    err instanceof Error ? err.message : "Export failed.",
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
             >
               <Download /> Export
             </button>

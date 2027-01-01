@@ -129,6 +129,7 @@ def acknowledge(state, eligible, actor, event, case):
         {
             "id": key(),
             "actor": actor,
+            "settings_revision": state["settings_revision"],
             "recorded": now(),
             "event": event,
             "case": case,
