@@ -109,13 +109,30 @@ const procedure = {
   product: s,
   market: s,
 };
+// Terra with no eligible sources only asks for clarification locally.
+// Keep preview checks separate from historical receipt compatibility.
+function validBilling(
+  plan: { engine: string; model: string | null; funding: string },
+  hasSources: boolean,
+) {
+  if (plan.engine !== "literal" && plan.engine !== "terra") return false;
+  if (plan.engine === "literal" || !hasSources)
+    return plan.funding === "offline" && plan.model === null;
+  return (
+    (plan.funding === "personal" || plan.funding === "own_key") &&
+    !!plan.model?.trim()
+  );
+}
+
 const passage = { claim: s, market: s, product: s, captured: s, passage: s };
 const reading = { ...procedure, captured: s, citation: s, file: s };
-export const readerPreview = z.looseObject({
-  ...reading,
-  id: s,
-  evidence: z.looseObject(passage),
-});
+export const readerPreview = z
+  .looseObject({
+    ...reading,
+    id: s,
+    evidence: z.looseObject(passage),
+  })
+  .check(z.refine((plan) => validBilling(plan, true)));
 const source = { file: s, source: url, cited: b, captured: s, review_by: s };
 const multi = {
   ...procedure,
@@ -133,6 +150,7 @@ export const evidencePreview = z
   .check(
     z.refine(
       (r) =>
+        validBilling(r, r.sources.length > 0) &&
         r.sources.length === r.evidence.sources.length &&
         r.sources.every((v, i) => v.file === r.evidence.sources[i]?.file),
     ),
@@ -296,3 +314,25 @@ export type Preview = {
   "plan-reader": z.infer<typeof readerPreview>;
   "plan-evidence": z.infer<typeof evidencePreview>;
 };
+
+export type PreviewProps = Pick<ReviewProps, "revision" | "api" | "change"> & {
+  report: Pick<Report, "key">;
+};
+
+export async function previewRead<K extends keyof Preview>(
+  api: ReviewProps["api"],
+  action: K,
+  body: {
+    revision: number;
+    engine: "literal" | "terra";
+    artefact: string;
+    selection:
+      | { claim: string; product: string }
+      | { claim: string; file: string; citation: string };
+  },
+): Promise<Preview[K]> {
+  const plan = await api(action, body);
+  if (plan.engine !== body.engine)
+    throw new Error("The preview used a different reader. Preview again.");
+  return plan;
+}

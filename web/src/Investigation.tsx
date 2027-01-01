@@ -1,4 +1,9 @@
-import type { ReviewProps, Preview } from "./features/evidence/contracts";
+import {
+  previewRead,
+  type ReviewProps,
+  type PreviewProps,
+  type Preview,
+} from "./features/evidence/contracts";
 import { useRef, useState } from "react";
 import { readerVersion } from "./readerVersions";
 
@@ -68,28 +73,32 @@ export function Investigate({
   revision,
   claim,
   suggested,
-}: Omit<ReviewProps, "files"> & { claim: string; suggested: string }) {
+}: PreviewProps & { claim: string; suggested: string }) {
   const [product, setProduct] = useState<string | null>(null);
-  const [plan, preview] = useState<Preview["plan-evidence"] | null>(null);
+  const [plan, preview] = useState<
+    (Preview["plan-evidence"] & { revision: number }) | null
+  >(null);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const key = useRef<HTMLInputElement>(null);
   const scope = product ?? suggested;
   const valid =
-    plan && plan.claim === claim.trim() && plan.product === scope.trim();
+    plan &&
+    plan.revision === revision &&
+    plan.claim === claim.trim() &&
+    plan.product === scope.trim();
   async function check(engine: "literal" | "terra" | null) {
     wait(true);
     fail("");
     try {
       if (engine) {
-        preview(
-          await api("plan-evidence", {
-            revision,
-            artefact: report.key,
-            engine,
-            selection: { claim, product: scope },
-          }),
-        );
+        const reply = await previewRead(api, "plan-evidence", {
+          revision,
+          artefact: report.key,
+          engine,
+          selection: { claim, product: scope },
+        });
+        preview({ ...reply, revision });
       } else {
         if (!plan) return;
         let headers;

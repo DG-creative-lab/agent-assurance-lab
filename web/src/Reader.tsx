@@ -1,6 +1,11 @@
 import type { EvidenceState, Reading } from "./features/evidence/contracts";
 import type { Artefact } from "./features/chat/contracts";
-import type { ReviewProps, Preview } from "./features/evidence/contracts";
+import {
+  previewRead,
+  type ReviewProps,
+  type PreviewProps,
+  type Preview,
+} from "./features/evidence/contracts";
 import { useRef, useState } from "react";
 import {
   readerGroups,
@@ -35,7 +40,7 @@ export function Reader({
   api,
   change,
   revision,
-}: Omit<ReviewProps, "files"> & {
+}: PreviewProps & {
   selection: { claim: string; file: string; citation: string };
 }) {
   const [plan, preview] = useState<
@@ -55,7 +60,7 @@ export function Reader({
     wait(true);
     try {
       if (engine) {
-        const reply = await api("plan-reader", {
+        const reply = await previewRead(api, "plan-reader", {
           revision,
           artefact: report.key,
           selection,
