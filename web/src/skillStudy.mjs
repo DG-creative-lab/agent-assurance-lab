@@ -1,4 +1,4 @@
-import { tokenCount } from "./readerVersions.mjs";
+import { tokenCount } from "./readerVersions.ts";
 
 const text = (value) => typeof value === "string" && value.trim().length > 0;
 const list = (value) => Array.isArray(value) && value.length > 0;

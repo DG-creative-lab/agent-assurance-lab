@@ -2,7 +2,6 @@ src/AdaptiveLab.jsx
 src/AuthorityLab.jsx
 src/CalibrationLab.jsx
 src/ChallengeLab.jsx
-src/ClaimCheck.jsx
 src/CompletenessLab.jsx
 src/Consideration.jsx
 src/CostLab.jsx
@@ -14,13 +13,9 @@ src/FalsificationLab.jsx
 src/FormationLab.jsx
 src/GeneralisationLab.jsx
 src/HybridLab.jsx
-src/Investigation.jsx
-src/Learning.jsx
 src/LessonLab.jsx
 src/MemoryLab.jsx
 src/MerchantLab.jsx
-src/Quality.jsx
-src/Reader.jsx
 src/ReaderLab.jsx
 src/RepeatLab.jsx
 src/RetrievalLab.jsx
@@ -29,11 +24,9 @@ src/SkillLab.jsx
 src/SourceLab.jsx
 src/Study.jsx
 src/SubstitutionLab.jsx
-src/SystemMap.jsx
 src/TransferLab.jsx
 src/ValidationLab.jsx
 src/app/WorkspaceView.jsx
-src/readerVersions.mjs
 src/skillStudy.mjs
 src/validation.mjs
 tests/beliefEvidence.test.mjs

@@ -1,3 +1,5 @@
+import type { ReviewProps } from "./features/evidence/contracts";
+import type { ProbeProps, ProbeRow } from "./features/sources/contracts";
 import React, { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import "./quality.css";
@@ -10,7 +12,19 @@ const verdicts = {
   insufficient: "Insufficient evidence",
 };
 
-function Excerpt({ label, text, value, edit, limit }) {
+function Excerpt({
+  label,
+  text,
+  value,
+  edit,
+  limit,
+}: {
+  label: string;
+  text: string;
+  value: string;
+  edit: (v: string) => void;
+  limit: number;
+}) {
   return (
     <div>
       <label>{label}</label>
@@ -20,7 +34,11 @@ function Excerpt({ label, text, value, edit, limit }) {
         rows={5}
         value={text}
         onSelect={(e) => {
-          const { value, selectionStart: start, selectionEnd: end } = e.target;
+          const {
+            value,
+            selectionStart: start,
+            selectionEnd: end,
+          } = e.currentTarget;
           if (end > start) edit(value.slice(start, end).trim());
         }}
       />
@@ -37,8 +55,14 @@ function Excerpt({ label, text, value, edit, limit }) {
   );
 }
 
-export function ReviewClaim({ report, files, change, api, revision }) {
-  const reviewPanel = React.useRef();
+export function ReviewClaim({
+  report,
+  files,
+  change,
+  api,
+  revision,
+}: ReviewProps) {
+  const reviewPanel = React.useRef<HTMLDetailsElement>(null);
   const [source, pick] = useState(""),
     [claim, select] = useState(""),
     [quote, extract] = useState("");
@@ -52,14 +76,14 @@ export function ReviewClaim({ report, files, change, api, revision }) {
     .map((url, i) => ({ url, ...quality.sources[i] }))
     .filter((s) => s.kind === "candidate");
   const current = candidates.find((s) => s.url === source) || candidates[0];
-  const matches = files.filter((f) => current?.files.includes(f.id));
+  const matches = files.filter((f) => current?.files?.includes(f.id));
   const doc = matches.find((f) => f.id === file) || matches[0];
   const today = new Date().toISOString().slice(0, 10);
   const omitted = quality.sources.length - candidates.length;
 
-  async function save(event) {
+  async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !current) return;
     wait(true);
     fail("");
     const form = new FormData(event.currentTarget);
@@ -74,7 +98,10 @@ export function ReviewClaim({ report, files, change, api, revision }) {
           "Review_by: " + form.get("expires"),
         ];
         const text = header.join("\n") + "\n\n" + form.get("passage");
-        if (!form.get("passage").trim() || !form.get("product").trim())
+        if (
+          !String(form.get("passage") ?? "").trim() ||
+          !String(form.get("product") ?? "").trim()
+        )
           throw new Error("Add a product and the relevant page text.");
         const saved = await change("upload", {
           name:
@@ -85,10 +112,12 @@ export function ReviewClaim({ report, files, change, api, revision }) {
             ".txt",
           text,
         });
-        useFile(saved.state.files.at(-1).id);
+        useFile(saved.state.files.at(-1)?.id ?? "");
         extract("");
-        event.target.closest("details").open = false;
+        if (event.target instanceof HTMLFormElement)
+          event.target.closest("details")?.removeAttribute("open");
       } else {
+        if (!doc) return;
         await change("cite-probe", {
           id: report.key,
           review: {
@@ -104,7 +133,7 @@ export function ReviewClaim({ report, files, change, api, revision }) {
         setOutcome("");
       }
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     } finally {
       wait(false);
     }
@@ -144,10 +173,10 @@ export function ReviewClaim({ report, files, change, api, revision }) {
                   useFile(r.file);
                   extract("");
                   setOutcome("");
-                  reviewPanel.current.open = true;
+                  if (reviewPanel.current) reviewPanel.current.open = true;
                   requestAnimationFrame(() =>
                     reviewPanel.current
-                      .querySelector(".reader")
+                      ?.querySelector(".reader")
                       ?.scrollIntoView({ block: "center" }),
                   );
                 }}
@@ -182,7 +211,7 @@ export function ReviewClaim({ report, files, change, api, revision }) {
             revision={revision}
             claim={claim}
             suggested={
-              doc?.text.match(/^Product:[ \t]*(.+)$/im)?.[1].trim() || ""
+              doc?.text.match(/^Product:[ \t]*(.+)$/im)?.[1]?.trim() || ""
             }
           />
           {!current ? (
@@ -329,20 +358,27 @@ export function ReviewClaim({ report, files, change, api, revision }) {
   );
 }
 
-export function HeldAnswer({ row, change }) {
+export function HeldAnswer({
+  row,
+  change,
+}: {
+  row: ProbeRow;
+  change: ProbeProps["change"];
+}) {
   const [busy, wait] = useState(false),
     [error, fail] = useState("");
-  async function resolve(review) {
+  async function resolve(review: "exclude" | "retest") {
     wait(true);
     fail("");
     try {
       await change("resolve-probe", { id: row.id, review });
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     } finally {
       wait(false);
     }
   }
+  if (!row.quarantine) return null;
   const { capture } = row.quarantine;
   return (
     <details className="quality">

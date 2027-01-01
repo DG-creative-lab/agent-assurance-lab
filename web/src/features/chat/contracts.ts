@@ -1,3 +1,4 @@
+import { investigation } from "../evidence/contracts";
 import * as z from "zod/mini";
 const str = z.string();
 const strings = z.array(str);
@@ -87,7 +88,8 @@ const artefact = z.discriminatedUnion("kind", [
     ...named,
     chat: str,
     kind: z.literal("investigation"),
-    data: z.record(str, z.unknown()),
+    parent: z.nullish(str),
+    data: investigation,
   }),
 ]);
 export const library = {

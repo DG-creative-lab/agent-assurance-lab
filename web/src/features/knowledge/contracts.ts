@@ -1,3 +1,4 @@
+import type { ledgers } from "../evidence/contracts";
 import * as z from "zod/mini";
 const s = z.string(),
   n = z.int(),
@@ -175,40 +176,10 @@ export type Change = (
   fields: Record<string, unknown>,
 ) => Promise<unknown>;
 
-const assessment = z.looseObject({ verdict: s, quote: maybe });
-const review = z.looseObject({
-  artefact: s,
-  file: s,
-  claim: s,
-  verdict: s,
-  quote: maybe,
-});
-const plan = z.looseObject({
-  claim: s,
-  file: maybe,
-  sources: z.optional(z.array(z.looseObject({ file: s }))),
-});
-const reading = z.looseObject({
-  artefact: s,
-  plan,
-  assessment: z.nullish(assessment),
-});
-const run = z.looseObject({
-  artefact: s,
-  plan,
-  steps: z.optional(
-    z.array(z.looseObject({ file: maybe, assessment: z.nullish(assessment) })),
-  ),
-  decision: z.nullish(z.looseObject({ action: s, reason: s })),
-});
-export const evidenceHistory = {
-  source_checks: z.optional(z.array(check)),
-  citation_reviews: z.optional(z.array(review)),
-  citation_checks: z.optional(z.array(reading)),
-  evidence_runs: z.optional(z.array(run)),
-  validation_cases: z.optional(z.array(z.unknown())),
-};
+export const evidenceHistory = { source_checks: z.optional(z.array(check)) };
 export type Ledgers = {
+  [K in keyof typeof ledgers]?: z.infer<(typeof ledgers)[K]>;
+} & {
   [K in keyof typeof evidenceHistory]?: z.infer<(typeof evidenceHistory)[K]>;
 };
 export type Case = {

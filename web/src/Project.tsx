@@ -1,3 +1,4 @@
+import type { Claim, Validation } from "./features/evidence/contracts";
 import ClaimCheck from "./ClaimCheck";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -47,7 +48,7 @@ type ProjectProps = LibraryProps & {
   reviewMatch: (
     data: Review,
   ) => Promise<{ preview: SuggestionsData; state: LibraryState }>;
-  validate: (claim: unknown) => Promise<unknown>;
+  validate: (claim: Claim) => Promise<Validation>;
   remember: (data: unknown) => Promise<void>;
   openPlanner: () => void;
 };

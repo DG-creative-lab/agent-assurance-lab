@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 const comparisons = [
@@ -70,6 +70,7 @@ function Contours({ inside = false }) {
 
 export default function SystemMap() {
   const [selected, choose] = useState(comparisons[1]);
+  if (!selected) return null;
   return (
     <section
       className="orderMap"

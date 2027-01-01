@@ -4,7 +4,7 @@ import {
   readerGroups,
   readerVersion,
   readerHealth,
-} from "../src/readerVersions.mjs";
+} from "../src/readerVersions.ts";
 
 test("Agreement keeps legacy, policy, tool and full procedure revisions separate", () => {
   const legacy = { engine: "terra", model: "terra", policy: "reader/v1" };

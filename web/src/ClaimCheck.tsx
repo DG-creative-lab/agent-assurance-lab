@@ -1,6 +1,8 @@
+import type { Claim, Validation } from "./features/evidence/contracts";
+import type { LibraryState } from "./features/chat/contracts";
 import React, { useState } from "react";
 
-export const fields = {
+export const fields: Record<string, string> = {
   price: "Price",
   shipping_fee: "Shipping fee",
   return_days: "Return window (days)",
@@ -14,7 +16,7 @@ const scope = {
   sku: "SKU (if applicable)",
 };
 
-export const decisionLabels = {
+export const decisionLabels: Record<string, string> = {
   ask_sku: "Ask for SKU",
   found: "Value found",
   supported: "Supported",
@@ -22,11 +24,22 @@ export const decisionLabels = {
   hold: "Withhold",
   withdraw: "Withdraw feedback",
 };
-export default function ClaimCheck({ validate, inputs = {}, state, remember }) {
+export default function ClaimCheck({
+  validate,
+  inputs = {},
+  state,
+  remember,
+}: {
+  state: LibraryState;
+  inputs?: Partial<Claim>;
+  validate: (claim: Claim) => Promise<Validation>;
+  remember: (body: unknown) => Promise<void>;
+}) {
   const [baseline, link] = useState("");
   const [prediction, predict] = useState("");
 
-  async function record(e) {
+  async function record(e: React.FormEvent<HTMLFormElement>) {
+    if (!result?.stamp) return;
     e.preventDefault();
     wait(true);
     fail("");
@@ -38,7 +51,7 @@ export default function ClaimCheck({ validate, inputs = {}, state, remember }) {
         prediction,
       });
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     } finally {
       wait(false);
     }
@@ -50,15 +63,18 @@ export default function ClaimCheck({ validate, inputs = {}, state, remember }) {
     field: "price",
     value: "",
   });
-  const observations = state.artefacts.filter(
-    (a) =>
-      a.kind === "investigation" &&
-      a.data.capture.market.toLowerCase() === claim.market.trim().toLowerCase(),
-  );
-  const [result, show] = useState(null),
+  const observations = state.artefacts
+    .filter((a) => a.kind === "investigation")
+    .filter(
+      (a) =>
+        a.kind === "investigation" &&
+        a.data.capture.market.toLowerCase() ===
+          claim.market.trim().toLowerCase(),
+    );
+  const [result, show] = useState<Validation | null>(null),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
-  function change(key, value) {
+  function change(key: string, value: string) {
     setClaim({
       ...claim,
       [key]: value,
@@ -69,7 +85,7 @@ export default function ClaimCheck({ validate, inputs = {}, state, remember }) {
     show(null);
     fail("");
   }
-  async function check(event) {
+  async function check(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     show(null);
@@ -78,7 +94,7 @@ export default function ClaimCheck({ validate, inputs = {}, state, remember }) {
     try {
       show(await validate(claim));
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     } finally {
       wait(false);
     }
@@ -97,9 +113,9 @@ export default function ClaimCheck({ validate, inputs = {}, state, remember }) {
       )}
       <form onSubmit={check}>
         <div className="checkFields">
-          {Object.entries(scope).map(([key, label]) => (
+          {(["product", "market", "sku"] as const).map((key) => (
             <label key={key}>
-              {label}
+              {scope[key]}
               <input
                 disabled={busy}
                 maxLength={240}

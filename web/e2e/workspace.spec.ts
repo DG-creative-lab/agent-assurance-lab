@@ -338,3 +338,29 @@ test("preview is cancellable and an interrupted approval never retries", async (
   await expect(message(page)).toBeEditable();
   expect(sequence).toEqual(["plan", "plan", "approve"]);
 });
+
+test("published brief, retest navigation, project memory and system map", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  await button(page, "Explore the published Surface Pro case").press("Enter");
+  const file = page.waitForEvent("download");
+  await button(page, "Export").click();
+  const brief = await readFile(await (await file).path(), "utf8");
+  expect(brief).toContain("publication date, summary only");
+  expect(brief).toContain("Shopper feedback    Unknown");
+  await button(page, "Plan a retest").click();
+  await expect(
+    page.getByRole("heading", { name: "Retest plan" }),
+  ).toBeVisible();
+  await page.goto("/#Commerce/memory");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Validation memory" }),
+  ).toBeVisible();
+  await page.goto("/#system");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "How Tess learns" }),
+  ).toBeVisible();
+});

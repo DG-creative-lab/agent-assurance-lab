@@ -1,3 +1,17 @@
+import type { EvidenceState, Memory } from "./features/evidence/contracts";
+import type { Artefact } from "./features/chat/contracts";
+type LearningProps = {
+  standalone: boolean;
+  state: EvidenceState;
+  api: (
+    action: "validation-memory",
+    fields: { revision: number },
+  ) => Promise<Memory>;
+  feedback: (fields: Record<string, unknown>) => Promise<unknown>;
+  openItem: (item: Artefact) => void;
+  focus?: string | null;
+  fresh: () => void;
+};
 import { ReaderHistory } from "./Reader";
 import React, { useEffect, useState } from "react";
 import { ArrowRight, RefreshCw, Workflow } from "lucide-react";
@@ -5,17 +19,24 @@ import { fields, decisionLabels } from "./ClaimCheck";
 import SystemMap from "./SystemMap";
 import "./learning.css";
 
-const when = (value) =>
+const when = (value: string) =>
   new Date(value).toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   });
-const wording = {
+const wording: Record<string, string> = {
   consistent: "Consistent with prediction",
   inconsistent: "Against prediction",
   unclear: "Inconclusive",
 };
-function Observation({ item, openItem }) {
+function Observation({
+  item,
+  openItem,
+}: {
+  item?: Artefact;
+  openItem: LearningProps["openItem"];
+}) {
+  if (item?.kind !== "investigation") return <p>Observation unavailable</p>;
   const { capture, comparison } = item.data;
   return (
     <div className="linkedObservation">
@@ -33,28 +54,41 @@ function Observation({ item, openItem }) {
   );
 }
 
-function Episode({ item, state, info, feedback, openItem }) {
+function Episode({
+  item,
+  state,
+  info,
+  feedback,
+  openItem,
+}: Pick<LearningProps, "state" | "feedback" | "openItem"> & {
+  item: NonNullable<EvidenceState["validation_cases"]>[number];
+  info?: Memory["statuses"][string];
+}) {
   const { claim, result, prediction } = item;
   const notes = (state.validation_notes || [])
     .filter((n) => n.case === item.id)
     .reverse();
-  const base = state.artefacts.find((a) => a.id === item.observation);
+  const base = state.artefacts
+    .filter((a) => a.kind === "investigation")
+    .find((a) => a.id === item.observation);
   const later = base
-    ? state.artefacts.filter(
-        (a) =>
-          a.kind === "investigation" &&
-          a.parent === base.id &&
-          a.created > item.created &&
-          a.data.capture.market.trim().toLowerCase() ===
-            claim.market.toLowerCase() &&
-          a.data.capture.captured >= base.data.capture.captured,
-      )
+    ? state.artefacts
+        .filter((a) => a.kind === "investigation")
+        .filter(
+          (a) =>
+            a.kind === "investigation" &&
+            a.parent === base.id &&
+            a.created > item.created &&
+            a.data.capture.market.trim().toLowerCase() ===
+              claim.market.toLowerCase() &&
+            a.data.capture.captured >= base.data.capture.captured,
+        )
     : [];
   const [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [retest, link] = useState(""),
     [expected, choose] = useState("");
-  async function submit(e) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget,
       data = new FormData(form);
@@ -72,7 +106,7 @@ function Episode({ item, state, info, feedback, openItem }) {
       choose("");
       link("");
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     } finally {
       wait(false);
     }
@@ -96,17 +130,19 @@ function Episode({ item, state, info, feedback, openItem }) {
         </small>
       ))}
       <p className="memoryStatus">
-        {!info.fresh
-          ? "Evidence or policy changed. Current decision · " +
-            decisionLabels[info.current] +
-            ". Earlier labels are excluded."
-          : info.hint
-            ? "Analyst feedback · " +
-              info.hint.status +
-              (info.hint.expected
-                ? " · " + decisionLabels[info.hint.expected]
-                : "")
-            : "Awaiting analyst feedback"}
+        {!info
+          ? "Replay unavailable"
+          : !info.fresh
+            ? "Evidence or policy changed. Current decision · " +
+              decisionLabels[info.current] +
+              ". Earlier labels are excluded."
+            : info.hint
+              ? "Analyst feedback · " +
+                info.hint.status +
+                (info.hint.expected
+                  ? " · " + decisionLabels[info.hint.expected]
+                  : "")
+              : "Awaiting analyst feedback"}
       </p>
       {base && (
         <>
@@ -215,7 +251,7 @@ function Episode({ item, state, info, feedback, openItem }) {
           </p>
           {n.retest && (
             <>
-              <p>Analyst assessment · {wording[n.outcome]}</p>
+              <p>Analyst assessment · {wording[n.outcome ?? ""]}</p>
               <Observation
                 item={state.artefacts.find((a) => a.id === n.retest)}
                 openItem={openItem}
@@ -236,11 +272,11 @@ export default function Learning({
   openItem,
   focus,
   fresh,
-}) {
+}: LearningProps) {
   const cases = [...(state.validation_cases || [])].reverse();
   const [map, toggle] = useState(standalone),
     [active, pick] = useState(focus || cases[0]?.id),
-    [report, set] = useState(null),
+    [report, set] = useState<Memory | null>(null),
     [error, fail] = useState(""),
     [tick, rerun] = useState(0);
   const item = cases.find((c) => c.id === active) || cases[0];
@@ -254,7 +290,7 @@ export default function Learning({
         if (alive) set(data);
       })
       .catch((e) => {
-        if (alive) fail(e.message);
+        if (alive) fail(e instanceof Error ? e.message : "Unavailable");
       });
     return () => {
       alive = false;
@@ -341,8 +377,8 @@ export default function Learning({
                 ))}
                 {report.regressions.map((r) => (
                   <button key={r.case} onClick={() => pick(r.case)}>
-                    Inspect {cases.find((c) => c.id === r.case).claim.product} ·{" "}
-                    {fields[r.field]} <ArrowRight />
+                    Inspect {cases.find((c) => c.id === r.case)?.claim.product}{" "}
+                    · {fields[r.field]} <ArrowRight />
                   </button>
                 ))}
               </details>

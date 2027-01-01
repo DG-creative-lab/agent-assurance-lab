@@ -1,4 +1,12 @@
 import {
+  investigation,
+  ledgers,
+  readerPreview,
+  evidencePreview,
+  memory,
+  validation,
+} from "../features/evidence/contracts";
+import {
   approval,
   lookup,
   proposal,
@@ -39,10 +47,12 @@ export const stateSchema = z.looseObject({
   ...library,
   ...evidenceHistory,
   ...sources,
+  ...ledgers,
 });
 const opened = z.object({
   state: stateSchema,
   workspace: z.looseObject({
+    case: z.nullish(investigation),
     project: projectId,
     tenant: text,
     methods: z.array(text),
@@ -112,6 +122,29 @@ export function legacyAction(
   const path = prefix(scope) + action;
   const read = { readOnly: true };
   switch (action) {
+    case "plan-reader":
+      return post(path, body, readerPreview, read);
+    case "plan-evidence":
+      return post(path, body, evidencePreview, read);
+    case "validation-memory":
+      return post(path, body, memory, read);
+    case "validate":
+      return post(path, body, validation, read);
+    case "remember-check":
+      return post(path, body, z.object({ state: stateSchema, case: text }));
+    case "approve-reader":
+    case "approve-evidence":
+      return post(
+        path,
+        validate(approval, body),
+        z.looseObject({ state: stateSchema }),
+        { headers },
+      );
+    case "validation-feedback":
+    case "cite-probe":
+    case "close-reader":
+    case "close-evidence":
+      return post(path, body, z.looseObject({ state: stateSchema }));
     case "plan-probe":
       return post(path, body, proposal, read);
     case "traffic":

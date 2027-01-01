@@ -1,7 +1,8 @@
-import React, { useRef, useState } from "react";
-import { readerVersion } from "./readerVersions.mjs";
+import type { ReviewProps, Preview } from "./features/evidence/contracts";
+import { useRef, useState } from "react";
+import { readerVersion } from "./readerVersions";
 
-export const outcomes = {
+export const outcomes: Record<string, string> = {
   ask: "Ask the shopper",
   clarify: "Clarify the claim",
   scope: "Check the variant",
@@ -13,9 +14,26 @@ export const outcomes = {
   insufficient: "Insufficient",
 };
 
-export function Trace({ sources, steps, calls }) {
+export function Trace({
+  sources,
+  steps,
+  calls,
+}: {
+  sources: { file: string; source: string; passage?: string; cited: boolean }[];
+  steps: {
+    action: string;
+    assessment?: {
+      quote?: string | null;
+      verdict: string;
+      message?: string;
+    } | null;
+    reason?: string | null;
+  }[];
+  calls?: { elapsed_ms: number }[];
+}) {
   return steps.map((step, i) => {
     const s = sources[i];
+    if (!s) return <p key={i}>Source unavailable</p>;
     return (
       <div className="evidence-step" key={s.file}>
         <small>
@@ -27,13 +45,13 @@ export function Trace({ sources, steps, calls }) {
             : "First read"}
           {" · "}
           {s.cited ? "Cited page" : "Additional source"}
-          {calls && " · " + (calls[i].elapsed_ms / 1000).toFixed(2) + " s"}
+          {calls?.[i] && " · " + (calls[i].elapsed_ms / 1000).toFixed(2) + " s"}
         </small>
         <a href={s.source} target="_blank" rel="noreferrer">
           {s.source}
         </a>
         {s.passage && <p>{s.passage}</p>}
-        <strong>{outcomes[step.assessment?.verdict] || "Failed"}</strong>
+        <strong>{outcomes[step.assessment?.verdict ?? ""] || "Failed"}</strong>
         {step.assessment?.quote && (
           <blockquote>{step.assessment.quote}</blockquote>
         )}
@@ -50,16 +68,16 @@ export function Investigate({
   revision,
   claim,
   suggested,
-}) {
-  const [product, setProduct] = useState(null);
-  const [plan, preview] = useState(null);
+}: Omit<ReviewProps, "files"> & { claim: string; suggested: string }) {
+  const [product, setProduct] = useState<string | null>(null);
+  const [plan, preview] = useState<Preview["plan-evidence"] | null>(null);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
-  const key = useRef(null);
+  const key = useRef<HTMLInputElement>(null);
   const scope = product ?? suggested;
   const valid =
     plan && plan.claim === claim.trim() && plan.product === scope.trim();
-  async function check(engine) {
+  async function check(engine: "literal" | "terra" | null) {
     wait(true);
     fail("");
     try {
@@ -73,8 +91,10 @@ export function Investigate({
           }),
         );
       } else {
+        if (!plan) return;
         let headers;
         if (plan.funding === "own_key") {
+          if (!key.current) return;
           headers = {
             "X-Model-Route": "openai",
             Authorization: "Bearer " + key.current.value.trim(),
@@ -95,7 +115,7 @@ export function Investigate({
       }
     } catch (e) {
       preview(null);
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     } finally {
       wait(false);
     }
@@ -209,7 +229,10 @@ export function Investigate({
   );
 }
 
-export function Investigations({ report, change }) {
+export function Investigations({
+  report,
+  change,
+}: Pick<ReviewProps, "report" | "change">) {
   const [error, fail] = useState("");
   if (!report.runs?.length) return null;
   return (
@@ -232,7 +255,8 @@ export function Investigations({ report, change }) {
         ) => (
           <details key={id} className="judgment evidence-run" open={i === 0}>
             <summary>
-              {outcomes[decision?.action] || status} · {approved.slice(0, 10)}
+              {outcomes[decision?.action ?? ""] || status} ·{" "}
+              {approved.slice(0, 10)}
             </summary>
             <p>“{plan.claim}”</p>
             <small>
@@ -255,7 +279,7 @@ export function Investigations({ report, change }) {
                     await change("close-evidence", { id });
                     fail("");
                   } catch (e) {
-                    fail(e.message);
+                    fail(e instanceof Error ? e.message : "Unavailable");
                   }
                 }}
               >

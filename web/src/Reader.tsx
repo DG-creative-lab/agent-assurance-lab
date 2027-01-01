@@ -1,10 +1,13 @@
-import React, { useRef, useState } from "react";
+import type { EvidenceState, Reading } from "./features/evidence/contracts";
+import type { Artefact } from "./features/chat/contracts";
+import type { ReviewProps, Preview } from "./features/evidence/contracts";
+import { useRef, useState } from "react";
 import {
   readerGroups,
   readerVersion,
   readerHealth,
   tokenCount,
-} from "./readerVersions.mjs";
+} from "./readerVersions";
 import { ArrowRight, ScanText } from "lucide-react";
 
 const decisions = {
@@ -12,7 +15,7 @@ const decisions = {
   contradicts: "Contradicts",
   insufficient: "Insufficient evidence",
 };
-const labels = {
+const labels: Record<string, string> = {
   agrees: "Agrees with earlier review",
   disagrees: "Disagrees with earlier review",
   unreviewed: "No analyst review",
@@ -26,18 +29,28 @@ const labels = {
   discarded: "Source changed",
 };
 
-export function Reader({ selection, report, api, change, revision }) {
-  const [plan, preview] = useState(null),
+export function Reader({
+  selection,
+  report,
+  api,
+  change,
+  revision,
+}: Omit<ReviewProps, "files"> & {
+  selection: { claim: string; file: string; citation: string };
+}) {
+  const [plan, preview] = useState<
+      (Preview["plan-reader"] & { revision: number }) | null
+    >(null),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
-  const key = useRef();
+  const key = useRef<HTMLInputElement>(null);
   const valid =
     plan &&
     plan.claim === selection.claim.trim() &&
     plan.file === selection.file &&
     plan.citation === selection.citation &&
     plan.revision === revision;
-  async function check(engine) {
+  async function check(engine: "literal" | "terra" | null) {
     fail("");
     wait(true);
     try {
@@ -50,8 +63,10 @@ export function Reader({ selection, report, api, change, revision }) {
         });
         preview({ ...reply, revision });
       } else {
+        if (!plan) return;
         let headers;
         if (plan.funding === "own_key") {
+          if (!key.current) return;
           const token = key.current.value.trim();
           key.current.value = "";
           headers = {
@@ -68,7 +83,7 @@ export function Reader({ selection, report, api, change, revision }) {
         );
       }
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
       preview(null);
     } finally {
       wait(false);
@@ -152,7 +167,10 @@ export function Reader({ selection, report, api, change, revision }) {
   );
 }
 
-export function Readings({ report, change }) {
+export function Readings({
+  report,
+  change,
+}: Pick<ReviewProps, "report" | "change">) {
   const [error, fail] = useState("");
   const rows = report.readings || [];
   if (!rows.length) return null;
@@ -178,7 +196,7 @@ export function Readings({ report, change }) {
             <p>“{plan.claim}”</p>
             {assessment?.quote && <blockquote>{assessment.quote}</blockquote>}
             <p>{assessment?.message || reason}</p>
-            {assessment && <small>{labels[comparison]}</small>}
+            {assessment && <small>{labels[comparison ?? ""]}</small>}
             <details>
               <summary>
                 {plan.model || "Literal match"} · {approved.slice(0, 10)}
@@ -192,7 +210,7 @@ export function Readings({ report, change }) {
                 {plan.policy} · {plan.funding} · {elapsed_ms ?? "—"} ms ·{" "}
                 {usage?.requests ?? "—"} requests
               </small>
-              {plan.model && usage?.requests > 0 && (
+              {plan.model && usage && usage.requests > 0 && (
                 <small>
                   {tokenCount(usage.input_tokens) ?? "unknown"} input ·{" "}
                   {tokenCount(usage.output_tokens) ?? "unknown"} output tokens
@@ -207,7 +225,7 @@ export function Readings({ report, change }) {
                     await change("close-reader", { id });
                     fail("");
                   } catch (e) {
-                    fail(e.message);
+                    fail(e instanceof Error ? e.message : "Unavailable");
                   }
                 }}
               >
@@ -222,10 +240,16 @@ export function Readings({ report, change }) {
   );
 }
 
-export function ReaderHistory({ state, openItem }) {
+export function ReaderHistory({
+  state,
+  openItem,
+}: {
+  state: EvidenceState;
+  openItem: (item: Artefact) => void;
+}) {
   const rows = state.citation_checks || [];
   if (!rows.length) return null;
-  const status = (r) => state.reader_comparisons[r.id];
+  const status = (r: Reading) => state.reader_comparisons?.[r.id] ?? r.status;
   return (
     <section className="quality">
       <h2>Independent evidence checks</h2>
@@ -235,6 +259,7 @@ export function ReaderHistory({ state, openItem }) {
         separate.
       </p>
       {[...readerGroups(rows)].map(([id, group]) => {
+        if (!group[0] || !state.reader_limits) return null;
         const { plan } = group[0];
         const health = readerHealth(group, state.reader_limits);
         const same = group.filter((r) => status(r) === "agrees").length;
@@ -273,9 +298,10 @@ export function ReaderHistory({ state, openItem }) {
             </small>
             <p>{row.plan.claim}</p>
             <button
-              onClick={() =>
-                openItem(state.artefacts.find((a) => a.id === row.artefact))
-              }
+              onClick={() => {
+                const item = state.artefacts.find((a) => a.id === row.artefact);
+                if (item) openItem(item);
+              }}
             >
               Open evidence <ArrowRight size={15} />
             </button>
