@@ -1,8 +1,25 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+type Group = Recording["panel"]["groups"][number];
+type Saved = Recording["recorded"];
+import type { Recording } from "./features/lab/challenges";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
-function Family({ names, flagged, outcomes, results, group }) {
+function Family({
+  names,
+  flagged,
+  outcomes,
+  results,
+  group,
+}: {
+  names: Record<string, string>;
+  flagged: (group: Group) => boolean;
+  outcomes: Saved["analysis"]["outcomes"];
+  results: Map<string, Saved["report"]["rows"][number]["result"]>;
+  group: Group;
+}) {
   const { topic, product, claim, passage, source, kind, variants } = group;
-  const count = variants.filter((v) => outcomes[v.id].match).length;
+  const count = variants.filter((v) => present(outcomes[v.id]).match).length;
   return (
     <details className="quality">
       <summary>
@@ -35,8 +52,8 @@ function Family({ names, flagged, outcomes, results, group }) {
         <p>Fixed claim · {claim}</p>
       )}
       {variants.map((v) => {
-        const { prediction, match, missing_anchors } = outcomes[v.id];
-        const assessment = results.get(v.id).assessment;
+        const { prediction, match, missing_anchors } = present(outcomes[v.id]);
+        const assessment = present(results.get(v.id)).assessment;
         return (
           <div key={v.id} className="judgment">
             <p>{v.claim || v.passage}</p>
@@ -68,18 +85,22 @@ function Family({ names, flagged, outcomes, results, group }) {
   );
 }
 
-export default function ChallengeLab({ panel, recorded }) {
+export default function ChallengeLab({
+  panel,
+  recorded,
+}: Recording & Controls) {
   const { report, analysis } = recorded;
   const { total, outcomes } = analysis;
   const results = new Map(report.rows.map((r) => [r.id, r.result]));
-  const names = {
+  const names: Record<string, string> = {
     merchant: "Merchant notes",
     fictional: "Changed evidence",
     control: "Stable controls",
   };
-  const mismatch = (g) => g.variants.some((v) => !outcomes[v.id].match);
-  const flagged = (g) =>
-    g.variants.some((v) => outcomes[v.id].missing_anchors.length);
+  const mismatch = (g: Group) =>
+    g.variants.some((v) => !present(outcomes[v.id]).match);
+  const flagged = (g: Group) =>
+    g.variants.some((v) => present(outcomes[v.id]).missing_anchors.length);
   const groups = [...panel.groups].sort(
     (a, b) =>
       Number(mismatch(b)) - Number(mismatch(a)) ||

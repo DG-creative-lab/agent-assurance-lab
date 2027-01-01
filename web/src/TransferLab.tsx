@@ -1,3 +1,7 @@
+import { present, entries } from "./features/lab/schema";
+type Item = Recording["study"]["cases"][number];
+import type { Recording } from "./features/lab/transfer";
+import type { Controls } from "./features/lab/viewer";
 import React, { useState } from "react";
 import { impactReasons } from "./sourceChange";
 
@@ -10,11 +14,11 @@ const percent = new Intl.NumberFormat("en-GB", {
   style: "percent",
   maximumFractionDigits: 2,
 });
-const label = (value) => (value === "watch" ? "Watch" : "Review");
+const label = (value: string) => (value === "watch" ? "Watch" : "Review");
 
-function Metrics({ scores }) {
+function Metrics({ scores }: { scores: Recording["study"]["scores"] }) {
   const [round, setRound] = useState(0);
-  const { metrics, comparisons } = scores[round];
+  const { metrics, comparisons } = present(scores[round]);
   const {
     original,
     scoped_change: simple,
@@ -68,7 +72,7 @@ function Metrics({ scores }) {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(routes).map(([route, title]) => {
+            {entries(routes).map(([route, title]) => {
               const m = metrics[route];
               return (
                 <tr key={route}>
@@ -114,7 +118,7 @@ function Metrics({ scores }) {
   );
 }
 
-function CaseDetail({ item }) {
+function CaseDetail({ item }: { item: Item }) {
   return (
     <div className="evDetail">
       <div className="evMeta">
@@ -160,7 +164,7 @@ function CaseDetail({ item }) {
               Round {i + 1} · Terra returned {result.verdict}
             </b>
             {result.quote && <p>“{result.quote}”</p>}
-            {Object.entries(routes).map(([key, name]) => (
+            {entries(routes).map(([key, name]) => (
               <p key={key}>
                 {name} · <strong>{label(decisions[key].priority)}</strong> ·{" "}
                 {decisions[key].used_model ? "Terra" : "rule"}
@@ -173,15 +177,15 @@ function CaseDetail({ item }) {
   );
 }
 
-export default function TransferLab({ study, setStudy }) {
+export default function TransferLab({ study, setStudy }: Recording & Controls) {
   const [filter, choose] = useState("Corrections"),
-    [id, pick] = useState(null);
+    [id, pick] = useState<string | null>(null);
   const corrected = new Set(
     study.scores.flatMap((s) =>
       s.comparisons.scoped_change.fixed.map((c) => c.id),
     ),
   );
-  const groups = {
+  const groups: Record<string, (c: Item) => boolean> = {
     Corrections: (c) => corrected.has(c.id),
     "Uncertain reads": (c) =>
       c.reads.some((r) => r.result.verdict === "uncertain"),
@@ -193,7 +197,7 @@ export default function TransferLab({ study, setStudy }) {
       ),
     "All cases": () => true,
   };
-  const items = study.cases.filter(groups[filter]);
+  const items = study.cases.filter(present(groups[filter]));
   const active = items.find((c) => c.id === id) || items[0];
   return (
     <section className="sourceReplay">
@@ -215,7 +219,7 @@ export default function TransferLab({ study, setStudy }) {
               pick(null);
             }}
           >
-            {key} · {study.cases.filter(groups[key]).length}
+            {key} · {study.cases.filter(present(groups[key])).length}
           </button>
         ))}
       </div>

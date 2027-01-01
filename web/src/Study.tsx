@@ -1,3 +1,9 @@
+import { completeness } from "./features/lab/completeness";
+import { challenges } from "./features/lab/challenges";
+import { repeats } from "./features/lab/repeats";
+import { transfer } from "./features/lab/transfer";
+import { sources } from "./features/lab/sources";
+import { merchant } from "./features/lab/merchant";
 import * as z from "zod/mini";
 import CostLab from "./CostLab";
 import AdaptiveLab from "./AdaptiveLab";
@@ -39,21 +45,10 @@ type Props = Pick<Controls, "api" | "save" | "setStudy"> & {
   item: Catalogue["studies"][number];
   Simulation: React.ComponentType<{ study: string; api: LabApi }>;
 };
-const recordings = new Map<string, Viewer>([
+export const recordings = new Map<string, Viewer>([
   ["reader", register(reader, ReaderLab)],
   ["skills", register(skills, SkillLab)],
-  [
-    "sources",
-    register(
-      z.object({
-        study: z.unknown(),
-        claims: z.unknown(),
-        holdout: z.unknown(),
-        hybrid: z.unknown(),
-      }),
-      SourceLab,
-    ),
-  ],
+  ["sources", register(sources, SourceLab)],
   ["lessons", register(z.object({ study: z.unknown() }), LessonLab)],
   ["formation", register(z.object({ study: z.unknown() }), FormationLab)],
   [
@@ -70,7 +65,7 @@ const recordings = new Map<string, Viewer>([
   ["authority", register(z.object({ study: z.unknown() }), AuthorityLab)],
   ["discovery", register(z.object({ study: z.unknown() }), DiscoveryLab)],
   ["calibration", register(z.object({ study: z.unknown() }), CalibrationLab)],
-  ["transfer", register(z.object({ study: z.unknown() }), TransferLab)],
+  ["transfer", register(transfer, TransferLab)],
   [
     "substitutions",
     register(z.object({ study: z.unknown() }), SubstitutionLab),
@@ -91,28 +86,10 @@ const recordings = new Map<string, Viewer>([
     register(z.object({ run: z.unknown(), probe: z.unknown() }), RetrievalLab),
   ],
   ["validation", register(z.object({ run: z.unknown() }), ValidationLab)],
-  [
-    "merchant",
-    register(z.object({ cases: z.unknown(), runs: z.unknown() }), MerchantLab),
-  ],
-  [
-    "challenges",
-    register(
-      z.object({ panel: z.unknown(), recorded: z.unknown() }),
-      ChallengeLab,
-    ),
-  ],
-  [
-    "repeats",
-    register(z.object({ rows: z.unknown(), saved: z.unknown() }), RepeatLab),
-  ],
-  [
-    "completeness",
-    register(
-      z.object({ panel: z.unknown(), saved: z.unknown(), study: z.unknown() }),
-      CompletenessLab,
-    ),
-  ],
+  ["merchant", register(merchant, MerchantLab)],
+  ["challenges", register(challenges, ChallengeLab)],
+  ["repeats", register(repeats, RepeatLab)],
+  ["completeness", register(completeness, CompletenessLab)],
 ]);
 export default function Study({
   item,

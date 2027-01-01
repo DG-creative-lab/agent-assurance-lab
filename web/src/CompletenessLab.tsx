@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+import type { Recording } from "./features/lab/completeness";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import "./cycle.css";
 
 const methods = {
@@ -6,7 +9,7 @@ const methods = {
   both: "Both notes",
   prefix: "Skip repeated excerpt",
 };
-const actions = {
+const actions: Record<string, string> = {
   supports: "Supports",
   contradicts: "Contradicts",
   scope: "Find exact scope",
@@ -21,10 +24,22 @@ const columns = {
   tokens: "Tokens",
 };
 
-function Trace({ saved, inputs, group, round, mode }) {
-  const trial = group.trials[mode][round - 1];
+function Trace({
+  saved,
+  inputs,
+  group,
+  round,
+  mode,
+}: {
+  saved: Recording["saved"];
+  inputs: Map<string, Recording["panel"][number]>;
+  group: Recording["study"]["groups"][number];
+  round: number;
+  mode: keyof typeof methods;
+}) {
+  const trial = present(group.trials[mode][round - 1]);
   const calls = trial.read_ids.map((id) =>
-    saved.report.rows.find((c) => c.id === id && c.round === round),
+    present(saved.report.rows.find((c) => c.id === id && c.round === round)),
   );
   return (
     <div className="trace">
@@ -53,8 +68,8 @@ function Trace({ saved, inputs, group, round, mode }) {
         {calls.map((c) => (
           <div key={c.id}>
             <p>
-              {inputs.get(c.id).stage === "short" ? "Short" : "Fuller"} note ·{" "}
-              {c.result.assessment.reason}
+              {present(inputs.get(c.id)).stage === "short" ? "Short" : "Fuller"}{" "}
+              note · {c.result.assessment.reason}
             </p>
             {c.result.assessment.quote ? (
               <blockquote>{c.result.assessment.quote}</blockquote>
@@ -68,14 +83,19 @@ function Trace({ saved, inputs, group, round, mode }) {
   );
 }
 
-export default function CompletenessLab({ panel, saved, study, setStudy }) {
+export default function CompletenessLab({
+  panel,
+  saved,
+  study,
+  setStudy,
+}: Recording & Controls) {
   const inputs = new Map(panel.map((item) => [item.id, item]));
 
   const [selected, select] = useState(0),
     [round, choose] = useState(1);
-  const group = study.groups[selected];
-  const brief = inputs.get(group.short),
-    full = inputs.get(group.extended);
+  const group = present(study.groups[selected]);
+  const brief = present(inputs.get(group.short)),
+    full = present(inputs.get(group.extended));
   return (
     <section className="memoryLab">
       <h2>Did Tess see the deciding detail?</h2>
@@ -96,7 +116,7 @@ export default function CompletenessLab({ panel, saved, study, setStudy }) {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(methods).map(([mode, name]) => {
+            {entries(methods).map(([mode, name]) => {
               const data = study.summary[mode];
               return (
                 <tr key={mode}>
@@ -110,7 +130,7 @@ export default function CompletenessLab({ panel, saved, study, setStudy }) {
                           : "Limited input"}
                     </small>
                   </th>
-                  {Object.entries(columns).map(([key, label]) => (
+                  {entries(columns).map(([key, label]) => (
                     <td key={key} data-label={label}>
                       {data[key].toLocaleString("en-GB")}
                       {key === "complete" ? "/" + data.assigned : ""}
@@ -158,7 +178,7 @@ export default function CompletenessLab({ panel, saved, study, setStudy }) {
         </small>
         <details>
           <summary>Required details and exact phrases</summary>
-          {Object.entries(study.requirements[group.topic]).map(
+          {Object.entries(present(study.requirements[group.topic])).map(
             ([name, text]) => (
               <p key={name}>
                 <b>{name}</b> · “{text}”
@@ -185,7 +205,7 @@ export default function CompletenessLab({ panel, saved, study, setStudy }) {
           ))}
         </div>
         <div aria-live="polite">
-          {Object.keys(methods).map((mode) => (
+          {entries(methods).map(([mode]) => (
             <Trace
               inputs={inputs}
               saved={saved}
@@ -205,11 +225,11 @@ export default function CompletenessLab({ panel, saved, study, setStudy }) {
       {study.prior.map((row) => (
         <details key={row.id} className="quality">
           <summary>
-            {inputs.get(row.id).topic} ·{" "}
+            {present(inputs.get(row.id)).topic} ·{" "}
             {row.missing.length ? "Missing detail" : "Detail present"}
           </summary>
-          <p>{inputs.get(row.id).input.claim}</p>
-          <blockquote>{inputs.get(row.id).input.passage}</blockquote>
+          <p>{present(inputs.get(row.id)).input.claim}</p>
+          <blockquote>{present(inputs.get(row.id)).input.passage}</blockquote>
           {row.missing.length > 0 && <p>Missing · {row.missing.join(", ")}</p>}
           <small>{row.verdicts.join(" · ")}</small>
         </details>

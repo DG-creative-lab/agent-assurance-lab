@@ -1,7 +1,16 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+type Row = Recording["rows"][number];
+type Saved = Recording["saved"];
+import type { Recording } from "./features/lab/repeats";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import template from "../challenge-review.html?raw";
 
-function download(save, report, rows) {
+function download(
+  save: Controls["save"],
+  report: Saved["report"],
+  rows: Row[],
+) {
   const packet = {
     corpus: report.corpus,
     reviewer: "",
@@ -22,9 +31,19 @@ function download(save, report, rows) {
   );
 }
 
-function Case({ report, outcomes, row, base }) {
+function Case({
+  report,
+  outcomes,
+  row,
+  base,
+}: {
+  report: Saved["report"];
+  outcomes: Saved["analysis"]["outcomes"];
+  row: Row;
+  base: string;
+}) {
   const calls = report.rows.filter((c) => c.id === row.id);
-  const status = outcomes[row.id];
+  const status = present(outcomes[row.id]);
   return (
     <div className="judgment">
       <strong>
@@ -67,12 +86,12 @@ function Case({ report, outcomes, row, base }) {
   );
 }
 
-export default function RepeatLab({ rows, saved, save }) {
+export default function RepeatLab({ rows, saved, save }: Recording & Controls) {
   const {
     report,
     analysis: { total, outcomes },
   } = saved;
-  const reviewNotes = {
+  const reviewNotes: Record<string, string> = {
     "4a0dd42e8c1b8294":
       "Does the passage establish that classic means Original?",
     "0e5353df2f973b0d":
@@ -80,7 +99,7 @@ export default function RepeatLab({ rows, saved, save }) {
     "5ef30eb76fc66fd8":
       "All four short reads inferred availability from price and an Add to cart button. Does that establish stock for this variant?",
   };
-  const split = (row) => outcomes[row.id].split;
+  const split = (row: Row) => present(outcomes[row.id]).split;
   const groups = Array.from(new Set(rows.map((row) => row.topic)), (topic) => {
     const cases = rows
       .filter((r) => r.topic === topic)
@@ -89,8 +108,8 @@ export default function RepeatLab({ rows, saved, save }) {
       topic,
       cases,
       split: cases.some(split),
-      source: cases[0].source,
-      note: reviewNotes[cases[0].id],
+      source: present(cases[0]).source,
+      note: reviewNotes[present(cases[0]).id],
     };
   }).sort(
     (a, b) =>
@@ -193,9 +212,9 @@ export default function RepeatLab({ rows, saved, save }) {
           <summary>
             {topic}
             {split ? " · Split" : note ? " · Review" : ""}
-            <small>{cases[0].input.product}</small>
+            <small>{present(cases[0]).input.product}</small>
           </summary>
-          <p>Test claim · {cases[0].input.claim}</p>
+          <p>Test claim · {present(cases[0]).input.claim}</p>
           {note && (
             <p>
               <strong>Review question</strong> · {note}
@@ -207,12 +226,12 @@ export default function RepeatLab({ rows, saved, save }) {
               outcomes={outcomes}
               key={row.id}
               row={row}
-              base={cases[0].input.passage}
+              base={present(cases[0]).input.passage}
             />
           ))}
           {source ? (
             <a href={source} target="_blank" rel="noreferrer">
-              Merchant page · {cases[0].section} ↗
+              Merchant page · {present(cases[0]).section} ↗
             </a>
           ) : (
             <small>Saved UK merchant note from Challenge cases</small>

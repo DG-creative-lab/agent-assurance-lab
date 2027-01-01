@@ -378,3 +378,27 @@ test("unavailable reader data recovers to the catalogue without a verdict", asyn
     page.getByRole("heading", { name: "Evaluations", exact: true }),
   ).toBeVisible();
 });
+
+test("blind review download is usable offline and excludes reviewer labels", async ({
+  page,
+}) => {
+  await page.goto("/#lab/repeats");
+  await page.getByText("Arrange independent review").click();
+  const download = page.waitForEvent("download");
+  await button(page, "Download blind review form").click();
+  const html = await readFile(await (await download).path(), "utf8");
+  expect(html).not.toContain('"expected":');
+  const offline = await page.context().newPage();
+  const requests: string[] = [];
+  offline.on("request", (r) => requests.push(r.url()));
+  await offline.setContent(html);
+  await expect(offline.locator("#claim")).not.toBeEmpty();
+  await expect(offline.locator("#verdict")).toHaveValue("");
+  await offline.locator("#reviewer").fill("Independent");
+  const draft = offline.waitForEvent("download");
+  await offline.locator("#draft").click();
+  const saved = await readFile(await (await draft).path(), "utf8");
+  expect(saved).toContain("Independent");
+  expect(saved).not.toContain('"expected":');
+  expect(requests).toEqual([]);
+});

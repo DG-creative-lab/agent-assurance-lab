@@ -1,8 +1,6 @@
 src/AdaptiveLab.jsx
 src/AuthorityLab.jsx
 src/CalibrationLab.jsx
-src/ChallengeLab.jsx
-src/CompletenessLab.jsx
 src/Consideration.jsx
 src/CostLab.jsx
 src/CycleLab.jsx
@@ -11,16 +9,11 @@ src/FailureLab.jsx
 src/FalsificationLab.jsx
 src/FormationLab.jsx
 src/GeneralisationLab.jsx
-src/HybridLab.jsx
 src/LessonLab.jsx
 src/MemoryLab.jsx
-src/MerchantLab.jsx
-src/RepeatLab.jsx
 src/RetrievalLab.jsx
 src/Routing.jsx
-src/SourceLab.jsx
 src/SubstitutionLab.jsx
-src/TransferLab.jsx
 src/ValidationLab.jsx
 src/app/WorkspaceView.jsx
 src/validation.mjs

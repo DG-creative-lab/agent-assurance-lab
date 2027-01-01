@@ -1,0 +1,63 @@
+import { execFileSync } from "node:child_process";
+import { expect, test, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { recordings } from "../src/Study";
+import { repeats } from "../src/features/lab/repeats";
+import { merchant } from "../src/features/lab/merchant";
+
+const raw: unknown = JSON.parse(
+  execFileSync(
+    "python3",
+    [
+      "-B",
+      "-c",
+      `
+import json,sys
+from assurance_lab.bootstrap import study_recording
+print(json.dumps({k:study_recording(k) for k in sys.argv[1:]}))
+`,
+      ...recordings.keys(),
+    ],
+    { cwd: "..", maxBuffer: 8 * 1024 * 1024, encoding: "utf8" },
+  ),
+);
+const fixture = (key: string): unknown =>
+  raw && typeof raw === "object" ? Reflect.get(raw, key) : undefined;
+
+test.each([...recordings.keys()])(
+  "saved %s opens with no run or write",
+  (key) => {
+    const View = recordings.get(key);
+    if (!View) throw Error("Viewer missing");
+    const api = vi.fn(),
+      save = vi.fn();
+    const html = renderToStaticMarkup(
+      <View
+        data={fixture(key)}
+        api={api}
+        save={save}
+        setStudy={vi.fn()}
+        canRun={true}
+      />,
+    );
+    expect(html.includes('role="alert"')).toBe(false);
+    expect(html.length).toBeGreaterThan(100);
+    expect(html).not.toMatch(/\bNaN\b|\bundefined\b/);
+    expect(api).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+test("mismatched assignments, missing reads and invalid nested results are unavailable", () => {
+  const result = repeats.parse(fixture("repeats"));
+  const first = result.rows[0];
+  if (!first) throw Error("Empty panel");
+  first.id = "unassigned";
+  expect(repeats.safeParse(result).success).toBe(false);
+  const incomplete = merchant.parse(fixture("merchant"));
+  const run = incomplete.runs.pop();
+  expect(merchant.safeParse(incomplete).success).toBe(false);
+  if (!run) throw Error("Missing run");
+  incomplete.runs.push(run);
+  Reflect.set(run, "calls", null);
+  expect(merchant.safeParse(incomplete).success).toBe(false);
+});

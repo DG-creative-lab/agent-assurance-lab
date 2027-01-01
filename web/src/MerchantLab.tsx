@@ -1,13 +1,16 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+import type { Recording } from "./features/lab/merchant";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import { Trace, outcomes } from "./Investigation";
 
-const channels = {
+const channels: Record<string, string> = {
   overview: "Google AI Overview",
   ai_mode: "Google AI Mode",
   mini: "GPT-5.4 mini",
   terra: "GPT-6.1 Terra",
 };
-function firstPass(r) {
+function firstPass(r: Recording["cases"][number] & Recording["runs"][number]) {
   return {
     ...r,
     calls: r.calls.slice(0, 1),
@@ -15,8 +18,8 @@ function firstPass(r) {
     decision: r.first_pass,
   };
 }
-export default function MerchantLab({ cases, runs }) {
-  const trials = cases.map((item, i) => ({ ...item, ...runs[i] }));
+export default function MerchantLab({ cases, runs }: Recording & Controls) {
+  const trials = cases.map((item, i) => ({ ...item, ...present(runs[i]) }));
 
   const [filter, setFilter] = useState("all");
   const [single, setSingle] = useState(false);

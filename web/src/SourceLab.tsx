@@ -1,8 +1,11 @@
+import { present } from "./features/lab/schema";
+import type { Recording } from "./features/lab/sources";
+import type { Controls } from "./features/lab/viewer";
 import HybridLab from "./HybridLab";
 import { impactReasons } from "./sourceChange";
-import React, { useState } from "react";
+import { useState } from "react";
 
-const names = {
+const names: Record<string, string> = {
   grind: "Grind · Decaf",
   owens: "Owens · Decaf",
   box: "The Coffee Pod · Mixed box",
@@ -11,14 +14,20 @@ const names = {
   colombia: "Roastworks · Colombia",
   rave: "RAVE · Decaf",
 };
-const percent = (value) =>
+const percent = (value: number | null) =>
   value == null ? "Unmeasured" : Math.round(value * 100) + "%";
 
-function Routes({ study, routing }) {
+function Routes({
+  study,
+  routing,
+}: {
+  study: Recording["study"];
+  routing: Recording["holdout"]["routing"];
+}) {
   const { baseline, target_answers } = study;
   const [id, select] = useState("trio");
-  const row = baseline.pages.find((p) => p.page === id);
-  const test = routing.pages.find((p) => p.page === id);
+  const row = present(baseline.pages.find((p) => p.page === id));
+  const test = present(routing.pages.find((p) => p.page === id));
   return (
     <>
       <p>
@@ -80,10 +89,16 @@ function Routes({ study, routing }) {
   );
 }
 
-function Revisions({ revisions, claims }) {
+function Revisions({
+  revisions,
+  claims,
+}: {
+  revisions: Recording["study"]["revisions"];
+  claims: Recording["claims"];
+}) {
   const [index, select] = useState(0);
-  const row = revisions.cases[index];
-  const prior = claims.rows.find((x) => x.topic === row.topic);
+  const row = present(revisions.cases[index]);
+  const prior = present(claims.rows.find((x) => x.topic === row.topic));
   return (
     <>
       <p>
@@ -161,10 +176,10 @@ function Revisions({ revisions, claims }) {
   );
 }
 
-function Transfer({ holdout }) {
+function Transfer({ holdout }: Pick<Recording, "holdout">) {
   const [index, select] = useState(0);
   const { products, overall, styles } = holdout;
-  const item = products[index];
+  const item = present(products[index]);
   return (
     <>
       <div className="study-metrics">
@@ -244,7 +259,12 @@ function Transfer({ holdout }) {
   );
 }
 
-export default function SourceLab({ study, claims, holdout, hybrid }) {
+export default function SourceLab({
+  study,
+  claims,
+  holdout,
+  hybrid,
+}: Recording & Controls) {
   const [panel, choose] = useState("hybrid");
   const { routing } = holdout;
   const { baseline, revisions } = study;

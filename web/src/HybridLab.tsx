@@ -1,4 +1,8 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+import type { Recording } from "./features/lab/sources";
+type Hybrid = Recording["hybrid"];
+type Item = Hybrid["analysis"]["cases"][number];
+import { useState } from "react";
 import { impactReasons, reviewPercent as percent } from "./sourceChange";
 
 const names = {
@@ -14,9 +18,15 @@ const groups = {
   fictional: "Fictional cases",
   deferred: "Sent to Terra by hybrid",
 };
-const label = (value) => (value === "watch" ? "Watch" : "Review");
+const label = (value: string) => (value === "watch" ? "Watch" : "Review");
 
-function CaseDetail({ item, calls }) {
+function CaseDetail({
+  item,
+  calls,
+}: {
+  item: Item;
+  calls: Hybrid["report"]["calls"];
+}) {
   return (
     <div className="evDetail">
       <div className="evMeta">
@@ -32,9 +42,9 @@ function CaseDetail({ item, calls }) {
           <b>Rules · {label(item.decisions.rules)}</b>
           <p>{impactReasons[item.rule]}</p>
         </div>
-        {["minimal", "skill"].map((arm) => {
-          const { result, ms } = calls.find(
-            (c) => c.id === item.id && c.arm === arm,
+        {(["minimal", "skill"] as const).map((arm) => {
+          const { result, ms } = present(
+            calls.find((c) => c.id === item.id && c.arm === arm),
           );
           return (
             <div key={arm}>
@@ -61,15 +71,15 @@ function CaseDetail({ item, calls }) {
   );
 }
 
-export default function HybridLab({ recording }) {
+export default function HybridLab({ recording }: { recording: Hybrid }) {
   const {
     analysis: { cases, scores },
     report,
   } = recording;
-  const [group, setGroup] = useState("all"),
-    [id, pick] = useState(null);
-  const disagree = (c) => new Set(Object.values(c.decisions)).size > 1;
-  const rank = (c) =>
+  const [group, setGroup] = useState<keyof typeof groups>("all"),
+    [id, pick] = useState<number | null>(null);
+  const disagree = (c: Item) => new Set(Object.values(c.decisions)).size > 1;
+  const rank = (c: Item) =>
     c.decisions.skill !== c.decisions.minimal ||
     c.decisions.hybrid_minimal !== c.decisions.minimal
       ? 2
@@ -83,7 +93,7 @@ export default function HybridLab({ recording }) {
         (group === "deferred" && c.deferred),
     )
     .sort((a, b) => rank(b) - rank(a));
-  const selected = rows.find((c) => c.id === id) || rows[0];
+  const selected = present(rows.find((c) => c.id === id) || rows[0]);
   return (
     <>
       <p>
@@ -93,7 +103,7 @@ export default function HybridLab({ recording }) {
         those reads when the earlier quote disappears or its context changes.
       </p>
       <div className="quality-tabs" role="group" aria-label="Case group">
-        {Object.entries(groups).map(([key, name]) => (
+        {entries(groups).map(([key, name]) => (
           <button
             key={key}
             aria-pressed={group === key}
@@ -132,7 +142,7 @@ export default function HybridLab({ recording }) {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(names).map(([arm, name]) => {
+            {entries(names).map(([arm, name]) => {
               const s = scores[group][arm];
               return (
                 <tr key={arm}>
