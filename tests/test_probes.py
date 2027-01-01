@@ -12,6 +12,7 @@ from assurance_lab.bootstrap import local_dispatch
 from assurance_lab.commerce.adapters import probes, serpapi
 from assurance_lab.contracts import InvalidProviderCredentials
 from assurance_lab.harness.adapters.live import MODEL, serpapi_key
+from assurance_lab.projects.domain import history
 from assurance_lab.projects.domain.history import ContentError
 from assurance_lab.workspace.domain import VerifiedIdentity
 from tests.test_commerce import overview as google_example
@@ -140,12 +141,47 @@ class ProbeTests(unittest.TestCase):
         self.http.request.assert_called_once()
         self.assertEqual(self.state()["probes"], [row])
 
+    def concurrent_upload(self):
+        # A second workspace writes after approval but before the provider responds.
+        editor = local_dispatch(self.root, demo=True)
+        state = editor(BASE + "open", {})["state"]
+        self.assertEqual(state["probes"][-1]["status"], "pending")
+        payload = {"revision": state["revision"], "name": "small.md", "text": "Fits"}
+        editor(BASE + "upload", payload)
+        large = {"revision": state["revision"] + 1, "name": "large.md", "text": "x" * 50_000}
+        with self.assertRaisesRegex(ValueError, "space for a collection receipt"):
+            editor(BASE + "upload", large)
+
+    @patch.object(history, "PROJECT_LIMIT_BYTES", 300_000)
+    def test_concurrent_upload_cannot_take_space_needed_to_finish_a_probe(self):
+        plan = self.plan()
+
+        def respond(size):
+            self.concurrent_upload()
+            return self.reply.read.return_value
+
+        self.reply.read.side_effect = respond
+        result = self.approve(plan)
+        row = result["receipt"]
+        self.assertEqual(row["status"], "observed")
+        self.assertEqual(row["usage"]["input_tokens"], 54)
+        self.assertEqual([f["name"] for f in result["state"]["files"]], ["small.md"])
+        self.assertEqual(self.approve(plan)["receipt"], row)
+        self.assertNotEqual(self.plan()["id"], plan["id"])
+        self.app(
+            BASE + "upload",
+            {"revision": result["state"]["revision"], "name": "large.md", "text": "x" * 50_000},
+        )
+        self.http.request.assert_called_once()
+
+    @patch.object(history, "PROJECT_LIMIT_BYTES", 300_000)
     def test_corruption_discards_the_answer_but_keeps_usage_and_unblocks_probes(self):
         self.app(BASE + "upload", {"revision": 1, "name": "notes.md", "text": "Original"})
         path = next((self.root / "local/Commerce/files").glob("*.txt"))
         plan = self.plan()
 
         def corrupt(size):
+            self.concurrent_upload()
             path.write_bytes(b"Modified")
             return self.reply.read.return_value
 

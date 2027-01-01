@@ -5,6 +5,10 @@ from hashlib import sha256
 
 from .observations import digest
 
+PROJECT_LIMIT_BYTES = 16_000_000
+RECEIPT_RESERVE_BYTES = 250_000
+READ_LEDGERS = ("collections", "probes", "citation_checks", "evidence_runs")
+
 
 class ContentError(ValueError):
     """The project cannot safely supply the requested evidence."""
@@ -64,10 +68,20 @@ def current_settings(state):
     return state["settings_history"][-1]
 
 
-def check_capacity(state, *, reserving=False):
-    """Count the full local snapshot, leaving the existing headroom for a new receipt."""
-    size = len(json.dumps(state, ensure_ascii=False).encode())
-    if reserving and size > 15_750_000:
-        raise ValueError("Insufficient project space for a collection receipt.")
-    if size > 16_000_000:
+def snapshot_bytes(state):
+    return len(json.dumps(state, ensure_ascii=False).encode())
+
+
+def check_capacity(state):
+    """Every outstanding read owns its allowance until its receipt is finalised."""
+    pending = sum(
+        row.get("status") == "pending" for ledger in READ_LEDGERS for row in state.get(ledger, [])
+    )
+    size = snapshot_bytes(state)
+    if size > PROJECT_LIMIT_BYTES:
         raise ValueError("This local project has reached its 16 MB limit")
+    if size + pending * RECEIPT_RESERVE_BYTES > PROJECT_LIMIT_BYTES:
+        raise ValueError(
+            "Insufficient project space for a collection receipt. "
+            "Each pending read reserves space until it finishes or is closed."
+        )

@@ -12,6 +12,8 @@ from assurance_lab.contracts import Project
 
 from ..domain import find, now
 from ..domain.history import (
+    READ_LEDGERS,
+    RECEIPT_RESERVE_BYTES,
     ContentError,
     LegacyProject,
     binding,
@@ -19,13 +21,13 @@ from ..domain.history import (
     current_settings,
     normalise,
     settings,
+    snapshot_bytes,
 )
 from ..domain.observations import digest
 
 LOCK = RLock()
 SCHEMA = "local-project/v2"
 BODIES = {"files": "text", "artefacts": "data"}
-READ_LEDGERS = ("collections", "probes", "citation_checks", "evidence_runs")
 
 
 @contextmanager
@@ -86,7 +88,7 @@ def _decode(collection, raw):
         raise ContentError("Unreadable project content. Restore the original bytes.") from exc
 
 
-def _check_snapshot(index, bodies, *, reserving=False):
+def _check_snapshot(index, bodies):
     """Count the complete next revision, including the original text of each upload."""
     snapshot = index.copy()
     for collection, field in BODIES.items():
@@ -94,7 +96,7 @@ def _check_snapshot(index, bodies, *, reserving=False):
             {**meta, field: body}
             for meta, body in zip(index[collection], bodies[collection], strict=True)
         ]
-    check_capacity(snapshot, reserving=reserving)
+    check_capacity(snapshot)
 
 
 class Directory:
@@ -290,6 +292,9 @@ class Directory:
             row = find(index.get(ledger, []), reservation["id"])
             if row["status"] != "pending" or row != reservation:
                 return
+            # Bodies stay unchanged and may be inaccessible. The manifest delta is
+            # the entire snapshot delta and can only spend this receipt's allowance.
+            before = snapshot_bytes(index)
             finished = now()
             row.update(
                 status="discarded",
@@ -301,6 +306,8 @@ class Directory:
                 finished=finished,
             )
             index.update(revision=index["revision"] + 1, updated=finished)
+            if snapshot_bytes(index) - before > RECEIPT_RESERVE_BYTES:
+                raise ValueError("Discarded receipt exceeds its reserved space.")
             self._write(project, index)
 
     def _resources(self, project, state, previous, collection, pending):
@@ -379,12 +386,7 @@ class Directory:
                 index[collection], bodies[collection] = self._resources(
                     project, state, before, collection, pending
                 )
-            reserving = any(
-                row.get("status") == "pending"
-                for ledger in READ_LEDGERS
-                for row in state.get(ledger, [])[len(before.get(ledger, [])) :]
-            )
-            _check_snapshot(index, bodies, reserving=reserving)
+            _check_snapshot(index, bodies)
             for path, raw in pending:
                 _publish(path, raw)
             self._write(project, index)

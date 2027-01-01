@@ -11,7 +11,7 @@ from assurance_lab.bootstrap import local_dispatch
 from assurance_lab.contracts import Project
 from assurance_lab.projects.adapters import directory
 from assurance_lab.projects.application import create, project_snapshot
-from assurance_lab.projects.domain import knowledge
+from assurance_lab.projects.domain import history, knowledge
 from assurance_lab.projects.domain.history import ContentError, LegacyProject
 from tests.test_commerce import manual
 from tests.test_validation import CLAIM, NOTE
@@ -304,6 +304,53 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(set((self.folder / "files").iterdir()), files)
         self.assertEqual(self.manifest.read_bytes(), before)
         self.call("settings", revision=2, name="Healthy", instructions="Still editable")
+
+    @patch.object(history, "PROJECT_LIMIT_BYTES", 1_300_000)
+    def test_each_pending_receipt_keeps_its_own_space_until_closed(self):
+        state = self.store.read(self.project)
+        for ledger in ("probes", "collections", "citation_checks", "evidence_runs"):
+            state[ledger] = [{"id": ledger, "status": "pending"}]
+        state["collections"].append({"id": "second", "status": "pending"})
+        state.update(revision=2)
+        self.store.commit(self.project, state, 1)
+
+        # Five pending reads, including two from the same ledger, reserve 1.25 MB.
+        other = directory.Directory(self.root)
+        state = other.read(self.project)
+        state.update(revision=3, files=[knowledge("first.txt", "x" * 240_000)])
+        with self.assertRaisesRegex(ValueError, "space for a collection receipt"):
+            other.commit(self.project, state, 2)
+        self.assertFalse(any((self.folder / "files").iterdir()))
+        state["collections"][-1]["status"] = "unknown"
+        other.commit(self.project, state, 2)
+
+        # Closing one releases just its own allowance. The next edit still cannot fit.
+        state.update(revision=4)
+        state["files"].append(knowledge("second.txt", "y" * 100_000))
+        with self.assertRaisesRegex(ValueError, "space for a collection receipt"):
+            other.commit(self.project, state, 3)
+        self.store.discard_pending_read(
+            self.project, "probes", state["probes"][0], {"requests": 1}, 42
+        )
+        latest = other.read(self.project)
+        self.assertEqual(latest["probes"][0]["status"], "discarded")
+        latest.update(revision=5, files=state["files"])
+        other.commit(self.project, latest, 4)
+
+    def test_discard_cannot_consume_another_receipts_allowance(self):
+        state = self.store.read(self.project)
+        pending = {"id": "first", "status": "pending"}
+        state.update(revision=2, collections=[pending, pending | {"id": "second"}])
+        self.store.commit(self.project, state, 1)
+        before = self.manifest.read_bytes()
+        with (
+            patch.object(directory, "RECEIPT_RESERVE_BYTES", 1),
+            self.assertRaisesRegex(ValueError, "exceeds its reserved space"),
+        ):
+            self.store.discard_pending_read(
+                self.project, "collections", pending, {"requests": 1}, 42
+            )
+        self.assertEqual(self.manifest.read_bytes(), before)
 
     def test_capacity_sees_the_new_settings_entry_and_original_text_before_staging(self):
         state = self.store.read(self.project)
