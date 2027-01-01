@@ -20,3 +20,4 @@ target-version = "py312"
 "assurance_lab.evaluation.adapters" = ["published-studies.json"]
 "assurance_lab.evidence.adapters" = ["decaf.json"]
 "assurance_lab.commerce" = ["skills/*/SKILL.md"]
+"assurance_lab.commerce.adapters" = ["cost-study-v1.json"]

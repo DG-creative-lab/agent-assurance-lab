@@ -8,6 +8,7 @@ from .bootstrap import (
     adjudication_report,
     challenge_report,
     completeness_report,
+    cost_report,
     formation_report,
     live_authority,
     live_calibration,
@@ -229,7 +230,25 @@ def main() -> None:
     modes.add_argument(
         "--cost-study", action="store_true", help="Replay investigation costs offline"
     )
+    parser.add_argument("--cost-timeout-ms", type=int, help="Project an alternative outage delay")
+    parser.add_argument(
+        "--cost-rates",
+        type=int,
+        nargs=3,
+        metavar=("INPUT", "OUTPUT", "SEARCH"),
+        help="Hypothetical micro-USD per input token, output token and search",
+    )
+    parser.add_argument("--cost-overhead-ms", type=int, help="Add serial delay per model request")
+    parser.add_argument("--cost-evaluator", help="Rescore with stage-aware/v1 or full-evidence/v1")
     args = parser.parse_args()
+    cost_options = {
+        "timeout_ms": args.cost_timeout_ms,
+        "rates": args.cost_rates,
+        "overhead_ms_per_request": args.cost_overhead_ms,
+        "evaluator": args.cost_evaluator,
+    }
+    if not args.cost_study and any(value is not None for value in cost_options.values()):
+        parser.error("Cost options require --cost-study.")
     if args.challenger and not args.workspace:
         parser.error("--challenger is available only with --workspace.")
     if any([args.study_id, args.reviewer, args.reason]) and args.skill_release not in (
@@ -270,7 +289,7 @@ def main() -> None:
     ):
         try:
             if args.cost_study:
-                result = study_recording("cost")["study"]
+                result = cost_report(**cost_options)
             elif args.adaptive:
                 result = study_recording("adaptive")["study"]
             elif args.failures:

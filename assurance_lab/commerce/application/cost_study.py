@@ -1,11 +1,13 @@
 """Pair combined stop answers and continuation choices with frozen expanded readings."""
 
+import json
 from copy import deepcopy
-from functools import partial
+from dataclasses import asdict
 
 from ..domain import acquisition_cost as policy
 from ..domain import adaptive
 from ..domain.challenges import fingerprint
+from ..domain.cost_projection import CostDefinition
 from ..ports import StudyReader
 from . import adaptive as prior
 from . import generalisation as study
@@ -15,9 +17,6 @@ from .failures import COMMON
 
 MODEL = prior.MODEL
 ARMS = ("combined", "local", "search")
-LIMIT = 96
-PROTOCOL = "ff48231caf041a44949faf7949d39ccae38336cef7c0714b1291c14b221f168b"
-RECORDING = "4cbb2b46bddd1d10303692ca6b71352c77e92ac07c2a782a7d5283a689538736"
 PROMPT = (
     COMMON
     + """
@@ -30,19 +29,19 @@ def schema(state):
     return shape(answer=prior.schema(state), choice=prior.CHOICE)
 
 
-def binding(panel, reviews, control, searches):
+def binding(panel, reviews, control, searches, definition: CostDefinition):
     if fingerprint(searches) != SEARCH_RECORDING:
         raise ValueError("Unexpected acquisition measurements.")
     prior.replay(panel, reviews, control)
     return {
         "version": "cost-study/v1",
         "model": MODEL,
-        "limit": LIMIT,
+        "limit": definition.limit,
         "control": prior.RECORDING,
         "searches": SEARCH_RECORDING,
-        "rates": policy.RATES,
-        "local": policy.LOCAL,
-        "search": policy.web_quote(searches["calls"]),
+        "rates": asdict(definition.simulation.rates),
+        "local": asdict(definition.simulation.saved),
+        "search": definition.simulation.rates.web_quote(searches["calls"]),
         "prompt": fingerprint([PROMPT, COST]),
         "schema": fingerprint(schema(adaptive.offer(panel["cases"][0], panel["sources"]))),
         "schedule": "16 existing cases x 2 passes x 3 combined calls. Rotate arms and reverse case and arm order on pass two. 650 tokens. Reuse matching expanded answers.",
@@ -50,20 +49,20 @@ def binding(panel, reviews, control, searches):
     }
 
 
-def execute(panel, price, invoke):
+def execute(panel, protocol, invoke):
     for n in (1, 2):
         cases = list(enumerate(panel["cases"]))
         for i, c in cases if n == 1 else reversed(cases):
             order = ARMS[i % 3 :] + ARMS[: i % 3]
             for arm in order if n == 1 else reversed(order):
-                request(panel, c, n, arm, price, invoke)
+                request(panel, c, n, arm, protocol, invoke)
 
 
-def request(panel, c, n, arm, price, invoke):
+def request(panel, c, n, arm, protocol, invoke):
     state = adaptive.offer(c, panel["sources"])
     prompt = PROMPT
     if arm != "combined":
-        quote = policy.LOCAL if arm == "local" else price
+        quote = protocol[arm]
         state["estimated_lookup"] = {
             "usd": quote["micro_usd"] / 1000000,
             "milliseconds": quote["ms"],
@@ -74,13 +73,44 @@ def request(panel, c, n, arm, price, invoke):
     )
 
 
-def run(panel, reviews, control, searches, model: StudyReader, measure, record):
-    protocol = binding(panel, reviews, control, searches)
+def _verified_schedule(panel, protocol, control, definition):
+    """Bind the exact reader arguments to the historical schedules before use."""
+    requests = {}
+    scheduled = []
+    answers = {(c["case"], c["stage"], c["arm"]): c["result"] for c in control["calls"]}
+
+    def capture(stage, case, arm, prompt, state, schema, valid, tokens):
+        key = case, stage, arm
+        if key in requests:
+            raise ValueError("Duplicate cost study request.")
+        # The legacy per-call digest sorts keys. Preserve the actual reader argument order.
+        requests[key] = json.dumps([prompt, state, schema, tokens], allow_nan=False)
+        if key in answers:
+            return answers[key]
+        scheduled.append((key, valid))
+
+    prior.execute(panel, capture)
+    execute(panel, protocol, capture)
+    if fingerprint(list(requests.items())) != definition.ordered_requests:
+        raise ValueError("Changed cost study request order or content.")
+
+    def schedule(invoke):
+        for key, valid in scheduled:
+            case, stage, arm = key
+            prompt, state, schema, tokens = json.loads(requests[key])
+            invoke(stage, case, arm, prompt, state, schema, valid, tokens)
+
+    return schedule, requests
+
+
+def run(panel, reviews, control, searches, definition, model: StudyReader, measure, record):
+    protocol = binding(panel, reviews, control, searches, definition)
+    schedule, _ = _verified_schedule(panel, protocol, control, definition)
     return study.record_study(
         protocol,
-        PROTOCOL,
-        partial(execute, panel, protocol["search"]),
-        LIMIT,
+        definition.protocol,
+        schedule,
+        definition.limit,
         model,
         measure,
         record,
@@ -174,9 +204,10 @@ def investigate(case, sources, method, offer, read, fetch, reserve, check):
     return complete("open", "opened", terminal(True), choice)
 
 
-def project(case, sources, n, method, condition, price, index):
+def path(case, sources, n, method, condition, protocol, index):
     """Replay only the calls visited. Neither references nor future reads enter a decision."""
-    offer = policy.scenario(condition, price)
+    quote = protocol["local" if condition == "saved" else "search"]
+    offer = policy.scenario(condition, quote)
     used, reserved = [], []
 
     def read(arm, state):
@@ -187,7 +218,10 @@ def project(case, sources, n, method, condition, price, index):
             spec = [prior.ANSWER, state, prior.schema(state), 500]
         else:
             spec = [PROMPT if arm == "combined" else PROMPT + COST, state, schema(state), 650]
-        if fingerprint(spec) != call["input"]:
+        if (
+            fingerprint(spec) != call["input"]
+            or json.dumps(spec, allow_nan=False) != call["ordered_input"]
+        ):
             raise ValueError("No matching measurement for this state.")
         used.append(call)
         return call["result"]
@@ -205,7 +239,6 @@ def project(case, sources, n, method, condition, price, index):
         return sources[ref]
 
     trace = investigate(case, sources, method, offer, read, fetch, reserve, lambda: None)
-    delay = policy.TIMEOUT_MS if trace["status"] == "timeout" else offer["ms"]
     return {
         **trace,
         "method": method,
@@ -214,47 +247,160 @@ def project(case, sources, n, method, condition, price, index):
         "steps": [c["arm"] for c in used],
         "requests": len(used),
         "tokens": study.usage(used)["tokens"],
-        "model_cost": sum(policy.model_price(c) for c in used),
-        "lookup_cost": sum(reserved),
-        "ms": sum(c["ms"] for c in used) + (delay if reserved else 0),
     }
 
 
-def replay(panel, reviews, control, searches, report):
-    protocol = binding(panel, reviews, control, searches)
-    price = protocol["search"]
-    study.verify(report, protocol, PROTOCOL, RECORDING, partial(execute, panel, price))
-    targets = adaptive.references(panel, reviews)
-    index = {(c["case"], c["stage"], c["arm"]): c for c in control["calls"] + report["calls"]}
+def project(paths, index, simulation, quote):
+    """Reprice fixed paths. Never substitute a hypothetical quote in a recorded prompt."""
+
+    def price(row, lookup):
+        calls = [index[row["id"], f"pass-{row['round']}", arm] for arm in row["steps"]]
+        return {
+            **row,
+            "model_cost": sum(simulation.rates.model_price(c) for c in calls),
+            "lookup_cost": lookup["micro_usd"] if row["action"] == "open" else 0,
+            "ms": simulation.elapsed(calls, row["status"], lookup),
+        }
+
+    projected = {}
+    for condition, splits in paths.items():
+        lookup = asdict(simulation.saved) if condition == "saved" else quote
+        projected[condition] = {
+            split: [price(row, lookup) for row in rows] for split, rows in splits.items()
+        }
+    return projected
+
+
+def assess(projected, targets, methods, evaluator):
     scenarios = {}
-    for condition in policy.SCENARIOS:
+    for condition, splits in projected.items():
         scenarios[condition] = {}
-        for split in ("fresh", "replay"):
-            rows = [
-                policy.evaluate(
-                    project(case, panel["sources"], n, method, condition, price, index),
-                    targets[case["id"]],
-                )
+        for split, traces in splits.items():
+            rows = [policy.evaluate(r, targets[r["id"]], evaluator) for r in traces]
+            scores = {
+                method: policy.summarize([r for r in rows if r["method"] == method])
+                for method in methods
+            }
+            scenarios[condition][split] = {"scores": scores, "rows": rows}
+    return scenarios
+
+
+def _paths(panel, protocol, original, index):
+    return {
+        condition: {
+            split: [
+                path(case, panel["sources"], n, method, condition, protocol, index)
                 for case in panel["cases"]
                 if case["split"] == split
                 for n in (1, 2)
-                for method in policy.METHODS
+                for method in original.methods
             ]
-            scores = {
-                method: policy.summarize([r for r in rows if r["method"] == method])
-                for method in policy.METHODS
-            }
-            scenarios[condition][split] = {"scores": scores, "rows": rows}
+            for split in ("fresh", "replay")
+        }
+        for condition in original.scenarios
+    }
+
+
+def replay(
+    panel,
+    reviews,
+    control,
+    searches,
+    report,
+    definition,
+    *,
+    timeout_ms=None,
+    rates=None,
+    overhead_ms_per_request=None,
+    evaluator=None,
+):
+    original = definition.simulation
+    simulation = original.project(
+        timeout_ms=timeout_ms, rates=rates, overhead_ms_per_request=overhead_ms_per_request
+    )
+    protocol = binding(panel, reviews, control, searches, definition)
+    schedule, requests = _verified_schedule(panel, protocol, control, definition)
+    study.verify(
+        report,
+        protocol,
+        definition.protocol,
+        definition.recording,
+        schedule,
+    )
+    index = {}
+    for call in control["calls"] + report["calls"]:
+        key = call["case"], call["stage"], call["arm"]
+        index[key] = {**call, "ordered_input": requests[key]}
+    paths = _paths(panel, protocol, original, index)
+    targets = adaptive.references(panel, reviews)
+    usage = study.usage(report["calls"])
+    inputs = {
+        "recording": definition.recording,
+        "protocol": definition.protocol,
+        "control": protocol["control"],
+        "searches": protocol["searches"],
+    }
+
+    def projection(terms):
+        quote = terms.rates.web_quote(searches["calls"])
+        rows = project(paths, index, terms, quote)
+        identity = fingerprint([inputs, asdict(terms), quote, rows])
+        return identity, quote, rows
+
+    def result(terms, quote, rows, rule):
+        return {
+            "panel": panel,
+            "targets": targets,
+            "scenarios": assess(rows, targets, terms.methods, rule),
+            "quote": quote,
+            "timeout_ms": terms.timeout_ms,
+            "rates": asdict(terms.rates),
+            "usage": {
+                **usage,
+                "model_cost": sum(terms.rates.model_price(c) for c in report["calls"]),
+            },
+            "release": "hold",
+        }
+
+    # Verify the complete legacy report even when requesting a different assessment.
+    original_id, quote, rows = projection(original)
+    data = result(original, quote, rows, definition.evaluator)
+    if fingerprint(data) != definition.result:
+        raise ValueError("Historical cost result differs from the published control.")
+    original_assessment = fingerprint([original_id, definition.evaluator, definition.result])
+
+    projection_id = original_id
+    if simulation != original:
+        projection_id, quote, rows = projection(simulation)
+    rule = definition.evaluator if evaluator is None else evaluator
+    assessment_id = original_assessment
+    if simulation != original or rule != definition.evaluator:
+        data = result(simulation, quote, rows, rule)
+        assessment_id = fingerprint([projection_id, rule, fingerprint(data)])
     return {
-        "panel": panel,
-        "targets": targets,
-        "scenarios": scenarios,
-        "quote": price,
-        "timeout_ms": policy.TIMEOUT_MS,
-        "rates": policy.RATES,
-        "usage": {
-            **study.usage(report["calls"]),
-            "model_cost": sum(policy.model_price(c) for c in report["calls"]),
+        **data,
+        "inputs": {
+            **inputs,
+            "model": protocol["model"],
+            "offered_quote": protocol["search"],
+            "measured": {
+                **usage,
+                "input_tokens": sum(c["input_tokens"] for c in report["calls"]),
+                "output_tokens": sum(c["output_tokens"] for c in report["calls"]),
+            },
         },
-        "release": "hold",
+        "projection": {
+            "id": projection_id,
+            "original_id": original_id,
+            "kind": "original" if simulation == original else "hypothetical",
+            "assumptions": asdict(simulation),
+        },
+        "assessment": {
+            "id": assessment_id,
+            "original_id": original_assessment,
+            "projection_id": projection_id,
+            "evaluator": rule,
+            "kind": "original" if assessment_id == original_assessment else "reassessment",
+            "original_result": definition.result,
+        },
     }

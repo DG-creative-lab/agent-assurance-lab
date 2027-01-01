@@ -74,7 +74,29 @@ Journey p95 uses the nearest rank of summed serial model times plus the scenario
 
 ## Reproduce offline
 
+Commerce owns the [public simulation definition](../assurance_lab/commerce/adapters/cost-study-v1.json). Evaluation independently [pins its digest](../assurance_lab/evaluation/adapters/published-studies.json). This versioned companion file preserves the original protocol, recording and result without editing the recorded calls. The operator view and CLI verify the original result before returning any comparison.
+
+The original call digests sort object keys. To check presentation order too, `ordered_requests` pins the reader arguments reconstructed from the [adaptive recording revision](https://github.com/DG-creative-lab/agent-assurance-lab/commit/bcf7d92) and the [cost recording revision](https://github.com/DG-creative-lab/agent-assurance-lab/commit/873ab87) using saved answers. The digest covers 96 control requests followed by 96 cost requests in scheduled order. Each entry pairs the case, pass and arm with the ordered JSON for the prompt, state, schema and token limit. Replay checks each visited request against this verified schedule.
+
 ```sh
 python3 -B -m assurance_lab --cost-study
+python3 -B -m assurance_lab --cost-study --cost-timeout-ms 30000
+python3 -B -m assurance_lab --cost-study --cost-rates 2 10 20000
+python3 -B -m assurance_lab --cost-study --cost-overhead-ms 150
+python3 -B -m assurance_lab --cost-study --cost-evaluator full-evidence/v1
 python3 -B -m unittest tests.test_cost_study tests.test_adaptive tests.test_evaluation_lab
 ```
+
+| Combined method, six merchants, timeout | Matches | Journey p95 | What changed |
+| --- | ---: | ---: | --- |
+| Original six seconds | 24/24 | 8,598 ms | Control across two passes |
+| Thirty seconds | 24/24 | 32,598 ms | Each interrupted path takes another 24 seconds |
+| Full-evidence assessment of the original | 10/24 | 8,598 ms | Fourteen safe fallbacks leave the full question unresolved |
+
+- **Inputs.** `inputs.measured` describes the 96 recorded calls. The control and search recordings have their own digests. `inputs.offered_quote` preserves the web estimate shown in the original prompts. All comparisons reuse those decisions. They cannot predict responses to a different prompt.
+- **Projection.** `projection.id` binds the inputs, assumptions, proxy quote and unscored journeys. Each row lists the visited calls in order. Rates are integer millionths of a US dollar per input token, output token and search, respectively. Repricing recomputes the median of the three search costs. The optional serial overhead adds milliseconds per visited model call. The timeout applies once per interrupted acquisition. All money fields, including `usage.model_cost`, are estimates. None authorises spending.
+- **Assessment.** `assessment.id` binds the projection, evaluator and scored result. The original `stage-aware/v1` uses the visible verdict on blocked and interrupted paths. `full-evidence/v1` uses the expanded verdict throughout, retaining the same action target. Neither can release a change.
+
+Both evaluators diagnose avoidable uncertainty against what the investigation could resolve. When the source is missing, blocked or times out, the visible evidence determines whether an unresolved answer was avoidable. A voluntary stop can still miss an answer available in the next note. For the combined method, the 14 timeout fallbacks miss the full verdict but all 14 agree with the visible evidence.
+
+Each comparison returns JSON with links to the original projection and assessment. Save the output separately to keep a comparison. Rerun without overrides to return to the original. The public pilot writes no tenant configuration, billing rates or study history. A new published definition needs its own reviewed revision and compatible reader. Unknown rules or a mismatch anywhere in the original 960 rows or summaries stop replay.

@@ -1302,9 +1302,7 @@ def study_recording(study, *, challenger=None):
             "studyId": summary["study_id"],
         }
     if study == "cost":
-        from .commerce.application.cost_study import replay as replay_cost
-
-        return {"study": replay_cost(**cost_inputs(), **read_recording("cost-reads"))}
+        return {"study": cost_report()}
     if study == "adaptive":
         from .commerce.application.adaptive import replay as replay_adaptive
 
@@ -1635,10 +1633,19 @@ def live_adaptive(organization):
     return _live_diagnostic(organization, MODEL, run, "adaptive", "adaptive-v1.sqlite")
 
 
-def cost_inputs():
+def cost_report(**options):
+    from .commerce.application.cost_study import replay
     from .evaluation.adapters.archive import read_recording
 
+    return replay(**cost_inputs(), **read_recording("cost-reads"), **options)
+
+
+def cost_inputs():
+    from .commerce.adapters.cost_definition import published_cost_definition
+    from .evaluation.adapters.archive import published_study_id, read_recording
+
     return {
+        "definition": published_cost_definition(published_study_id("cost")),
         **read_recording("adaptive"),
         "control": read_recording("adaptive-reads")["report"],
         "searches": read_recording("authority")["report"],

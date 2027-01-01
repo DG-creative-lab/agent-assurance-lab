@@ -90,7 +90,31 @@ const scenariosRowsSchema = obj({
   delayed_question: b,
   full_match: b,
 });
+const count = z.int().check(z.nonnegative());
+const amount = n.check(z.nonnegative());
+const label = s.check(z.minLength(1));
 const studySchema = obj({
+  inputs: obj({
+    model: label,
+    recording: label,
+    measured: obj({
+      requests: count,
+      input_tokens: count,
+      output_tokens: count,
+      p95_ms: amount,
+    }),
+  }),
+  projection: obj({
+    id: label,
+    kind: label,
+    assumptions: obj({
+      rates: obj({ input: amount, output: amount, search: amount }),
+      rate_source: label,
+      methods: list(label),
+      scenarios: list(label),
+    }),
+  }),
+  assessment: obj({ id: label, evaluator: label, projection_id: label }),
   panel: panelSchema,
   targets: dict(obj({ action: s, before: s, after: s })),
   scenarios: dict(
@@ -109,7 +133,12 @@ const studySchema = obj({
 });
 export const cost = obj({ study: studySchema }).check(
   z.refine(({ study }) => {
-    const { panel, targets, scenarios } = study;
+    const { panel, targets, scenarios, assessment, projection } = study;
+    if (
+      assessment.projection_id !== projection.id ||
+      !sameMembers(projection.assumptions.scenarios, Object.keys(scenarios))
+    )
+      return false;
     if (
       !sameMembers(
         panel.cases.map((c) => c.id),
@@ -127,6 +156,7 @@ export const cost = obj({ study: studySchema }).check(
             .filter((c) => c.split === split)
             .map((c) => c.id);
           return (
+            sameMembers(projection.assumptions.methods, Object.keys(scores)) &&
             sameMembers(
               [...new Set(rows.map((r) => r.method))],
               Object.keys(scores),

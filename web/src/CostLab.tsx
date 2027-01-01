@@ -157,7 +157,9 @@ export default function CostLab({ study, setStudy }: Recording & Controls) {
     [run, setRun] = useState("1"),
     [method, choose] = useState("combined"),
     [control, compare] = useState("separate");
-  const { panel, scenarios, quote, usage } = study;
+  const { panel, scenarios, quote, inputs, projection, assessment } = study;
+  const { measured } = inputs;
+  const { rates, rate_source } = projection.assumptions;
   const { rows, scores } = present(present(scenarios[condition])[split]);
   const tasks = panel.cases.filter((t) => t.split === split);
   const task = present(tasks.find((t) => t.id === id) || tasks[0]);
@@ -355,10 +357,33 @@ export default function CostLab({ study, setStudy }: Recording & Controls) {
         </section>
       </div>
       <p>
-        Offline replay of {usage.requests} new Terra calls and saved controls.
-        The questions use public merchant summaries. Prices and delays are
-        estimates for each path. No live search runs here.
+        Offline replay using saved calls and public merchant summaries. No live
+        search runs here.
       </p>
+      <details>
+        <summary>Recorded usage and projection assumptions</summary>
+        <p>
+          The original run measured {measured.requests} {inputs.model} calls
+          with {measured.input_tokens.toLocaleString("en-GB")} input tokens and{" "}
+          {measured.output_tokens.toLocaleString("en-GB")} output tokens.
+          Per-call p95 was {measured.p95_ms} ms.
+        </p>
+        <p>
+          Journey totals simulate the calls on each path. We add their durations
+          in sequence and include the lookup delay once per attempt. A timeout
+          reserves the full estimate. Actual charges are unknown.
+        </p>
+        <p>
+          {rate_source}. Estimates use {rates.input} micro-USD per input token,{" "}
+          {rates.output} per output token and{" "}
+          {rates.search.toLocaleString("en-GB")} per search.
+        </p>
+        <small>
+          Recording {inputs.recording.slice(0, 12)} · {projection.kind}{" "}
+          projection {projection.id.slice(0, 12)} · {assessment.evaluator}{" "}
+          assessment {assessment.id.slice(0, 12)}
+        </small>
+      </details>
       <button className="evBack" onClick={() => setStudy("adaptive")}>
         Review the original stopping study
       </button>
