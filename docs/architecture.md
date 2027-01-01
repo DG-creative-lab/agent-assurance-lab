@@ -4,6 +4,8 @@
 
 The [three-order architecture](learning-system.md) is the conceptual model. This page maps the existing code to it. See the [knowledge contracts](knowledge-contracts.md), [evaluation design](evaluation.md) and [delivery phases](roadmap.md) for proposed behaviour.
 
+For new work, use [configuration ownership](decisions/0006-configuration-ownership.md), the [migration inventory](configuration-inventory.md) and the [hosted access matrix](decisions/0007-tenant-access.md). These decisions guide the transition from the local pilot. The inventory below describes what runs today.
+
 ## Implementation inventory
 
 A first-order event occurs outside Tess. Every stored capture is a representation of that event. Order 3A runs the investigation. Order 3B evaluates the mechanisms and controls changes. These distinctions describe responsibilities inside the [modular monolith](decisions/0001-modular-monolith.md).
@@ -137,6 +139,8 @@ The layers above define which code can depend on which implementation. [Decision
 For the two saved-passage workflows, the host checks **AI Visibility**, selects the [assess-passage skill](../assurance_lab/commerce/skills/assess-passage/SKILL.md) for model reads and binds a [typed reader](../assurance_lab/commerce/ports.py). The [investigation loop](../assurance_lab/commerce/application/sufficiency.py) receives only a callable that can read one passage. Commerce controls continuation. Projects owns the approval and receipt. A separate [offline replay](../tests/merchant_study.py) can check the recorded decisions without running the model.
 
 ### Tenant and authority model
+
+The [pilot](workspace.md#provisional-permissions) checks tenant membership and project ownership. The [hosted design](decisions/0007-tenant-access.md) also requires an explicit assignment for project access, including for a tenant Admin. The current schema has no assignment table.
 
 A tenant is a client workspace. A person can be an analyst for one client and a reviewer for another. A project belongs to exactly one tenant. Project names and resource identifiers can repeat across clients.
 

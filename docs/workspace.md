@@ -22,7 +22,7 @@ The platform registers manifests in a stable order. The workspace knows only met
 
 ## Provisional permissions
 
-These are implementation choices from the proposal, pending product confirmation. An active membership covers all projects in its tenant. Confirm that breadth before admitting external reviewers. A tenant administrator has no authority in another client without a separate membership.
+In the current pilot, an active membership covers all projects in its tenant. A tenant administrator has no authority in another client without a separate membership. [Decision 0007](decisions/0007-tenant-access.md) defines the hosted Admin and User roles, explicit project assignments and migration of existing reviewers. Those changes are not yet enforced here.
 
 | Operation in an active workspace | Administrator | Analyst | Reviewer |
 | --- | --- | --- | --- |
