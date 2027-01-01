@@ -6,7 +6,7 @@ import {
   CollectionReceipts,
   exportChecks,
 } from "./Acquisition";
-import { Acquisition, ObservationHistory, Permission } from "./Observations";
+import { Acquisition, ObservationHistory, Permission } from "./Observations.jsx";
 import { coverage, provenance } from "./observations.mjs";
 import Learning from "./Learning";
 import React, { useState, useEffect, useRef } from "react";

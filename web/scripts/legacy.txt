@@ -1,4 +1,3 @@
-return.js
 src/Acquisition.jsx
 src/AdaptiveLab.jsx
 src/AuthorityLab.jsx

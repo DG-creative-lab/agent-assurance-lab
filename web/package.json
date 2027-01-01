@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --tsconfig-raw={} --loader:.html=text --minify --outdir=dist --define:process.env.NODE_ENV='\"production\"'",
+    "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "node scripts/check-legacy.mjs && eslint . --max-warnings 0",
     "format:check": "prettier --check \"**/*.{ts,tsx}\" eslint.config.mjs scripts/*.mjs tsconfig.json",
     "check": "npm run typecheck && npm run lint && npm run format:check",
     "test": "node --test tests/*.test.mjs && vitest run",
     "e2e": "playwright test",
-    "measure": "playwright test --grep \"compare first\" --repeat-each 5"
+    "measure": "playwright test --grep \"compare first\" --repeat-each 5",
+    "dev": "vite",
+    "dev:host": "cd .. && python3 -B -m web.e2e.host 18766 workspace"
   },
   "dependencies": {
     "lucide-react": "^0.577.0",
@@ -24,12 +26,14 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
     "esbuild": "^0.27.0",
     "eslint": "10.17.0",
     "jsdom": "27.4.0",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
     "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
     "vitest": "4.1.12"
   },
   "engines": {

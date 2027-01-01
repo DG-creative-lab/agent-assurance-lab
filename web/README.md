@@ -119,3 +119,9 @@ Use `npm --prefix web run check` for type checking, lint and formatting. Write n
 Run `npm --prefix web test` for the existing Node tests and Vitest component tests. The six helper suites and the Python-backed skill replay suite retain their original assertions. Vitest renders the actual mixed JSX and TSX tree. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.
 
 For production browser checks run `npm exec -- playwright install --only-shell chromium` from web once, then `npm run build` and `npm run e2e`. Run `npm run measure` for five comparison samples. The fixture starts both Python modes on loopback ports 18765 and 18767, with disposable storage, no personal configuration and outbound connections blocked. Synthetic failure traces stay in the ignored .local/browser-results directory.
+
+## Frontend development
+
+For optional React hot updates, first build once with `npm run build` in web. Run `npm run dev:host` and `npm run dev` there in separate terminals. Open http://127.0.0.1:5173. This development proxy accepts same-origin JSON calls to the disposable Rules host on 18766. Its temporary projects disappear on shutdown. Keep credentials out of this mode. Test callbacks and access using the production browser checks.
+
+The normal make targets need no Vite process. Python takes a snapshot of the Vite manifest, entry HTML, icon and reachable JS and CSS at startup. Restart after rebuilding. On an incomplete build, run `npm ci` and `npm run build` in web before restarting the matching Python revision. See [rollback](../docs/decisions/0008-frontend.md#sequence-and-recovery).

@@ -17,7 +17,7 @@ The **Find context** button keeps the same SVG and four contours mounted before,
 
 ### Asset notes
 
-The [favicon](../web/icon.svg) uses light contours for the dark UI. The [motion geometry](../web/src/tess.mjs) preserves the shared 48 × 48 view box at rest. Centre it without cropping. Each contour uses a 2.5-unit stroke scaled with the icon's display size. The [browser component](../web/src/Identity.jsx) samples time in milliseconds with the display refresh cycle. Run `node --test web/tests/tess.test.mjs` to check loop seams, shape bounds and the resting silhouette. The search preview loops every 5.6 seconds, including a short hold at rest. The 400 × 300 review GIF samples the same geometry at 25 fps.
+The [favicon](../web/public/icon.svg) uses light contours for the dark UI. The [motion geometry](../web/src/tess.mjs) preserves the shared 48 × 48 view box at rest. Centre it without cropping. Each contour uses a 2.5-unit stroke scaled with the icon's display size. The [browser component](../web/src/Identity.jsx) samples time in milliseconds with the display refresh cycle. Run `node --test web/tests/tess.test.mjs` to check loop seams, shape bounds and the resting silhouette. The search preview loops every 5.6 seconds, including a short hold at rest. The 400 × 300 review GIF samples the same geometry at 25 fps.
 
 ## Choose who pays
 

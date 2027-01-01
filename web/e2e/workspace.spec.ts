@@ -145,3 +145,42 @@ test("compare first and repeat loads of chat, project and Reader", async ({
     }
   }
 });
+
+test("host only serves public assets and accepts same-origin JSON", async ({
+  request,
+  baseURL,
+}) => {
+  const entry = await request.get("/");
+  expect(entry.headers()["content-security-policy"]).toContain(
+    "default-src 'self'",
+  );
+  for (const path of [
+    "/.vite/manifest.json",
+    "/src/reader-run.json",
+    "/assets/%2e%2e%2findex.html",
+    "/return.ts",
+    "/.env.local",
+    "/main.js.map",
+  ]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+  expect(
+    (await request.get("/", { headers: { Host: "localhost" } })).status(),
+  ).toBe(404);
+  expect(
+    (
+      await request.post("/api/projects", {
+        data: {},
+        headers: { Origin: "http://localhost" },
+      })
+    ).status(),
+  ).toBe(403);
+  expect(
+    (
+      await request.post("/api/projects", {
+        data: "{}",
+        headers: { Origin: String(baseURL), "Content-Type": "text/plain" },
+      })
+    ).status(),
+  ).toBe(403);
+});

@@ -5,14 +5,9 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .web_assets import load_assets
+
 WEB = Path(__file__).resolve().parents[3] / "web"
-ASSETS = {
-    "/icon.svg": ("icon.svg", "image/svg+xml"),
-    "/": ("index.html", "text/html"),
-    "/return.js": ("return.js", "text/javascript"),
-    "/main.js": ("dist/main.js", "text/javascript"),
-    "/main.css": ("dist/main.css", "text/css"),
-}
 
 
 def serve(dispatch, port=8765):
@@ -44,13 +39,12 @@ def serve(dispatch, port=8765):
             if re.fullmatch(r"/connect/[a-zA-Z0-9_-]{22}", path):
                 return self.send(
                     200,
-                    b'<!doctype html><meta charset="utf-8"><title>Return to your chat</title><p>Return to the original chat tab.</p><script src="/return.js"></script>',
+                    b'<!doctype html><meta charset="utf-8"><title>Return to your chat</title><p>Return to the original chat tab.</p><script type="module" src="/return.js"></script>',
                     "text/html",
                 )
-            if path not in ASSETS:
+            if path not in assets:
                 return self.send(404, {})
-            filename, mime = ASSETS[path]
-            self.send(200, (WEB / filename).read_bytes(), mime)
+            self.send(200, *assets[path])
 
         def do_POST(self):
             if (
@@ -90,8 +84,10 @@ def serve(dispatch, port=8765):
             except ValueError as exc:
                 self.send(400, {"error": str(exc)[:180]})
 
-    if not (WEB / "dist/main.js").exists():
-        raise SystemExit("Build the workspace with npm --prefix web run build")
+    try:
+        assets = load_assets(WEB / "dist")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise SystemExit("Build the workspace with npm --prefix web run build") from exc
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         print("Local workspace at http://" + host, flush=True)
         server.serve_forever()

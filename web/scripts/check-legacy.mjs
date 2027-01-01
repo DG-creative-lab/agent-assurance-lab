@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const allowed = new Set(
@@ -22,7 +22,7 @@ const files = execFileSync(
   { encoding: "utf8" },
 );
 for (const path of files.split("\0")) {
-  if (/\.[cm]?jsx?$/.test(path) && !allowed.delete(path)) {
+  if (existsSync(path) && /\.[cm]?jsx?$/.test(path) && !allowed.delete(path)) {
     console.error(`Use TypeScript for new frontend code: ${path}`);
     process.exitCode = 1;
   }

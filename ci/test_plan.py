@@ -31,7 +31,7 @@ class SelectionTests(unittest.TestCase):
             (["assurance_lab/plugins/ai_visibility/domain.py"], ["postgres", "python"]),
             (["assurance_lab/contracts.py"], ["postgres", "python"]),
             (["assurance_lab/workspace/domain.py"], ["postgres", "python"]),
-            (["web/icon.svg", "migrations/002_catalogue.sql"], ["postgres", "web"]),
+            (["web/public/icon.svg", "migrations/002_catalogue.sql"], ["postgres", "web"]),
         ]:
             with self.subTest(paths=paths):
                 self.assertEqual(select(paths), expected)

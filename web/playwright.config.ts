@@ -11,11 +11,18 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: [18765, 18767].map((port) => ({
-    command: `python3 -B -m web.e2e.host ${port} ${port === 18765 ? "workspace" : "demo"}`,
-    cwd: "..",
-    url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: false,
-    gracefulShutdown: { signal: "SIGINT", timeout: 3000 },
-  })),
+  webServer: [
+    ...[18765, 18767, 18766].map((port) => ({
+      command: `python3 -B -m web.e2e.host ${port} ${port === 18765 ? "workspace" : "demo"}`,
+      cwd: "..",
+      url: `http://127.0.0.1:${port}`,
+      reuseExistingServer: false,
+      gracefulShutdown: { signal: "SIGINT" as const, timeout: 3000 },
+    })),
+    {
+      command: "npm run dev",
+      url: "http://127.0.0.1:5173",
+      reuseExistingServer: false,
+    },
+  ],
 });
