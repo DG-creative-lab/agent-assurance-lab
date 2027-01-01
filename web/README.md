@@ -125,3 +125,17 @@ For production browser checks run `npm exec -- playwright install --only-shell c
 For optional React hot updates, first build once with `npm run build` in web. Run `npm run dev:host` and `npm run dev` there in separate terminals. Open http://127.0.0.1:5173. This development proxy accepts same-origin JSON calls to the disposable Rules host on 18766. Its temporary projects disappear on shutdown. Keep credentials out of this mode. Test callbacks and access using the production browser checks.
 
 The normal make targets need no Vite process. Python takes a snapshot of the Vite manifest, entry HTML, icon and reachable JS and CSS at startup. Restart after rebuilding. On an incomplete build, run `npm ci` and `npm run build` in web before restarting the matching Python revision. See [rollback](../docs/decisions/0008-frontend.md#sequence-and-recovery).
+
+### API coverage
+
+Use [post](src/shared/api.ts) with a feature-owned Zod Mini schema. Parse unknown input once and derive component types from the output. Keep server-provided export text intact. Set readOnly only for a side-effect-free request. Never automatically retry a write or log credentials.
+
+| Boundary | Contract |
+| --- | --- |
+| projects, new-project, open and catalogue | [Shell projections](src/app/contracts.ts), including scope consistency on open |
+| connect/begin, finish and forget | [Ephemeral connection](src/features/connection/api.ts) |
+| Message, planning, upload, project knowledge and review | Feature conversion under #51 and #52 |
+| Observation, acquisition, probe, evidence, reader and validation | Feature conversion under #53 and #54 |
+| Lab history, release, recording and simulations | Viewer conversion under #55–58 |
+
+The temporary legacyAction adapter returns unknown to TypeScript. A successful HTTP response alone does not establish its feature-specific shape. Remove each legacy call as the corresponding feature contract lands.

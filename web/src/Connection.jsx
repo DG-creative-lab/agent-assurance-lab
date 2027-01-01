@@ -1,3 +1,4 @@
+import { beginConnection, finishConnection, forgetConnection } from "./features/connection/api";
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, KeyRound, X, ArrowUpRight, Check } from "lucide-react";
 
@@ -27,18 +28,8 @@ export function useConnection() {
   return { route, select, headers, credentials };
 }
 
-async function connect(action, body) {
-  const response = await fetch("/api/connect/" + action, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error);
-  return result;
-}
 function forget(token) {
-  if (token) connect("forget", { token }).catch(() => {});
+  if (token) forgetConnection(token).catch(() => {});
 }
 
 export function ModelPicker({ connection, config, source, disabled }) {
@@ -102,7 +93,7 @@ export function ModelPicker({ connection, config, source, disabled }) {
       fail(message);
     }
     try {
-      const link = await connect("begin", {});
+      const link = await beginConnection();
       if (cancelled) {
         forget(link.ticket);
         return;
@@ -121,7 +112,7 @@ export function ModelPicker({ connection, config, source, disabled }) {
           return;
         }
         try {
-          const result = await connect("finish", { ticket, state, code });
+          const result = await finishConnection({ ticket, state, code });
           if (cancelled) {
             forget(result.handle);
             return;

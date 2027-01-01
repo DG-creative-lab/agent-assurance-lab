@@ -1,3 +1,4 @@
+import { projects as fetchProjects, newProject as createProject, openWorkspace, legacyAction } from "./app/contracts";
 import EvaluationLab from "./EvaluationLab";
 import { ReviewClaim } from "./Quality";
 import { ProbeDialog, ProbeHistory, Answer } from "./Probes";
@@ -48,16 +49,6 @@ import { useIdentity, BrandStudio, Tess } from "./Identity";
 import { useConnection } from "./Connection";
 import "./identity.css";
 
-async function request(route, body = {}, headers = {}) {
-  const r = await fetch("/api/" + route, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
-    body: JSON.stringify(body),
-  });
-  const data = await r.json();
-  if (!r.ok) throw Error(data.error);
-  return data;
-}
 const money = (value, currency) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(
     Number(value),
@@ -1102,7 +1093,7 @@ function App() {
     [active, activate] = useState(null),
     [error, fail] = useState("");
   useEffect(() => {
-    request("projects")
+    fetchProjects()
       .then((items) => {
         list(items);
         if (location.hash.startsWith("#lab/")) {
@@ -1158,11 +1149,7 @@ function Workspace({
   const standalone = projectId === "new";
   const api = React.useCallback(
     (route, body, headers) =>
-      request(
-        (standalone ? "chats/" : "p/" + projectId + "/") + route,
-        body,
-        headers,
-      ),
+      legacyAction({ project: standalone ? null : projectId }, route, body, headers),
     [projectId],
   );
   const [workspace, setWorkspace] = useState(null),
@@ -1182,7 +1169,7 @@ function Workspace({
   const [generation, reset] = useState(0);
   useEffect(() => {
     let alive = true;
-    api("open")
+    openWorkspace({ project: standalone ? null : projectId })
       .then((data) => {
         if (!alive) return;
         setWorkspace(data.workspace);
@@ -1277,7 +1264,7 @@ function Workspace({
   }
   async function submitEditor(values) {
     if (editor === "New project") {
-      const item = await request("new-project", values);
+      const item = await createProject(values);
       updateProject(item);
       switchProject(item.id);
     } else if (editor === "Rename chat") {
