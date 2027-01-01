@@ -4,7 +4,7 @@
 
 **Decision for hosted access.** A brand owns one tenant. A person can have a different membership in each brand. Onboarding offers two roles, **Admin** and **User**. Every project requires an explicit assignment, including for an Admin. This limits access to unreleased campaigns and client documents while still letting an Admin manage brand settings.
 
-The [pilot permissions](../workspace.md#provisional-permissions) and [existing schema](../../migrations/001_workspace.sql) cover all projects in a tenant. They remain unchanged. Hosted enforcement requires the session, database and membership work in [#22](https://github.com/DG-creative-lab/agent-assurance-lab/issues/22), [#23](https://github.com/DG-creative-lab/agent-assurance-lab/issues/23) and [#24](https://github.com/DG-creative-lab/agent-assurance-lab/issues/24).
+The [pilot permissions](../workspace.md#provisional-permissions) and [existing schema](../../migrations/001_workspace.sql) cover all projects in a tenant. They remain unchanged. The [hosted request boundary](../workspace.md#hosted-request-boundary) enforces assigned access with injected ports for [#22](https://github.com/DG-creative-lab/agent-assurance-lab/issues/22). Database enforcement and membership administration remain in [#23](https://github.com/DG-creative-lab/agent-assurance-lab/issues/23) and [#24](https://github.com/DG-creative-lab/agent-assurance-lab/issues/24).
 
 ## Authorisation contract
 

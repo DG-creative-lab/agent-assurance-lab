@@ -548,6 +548,7 @@ class _Preview:
     artefact: str | None
     basis: str
     plan: dict
+    context: str | None
 
 
 class _ApprovedReads:
@@ -561,7 +562,7 @@ class _ApprovedReads:
         self.running = set()
         self.lock = RLock()
 
-    def dispatch(self, project, authorize, action, payload, credentials=None):
+    def dispatch(self, project, authorize, action, payload, credentials=None, *, context=None):
         fields = {
             "plan": self.fields,
             "approve": {"revision", "id", "approve"},
@@ -600,7 +601,7 @@ class _ApprovedReads:
         if revision != state["revision"]:
             raise ValueError("Project changed. Reload and review the request again.")
         if action == "plan":
-            return deliver(self._preview(project, actor, state, payload))
+            return deliver(self._preview(project, actor, state, payload, context))
         identity = observations.identifier(payload["id"])
         if action == "close":
             with self.lock:
@@ -621,6 +622,7 @@ class _ApprovedReads:
                 not preview
                 or preview.project != project
                 or preview.actor != actor
+                or preview.context != context
                 or preview.revision != revision
                 or preview.expires <= monotonic()
             ):
@@ -674,7 +676,7 @@ class _ApprovedReads:
             )
             raise
 
-    def _issue(self, project, actor, state, item_id, basis, plan):
+    def _issue(self, project, actor, state, item_id, basis, plan, context):
         identity = key()
         with self.lock:
             clock = monotonic()
@@ -689,6 +691,7 @@ class _ApprovedReads:
                 item_id,
                 basis,
                 deepcopy(plan),
+                context,
             )
         return {**plan, "id": identity, "expires_seconds": 300}
 
@@ -724,7 +727,7 @@ class Acquisitions(_ApprovedReads):
     def __init__(self, store: ApprovedReadStore, plan: PlanCollection, collect: Collect | None):
         super().__init__(store, plan, collect)
 
-    def _preview(self, project, actor, state, payload):
+    def _preview(self, project, actor, state, payload, context):
         item = memory.observation(state, payload["artefact"])
         history = [r for r in state.get(self.ledger, []) if r["artefact"] == item["id"]]
         plan = self.plan(item["data"], history, payload["details"], payload["goal"], now()[:10])
@@ -737,7 +740,7 @@ class Acquisitions(_ApprovedReads):
                 "reason": "Visitor demo only. The personal workspace can request a public variant.",
             }
         return self._issue(
-            project, actor, state, item["id"], observations.digest(item["data"]), plan
+            project, actor, state, item["id"], observations.digest(item["data"]), plan, context
         )
 
     def _bind(self, state, preview, credentials):
@@ -782,7 +785,7 @@ class ResearchProbes(_ApprovedReads):
     permission = "provider_request_approved"
     fields = frozenset({"revision", "chat", "probe"})
 
-    def _preview(self, project, actor, state, payload):
+    def _preview(self, project, actor, state, payload, context):
         if payload["chat"] is not None:
             find(state["chats"], payload["chat"])
         if any(row["status"] == "pending" for row in state.get(self.ledger, [])):
@@ -791,7 +794,7 @@ class ResearchProbes(_ApprovedReads):
         basis = observations.digest([plan[k] for k in ("channel", "market", "question")])
         repetition = 1 + sum(row["basis"] == basis for row in state.get(self.ledger, []))
         plan.update(chat=payload["chat"], repetition=repetition, day=now()[:10])
-        return self._issue(project, actor, state, None, basis, plan)
+        return self._issue(project, actor, state, None, basis, plan, context)
 
     def _bind(self, state, preview, credentials):
         return self.collect(preview.plan, credentials), None
@@ -907,12 +910,12 @@ class _EvidenceReads(_ApprovedReads):
             raise ValueError("Choose a current investigation.")
         return item
 
-    def _preview(self, project, actor, state, payload):
+    def _preview(self, project, actor, state, payload, context):
         if any(row["status"] == "pending" for row in state.get(self.ledger, [])):
             raise ValueError("Resolve the pending evidence check first.")
         identity = observations.identifier(payload["artefact"])
         case, plan, basis = self._prepare(state, identity, payload["selection"], payload["engine"])
-        preview = self._issue(project, actor, state, identity, basis, plan)
+        preview = self._issue(project, actor, state, identity, basis, plan, context)
         return {**preview, "evidence": case}
 
     def _apply(self, state, row, result):

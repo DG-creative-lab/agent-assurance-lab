@@ -187,9 +187,9 @@ export default function WorkspaceView({
     openProject();
   };
   const newChat = () =>
-    standalone ? startNewChatHere() : switchProject("new");
+    standalone || workspace.access ? startNewChatHere() : switchProject("new");
   const chat = state.chats.find((c) => c.id === chatId);
-  const published = projectId === "Commerce";
+  const published = !workspace.access && projectId === "Commerce";
   const [exportError, setExportError] = useState("");
   const cases = projectCases(state, published, standalone, workspace);
   async function verifiedExport() {
@@ -282,12 +282,13 @@ export default function WorkspaceView({
     setModal({ kind, retest });
     setMenu(false);
   };
-  const beginProbe = standalone
-    ? null
-    : (initial: ProbeInput) => {
-        setMenu(false);
-        setModal({ probe: initial });
-      };
+  const beginProbe =
+    standalone || workspace.access
+      ? null
+      : (initial: ProbeInput) => {
+          setMenu(false);
+          setModal({ probe: initial });
+        };
   const executeProbe = openProbe({
     change,
     published,
@@ -379,17 +380,25 @@ export default function WorkspaceView({
               <Tess /> Tess
               {drawer.close}
             </div>
-            <button className="new" onClick={newChat}>
+            <button
+              className="new"
+              disabled={workspace.access?.prepare === false}
+              onClick={newChat}
+            >
               <Plus /> New chat
             </button>
             <nav>
               <button
                 className={mode === "plan" ? "current" : ""}
+                disabled={workspace.access?.prepare === false}
                 onClick={openPlanner}
               >
                 <FileText /> Plan investigation
               </button>
-              <button onClick={() => start()}>
+              <button
+                disabled={workspace.access?.upload === false}
+                onClick={() => start()}
+              >
                 <ShoppingBag /> Record observation
               </button>
               <button
@@ -400,14 +409,16 @@ export default function WorkspaceView({
               </button>
             </nav>
             <div className="label">Projects</div>
-            <button
-              onClick={() => {
-                edit("New project");
-                setMenu(false);
-              }}
-            >
-              <FolderPlus /> New project
-            </button>
+            {!workspace.access && (
+              <button
+                onClick={() => {
+                  edit("New project");
+                  setMenu(false);
+                }}
+              >
+                <FolderPlus /> New project
+              </button>
+            )}
             <div className="projectList">
               {projects.map((p) => (
                 <button
@@ -428,7 +439,10 @@ export default function WorkspaceView({
               {standalone ? "Standalone chats" : "Project chats"}
             </div>
             {!standalone && (
-              <button onClick={startNewChatHere}>
+              <button
+                disabled={workspace.access?.prepare === false}
+                onClick={startNewChatHere}
+              >
                 <Plus /> New chat in project
               </button>
             )}
@@ -448,6 +462,7 @@ export default function WorkspaceView({
             <div className="bottom">
               <button
                 className={mode === "learning" ? "current" : ""}
+                disabled={workspace.access?.validate === false}
                 onClick={() => go("learning")}
               >
                 <Workflow />
@@ -458,9 +473,11 @@ export default function WorkspaceView({
               </button>
               <div className="local">
                 <Monitor />{" "}
-                {workspace.connection.demo
-                  ? "Demo · Your own key"
-                  : "Personal workspace"}
+                {workspace.access
+                  ? workspace.tenant
+                  : workspace.connection.demo
+                    ? "Demo · Your own key"
+                    : "Personal workspace"}
               </div>
             </div>
           </aside>
@@ -607,7 +624,10 @@ export default function WorkspaceView({
                   <header>
                     <FileText />
                     Investigation brief
-                    <button onClick={() => downloadBrief(r)}>
+                    <button
+                      disabled={workspace.access?.export === false}
+                      onClick={() => downloadBrief(r)}
+                    >
                       <Download /> Export
                     </button>
                   </header>
@@ -648,7 +668,10 @@ export default function WorkspaceView({
                 }
               />
             )}
-            {mode === "learning" && (
+            {mode === "learning" && workspace.access?.validate === false && (
+              <p role="alert">Validation memory unavailable.</p>
+            )}
+            {mode === "learning" && workspace.access?.validate !== false && (
               <Learning
                 {...{ standalone, state, api, openItem, openProject }}
                 focus={memoryId}

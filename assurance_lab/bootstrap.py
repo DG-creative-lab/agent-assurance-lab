@@ -24,9 +24,10 @@ from .workspace.application import (
     require_identity,
 )
 from .workspace.domain import Membership, Operation, Project, Role, VerifiedIdentity
-from .workspace.ports import CurrentIdentity
+from .workspace.ports import AssignedAccess, CurrentIdentity, ProjectAccess
 
 if TYPE_CHECKING:
+    from .projects.ports import WorkspaceStore
     from .workspace.adapters.postgres import ConnectionPool
 
 INSTALLED = (VISIBILITY, FIT)
@@ -225,8 +226,20 @@ def preview_experiment() -> str:
     )
 
 
-def commerce_dispatch(identity: CurrentIdentity, access: MemoryProjectAccess, project: Project):
+def commerce_dispatch(identity: CurrentIdentity, access: ProjectAccess, project: Project):
     """Bind the selected project server-side. Neither evidence nor a browser grants authority."""
+    from .workspace.domain import require_scope
+
+    def resolve(operation):
+        actor = require_identity(identity, project)
+        return require_scope(
+            project, access.resolve(actor.issuer, actor.subject, project), operation
+        )
+
+    return _commerce_dispatch(project, resolve)
+
+
+def _commerce_dispatch(project, resolve):
     from .commerce.adapters.imports import published_case, read_case
     from .commerce.adapters.public_product import inspect_product
     from .commerce.adapters.search_console import performance
@@ -241,15 +254,12 @@ def commerce_dispatch(identity: CurrentIdentity, access: MemoryProjectAccess, pr
     from .workspace.domain import available_plugins, require_scope
 
     def dispatch(path, payload):
-        actor = require_identity(identity, project)
         operation = (
             Operation.REQUEST_OFFLINE_RUN
             if path in {"/api/lab", "/api/routes", "/api/study", "/api/replay"}
             else Operation.VIEW_REPORT
         )
-        scope = require_scope(
-            project, access.resolve(actor.issuer, actor.subject, project), operation
-        )
+        scope = resolve(operation)
         enabled = available_plugins(INSTALLED, scope)
         methods = Methods(
             mentioned if VISIBILITY in enabled else None,
@@ -321,106 +331,18 @@ def commerce_dispatch(identity: CurrentIdentity, access: MemoryProjectAccess, pr
     return dispatch
 
 
-def local_dispatch(
-    root,
-    identity=None,
-    *,
-    model=None,
-    demo=False,
-    owner=None,
-    search_key=None,
-    free_search_only=False,
-    skill_source=None,
-    platform_access=None,
-    challenger=None,
-    port=8765,
-):
-    """Compose project folders only for the local pilot. Scope is explicit on every request."""
-    from functools import lru_cache
-    from threading import RLock
-
-    from .commerce.adapters.probes import probe_reader
-    from .commerce.adapters.shopify import read_public_variant
-    from .commerce.application.acquisition import collect_variant
-    from .commerce.application.probes import run_probe
+def _project_readers(store, current_skill=None, configured=None):
     from .commerce.application.sufficiency import investigate_sources
     from .commerce.application.validator import TOOL, literal_reader, model_reader
-    from .commerce.domain.acquisition import propose
-    from .commerce.domain.formation import review as form_knowledge
-    from .commerce.domain.ontology import commercial_index, offer_file
-    from .commerce.domain.probes import plan_probe
-    from .commerce.domain.quality import check_citation, inspect, snapshots
-    from .commerce.domain.routing import EVIDENCE_CHECKS
-    from .commerce.domain.routing import RULES as routing_rules
-    from .commerce.domain.source_change import SourceMonitor
     from .commerce.domain.sufficiency import prepare as prepare_investigation
-    from .commerce.domain.validation import possible_decisions, record, validate
     from .commerce.domain.validator import POLICY as READER_POLICY
     from .commerce.domain.validator import prepare as prepare_reading
-    from .commerce.domain.vocabulary import RELATED
-    from .commerce.ports import Methods
-    from .evaluation.application import platform
-    from .evaluation.domain import RUNS, catalogue
-    from .governance.domain import LIMITS
-    from .harness.adapters.connections import Connections
-    from .harness.adapters.live import LABEL, MODEL, probe_key
-    from .harness.adapters.ollama import Ollama
-    from .harness.adapters.sqlite import SQLiteIndex
-    from .harness.application import investigate, suggest
-    from .harness.domain import Document, Policy, route
-    from .plugins.ai_visibility.domain import mentioned
-    from .projects.adapters.directory import Directory
-    from .projects.application import (
-        ACTIONS,
-        MEMORY_FIELDS,
-        Acquisitions,
-        CitationChecks,
-        EvidenceInvestigations,
-        ResearchProbes,
-        change,
-        check_claim,
-        create,
-        knowledge_view,
-        preview,
-        project_snapshot,
-        review_evidence,
-        review_match,
-        validation_action,
-        write_knowledge,
-    )
-    from .projects.domain import beliefs, formation, key, lab
-    from .projects.domain.reader import comparisons
-    from .workspace.domain import available_plugins, require_scope
-
-    policy = Policy()
-    reader = model or Ollama()
-    connections = Connections(port, demo=demo, owner=owner)
-    tenant = "local"
-    store = Directory(root)
-
-    def collect(report, plan):
-        return collect_variant(report, plan, read_public_variant)
-
-    acquisitions = Acquisitions(store, propose, None if demo else collect)
-    configured = {"openai": connections.owner, "serpapi": None if demo else search_key}
-
-    def propose_probe(fields):
-        plan = plan_probe(fields, openai_model=MODEL)
-        plan["funding"] = "personal" if configured[plan["provider"]] else "own_key"
-        if free_search_only and plan["provider"] == "serpapi" and configured["serpapi"]:
-            plan["free_only"] = True
-        return plan
-
-    def bind_probe(plan, credentials):
-        provider = plan["provider"]
-        reader = probe_reader(probe_key(provider, configured[provider], credentials))
-        return lambda check: run_probe(plan, reader, Methods(mentioned, None, None), check)
-
-    probes = ResearchProbes(store, propose_probe, bind_probe, form_knowledge)
-
-    current_skill = passage_skill if demo or skill_source is None else skill_source
+    from .harness.adapters.live import MODEL, probe_key
+    from .projects.application import CitationChecks, EvidenceInvestigations
 
     def reader_config(engine, *, has_sources=True):
+        if configured is None and engine != "literal":
+            raise PermissionError("Only offline checks are available.")
         if engine not in ("literal", "terra"):
             raise ValueError("Choose a supported reader.")
         live = engine == "terra" and has_sources
@@ -453,9 +375,11 @@ def local_dispatch(
         return evidence, config
 
     def bind_passage(plan, credentials):
-        from .harness.adapters.live import LiveModel
-
         if plan["model"]:
+            if configured is None:
+                raise PermissionError
+            from .harness.adapters.live import LiveModel
+
             skill = current_skill()
             if (plan["skill"], plan["skill_sha256"]) != (
                 f"{skill.name}@{skill.version}",
@@ -510,6 +434,422 @@ def local_dispatch(
         return execute, usage
 
     checks = CitationChecks(store, plan_reading, bind_reading)
+    return checks, investigations
+
+
+class HostedDispatch:
+    """Application boundary for an authenticated host. No pilot data or provider wiring."""
+
+    def __init__(
+        self, *, identity: CurrentIdentity, access: AssignedAccess, store: "WorkspaceStore"
+    ):
+        from .workspace.application import WorkspaceAccess
+
+        self.workspace = WorkspaceAccess(identity, access)
+        if store is None:
+            raise ValueError("Hosted access requires an explicit project store.")
+        self.store = store
+        self.checks, self.investigations = _project_readers(store)
+
+    def __call__(self, path, payload, *, credentials=None):
+        import re
+
+        if credentials is not None or not isinstance(path, str):
+            raise PermissionError
+        listing = re.fullmatch(r"/api/t/([A-Za-z0-9_-]+)/projects", path)
+        if listing and payload == {}:
+            return self.workspace.directory(listing[1], self.store.summary)
+        route = re.fullmatch(
+            r"/api/t/([A-Za-z0-9_-]+)/p/([A-Za-z0-9_-]+)/([a-f0-9]{64})/([a-z-]+)", path
+        )
+        if not route:
+            raise PermissionError("Workspace unavailable")
+        tenant, project, context, action = route.groups()
+        return self._dispatch(Project(tenant, project), context, action, payload)
+
+    def queue_validation(self, project, context, payload):
+        """Called by the trusted scheduler. Snapshot the exact claim before handing it off."""
+        from .workspace.domain import QueuedValidation, available_plugins
+
+        if not context:
+            raise PermissionError
+        actor = self.workspace.resolve(project, Operation.REQUEST_OFFLINE_RUN, context=context)
+        if VISIBILITY not in available_plugins(INSTALLED, actor.scope):
+            raise PermissionError
+        if (
+            not isinstance(payload, dict)
+            or set(payload) != {"revision", "claim"}
+            or type(payload["revision"]) is not int
+            or not isinstance(payload["claim"], dict)
+            or not all(
+                isinstance(k, str) and isinstance(v, str) for k, v in payload["claim"].items()
+            )
+        ):
+            raise ValueError("Supply a revision and a single claim.")
+        return QueuedValidation(
+            project,
+            actor.scope.membership.person_id,
+            actor.context,
+            payload["revision"],
+            tuple(payload["claim"].items()),
+        )
+
+    def execute(self, job):
+        """The worker must resolve the original current session, never its own service identity."""
+        from .workspace.domain import QueuedValidation
+
+        if not isinstance(job, QueuedValidation) or not job.context or not job.person_id:
+            raise PermissionError
+        return self._dispatch(
+            job.project,
+            job.context,
+            "validate",
+            {"revision": job.revision, "claim": dict(job.claim)},
+            expected_actor=job.person_id,
+        )
+
+    def _dispatch(self, project, context, action, payload, *, expected_actor=None):
+        from .workspace.domain import available_plugins
+
+        def check(operation=Operation.VIEW_EVIDENCE, method=None):
+            current = self.workspace.resolve(project, operation, context=context)
+            if expected_actor is not None and current.scope.membership.person_id != expected_actor:
+                raise PermissionError
+            if method is not None and method not in available_plugins(INSTALLED, current.scope):
+                raise PermissionError
+            return current
+
+        actor = check()
+        result = self._route(actor, check, action, payload)
+        if isinstance(result, dict) and "state" in result:
+            state = result["state"]
+            if (state["tenant"], state["id"]) != (project.tenant_id, project.project_id):
+                raise PermissionError
+            _project_projection(result)
+        check()
+        return result
+
+    def _route(self, actor, check, action, payload):
+        from .commerce.domain.formation import review as form_knowledge
+        from .commerce.domain.ontology import commercial_index, offer_file
+        from .commerce.domain.routing import RULES
+        from .commerce.domain.source_change import SourceMonitor
+        from .commerce.domain.validation import possible_decisions, validate
+        from .evaluation.application import platform
+        from .evaluation.domain import RUNS, catalogue
+        from .harness.domain import Policy, route
+        from .projects.application import (
+            MEMORY_FIELDS,
+            change,
+            check_claim,
+            knowledge_view,
+            project_snapshot,
+            validation_action,
+            write_knowledge,
+        )
+        from .projects.domain import beliefs, formation, lab
+        from .workspace.domain import ExportGrant, PlatformGrant, available_plugins
+
+        scope = actor.scope
+        project = scope.project
+        person = scope.membership.person_id
+        enabled = available_plugins(INSTALLED, scope)
+        options = {item.plugin_id: item.name for item in enabled}
+        today = datetime.now(UTC).date()
+
+        def permissions():
+            current = check()
+            grants = current.session.platform
+            return catalogue(
+                PlatformGrant.READ in grants,
+                True,
+                PlatformGrant.RUN in grants
+                and scope.allows(Operation.REQUEST_OFFLINE_RUN)
+                and VISIBILITY in enabled
+                and FIT in enabled,
+                scope.allows(Operation.PREPARE_STUDY) and VISIBILITY in enabled,
+                scope.allows(Operation.IMPORT_EVIDENCE) and VISIBILITY in enabled,
+            )
+
+        if action == "catalogue" and payload == {}:
+            return permissions()
+
+        service = _commerce_dispatch(project, lambda operation: check(operation).scope)
+
+        def run(method, data):
+            return service("/api/" + method, data)
+
+        if action in {"lab-recording", "lab-release"} or any(
+            action in ops for ops in RUNS.values()
+        ):
+
+            def offline(method, data):
+                check(Operation.REQUEST_OFFLINE_RUN)
+                if method == "memory":
+                    if data != {"mode": "rules"}:
+                        raise PermissionError
+                    return memory_experiment("rules")
+                return run(method, data)
+
+            def packaged_release():
+                skill = passage_skill()
+                return {
+                    "name": skill.name,
+                    "version": skill.version,
+                    "digest": skill.digest,
+                    "packaged": True,
+                }
+
+            return platform(
+                action, payload, permissions, study_recording, packaged_release, offline
+            )
+
+        if action in {"open", "settings-history", "export", "download"}:
+            if action == "open" and payload != {}:
+                raise ValueError("Unexpected open fields.")
+
+            def snapshot_access():
+                current = check().scope
+                if action == "settings-history" and not current.allows(
+                    Operation.MANAGE_PROJECT_SETTINGS
+                ):
+                    raise PermissionError
+                if action == "export" and not current.can_export(ExportGrant.PROJECT):
+                    raise PermissionError
+                if action == "download" and not current.can_export(ExportGrant.FILE):
+                    raise PermissionError
+                return person
+
+            result = project_snapshot(project, self.store, snapshot_access, action, payload)
+            if action == "open":
+                if "legacy" in result:
+                    raise PermissionError("A reviewed migration is required.")
+                result["workspace"] = {
+                    "tenant": project.tenant_id,
+                    "project": project.project_id,
+                    "methods": list(options.values()),
+                    "options": options,
+                    "connection": {"personal": False, "demo": False, "label": "Offline"},
+                    "access": {
+                        "context": actor.context,
+                        "settings": scope.allows(Operation.MANAGE_PROJECT_SETTINGS),
+                        "prepare": scope.allows(Operation.PREPARE_STUDY) and bool(enabled),
+                        "validate": scope.allows(Operation.REQUEST_OFFLINE_RUN)
+                        and VISIBILITY in enabled,
+                        "upload": scope.allows(Operation.IMPORT_EVIDENCE) and VISIBILITY in enabled,
+                        "download": scope.can_export(ExportGrant.FILE),
+                        "export": scope.can_export(ExportGrant.PROJECT),
+                    },
+                }
+            return result
+
+        if action == "lab-history":
+            state = self.store.read(project)
+            if payload != {"revision": state["revision"]}:
+                raise ValueError("Project changed. Reload to see its latest activity.")
+            return {
+                "revision": state["revision"],
+                "events": lab.history(state),
+                **lab.inbox(state, SourceMonitor(today).eligible(state["files"])),
+                "current": list(lab.current_cases(state)),
+                "knowledge": knowledge_view(project, state, commercial_index, today),
+            }
+
+        def offline_access():
+            check(Operation.REQUEST_OFFLINE_RUN, VISIBILITY)
+            return person
+
+        if action == "validate" or action in MEMORY_FIELDS:
+            offline_access()
+
+            def check_sources(claim, count, files):
+                offline_access()
+                result = validate(claim, count, files, today)
+                offline_access()
+                return result
+
+            if action == "validate":
+                return check_claim(project, self.store, payload, check_sources)
+            return validation_action(
+                project,
+                self.store,
+                offline_access,
+                check_sources,
+                possible_decisions,
+                action,
+                payload,
+            )
+
+        if action in beliefs.FIELDS or action in formation.FIELDS:
+
+            def knowledge_authority():
+                check(Operation.PREPARE_STUDY, VISIBILITY)
+                return person
+
+            return write_knowledge(
+                project, self.store, knowledge_authority, commercial_index, today, action, payload
+            )
+
+        if action == "save-offer":
+            check(Operation.IMPORT_EVIDENCE, VISIBILITY)
+            payload = offer_file(payload, today)
+            action = "upload"
+        if action in {
+            "plan-reader",
+            "approve-reader",
+            "close-reader",
+            "plan-evidence",
+            "approve-evidence",
+            "close-evidence",
+        }:
+            operation, kind = action.split("-")
+            service = self.checks if kind == "reader" else self.investigations
+            return service.dispatch(
+                project, offline_access, operation, payload, context=actor.context
+            )
+
+        if action in {"plan", "product", "review", "traffic"}:
+            check(Operation.PREPARE_STUDY if action == "plan" else Operation.IMPORT_EVIDENCE)
+            return run(action, payload)
+        if action in {
+            "settings",
+            "upload",
+            "observe",
+            "message",
+            "save-plan",
+            "rename",
+            "acknowledge-source",
+        }:
+
+            def guard(permission):
+                if action == "settings":
+                    check(Operation.MANAGE_PROJECT_SETTINGS)
+                elif permission == "import":
+                    check(Operation.IMPORT_EVIDENCE, VISIBILITY)
+                else:
+                    check(
+                        Operation.PREPARE_STUDY,
+                        VISIBILITY if action == "acknowledge-source" else None,
+                    )
+                return person
+
+            def decide(query, method):
+                check(Operation.PREPARE_STUDY)
+                return route(query, method, options, RULES, Policy())
+
+            return change(
+                project,
+                self.store,
+                guard,
+                run,
+                decide,
+                action,
+                payload,
+                monitor=SourceMonitor(today) if VISIBILITY in enabled else None,
+                form=form_knowledge,
+                index=commercial_index,
+            )
+        raise PermissionError("Operation unavailable")
+
+
+def hosted_dispatch(
+    *, identity: CurrentIdentity, access: AssignedAccess, store: "WorkspaceStore"
+) -> HostedDispatch:
+    """The server supplies request-local, verified dependencies explicitly."""
+    return HostedDispatch(identity=identity, access=access, store=store)
+
+
+def local_dispatch(
+    root,
+    identity=None,
+    *,
+    model=None,
+    demo=False,
+    owner=None,
+    search_key=None,
+    free_search_only=False,
+    skill_source=None,
+    platform_access=None,
+    challenger=None,
+    port=8765,
+):
+    """Compose project folders only for the local pilot. Scope is explicit on every request."""
+    from functools import lru_cache
+    from threading import RLock
+
+    from .commerce.adapters.probes import probe_reader
+    from .commerce.adapters.shopify import read_public_variant
+    from .commerce.application.acquisition import collect_variant
+    from .commerce.application.probes import run_probe
+    from .commerce.domain.acquisition import propose
+    from .commerce.domain.formation import review as form_knowledge
+    from .commerce.domain.ontology import commercial_index, offer_file
+    from .commerce.domain.probes import plan_probe
+    from .commerce.domain.quality import check_citation
+    from .commerce.domain.routing import EVIDENCE_CHECKS
+    from .commerce.domain.routing import RULES as routing_rules
+    from .commerce.domain.source_change import SourceMonitor
+    from .commerce.domain.validation import possible_decisions, record, validate
+    from .commerce.domain.vocabulary import RELATED
+    from .commerce.ports import Methods
+    from .evaluation.application import platform
+    from .evaluation.domain import RUNS, catalogue
+    from .harness.adapters.connections import Connections
+    from .harness.adapters.live import LABEL, MODEL, probe_key
+    from .harness.adapters.ollama import Ollama
+    from .harness.adapters.sqlite import SQLiteIndex
+    from .harness.application import investigate, suggest
+    from .harness.domain import Document, Policy, route
+    from .plugins.ai_visibility.domain import mentioned
+    from .projects.adapters.directory import Directory
+    from .projects.application import (
+        ACTIONS,
+        MEMORY_FIELDS,
+        Acquisitions,
+        ResearchProbes,
+        change,
+        check_claim,
+        create,
+        knowledge_view,
+        preview,
+        project_snapshot,
+        review_evidence,
+        review_match,
+        validation_action,
+        write_knowledge,
+    )
+    from .projects.domain import beliefs, formation, key, lab
+    from .workspace.domain import available_plugins, require_scope
+
+    policy = Policy()
+    reader = model or Ollama()
+    connections = Connections(port, demo=demo, owner=owner)
+    tenant = "local"
+    store = Directory(root)
+
+    def collect(report, plan):
+        return collect_variant(report, plan, read_public_variant)
+
+    acquisitions = Acquisitions(store, propose, None if demo else collect)
+    configured = {"openai": connections.owner, "serpapi": None if demo else search_key}
+
+    def propose_probe(fields):
+        plan = plan_probe(fields, openai_model=MODEL)
+        plan["funding"] = "personal" if configured[plan["provider"]] else "own_key"
+        if free_search_only and plan["provider"] == "serpapi" and configured["serpapi"]:
+            plan["free_only"] = True
+        return plan
+
+    def bind_probe(plan, credentials):
+        provider = plan["provider"]
+        reader = probe_reader(probe_key(provider, configured[provider], credentials))
+        return lambda check: run_probe(plan, reader, Methods(mentioned, None, None), check)
+
+    probes = ResearchProbes(store, propose_probe, bind_probe, form_knowledge)
+
+    current_skill = passage_skill if demo or skill_source is None else skill_source
+
+    checks, investigations = _project_readers(store, current_skill, configured)
     # A service and its required method are registered together. No default grant.
     collection_services = {
         "acquisition": (FIT, acquisitions),
@@ -852,22 +1192,28 @@ def local_dispatch(
 
     def dispatch(path, payload, *, credentials=None):
         result = route_project(path, payload, credentials=credentials)
-        # Project current source eligibility at read time, outside immutable evidence.
-        if isinstance(result, dict) and isinstance(result.get("state"), dict):
-            state = result["state"]
-            index = snapshots(state["files"], datetime.now(UTC).date())
-            state["quality"] = {
-                item["id"]: inspect(item["data"]["capture"], index)
-                for item in state["artefacts"]
-                if item["kind"] == "investigation"
-            }
-            state["reader_comparisons"] = comparisons(state)
-            state["reader_limits"] = {
-                metric: LIMITS[metric] for metric in ("mean_tokens", "p95_ms")
-            }
-        return result
+        return _project_projection(result)
 
     return dispatch
+
+
+def _project_projection(result):
+    from .commerce.domain.quality import inspect, snapshots
+    from .governance.domain import LIMITS
+    from .projects.domain.reader import comparisons
+
+    # Project current source eligibility at read time, outside immutable evidence.
+    if isinstance(result, dict) and isinstance(result.get("state"), dict):
+        state = result["state"]
+        index = snapshots(state["files"], datetime.now(UTC).date())
+        state["quality"] = {
+            item["id"]: inspect(item["data"]["capture"], index)
+            for item in state["artefacts"]
+            if item["kind"] == "investigation"
+        }
+        state["reader_comparisons"] = comparisons(state)
+        state["reader_limits"] = {metric: LIMITS[metric] for metric in ("mean_tokens", "p95_ms")}
+    return result
 
 
 def local_workspace(*, demo=False, challenger=None):

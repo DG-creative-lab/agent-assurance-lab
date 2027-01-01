@@ -179,6 +179,7 @@ class CatalogueTests(unittest.TestCase):
             Operation.RECORD_REVIEW: {admin, reviewer},
             Operation.MANAGE_MEMBERS: {admin},
             Operation.CONFIGURE_PLUGINS: {admin},
+            Operation.MANAGE_PROJECT_SETTINGS: {admin},
             Operation.AUTHORISE_SPEND: set(),
             Operation.AUTHORISE_EXTERNAL_CHANGE: set(),
         }

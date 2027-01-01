@@ -45,7 +45,17 @@ type ProjectProps = LibraryProps & {
   chat?: Chat;
   drafts: MessageDrafts;
   messageKey: string;
-  workspace: { options: Record<string, string>; connection: ConnectionConfig };
+  workspace: {
+    options: Record<string, string>;
+    connection: ConnectionConfig;
+    access?: {
+      settings: boolean;
+      prepare: boolean;
+      validate: boolean;
+      upload: boolean;
+      download: boolean;
+    };
+  };
   edit: (type: "Project settings" | "Rename chat") => void;
   send: (data: ChatRequest & { engine: ModelRoute }) => Promise<void>;
   newChat: () => void;
@@ -241,12 +251,16 @@ export function ProjectView({
         }}
       />
       <div className="tools">
-        <ModelPicker
-          connection={connection}
-          config={config}
-          source={engine}
-          disabled={busy}
-        />
+        {workspace.access ? (
+          <span>Rules</span>
+        ) : (
+          <ModelPicker
+            connection={connection}
+            config={config}
+            source={engine}
+            disabled={busy}
+          />
+        )}
         {!chat ? (
           <>
             <select
@@ -294,7 +308,7 @@ export function ProjectView({
         ) : (
           <small>Enter to send</small>
         )}
-        {!chat && !standalone && (
+        {!chat && !standalone && !workspace.access && (
           <button
             type="button"
             className="checkContext"
@@ -343,6 +357,7 @@ export function ProjectView({
               <h1>{state.name}</h1>
               <button
                 onClick={() => edit("Project settings")}
+                disabled={workspace.access?.settings === false}
                 aria-label="Project settings"
               >
                 <Settings2 />
@@ -352,12 +367,13 @@ export function ProjectView({
           {state.instructions && (
             <button
               className="contextSummary"
+              disabled={workspace.access?.settings === false}
               onClick={() => edit("Project settings")}
             >
               {state.instructions.split("\n").join(" · ")}
             </button>
           )}
-          {composer}
+          {workspace.access?.prepare !== false && composer}
           {current && (
             <Suggestions
               preview={preview.result}
@@ -382,7 +398,9 @@ export function ProjectView({
           )}
           <p className="quiet hint">
             {engine === "rules"
-              ? "Offline · Saved on this computer"
+              ? workspace.access
+                ? "Rules · Saved in this project"
+                : "Offline · Saved on this computer"
               : engine === "personal"
                 ? "Personal OpenAI credits · Your request and planning fields go to OpenAI"
                 : "Billed to your " +
@@ -391,7 +409,7 @@ export function ProjectView({
             · Public or sanitised data only
           </p>
           {error && <p role="alert">{error}</p>}
-          {!standalone && (
+          {!standalone && workspace.access?.validate !== false && (
             <ClaimCheck
               key={state.revision}
               validate={validate}
@@ -401,6 +419,7 @@ export function ProjectView({
           )}
           {!standalone && (
             <Library
+              access={workspace.access}
               {...{
                 state,
                 tab,
@@ -433,6 +452,7 @@ export function ProjectView({
             <h2>{chat.name}</h2>
             <button
               onClick={() => edit("Rename chat")}
+              disabled={workspace.access?.prepare === false}
               aria-label="Rename chat"
             >
               <Pencil />
@@ -513,7 +533,7 @@ export function ProjectView({
                 </div>
               );
             })}
-            {!standalone && (
+            {!standalone && workspace.access?.validate !== false && (
               <ClaimCheck
                 key={state.revision}
                 inputs={chat.plan?.inputs}
@@ -526,7 +546,10 @@ export function ProjectView({
           </div>
           <div className="reply">
             <div>
-              <button onClick={openPlanner}>
+              <button
+                disabled={workspace.access?.prepare === false}
+                onClick={openPlanner}
+              >
                 <FileText /> Review plan
               </button>
               <button onClick={newChat}>
@@ -537,7 +560,7 @@ export function ProjectView({
               )}
             </div>
             {error && <p role="alert">{error}</p>}
-            {composer}
+            {workspace.access?.prepare !== false && composer}
           </div>
         </>
       )}

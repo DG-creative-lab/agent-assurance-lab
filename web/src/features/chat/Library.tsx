@@ -10,6 +10,7 @@ import {
 import type { LibraryState, Artefact, PlanItem } from "./contracts";
 import { readUpload } from "./projectFiles";
 export type LibraryProps = {
+  access?: { upload: boolean; download: boolean };
   state: LibraryState;
   tab: "chats" | "files" | "artefacts";
   goTab: (tab: LibraryProps["tab"]) => void;
@@ -34,6 +35,7 @@ export const kind = (item: Artefact) =>
     : "Investigation brief";
 
 export function Library({
+  access,
   state,
   tab,
   goTab,
@@ -118,7 +120,7 @@ export function Library({
               <input
                 type="file"
                 aria-label="Add file"
-                disabled={busy}
+                disabled={busy || access?.upload === false}
                 onChange={addFile}
                 accept=".md,.txt,.json,.csv"
               />
@@ -149,6 +151,7 @@ export function Library({
                       ),
                     );
                   }}
+                  disabled={access?.download === false}
                   aria-label={"Download " + f.name}
                 >
                   <Download />

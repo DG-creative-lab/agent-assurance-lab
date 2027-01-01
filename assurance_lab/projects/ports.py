@@ -74,3 +74,7 @@ CommercialIndex = Callable[[Project, list[dict], list[dict], date], dict]
 
 # One current answer, earlier eligible cases and an optional corrected answer.
 FormKnowledge = Callable[[dict, dict[str, dict], dict | None], dict]
+
+
+class WorkspaceStore(HistoryStore, ValidationStore, ApprovedReadStore, Protocol):
+    def summary(self, project: Project) -> dict: ...
