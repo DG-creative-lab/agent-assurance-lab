@@ -171,3 +171,40 @@ test("visitor history never requests a restricted recording", async ({
   await page.goBack();
   await expect(denied).toBeVisible();
 });
+
+for (const [path, name] of [
+  ["/#lab/lessons", "Source authority lesson results"],
+  ["/#lab/validation", "Validation policy results"],
+] as const) {
+  test(
+    name + " can be reached and scrolled by keyboard only when needed",
+    async ({ page }) => {
+      await page.goto(path);
+      const region = page.getByRole("region", { name });
+      await expect(region.getByRole("table", { name })).toBeVisible();
+      await expect(region).toHaveAttribute("tabindex", "0");
+      await region.focus();
+      await page.keyboard.press("Shift+Tab");
+      await expect(region).not.toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(region).toBeFocused();
+      await expect(region).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() => region.evaluate((el) => el.scrollLeft))
+        .toBeGreaterThan(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+      await page.keyboard.press("Tab");
+      await expect(region).not.toBeFocused();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(region).not.toHaveAttribute("tabindex", "0");
+      expect(
+        await region.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+    },
+  );
+}
