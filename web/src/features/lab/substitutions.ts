@@ -6,7 +6,7 @@ const comparisonsBeforeSchema = obj({
   hits: n,
   missed: n,
   extra: n,
-  precision: rate,
+  precision: z.nullable(rate),
   recall: rate,
   requests: n,
   uncertain: n,
@@ -14,7 +14,11 @@ const comparisonsBeforeSchema = obj({
   input_tokens: n,
   output_tokens: n,
   p95_ms: n,
-});
+}).check(
+  z.refine(
+    (metrics) => (metrics.review === 0) === (metrics.precision === null),
+  ),
+);
 const comparisonsSchema = obj({
   change: s,
   route: s,
