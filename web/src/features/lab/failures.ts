@@ -107,12 +107,35 @@ const studySchema = obj({
   usage: obj({ requests: n, tokens: n, failed: n, p95_ms: n }),
   release: s,
 });
+
+function validQueues({ panel, rows, splits }: z.infer<typeof studySchema>) {
+  const splitByCase = new Map(panel.cases.map((c) => [c.id, c.split]));
+  return Object.entries(splits).every(([split, { queue }]) =>
+    queue.every(({ id, issue, rounds }) => {
+      if (splitByCase.get(id) !== split) return false;
+      if (!rounds.ordinary.length && !rounds.falsify.length) return false;
+      // Use only the issues already reported by the host for this case.
+      return arms.every((arm) => {
+        const expected = rows
+          .filter(
+            (r) => r.id === id && r.arm === arm && r.issues.includes(issue),
+          )
+          .map((r) => r.round);
+        return expected.length === 0
+          ? rounds[arm].length === 0
+          : sameMembers(expected, rounds[arm]);
+      });
+    }),
+  );
+}
+
 export const failures = obj({ study: studySchema }).check(
   z.refine(({ study }) => {
     const { panel, rows, targets, splits } = study;
     const ids = panel.cases.map((c) => c.id);
     return (
       sameMembers(ids, Object.keys(targets)) &&
+      validQueues(study) &&
       panel.cases.every(
         (c) =>
           Object.hasOwn(splits, c.split) &&

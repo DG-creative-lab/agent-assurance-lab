@@ -1,3 +1,5 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { execFileSync } from "node:child_process";
 import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -135,4 +137,57 @@ test("failure comparisons require exactly one result per case, method and pass",
   expect(failures.safeParse(data).success).toBe(true);
   rows.push(removed);
   expect(failures.safeParse(data).success).toBe(false);
+});
+
+test("failure queues reject missing or unrelated case, split and round references", () => {
+  const data = failures.parse(fixture("failures"));
+  const { fresh, familiar } = data.study.splits;
+  const entry = fresh?.queue.find((q) => q.id === "B2");
+  const otherSplit = familiar?.queue[0];
+  if (!fresh || !entry || !otherSplit) throw Error("Missing queue controls");
+  for (const invalid of [
+    { ...entry, rounds: { ordinary: [], falsify: [] } },
+    { ...entry, id: "absent" },
+    otherSplit,
+    { ...entry, issue: "Wrong source" },
+    { ...entry, rounds: { ordinary: [1], falsify: [] } },
+    { ...entry, rounds: { ordinary: [], falsify: [2] } },
+    { ...entry, rounds: { ordinary: [], falsify: [1, 1] } },
+  ]) {
+    const queue = fresh.queue.map((q) => (q === entry ? invalid : q));
+    const splits = { ...data.study.splits, fresh: { ...fresh, queue } };
+    expect(
+      failures.safeParse({ study: { ...data.study, splits } }).success,
+      JSON.stringify(invalid),
+    ).toBe(false);
+  }
+});
+
+test("the failure viewer follows a single-method queue item and blocks an empty one", async () => {
+  const data = failures.parse(fixture("failures"));
+  const View = recordings.get("failures");
+  if (!View) throw Error("Missing failure viewer");
+  const props = {
+    api: vi.fn(),
+    save: vi.fn(),
+    setStudy: vi.fn(),
+    canRun: false,
+  };
+  const { rerender } = render(<View data={data} {...props} />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Run 2" }));
+  await user.click(
+    screen.getByRole("button", { name: /B2 · Unnecessary lookup/ }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Run 1" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  const entry = data.study.splits.fresh?.queue.find((q) => q.id === "B2");
+  if (!entry) throw Error("Missing queue item");
+  entry.rounds = { ordinary: [], falsify: [] };
+  rerender(<View data={data} {...props} />);
+  expect(screen.getByRole("alert").textContent).toContain(
+    "Recording unavailable",
+  );
+  expect(screen.queryByRole("button")).toBeNull();
 });

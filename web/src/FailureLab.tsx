@@ -165,20 +165,24 @@ function Group({ study, split }: { study: Study; split: string }) {
       </p>
       <div className="evActions">
         {present(study.splits[split]).queue.map(
-          ({ id, issue, rounds, persistent }) => (
-            <button
-              key={id + issue}
-              onClick={() => {
-                pick(present(cases.find((c) => c.id === id)));
-                repeat(present(rounds.ordinary[0] || rounds.falsify[0]));
-              }}
-            >
-              {id} · {issue} ·{" "}
-              {persistent
-                ? "Persistent"
-                : rounds.ordinary.length + rounds.falsify.length + " of 4"}
-            </button>
-          ),
+          ({ id, issue, rounds, persistent }) => {
+            const queuedCase = present(cases.find((c) => c.id === id));
+            const firstRound = present(rounds.ordinary[0] ?? rounds.falsify[0]);
+            return (
+              <button
+                key={id + issue}
+                onClick={() => {
+                  pick(queuedCase);
+                  repeat(firstRound);
+                }}
+              >
+                {id} · {issue} ·{" "}
+                {persistent
+                  ? "Persistent"
+                  : rounds.ordinary.length + rounds.falsify.length + " of 4"}
+              </button>
+            );
+          },
         )}
       </div>
       <div className="evGrid">
