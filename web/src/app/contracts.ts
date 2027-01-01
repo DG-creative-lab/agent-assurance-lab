@@ -19,6 +19,7 @@ import { evidenceHistory } from "../features/knowledge/contracts";
 import {
   library,
   projectFile,
+  settingsHistory,
   planSchema,
   productSchema,
   suggestionSchema,
@@ -80,20 +81,6 @@ const legacy = z.object({
   baseline: text.check(z.regex(/^[a-f0-9]{64}$/)),
 });
 export type Legacy = z.infer<typeof legacy>;
-const settingsHistory = z.object({
-  revision: z.int().check(z.positive()),
-  history: z
-    .array(
-      z.object({
-        revision: z.int().check(z.positive()),
-        name: text,
-        instructions: z.string(),
-        origin: z.enum(["created", "edited", "legacy"]),
-        recorded: text,
-      }),
-    )
-    .check(z.minLength(1)),
-});
 export const catalogueSchema = z.object({
   project: fields,
   platform: fields,

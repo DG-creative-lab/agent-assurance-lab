@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 import { stamp } from "./Library";
-import type { ResponseFor } from "../../app/contracts";
+import type { SettingsHistory } from "./contracts";
 export function EditDialog({
   type,
   initial,
@@ -12,12 +12,12 @@ export function EditDialog({
   type: "New project" | "Rename chat" | "Project settings";
   initial?: { name: string; instructions?: string } | null;
   close: () => void;
-  loadHistory: () => Promise<ResponseFor<"settings-history">>;
+  loadHistory: () => Promise<SettingsHistory>;
   submit: (data: Record<string, FormDataEntryValue>) => Promise<void>;
 }) {
-  const [history, setHistory] = useState<
-    ResponseFor<"settings-history">["history"] | null
-  >(null);
+  const [history, setHistory] = useState<SettingsHistory["history"] | null>(
+    null,
+  );
   const dialog = useRef<HTMLDialogElement>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);

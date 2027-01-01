@@ -555,3 +555,93 @@ test("a rejected one-use key keeps the workspace and probe draft open", async ({
   await expect(page.getByLabel("Your OpenAI API key")).toHaveValue("");
   expect(attempts).toBe(1);
 });
+
+test("settings history and original UTF-8 downloads survive reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await button(page, "New project").click();
+  await page.getByLabel("Project name").fill("History check");
+  await page.getByLabel("Project context").fill("Market: UK");
+  await button(page, "Create project").click();
+  await button(page, "Project settings").click();
+  await page.getByLabel("Project context").fill("Market: IE");
+  await button(page, "Save changes").click();
+  await expect(button(page, "Market: IE")).toBeVisible();
+  await page.reload();
+  await button(page, "Project settings").click();
+  await page.getByText("Settings history").click();
+  const history = page.getByRole("dialog").locator("details");
+  await expect(history).toContainText("Market: UK");
+  await expect(history).toContainText("Market: IE");
+  await button(page, "Cancel").click();
+  await page.getByRole("button", { name: /^Knowledge files/ }).click();
+  const buffer = Buffer.from("\ufeffProduct: Café\r\nx");
+  await page
+    .locator('input[type="file"][aria-label="Add file"]')
+    .setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer });
+  const download = page.waitForEvent("download");
+  await button(page, "Download notes.txt").click();
+  expect(await readFile(await (await download).path())).toEqual(buffer);
+});
+
+test("a legacy project requires explicit adoption of the reviewed baseline", async ({
+  page,
+}) => {
+  const baseline = "a".repeat(64);
+  let upgrades = 0;
+  await page.route("**/api/p/Commerce/open", (route) =>
+    route.fulfill({
+      json: {
+        legacy: {
+          status: "unverified",
+          name: "Commerce",
+          files: 0,
+          artefacts: 0,
+          revision: 1,
+          baseline,
+        },
+      },
+    }),
+  );
+  await page.route("**/api/p/Commerce/upgrade-project", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ baseline });
+    upgrades++;
+    await route.fulfill({
+      json: {
+        state: {
+          id: "Commerce",
+          tenant: "local",
+          name: "Commerce",
+          instructions: "",
+          revision: 2,
+          legacy_baseline: 2,
+          files: [],
+          chats: [],
+          artefacts: [],
+        },
+        workspace: {
+          project: "Commerce",
+          tenant: "local",
+          methods: [],
+          options: {},
+          connection: { demo: true, personal: false, label: "Offline" },
+        },
+      },
+    });
+  });
+  await page.goto("/#Commerce");
+  await expect(
+    page.getByRole("heading", { name: "Review unverified project history" }),
+  ).toBeVisible();
+  await expect(message(page)).toHaveCount(0);
+  expect(upgrades).toBe(0);
+  await button(page, "Start history from current files").click();
+  await expect(
+    page
+      .getByRole("note")
+      .filter({ hasText: "Content checks began at revision 2" }),
+  ).toBeVisible();
+  await expect(message(page)).toBeEditable();
+  expect(upgrades).toBe(1);
+});

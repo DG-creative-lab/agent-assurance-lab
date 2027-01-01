@@ -92,6 +92,21 @@ const artefact = z.discriminatedUnion("kind", [
     data: investigation,
   }),
 ]);
+export const settingsHistory = z.object({
+  revision: z.int().check(z.positive()),
+  history: z
+    .array(
+      z.object({
+        revision: z.int().check(z.positive()),
+        name: str.check(z.minLength(1)),
+        instructions: z.string(),
+        origin: z.enum(["created", "edited", "legacy"]),
+        recorded: str.check(z.minLength(1)),
+      }),
+    )
+    .check(z.minLength(1)),
+});
+export type SettingsHistory = z.infer<typeof settingsHistory>;
 export const projectFile = z.looseObject({
   ...named,
   text: str,
