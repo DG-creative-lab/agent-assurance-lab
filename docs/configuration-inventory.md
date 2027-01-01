@@ -29,6 +29,8 @@ The owner controls the meaning and writes for its records. Database means scoped
 
 The baseline contains **39** lowercase 64-character hexadecimal literals in **19** application Python files. These identify different things, including prompts, labels and prior recordings. Import each by its original meaning and algorithm. Do not regenerate expected values from the file being verified.
 
+[Cost replay](cost-study.md#reproduce-offline) moved its two pins and simulation assumptions to the [Commerce v1 definition](../assurance_lab/commerce/adapters/cost-study-v1.json). Evaluation pins that definition in the [published manifest](../assurance_lab/evaluation/adapters/published-studies.json). The [regression checks](../tests/test_cost_study.py) cover the order of 192 model requests, all 960 paths, repricing, timing and independent rescoring. This leaves 37 of the original literals in 18 Python files.
+
 Paths below are relative to [commerce](../assurance_lab/commerce). Count a nested binding field once.
 
 | Python file | Pinned names | Count |
