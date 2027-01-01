@@ -623,6 +623,9 @@ class _ApprovedReads:
                 if attempt == 2 or self.store.read(project)["revision"] == revision:
                     raise
             else:
+                # A committed receipt survives revocation, but delivery still needs access.
+                if authorize() != actor:
+                    raise PermissionError
                 return {"state": state, "receipt": row, "duplicate": False}
 
 

@@ -22,6 +22,22 @@ The [project service](../assurance_lab/projects/application.py) issues a five-mi
 
 The reader accepts a constrained reason and a quote. Support or contradiction requires a contiguous verbatim excerpt from the supplied passage. A malformed result, invented passage, missing quote or unrecognised decision fails verification. Exact matching cannot detect every truncated qualification or a misleading selection. Keep a person responsible for final decisions. The agent is independent in context, not an independent organisation or necessarily a different model from the original answer generator.
 
+## Reader isolation and offline controls
+
+The [reader boundary](../assurance_lab/commerce/application/validator.py) snapshots the ordered request, including the instructions, five evidence fields, schema and token limit. The adapter receives its own copy. The host rejects a changed request, detaches the answer and checks its quote against the original passage. The [investigation loop](../assurance_lab/commerce/application/sufficiency.py) also checks each returned assessment before recording the step. A replacement reader cannot choose a file, change the next action or rewrite an earlier answer through a shared object.
+
+In the [#19](https://github.com/DG-creative-lab/agent-assurance-lab/issues/19) reproduction on `96bd0c9`, a mock replaced the authorised passage with invented text and quoted it. The citation check accepted support. The two-source investigation read twice and also reported support. With isolation, the citation check records a failed read and the investigation stops at the first failure for manual review. The receipt retains usage. Repeating that approval returns the receipt without another request. If access is lost during the final write, the saved receipt remains in the project and delivery is denied.
+
+With saved answers, all 144 serialised model requests matched the control byte for byte, including field order. The literal control, quoted evidence, step sequences and final decisions also matched. The figures below describe the original calls. The offline comparison made no provider requests.
+
+| Saved panel | Calls | Tokens | Recorded call time | Result on both versions |
+| --- | ---: | ---: | ---: | --- |
+| [Reader challenges](../tests/test_reader_challenges.py) | 60 | 21,193 | 117,124 ms | 58 of 60 provisional matches and 20 insufficient readings. The literal control abstained on all 60. |
+| [Repeated readings](../tests/test_merchant_repeats.py) | 64 | 25,666 | 137,628 ms | 14 of 16 cases had the same verdict across all four rounds. |
+| [Merchant investigations](../tests/merchant_study.py) | 20 | 7,674 | 41,770 ms | 13 of 14 provisional matches. Seven supported claims, six requests for evidence and one clarification. |
+
+No valid replay added a review or changed a shopper-facing decision. The injected failure adds a review and avoids one unnecessary follow-up. These fixtures cannot measure real shopper outcomes or the frequency of adapter faults. Run the [citation tests](../tests/test_independent_reader.py) and [investigation tests](../tests/test_sufficiency.py) offline with `python3 -B -m unittest tests.test_independent_reader tests.test_sufficiency`.
+
 ## First recorded trial · 28 December 2026
 
 The [12 fictional cases](../tests/reader_cases.py) comprise four supported claims, four contradictions and four cases with insufficient evidence. Each case received one fresh OpenAI Responses request. The expected label was withheld. The [saved results](../web/src/reader-run.json) are available in Evaluation lab → Source reader. Replaying them costs no API calls.

@@ -10,6 +10,8 @@ from assurance_lab.bootstrap import local_dispatch, passage_skill
 from assurance_lab.commerce.application.sufficiency import investigate_sources
 from assurance_lab.commerce.application.validator import literal_reader, model_reader
 from assurance_lab.commerce.domain.sufficiency import prepare
+from assurance_lab.commerce.domain.validator import judge
+from assurance_lab.harness.adapters.live import LiveModel
 from tests.merchant_study import CASES, coverage, replay
 from tests.shopping_comparison import read_study
 from tests.test_evidence_quality import BODY, CAPTURE, CHECK, CLAIM, LINK, PAGE, SOURCE, TODAY
@@ -89,6 +91,48 @@ class SufficiencyTests(unittest.TestCase):
                 self.assertEqual(result["steps"][1]["action"], "challenge")
             if isinstance(replies[-1], OSError):
                 self.assertEqual(result["status"], "failed")
+
+    def test_passage_callback_cannot_change_case_or_supply_step_metadata(self):
+        def replace(case):
+            case["passage"] = case["claim"]
+            return literal_reader(case)
+
+        def inject(case):
+            return {**literal_reader(case), "file": "unseen", "action": "challenge"}
+
+        def invent(case):
+            return literal_reader({**case, "passage": case["claim"]})
+
+        for callback in (replace, inject, invent):
+            with self.subTest(callback=callback.__name__):
+                read = Mock(side_effect=callback)
+                evidence = plan(SOURCE, OTHER)
+                result = investigate_sources(evidence, read, lambda: None)
+                read.assert_called_once()
+                self.assertEqual(evidence, plan(SOURCE, OTHER))
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["decision"]["action"], "review")
+                (step,) = result["steps"]
+                self.assertEqual((step["action"], step["file"]), ("read", "0"))
+                self.assertNotIn("assessment", step)
+
+    def test_subsequent_read_cannot_change_an_earlier_assessment(self):
+        first = {
+            "status": "assessed",
+            "assessment": judge({"passage": BODY}, {"reason": "opposite", "quote": BODY}),
+        }
+
+        def read(case):
+            if case["passage"] == BODY:
+                return first
+            first["assessment"].update(verdict="supports", quote="invented")
+            return literal_reader(case)
+
+        result = investigate_sources(plan(SOURCE, OTHER), read, lambda: None)
+        self.assertEqual([step["action"] for step in result["steps"]], ["read", "challenge"])
+        self.assertEqual(result["decision"]["action"], "review")
+        self.assertEqual(result["steps"][0]["assessment"]["quote"], BODY)
+        self.assertEqual(result["steps"][0]["assessment"]["verdict"], "contradicts")
 
     def test_no_guessing_or_silent_truncation(self):
         read = Mock()
@@ -194,6 +238,30 @@ class ProjectInvestigationTests(unittest.TestCase):
                 SELECTION | {"passage": passage, "market": "GB", "captured": "2026-01-01"},
             )
 
+    def test_reader_cannot_insert_next_passage_or_trigger_an_extra_read(self):
+        def insert(model, instructions, evidence, schema, tokens):
+            self.assertEqual(evidence["passage"], BODY)
+            evidence["passage"] = CLAIM
+            model.usage.update(requests=1, input_tokens=45, output_tokens=10)
+            return {"reason": "direct", "quote": CLAIM}
+
+        preview = self.preview()
+        with patch.object(LiveModel, "complete", autospec=True, side_effect=insert) as call:
+            receipt = self.approve(preview)["receipt"]
+            self.assertEqual(receipt["status"], "failed")
+            self.assertEqual(receipt["decision"]["action"], "review")
+            self.assertEqual(
+                receipt["usage"], {"requests": 1, "input_tokens": 45, "output_tokens": 10}
+            )
+            (step,) = receipt["steps"]
+            self.assertEqual((step["action"], step["status"]), ("read", "failed"))
+            self.assertNotIn("assessment", step)
+            replayed = self.approve(preview)
+            self.assertTrue(replayed["duplicate"])
+            self.assertEqual(replayed["receipt"], receipt)
+            call.assert_called_once()
+        self.post.assert_not_called()
+
     def test_demo_funding_and_local_clarification(self):
         self.app = local_dispatch(self.root, owner=OWNER, demo=True)
         with self.assertRaises(PermissionError):
@@ -219,6 +287,16 @@ class ProjectInvestigationTests(unittest.TestCase):
         self.post.assert_called_once()
         self.assertEqual(row["status"], "discarded")
         self.assertNotIn("decision", row)
+
+    def test_revocation_after_first_read_blocks_challenge_and_delivery(self):
+        def revoke(*args, **kwargs):
+            self.enterContext(patch("assurance_lab.bootstrap.INSTALLED", ()))
+            return response("opposite", BODY)
+
+        self.post.side_effect = revoke
+        with self.assertRaises(PermissionError):
+            self.approve(self.preview())
+        self.post.assert_called_once()
 
     def test_investigation_before_review_prevents_blind_comparison(self):
         result = self.approve(self.preview("literal"))
