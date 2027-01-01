@@ -193,6 +193,10 @@ for (const [path, name] of [
       await expect
         .poll(() => region.evaluate((el) => el.scrollLeft))
         .toBeGreaterThan(0);
+      await page.keyboard.press("ArrowLeft");
+      await expect
+        .poll(() => region.evaluate((el) => el.scrollLeft))
+        .toBeLessThanOrEqual(1);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth,
