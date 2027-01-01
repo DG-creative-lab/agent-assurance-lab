@@ -13,7 +13,7 @@ The job always tests the selection rules and checks local Markdown links, simple
 | Change | Additional checks | Consequence under test |
 | --- | --- | --- |
 | Root, web or application READMEs and Markdown in docs | None | Contributors can still follow the local documentation. Moving a linked file can break a guide even if no Markdown changed. |
-| Web code, assets, tests or npm manifests | Strict TypeScript, ESLint, Prettier, Vitest and Playwright on the production build | Observation states, validation decisions and the client bundle still work. |
+| Web code, assets, tests or npm manifests | Strict TypeScript, ESLint, Prettier, Vitest, asset budgets and Playwright on the production build | Observation states, validation decisions and the client bundle still work. |
 | Shopping CSVs in docs, commerce, planning, projects, harness and ordinary Python tests | Offline Python suite and Ruff | Approvals constrain external effects, revocation stops follow-ups, repeat approvals reuse receipts, evidence stays scoped and offline study results remain reproducible. Application skills count as runtime inputs. |
 | HTTP adapter, browser test host, blind review template and JSON under web/src | Python and web | Recorded cases are shared by the study replay and the client. |
 | Workspace, evidence, experiments, plugins, shared contracts and database test contracts | Python and PostgreSQL | Memory and database adapters uphold the same scope, history and retry rules. Real connections also exercise pooling, rollback, privilege boundaries and concurrent writes. |
@@ -39,6 +39,7 @@ npm --prefix web ci --ignore-scripts --no-audit --no-fund
 npm --prefix web run check
 npm --prefix web test
 npm --prefix web run build
+npm --prefix web run check:assets
 (cd web && npm exec -- playwright install --only-shell chromium)
 npm --prefix web run e2e
 ```

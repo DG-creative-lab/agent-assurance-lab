@@ -55,3 +55,36 @@ On the same local protocol after #50, chat requested 383,156 JS bytes and 35,734
 | Reader | 84 (80–259) | 73 (69–78) |
 
 The first sample was noisy. The Lab pays a median 20 ms on the first open and 17 ms on repeat compared with the pre-switch control. Retain one Lab chunk for now. Splitting each viewer separately would introduce further loading steps. Recheck after converting the viewers.
+
+## Final production comparison (#60)
+
+Control `06cebe0` and candidate `ae526b7` with the #60 measurement and build checks, on the machine above. Vite 8.4.6. Five runs per revision, median and min–max in milliseconds. Timing includes browser automation and local host variability.
+
+| Journey or feedback | Control | Candidate |
+| --- | --- | --- |
+| Chat, first | 151 (143–317) | 128 (111–261) |
+| Commerce, first | 63 (62–71) | 66 (63–71) |
+| Reader, first | 70 (64–78) | 97 (91–103) |
+| Chat, repeat | 63 (61–69) | 73 (69–77) |
+| Commerce, repeat | 62 (60–64) | 63 (63–74) |
+| Reader, repeat | 62 (59–64) | 74 (71–141) |
+| Production build | 150.3 (144.7–211) | 290.6 (282.2–419.5) |
+| Type check | No equivalent | 8,993 (4,490–11,414) |
+| Edit to updated label | 311 (303.9–423.2) | 100.6 (49.3–213) |
+
+| Loaded assets | JS raw | JS transfer | CSS raw | CSS transfer | Resource requests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original chat or project | 590,134 | 590,434 | 44,800 | 45,100 | 4 |
+| Original Reader | 590,134 | 590,434 | 44,800 | 45,100 | 6 |
+| New chat or project | 395,735 | 396,035 | 35,734 | 36,034 | 4 |
+| New Reader | 623,214 | 623,814 | 44,646 | 45,246 | 8 |
+
+Bytes include headers only in the transfer columns. Loopback serves these files uncompressed. Counts exclude the document. The original single script and stylesheet become one initial script and stylesheet, with zero static chunk imports, extra shared chunks or HTML module preloads. Project discovery precedes open. On a Lab bookmark the deferred script (227,479 bytes) and CSS (8,912 bytes) load alongside discovery. Lab imports the already loaded workspace. Catalogue access precedes the single Reader recording. Neither ordinary chat nor project open loads a recording or Lab chunk. The connection callback has its own entry. The build rejects imported source JSON. Project data comes from the host.
+
+Startup JS fell 32.9%. It is 15,192 bytes above the exploratory split. The production shell includes error recovery and runtime checks for untrusted responses. The first split already included core validation. Subsequent typed features and contracts added a net 12,579 initial bytes. This is a combined change, not an isolated cost estimate for the validator. Keep the checks. Reader adds two requests and 27 ms on first use. No browser median crossed both investigation limits. Keep type checking separate from hot edits. Recheck Reader on representative networks before hosted rollout.
+
+### Reproduction
+
+1. Use separate clean directories. Install from each lockfile and build each revision as above. In the candidate run `npm --prefix web run check:assets` and `npm --prefix web run measure`. The CI gate follows static imports and HTML references, checks the two raw byte ceilings and requires a deferred Lab entry.
+2. For the original app, copy only the candidate's `web/e2e/host.py` into the same path under the control. In a disposable copy of the candidate Playwright config change the workspace server's working directory to the control root. Keep the candidate test and browser. Run the same measure command. Compare the resource logs and each manifest with the output files. Keep ports free and start fresh hosts.
+3. Time production build commands as above and candidate `./node_modules/.bin/tsc --noEmit` separately. To reproduce the edit comparison use disposable sources, an open standalone chat and the same Chromium. Change the visible “Standalone chats” label five times. Time from file write to the new text in the page on an animation frame. Rebuild and reload the original each time. Use the [development proxy](../web/README.md) and React refresh for the candidate. Restore sources and rebuild before further tests.

@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "measure": "playwright test --grep \"compare first\" --repeat-each 5",
     "dev": "vite",
-    "dev:host": "cd .. && python3 -B -m web.e2e.host 18766 workspace"
+    "dev:host": "cd .. && python3 -B -m web.e2e.host 18766 workspace",
+    "check:assets": "node --experimental-strip-types scripts/check-assets.ts"
   },
   "dependencies": {
     "lucide-react": "^0.577.0",

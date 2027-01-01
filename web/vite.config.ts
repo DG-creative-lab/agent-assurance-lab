@@ -30,7 +30,27 @@ function localOnly(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [localOnly(), react()],
+  plugins: [
+    localOnly(),
+    react(),
+    {
+      name: "exclude-recordings",
+      apply: "build",
+      generateBundle(_options, bundle) {
+        for (const file of Object.values(bundle)) {
+          if (file.type !== "chunk") continue;
+          for (const id of Object.keys(file.modules)) {
+            if (
+              /[/\\]src[/\\].*\.json(?:\?|$)/i.test(id) &&
+              !id.includes("node_modules")
+            ) {
+              this.error("Recording imported in production: " + id);
+            }
+          }
+        }
+      },
+    },
+  ],
   build: {
     manifest: true,
     rolldownOptions: {

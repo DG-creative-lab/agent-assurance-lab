@@ -132,6 +132,12 @@ test("compare first and repeat loads of chat, project and Reader", async ({
           css: assets
             .filter((r) => r.name.endsWith(".css"))
             .reduce((n, r) => n + r.decodedBodySize, 0),
+          jsTransfer: assets
+            .filter((r) => r.name.endsWith(".js"))
+            .reduce((n, r) => n + r.transferSize, 0),
+          cssTransfer: assets
+            .filter((r) => r.name.endsWith(".css"))
+            .reduce((n, r) => n + r.transferSize, 0),
           transfer: assets.reduce((n, r) => n + r.transferSize, 0),
           recordings: entries.filter((r) => r.name.endsWith("/lab-recording"))
             .length,
