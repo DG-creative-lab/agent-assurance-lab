@@ -15,6 +15,8 @@ class SelectionTests(unittest.TestCase):
             (["web/tsconfig.json"], ["web"]),
             (["web/eslint.config.mjs"], ["web"]),
             (["web/vite.config.ts"], ["web"]),
+            (["assurance_lab/commerce/adapters/http.py"], ["python", "web"]),
+            (["web/e2e/host.py"], ["python", "web"]),
             (["web/src/Reader.jsx"], ["web"]),
             (["web/package-lock.json"], ["web"]),
             (["docs/uk-shopping-quality.csv"], ["python"]),

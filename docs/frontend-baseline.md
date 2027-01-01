@@ -31,3 +31,15 @@ Before optimisation, set a ceiling of 500,000 initial JS bytes and 50,000 CSS by
 - Verify file correction, citations, retest, memory, unknown outcomes, explicit approvals and a denied or delayed result. Expect zero external requests, zero billable work and identical decisions.
 - Check bookmarks, keyboard focus, narrow (390 × 844) and desktop layouts, the connection return with fake state, operator recording access, visitor denial and exact verified export bytes. Check the blind form independently.
 - Exercise an Admin and User membership for one person with colliding project IDs, denied write and revocation using fixtures. Only a verified hosted session, scoped database and real permission change can establish hosted enforcement. See [decision 0007](decisions/0007-tenant-access.md).
+
+## Browser control before Vite
+
+Use `npm --prefix web run measure` after the production build. This pre-switch control includes the explicit HTML text import and ESM package declaration from #45. It serves 590,226 JS bytes (+92 versus the original), 44,800 CSS bytes and 635,626 asset transfer bytes including headers. No recording was requested until the Reader bookmark. Playwright measured five contexts, loading a fresh document at each bookmark in sequence, followed by a repeat within the same context. Times include the automation check for visible, enabled controls. Repeat means repeat navigation under the host's no-store policy.
+
+| Document | First median and range (ms) | Repeat median and range (ms) | Resource requests |
+| --- | --- | --- | --- |
+| Chat | 111 (104–192) | 56 (39–58) | 4 |
+| Commerce project | 65 (50–71) | 56 (55–60) | 4 |
+| Reader | 64 (57–65) | 56 (56–58) | 6 |
+
+Opening a bookmark starts a new document. Directly editing the hash while the workspace is mounted did not navigate in this control. Do not count an already visible chat as a newly opened project.

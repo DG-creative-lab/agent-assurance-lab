@@ -19,6 +19,8 @@ def affected(path: str) -> frozenset[str]:
         return frozenset()
     if path.startswith("docs/") and path.endswith(".csv"):
         return frozenset({"python"})
+    if path in {"assurance_lab/commerce/adapters/http.py", "web/e2e/host.py"}:
+        return frozenset({"python", "web"})
     if path.startswith("web/"):
         if path == "web/challenge-review.html" or (
             path.startswith("web/src/") and path.endswith(".json")

@@ -1,0 +1,147 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+const demo = "http://127.0.0.1:18767";
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const message = (page: Page) => page.getByRole("textbox", { name: "Message" });
+
+test.beforeEach(async ({ context, page, baseURL }) => {
+  const violations: string[] = [];
+  page.on("pageerror", (error) => violations.push(error.message));
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (
+      (url.origin === baseURL || url.origin === demo) &&
+      !/\/(live|approve-[^/]+|connect\/(begin|finish))$/.test(url.pathname)
+    )
+      return route.continue();
+    violations.push(url.pathname);
+    return route.abort();
+  });
+  errors.set(page, violations);
+});
+const errors = new WeakMap<Page, string[]>();
+test.afterEach(({ page }) => {
+  expect(errors.get(page)).toEqual([]);
+});
+
+test("Rules chat, project lookup, plan and reopen", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/Offline · Saved/)).toBeVisible();
+  await message(page).fill("Which coffee works in the UK?");
+  await message(page).press("Enter");
+  await expect(button(page, "Review plan")).toBeVisible();
+  await button(page, "New project").click();
+  await page.getByLabel("Project name").fill("Offline coffee");
+  await button(page, "Create project").click();
+  await expect(
+    page.getByRole("heading", { name: "Offline coffee" }),
+  ).toBeVisible();
+  await message(page).fill("Compare UK decaf coffee");
+  await button(page, "Find context").click();
+  await expect(
+    page.getByRole("region", { name: "Project suggestions" }),
+  ).toBeVisible();
+  await button(page, "Send message").click();
+  await button(page, "Review plan").click();
+  await button(page, "Save plan").click();
+  await expect(button(page, "Review plan")).toBeVisible();
+  await page.reload();
+  await expect(button(page, "Review plan")).toBeVisible();
+});
+
+test("operator downloads the original verified recording", async ({ page }) => {
+  const recording = page.waitForResponse((r) =>
+    r.url().endsWith("/lab-recording"),
+  );
+  await page.goto("/#lab/skills");
+  const download = page.waitForEvent("download");
+  await button(page, "Export study").click();
+  const file = await download;
+  const result = await (await recording).json();
+  expect(file.suggestedFilename()).toBe(`passage-study-${result.studyId}.json`);
+  expect(await readFile(await file.path(), "utf8")).toBe(result.studyJson);
+});
+
+test("a visitor deep link does not request a platform recording", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (r) => calls.push(r.url()));
+  await page.goto(demo + "/#lab/skills");
+  await expect(
+    page.getByRole("heading", { name: "View unavailable" }),
+  ).toBeVisible();
+  expect(calls.some((s) => s.endsWith("/lab-recording"))).toBe(false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(page, "Lab menu").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Back to workspace")).toBeVisible();
+  await button(page, "Back to workspace").click();
+  await expect(message(page)).toBeEditable();
+});
+
+test("callback returns only the expected code and state to the original tab", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const value = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const id = "abcdefghijklmnopqrstuv";
+        const channel = new BroadcastChannel("research-" + id);
+        channel.onmessage = (e) => {
+          channel.close();
+          resolve(e.data);
+        };
+        window.open("/connect/" + id + "?code=fake&state=test", "_blank");
+      }),
+  );
+  expect(value).toEqual({ code: "fake", state: "test" });
+});
+
+test("compare first and repeat loads of chat, project and Reader", async ({
+  page,
+  browser,
+}) => {
+  for (const pass of ["cold", "warm"]) {
+    for (const path of ["/", "/#Commerce", "/#lab/reader"]) {
+      await page.goto("about:blank");
+      await page.goto(path);
+      const ready =
+        path === "/#lab/reader"
+          ? page.getByRole("heading", { name: /cited passage/ })
+          : message(page);
+      await ready.waitFor({ state: "visible" });
+      await expect(ready).toBeEnabled();
+      const timing = await page.evaluate(() => {
+        const entries = performance
+          .getEntriesByType("resource")
+          .filter(
+            (r): r is PerformanceResourceTiming =>
+              r instanceof PerformanceResourceTiming,
+          );
+        const assets = entries.filter((r) => /\.(js|css)$/.test(r.name));
+        return {
+          ms: Math.round(performance.now()),
+          requests: entries.length,
+          js: assets
+            .filter((r) => r.name.endsWith(".js"))
+            .reduce((n, r) => n + r.decodedBodySize, 0),
+          css: assets
+            .filter((r) => r.name.endsWith(".css"))
+            .reduce((n, r) => n + r.decodedBodySize, 0),
+          transfer: assets.reduce((n, r) => n + r.transferSize, 0),
+          recordings: entries.filter((r) => r.name.endsWith("/lab-recording"))
+            .length,
+        };
+      });
+      expect(timing.recordings).toBe(path === "/#lab/reader" ? 1 : 0);
+      console.log(
+        "FRONTEND",
+        JSON.stringify({ pass, path, browser: browser.version(), ...timing }),
+      );
+    }
+  }
+});
