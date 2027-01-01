@@ -2,6 +2,19 @@ import ts from "typescript-eslint";
 
 export default [
   { ignores: ["dist/**", "node_modules/**"] },
+  {
+    files: ["src/shared/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: ["**/app/**", "**/features/**"] },
+      ],
+    },
+  },
+  {
+    files: ["src/features/**/*.{ts,tsx}"],
+    rules: { "no-restricted-imports": ["error", { patterns: ["**/app/**"] }] },
+  },
   ...ts.configs.recommended.map((config) => ({
     ...config,
     files: ["**/*.{ts,tsx}"],

@@ -1,17 +1,20 @@
-import { projects as fetchProjects, newProject as createProject, openWorkspace, legacyAction } from "./app/contracts";
-import EvaluationLab from "./EvaluationLab";
-import { ReviewClaim } from "./Quality";
-import { ProbeDialog, ProbeHistory, Answer } from "./Probes";
+import EvaluationLab from "../EvaluationLab";
+import { ReviewClaim } from "../Quality";
+import { ProbeDialog, ProbeHistory, Answer } from "../Probes";
 import {
   NextObservation,
   CollectionReceipts,
   exportChecks,
-} from "./Acquisition";
-import { Acquisition, ObservationHistory, Permission } from "./Observations.jsx";
-import { coverage, provenance } from "./observations.mjs";
-import Learning from "./Learning";
+} from "../Acquisition";
+import {
+  Acquisition,
+  ObservationHistory,
+  Permission,
+} from "../Observations.jsx";
+import { coverage, provenance } from "../observations.mjs";
+import Learning from "../Learning";
 import React, { useState, useEffect, useRef } from "react";
-import { createRoot } from "react-dom/client";
+
 import {
   ArrowDown,
   ArrowRight,
@@ -40,34 +43,26 @@ import {
   Workflow,
   X,
 } from "lucide-react";
-import "./style.css";
-import { ProjectView, EditDialog } from "./Project";
-import Routing from "./Routing";
-import Planner from "./Planner";
-import Consideration from "./Consideration";
-import { useIdentity, BrandStudio, Tess } from "./Identity";
-import { useConnection } from "./Connection";
-import "./identity.css";
+import "../style.css";
+import { ProjectView, EditDialog } from "../Project";
+import Routing from "../Routing";
+import Planner from "../Planner";
+import Consideration from "../Consideration";
+import { Tess } from "../Identity";
 
-const money = (value, currency) =>
-  new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(
-    Number(value),
-  );
-const date = (value) =>
-  new Date(value + "T12:00:00Z").toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-function siteLabel(url) {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return "Source link";
-  }
-}
-const state = (v, yes, no) => (v == null ? "Unknown" : v ? yes : no);
+import "../identity.css";
+
+import { newProject as createProject } from "./contracts";
+import { useNavigation } from "./navigation";
+import {
+  money,
+  date,
+  siteLabel,
+  state,
+  id,
+  save,
+  fileData,
+} from "../shared/format";
 const surfaces = [
   "ChatGPT",
   "OpenAI Dots",
@@ -78,15 +73,6 @@ const surfaces = [
   "Perplexity",
   "Other",
 ];
-const id = (n) => String(n + 1).padStart(2, "0");
-function save(name, type, text) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 500);
-}
 const isPublished = (c) => c.source.startsWith("Published");
 const gap = (r) => r.delta != null && Number(r.delta) !== 0;
 function headline(r) {
@@ -473,15 +459,6 @@ function Retest({ r, back, start }) {
     </>
   );
 }
-const fileData = async (file) => {
-  if (!file || file.size > 1900000)
-    throw Error("Choose a JSON export under 1.9 MB.");
-  try {
-    return JSON.parse(await file.text());
-  } catch {
-    throw Error("Choose a valid JSON export.");
-  }
-};
 function Field({ name, label, area = false, value = "", ...props }) {
   const Tag = area ? "textarea" : "input";
   return (
@@ -1086,121 +1063,29 @@ function addNote(r, previous, selected) {
           changes +
           " Confirm seller, variant and timing before closing.");
 }
-function App() {
-  const brand = useIdentity(),
-    connection = useConnection();
-  const [projects, list] = useState([]),
-    [active, activate] = useState(null),
-    [error, fail] = useState("");
-  useEffect(() => {
-    fetchProjects()
-      .then((items) => {
-        list(items);
-        if (location.hash.startsWith("#lab/")) {
-          const [, study, project] = location.hash.split("/");
-          activate({
-            id: items.some((p) => p.id === project) ? project : "new",
-            study: study || "inbox",
-          });
-          return;
-        }
-        if (location.hash === "#system") {
-          activate({ id: "new", learning: true });
-          return;
-        }
-        const [id, chat] = location.hash.slice(1).split("/");
-        activate(
-          items.some((p) => p.id === id)
-            ? { id, chat, learning: chat === "memory" }
-            : { id: "new", chat: id === "new" ? chat : null },
-        );
-      })
-      .catch((e) => fail(e.message));
-  }, []);
-  function updateProject(p) {
-    list((items) => [
-      { id: p.id, name: p.name },
-      ...items.filter((x) => x.id !== p.id),
-    ]);
-  }
-  if (!active)
-    return <div className="wide">{error || "Opening workspace…"}</div>;
-  return (
-    <>
-      <Workspace
-        key={active.id}
-        {...{ active, projects, updateProject, brand, connection }}
-        switchProject={(id, study) => activate({ id, study })}
-      />
-      {brand.studio && <BrandStudio brand={brand} />}
-    </>
-  );
-}
-
-function Workspace({
+export default function WorkspaceView({
   active,
   projects,
   updateProject,
   switchProject,
   brand,
   connection,
+  initialChat,
+  state,
+  workspace,
+  api,
+  apply,
 }) {
   const { id: projectId } = active;
   const standalone = projectId === "new";
-  const api = React.useCallback(
-    (route, body, headers) =>
-      legacyAction({ project: standalone ? null : projectId }, route, body, headers),
-    [projectId],
-  );
-  const [workspace, setWorkspace] = useState(null),
-    [state, setState] = useState(null);
+  const { mode, menu, setMenu, editor, edit, chatId, setChat, navigation, go } =
+    useNavigation(active, initialChat);
   const [memoryId, focusMemory] = useState(null);
-  const [mode, setMode] = useState(
-      active.learning ? "learning" : active.study ? "lab" : "project",
-    ),
-    [menu, setMenu] = useState(false),
-    [tab, goTab] = useState("chats");
-  const [chatId, setChat] = useState(null),
-    [selected, select] = useState(0),
-    [draft, update] = useState({});
-  const [modal, setModal] = useState(null),
-    [editor, edit] = useState(""),
-    [error, setError] = useState("");
+  const [tab, goTab] = useState("chats");
+  const [selected, select] = useState(0);
+  const [draft, update] = useState({});
+  const [modal, setModal] = useState(null);
   const [generation, reset] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    openWorkspace({ project: standalone ? null : projectId })
-      .then((data) => {
-        if (!alive) return;
-        setWorkspace(data.workspace);
-        setState(data.state);
-        if (data.state.chats.some((c) => c.id === active.chat))
-          setChat(active.chat);
-      })
-      .catch((e) => setError(e.message));
-    return () => {
-      alive = false;
-    };
-  }, [api]);
-  useEffect(() => {
-    if (state && mode !== "lab")
-      history.replaceState(
-        null,
-        "",
-        mode === "learning"
-          ? standalone
-            ? "#system"
-            : "#" + projectId + "/memory"
-          : "#" + projectId + (chatId ? "/" + chatId : ""),
-      );
-  }, [projectId, chatId, state, mode, active.study]);
-  const navigation = useRef(0);
-  const go = (m) => {
-    navigation.current++;
-    setMode(m);
-    setMenu(false);
-    window.scrollTo(0, 0);
-  };
   const openChat = (id = null) => {
     setChat(id);
     update({});
@@ -1210,7 +1095,6 @@ function Workspace({
   };
   const fresh = () => openChat(null);
   const newChat = () => (standalone ? fresh() : switchProject("new"));
-  if (!state) return <div className="wide">{error || "Opening project…"}</div>;
   const chat = state.chats.find((c) => c.id === chatId);
   const published = projectId === "Commerce";
   const { corrected } = coverage(state.observations);
@@ -1249,8 +1133,7 @@ function Workspace({
       { ...fields, revision: state.revision },
       headers,
     );
-    setState(result.state);
-    if (!standalone) updateProject(result.state);
+    apply(result.state);
     return result;
   }
   async function send({ engine, ...fields }) {
@@ -1702,4 +1585,3 @@ function Workspace({
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);

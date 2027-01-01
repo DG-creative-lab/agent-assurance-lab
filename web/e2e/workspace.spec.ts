@@ -184,3 +184,17 @@ test("host only serves public assets and accepts same-origin JSON", async ({
     ).status(),
   ).toBe(403);
 });
+
+test("revoking a project hides the view even when IDs still match", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  await expect(message(page)).toBeEditable();
+  await page.route("**/api/p/Commerce/suggest", (route) =>
+    route.fulfill({ status: 403, json: { error: "denied" } }),
+  );
+  await message(page).fill("Confidential placeholder");
+  await button(page, "Find context").click();
+  await expect(page.getByRole("alert")).toContainText("unavailable");
+  await expect(message(page)).toHaveCount(0);
+});

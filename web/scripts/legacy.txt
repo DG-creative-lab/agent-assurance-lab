@@ -43,7 +43,7 @@ src/SystemMap.jsx
 src/TransferLab.jsx
 src/ValidationLab.jsx
 src/beliefEvidence.mjs
-src/main.jsx
+src/app/WorkspaceView.jsx
 src/observations.mjs
 src/readerVersions.mjs
 src/skillStudy.mjs
