@@ -49,6 +49,20 @@ test("Rules chat, project lookup, plan and reopen", async ({ page }) => {
   await expect(button(page, "Review plan")).toBeVisible();
   await page.reload();
   await expect(button(page, "Review plan")).toBeVisible();
+  await button(page, "Rename chat").click();
+  await page.getByLabel("Chat name").fill("Coffee shortlist");
+  await button(page, "Save changes").click();
+  await expect(
+    page.getByRole("heading", { name: "Coffee shortlist" }),
+  ).toBeVisible();
+  await page
+    .locator("aside")
+    .getByRole("button", { name: "New chat in project" })
+    .click();
+  await page.getByRole("button", { name: /^Artefacts/ }).click();
+  await button(page, "Use in new chat").click();
+  await expect(page.getByText(/Assumptions from/)).toBeVisible();
+  await expect(message(page)).toHaveValue("");
 });
 
 test("operator downloads the original verified recording", async ({ page }) => {
@@ -444,4 +458,66 @@ test("single simulation requests routes only after start", async ({ page }) => {
     page.getByRole("heading", { name: "Which search helps the shopper?" }),
   ).toBeVisible();
   await expect(page.getByText(/Target A/).first()).toBeVisible();
+});
+
+test("leaving a slow Lab import preserves the draft and never reads a recording", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (r) => calls.push(r.url()));
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chunk = "**/assets/EvaluationLab-*.js";
+  await page.route(chunk, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const loaded = page.waitForResponse(chunk);
+  await page.goto("/");
+  await message(page).fill("A private draft");
+  await button(page, "Evaluation lab").press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Opening Lab…");
+  await button(page, "Back to workspace").press("Enter");
+  release();
+  await (await loaded).finished();
+  await expect(message(page)).toHaveValue("A private draft");
+  expect(
+    calls.filter((url) => /\/(catalogue|lab-recording|message)$/.test(url)),
+  ).toEqual([]);
+});
+
+test("a delayed Rules reply cannot reopen a chat over a new draft", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const action = "**/api/p/Commerce/message";
+  let attempts = 0;
+  await page.route(action, async (route) => {
+    attempts++;
+    const response = await route.fetch();
+    await gate;
+    await route.fulfill({ response });
+  });
+  const pending = page.waitForRequest(action);
+  await message(page).fill("Find UK coffee for a delayed question");
+  await message(page).press("Enter");
+  await pending;
+  await page
+    .locator("aside")
+    .getByRole("button", { name: "New chat in project" })
+    .click();
+  await message(page).fill("Keep this unsent");
+  release();
+  await expect(
+    page.locator("aside").getByRole("button", { name: /delayed question/ }),
+  ).toBeVisible();
+  await expect(message(page)).toHaveValue("Keep this unsent");
+  await expect(page).toHaveURL(/#Commerce$/);
+  expect(attempts).toBe(1);
 });
