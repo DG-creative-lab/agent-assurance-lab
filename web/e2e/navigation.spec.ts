@@ -1,5 +1,28 @@
 import { test, expect } from "@playwright/test";
 
+const demo = "http://127.0.0.1:18767";
+const violations = new WeakMap<import("@playwright/test").Page, string[]>();
+test.beforeEach(async ({ page, context, baseURL }) => {
+  const errors: string[] = [];
+  violations.set(page, errors);
+  page.on("pageerror", (e) => errors.push(e.message));
+  await context.route("**/*", (route) => {
+    const { origin, pathname } = new URL(route.request().url());
+    const local = origin === baseURL || origin === demo;
+    const read =
+      /\/(projects|open|catalogue|lab-history|validation-memory)$/.test(
+        pathname,
+      ) ||
+      (origin === baseURL && pathname.endsWith("/lab-recording"));
+    if (local && (route.request().method() === "GET" || read))
+      return route.continue();
+    errors.push(pathname);
+    return route.abort();
+  });
+});
+test.afterEach(({ page }) => {
+  expect(violations.get(page)).toEqual([]);
+});
 test.use({ viewport: { width: 390, height: 844 } });
 for (const { path, trigger, last } of [
   { path: "/", trigger: "Menu", last: "Evaluation lab" },
@@ -17,9 +40,10 @@ for (const { path, trigger, last } of [
       const drawer = page.getByRole("dialog", { name: trigger });
       const close = drawer.getByRole("button", { name: "Close navigation" });
       await expect(close).toBeFocused();
-      await expect(
-        toggle.or(page.locator("main[inert] .hamburger")),
-      ).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("main[inert] .hamburger")).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
       await page.keyboard.press("Shift+Tab");
       await expect(
         drawer.getByRole("button", { name: last, exact: true }),
@@ -62,4 +86,88 @@ test("choosing an item dismisses the drawer and leaves focus in the destination"
     page.getByRole("heading", { name: "Evaluations", exact: true }),
   ).toBeVisible();
   await expect(toggle).toBeFocused();
+});
+
+test("same-tab bookmarks and history restore separate drafts without writes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const message = page.getByRole("textbox", { name: "Message" });
+  await page.goto("/");
+  await message.fill("Standalone draft");
+  const initial = await page.evaluate(() => history.length);
+  await page.getByRole("button", { name: "Commerce", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Commerce", exact: true }),
+  ).toBeVisible();
+  await expect(message).toHaveValue("");
+  await message.fill("Commerce draft");
+  await page.goto("/#lab/reader");
+  const reader = page.getByRole("heading", { name: /cited passage/ });
+  await expect(reader).toBeVisible();
+  await page.getByRole("button", { name: "← Evaluations" }).click();
+  await expect(page).toHaveURL(/#lab\/evaluations$/);
+  await expect(
+    page.getByRole("heading", { name: "Evaluations", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(reader).toBeVisible();
+  await page.goBack();
+  await expect(message).toHaveValue("Commerce draft");
+  await page.goBack();
+  await expect(message).toHaveValue("Standalone draft");
+  await page.goForward();
+  await expect(message).toHaveValue("Commerce draft");
+  await expect(page).toHaveURL(/#Commerce$/);
+  expect(await page.evaluate(() => history.state)).toBeNull();
+  expect(await page.evaluate(() => history.length)).toEqual(initial + 3);
+  await page.goto("/#Commerce/memory");
+  await expect(
+    page.getByRole("heading", { name: "Validation memory", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(message).toHaveValue("Commerce draft");
+  await page
+    .getByRole("button", { name: "New chat in project", exact: true })
+    .first()
+    .click();
+  await expect(message).toHaveValue("");
+});
+
+test("history rechecks project access and cannot restore a denied draft", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  const message = page.getByRole("textbox", { name: "Message" });
+  await message.fill("Discard on revocation");
+  await page.goto("/#system");
+  await expect(
+    page.getByRole("heading", { name: "How Tess learns", exact: true }),
+  ).toBeVisible();
+  await page.route(
+    "**/api/p/Commerce/open",
+    (route) => route.fulfill({ status: 403, json: { error: "denied" } }),
+    { times: 1 },
+  );
+  await page.goBack();
+  await expect(page.getByRole("alert")).toContainText("unavailable");
+  await expect(message).toHaveCount(0);
+  await page.goForward();
+  await expect(
+    page.getByRole("heading", { name: "How Tess learns", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(message).toHaveValue("");
+});
+
+test("visitor history never requests a restricted recording", async ({
+  page,
+}) => {
+  await page.goto(demo + "/#lab/skills");
+  const denied = page.getByRole("heading", { name: "View unavailable" });
+  await expect(denied).toBeVisible();
+  await page.goto(demo + "/#new");
+  await expect(page.getByRole("textbox", { name: "Message" })).toBeEditable();
+  await page.goBack();
+  await expect(denied).toBeVisible();
 });

@@ -37,6 +37,8 @@ import { Suggestions, WorkingContext } from "./features/chat/Suggestions";
 export { EditDialog } from "./features/chat/EditDialog";
 type ProjectProps = LibraryProps & {
   chat?: Chat;
+  initialMessage: string;
+  rememberMessage: (value: string) => void;
   workspace: { options: Record<string, string>; connection: ConnectionConfig };
   edit: (type: "Project settings" | "Rename chat") => void;
   send: (data: ChatRequest & { engine: ModelRoute }) => Promise<void>;
@@ -58,6 +60,8 @@ type Preview = { message: string; method: string } & {
   revision: number;
 };
 export function ProjectView({
+  initialMessage,
+  rememberMessage,
   state,
   chat,
   workspace,
@@ -80,7 +84,7 @@ export function ProjectView({
   example,
   openPlanner,
 }: ProjectProps) {
-  const [message, setMessage] = useState(""),
+  const [message, setMessage] = useState(initialMessage),
     [entry, setEntry] = useState("question"),
     [basis, setBasis] = useState<PlanItem | null>(null),
     [file, pin] = useState("");
@@ -104,8 +108,9 @@ export function ProjectView({
   useEffect(() => {
     if (chat) end.current?.scrollIntoView({ block: "end" });
   }, [chat]);
+  const keyPattern = /\bsk-[a-zA-Z0-9_-]{30,512}\b/;
   function containsKey() {
-    if (!/\bsk-[a-zA-Z0-9_-]{30,512}\b/.test(message)) return false;
+    if (!keyPattern.test(message)) return false;
     setError(
       config.demo
         ? "Keep API keys out of chat. Use Choose model to connect."
@@ -210,7 +215,11 @@ export function ProjectView({
                 : "What would you like to investigate?"
         }
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={(e) => {
+          const value = e.target.value;
+          setMessage(value);
+          rememberMessage(keyPattern.test(value) ? "" : value);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();

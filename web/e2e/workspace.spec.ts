@@ -555,3 +555,29 @@ test("a rejected one-use key keeps the workspace and probe draft open", async ({
   await expect(page.getByLabel("Your OpenAI API key")).toHaveValue("");
   expect(attempts).toBe(1);
 });
+
+test("Back and Forward isolate saved and new chat drafts without replaying a send", async ({
+  page,
+}) => {
+  let sends = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/message")) sends++;
+  });
+  await page.goto("/#Commerce");
+  await message(page).fill("Compare UK decaf coffee for a history test");
+  await message(page).press("Enter");
+  await expect(page).toHaveURL(/#Commerce\/[^/]+$/);
+  await expect(message(page)).toHaveValue("");
+  await message(page).fill("Reply to saved chat");
+  await page
+    .locator("aside")
+    .getByRole("button", { name: "New chat in project" })
+    .click();
+  await expect(message(page)).toHaveValue("");
+  await message(page).fill("New topic");
+  await page.goBack();
+  await expect(message(page)).toHaveValue("Reply to saved chat");
+  await page.goForward();
+  await expect(message(page)).toHaveValue("New topic");
+  expect(sends).toBe(1);
+});

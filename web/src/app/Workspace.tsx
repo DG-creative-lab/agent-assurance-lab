@@ -15,6 +15,7 @@ import WorkspaceView from "./WorkspaceView";
 
 export type WorkspaceProps = {
   active: Target;
+  drafts: Map<string, string>;
   projects: Project[];
   updateProject: (p: Project) => void;
   switchProject: (id: string, study?: string) => void;
@@ -38,7 +39,7 @@ export function checkRevision(current: Opened["state"], value: unknown) {
 }
 
 export default function Workspace(props: WorkspaceProps) {
-  const { active } = props;
+  const { active, drafts } = props;
   const project = active.id === "new" ? null : active.id;
   const [load, set] = useState<Load>({ status: "loading" });
   const current = useRef<Opened["state"] | null>(null);
@@ -53,20 +54,20 @@ export default function Workspace(props: WorkspaceProps) {
         set({ status: "ready", data });
       })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted)
-          set({
-            status: "failed",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Unable to open project.",
-          });
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.kind === "denied")
+          drafts.clear();
+        set({
+          status: "failed",
+          message:
+            error instanceof Error ? error.message : "Unable to open project.",
+        });
       });
     return () => {
       mounted.current = false;
       controller.abort();
     };
-  }, [project]);
+  }, [project, drafts]);
 
   const api = useCallback(
     async <K extends Action>(
@@ -85,13 +86,14 @@ export default function Workspace(props: WorkspaceProps) {
           error instanceof ApiError &&
           error.kind === "denied"
         ) {
+          drafts.clear();
           current.current = null;
           set({ status: "failed", message: error.message });
         }
         throw error;
       }
     },
-    [project],
+    [project, drafts],
   );
 
   if (load.status === "loading")

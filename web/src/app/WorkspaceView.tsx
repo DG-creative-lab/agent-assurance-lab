@@ -83,10 +83,11 @@ import { Tess } from "../Identity";
 import "../identity.css";
 
 import { newProject as createProject } from "./contracts";
-import { useNavigation } from "./navigation";
+import { draftKey, useNavigation } from "./navigation";
 import { save, fileData } from "../shared/format";
 export default function WorkspaceView({
   active,
+  drafts,
   projects,
   updateProject,
   switchProject,
@@ -102,6 +103,8 @@ export default function WorkspaceView({
   const standalone = projectId === "new";
   const {
     mode: currentMode,
+    study,
+    setStudy,
     menu,
     setMenu,
     editor,
@@ -120,6 +123,11 @@ export default function WorkspaceView({
   const [draft, update] = useState<Draft>({});
   const [modal, setModal] = useState<Modal | null>(null);
   const [generation, reset] = useState(0);
+  const messageKey = draftKey(state.tenant, state.id, chatId);
+  function rememberMessage(value: string) {
+    if (value) drafts.set(messageKey, value);
+    else drafts.delete(messageKey);
+  }
   const openChat = (id: string | null = null) => {
     setChat(id);
     update({});
@@ -127,7 +135,10 @@ export default function WorkspaceView({
     goTab("chats");
     go("project");
   };
-  const fresh = () => openChat(null);
+  const fresh = () => {
+    drafts.delete(draftKey(state.tenant, state.id, null));
+    openChat(null);
+  };
   const newChat = () => (standalone ? fresh() : switchProject("new"));
   const chat = state.chats.find((c) => c.id === chatId);
   const published = projectId === "Commerce";
@@ -191,7 +202,10 @@ export default function WorkspaceView({
       { ...fields, chat: chatId },
       engine === "rules" ? undefined : connection.headers(engine),
     );
-    if (current === navigation.current) setChat(result.chat);
+    if (current === navigation.current) {
+      rememberMessage("");
+      setChat(result.chat);
+    }
   }
   async function submitEditor(values: Record<string, FormDataEntryValue>) {
     if (editor === "New project") {
@@ -294,7 +308,8 @@ export default function WorkspaceView({
           fresh();
           goTab("files");
         }}
-        initial={active.view === "lab" ? active.study : "inbox"}
+        page={study}
+        show={setStudy}
         exit={() => go("project")}
         record={() => {
           go("sources");
@@ -441,6 +456,8 @@ export default function WorkspaceView({
             </header>
             {mode === "project" && (
               <ProjectView
+                initialMessage={drafts.get(messageKey) ?? ""}
+                rememberMessage={rememberMessage}
                 {...{
                   state,
                   chat,

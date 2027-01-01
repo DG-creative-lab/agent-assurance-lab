@@ -1,6 +1,11 @@
 import { test, expect, vi } from "vitest";
 import { request } from "../src/app/contracts";
-import { bookmark } from "../src/app/navigation";
+import {
+  bookmark,
+  draftKey,
+  fragment,
+  type Target,
+} from "../src/app/navigation";
 import { checkRevision } from "../src/app/Workspace";
 
 test("bookmarks only select projects in the current directory", () => {
@@ -100,4 +105,21 @@ test("a delayed Admin response cannot cross brands or authorise a later write", 
   ).rejects.toMatchObject({ kind: "denied" });
   expect(writes).toEqual(["North"]);
   expect(host).toHaveBeenCalledTimes(3);
+});
+
+test("addressable views round trip without exposing drafts or mixing brands", () => {
+  const items = [{ id: "same", name: "Coffee" }];
+  const targets: Target[] = [
+    { id: "same", view: "project", chat: "thread" },
+    { id: "same", view: "learning" },
+    { id: "new", view: "learning" },
+    { id: "same", view: "lab", study: "reader" },
+    { id: "new", view: "lab", study: "reader" },
+  ];
+  for (const target of targets)
+    expect(bookmark(fragment(target), items)).toEqual(target);
+  const key = draftKey("North", "same", "thread");
+  expect(key).not.toBe(draftKey("South", "same", "thread"));
+  expect(key).not.toBe(draftKey("North", "same", null));
+  expect(key).not.toBe(draftKey("North", "same", "other"));
 });
