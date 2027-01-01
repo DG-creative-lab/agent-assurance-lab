@@ -1,6 +1,7 @@
 """Only the named, checked-in studies are available to the local operator."""
 
 import json
+from importlib.resources import files
 from pathlib import Path
 
 FILES = {
@@ -48,6 +49,12 @@ FILES = {
     "validation": {"run": "validation-run"},
     "skills": {"study": "skill-run"},
 }
+
+
+def published_study_id(study):
+    """Read the reviewed identity independently of the recording being checked."""
+    manifest = files(__package__).joinpath("published-studies.json")
+    return json.loads(manifest.read_text(encoding="utf-8"))[study]
 
 
 def read_recording(study):

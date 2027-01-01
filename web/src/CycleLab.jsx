@@ -77,7 +77,7 @@ const stages = [
     change:
       "If a candidate loses a previously correct case, hold it. If live performance deteriorates, investigate and roll back. Change thresholds only in a new protocol with fresh evidence.",
     guard:
-      "The optimiser cannot grant itself authority. The recorded challenger stayed on hold and version 1.0.0 remains packaged.",
+      "The optimiser cannot approve a release. Check the verified comparison for the historical decision and Releases for the active version.",
     view: "skills",
     link: "Release criteria",
   },

@@ -1037,19 +1037,36 @@ def active_passage_skill(path=None):
     return Skill(base.name, status["active_version"], status["instructions"])
 
 
-def replay_passage_study():
-    import json
-    from pathlib import Path
-
+def _verified_passage_study():
+    """Verify the same snapshot we deliver, including the identity of the published run."""
     from .commerce.domain.reader_study import cases
     from .commerce.domain.validator import judge
-    from .governance.application import replay
+    from .evaluation.adapters.archive import published_study_id, read_recording
+    from .governance.application import replay_published
 
-    path = Path(__file__).resolve().parents[1] / "web/src/skill-run.json"
-    run = json.loads(path.read_text(encoding="utf-8"))
-    if run["cases"] != cases():
-        raise ValueError("Recorded cases changed.")
-    return replay(run["report"], cases(), passage_protocol(), judge)
+    try:
+        run = read_recording("skills")["study"]
+        summary = replay_published(
+            run, cases(), passage_protocol(), judge, study_id=published_study_id("skills")
+        )
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+        AttributeError,
+        OSError,
+        OverflowError,
+        RecursionError,
+    ) as exc:
+        raise ValueError(
+            "Skill comparison unavailable. The recording could not be verified."
+        ) from exc
+    return run, summary
+
+
+def replay_passage_study():
+    _, summary = _verified_passage_study()
+    return summary
 
 
 def live_passage_study(organization):
@@ -1261,6 +1278,16 @@ def live_hybrid(organization, *, study_model=None):
 def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
+    if study == "skills":
+        import json
+
+        run, summary = _verified_passage_study()
+        # Send one snapshot for display and download. JS would re-encode 1.0 as 1,
+        # which changes the identity of the published report.
+        return {
+            "studyJson": json.dumps(run, indent=2, allow_nan=False),
+            "studyId": summary["study_id"],
+        }
     if study == "cost":
         from .commerce.application.cost_study import replay as replay_cost
 

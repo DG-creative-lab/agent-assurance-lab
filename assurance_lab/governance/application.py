@@ -1,5 +1,6 @@
 """One staged comparison. GEPA only proposes additions to the reviewed instruction."""
 
+import json
 from datetime import UTC, datetime
 from hashlib import sha256
 
@@ -240,6 +241,17 @@ def replay(report, cases, binding, judge):
         "requests": len(attempts),
         "tokens": sum(row["input_tokens"] + row["output_tokens"] for row in attempts),
     }
+
+
+def replay_published(run, cases, binding, judge, *, study_id):
+    """Only the published comparison may supply a historical recommendation."""
+    # The report digest sorts object keys. Check presentation order separately.
+    if set(run) != {"cases", "report"} or json.dumps(run["cases"]) != json.dumps(cases):
+        raise ValueError("Recorded cases changed.")
+    summary = replay(run["report"], cases, binding, judge)
+    if summary["study_id"] != study_id:
+        raise ValueError("Unexpected study ID.")
+    return summary
 
 
 def review(

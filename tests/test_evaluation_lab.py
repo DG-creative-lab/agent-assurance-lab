@@ -2,12 +2,16 @@
 
 import json
 import unittest
+from contextlib import redirect_stderr
 from datetime import UTC, datetime, timedelta
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from assurance_lab.bootstrap import local_dispatch
+from assurance_lab.__main__ import main
+from assurance_lab.bootstrap import local_dispatch, replay_passage_study
+from assurance_lab.evaluation.adapters.archive import read_recording
 from assurance_lab.workspace.domain import VerifiedIdentity
 from tests.test_evidence_quality import BODY, CHECK, CLAIM, LINK, SOURCE
 from tests.test_probes import BASE, overview
@@ -116,6 +120,85 @@ class EvaluationLabTests(unittest.TestCase):
             local_dispatch(self.root, identity=lambda: None, platform_access=lambda _: True)(
                 BASE + "catalogue", {}
             )
+
+    def test_skill_view_delivers_the_replayed_snapshot_without_side_effects(self):
+        def snapshot():
+            return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        summary = replay_passage_study()
+        with (
+            patch("assurance_lab.harness.adapters.live.post") as post,
+            patch("assurance_lab.bootstrap.passage_release") as release,
+            patch(
+                "assurance_lab.evaluation.adapters.archive.read_recording", wraps=read_recording
+            ) as read,
+        ):
+            result = self.app(BASE + "lab-recording", {"study": "skills"})
+            read.assert_called_once_with("skills")
+            post.assert_not_called()
+            release.assert_not_called()
+        self.assertEqual(snapshot(), before)
+        self.assertEqual(result["studyId"], summary["study_id"])
+        study = json.loads(result["studyJson"])
+        self.assertEqual(study, read_recording("skills")["study"])
+        report = study["report"]
+        self.assertEqual(report["gate"], summary["gate"])
+        self.assertEqual(report["gate"]["status"], "hold")
+        self.assertEqual(report["winner"], summary["candidate"])
+
+    def test_skill_view_and_cli_reject_altered_or_incomplete_recordings(self):
+        original = read_recording("skills")["study"]["cases"]["holdout"][0]["input"]
+        for field, value in (
+            (("report", "gate", "status"), "eligible for review"),
+            (("report", "gate", "status"), "unknown"),
+            (("report", "gate", "candidate", "correct"), 0),
+            (("report", "development", "manual", "correct"), 0),
+            (("cases", "holdout", 0, "input", "passage"), "Replacement"),
+            (("cases", "holdout", 0, "input"), dict(reversed(original.items()))),
+            (("report", "rows", 0, "quote"), "Invented"),
+            # Training telemetry changes the identity without changing the gate.
+            (("report", "rows", 0, "ms"), 1),
+            (("report", "gate"), None),
+            (("report", "rows"), []),
+            (("report", "study_id"), "another run"),
+            (("study_id",), "another run"),
+        ):
+            data = read_recording("skills")
+            target = data["study"]
+            for key in field[:-1]:
+                target = target[key]
+            target[field[-1]] = value
+            with (
+                self.subTest(field=field, value=value),
+                patch(
+                    "assurance_lab.evaluation.adapters.archive.read_recording", return_value=data
+                ),
+            ):
+                with self.assertRaisesRegex(ValueError, "unavailable"):
+                    self.app("/api/chats/lab-recording", {"study": "skills"})
+                with (
+                    patch("sys.argv", ["assurance_lab", "--skill-replay"]),
+                    redirect_stderr(StringIO()) as errors,
+                    self.assertRaises(SystemExit) as rejected,
+                ):
+                    main()
+                self.assertEqual(rejected.exception.code, 2)
+                self.assertIn("unavailable", errors.getvalue())
+
+    def test_skill_recording_cannot_be_retargeted(self):
+        with patch("assurance_lab.evaluation.adapters.archive.read_recording") as read:
+            for request in ({"study": "skill-run"}, {"study": "skills", "study_id": "other"}):
+                with self.assertRaises(ValueError):
+                    self.app(BASE + "lab-recording", request)
+            read.assert_not_called()
+        with patch(
+            "assurance_lab.evaluation.adapters.archive.published_study_id", return_value="other"
+        ):
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                self.app(BASE + "lab-recording", {"study": "skills"})
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                replay_passage_study()
 
     def test_trigger_is_offline_preserves_judgment_and_acknowledges_once(self):
         post = self.enterContext(patch("assurance_lab.harness.adapters.live.post"))

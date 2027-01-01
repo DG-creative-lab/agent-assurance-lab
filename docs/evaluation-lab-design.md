@@ -64,6 +64,19 @@ The [project projection](../assurance_lab/projects/domain/lab.py) keeps the late
 
 The [catalogue](../assurance_lab/evaluation/domain.py) and [application gate](../assurance_lab/evaluation/application.py) protect the web routes. The [recording adapter](../assurance_lab/evaluation/adapters/archive.py) reads the existing public and fictional JSON fixtures on demand. Those fixtures remain public in source control. Never add private evidence to that archive. See the [endpoint tests](../tests/test_evaluation_lab.py).
 
+### What each recording verifies
+
+The [study dispatcher](../assurance_lab/bootstrap.py) and [web views](../web/src/Study.jsx) handle the catalogue as follows. A successful access check permits a read. It says nothing about the quality of a study or permission to release a change.
+
+| Catalogue IDs | What happens on open |
+| --- | --- |
+| [`skills`](../web/src/SkillLab.jsx) | The server runs the [same verification as the CLI](skill-lifecycle.md#reproduce-review-and-roll-back). Operators can inspect and export that historical decision. [Releases](../web/src/EvaluationLab.jsx) reads the active version separately. |
+| `transfer`, `calibration`, `discovery`, `authority`, `lessons`, `formation`, `generalisation`, `falsification`, `failures`, `adaptive`, `cost` | Study-specific server replays check saved inputs and recordings and recalculate results. Pattern review also checks later evidence against the lesson version. [Cost assumptions](cost-study.md) still need separate historical versioning in [#20](https://github.com/DG-creative-lab/agent-assurance-lab/issues/20). |
+| `sources`, `substitutions` | The server verifies the hybrid reference and recomputes its analysis. Substitutions also replays the comparison profiles. The other source benchmark, claim and holdout summaries are saved measurements. |
+| [`validation`](../web/src/validation.mjs), [`merchant`](../web/src/MerchantLab.jsx), [`reader`](../web/src/ReaderLab.jsx) | The browser rescores saved decisions under selected limits or recounts matches and usage. These views rely on the supplied rows. |
+| `challenges`, `repeats`, `completeness`, `memory`, `retrieval` | Display saved measurements and analysis with local filtering or counts. The web read does not run a qualification check. A separately requested memory run is a new calculation. |
+| `single`, `paired`, [`cycle`](../web/src/CycleLab.jsx) | No archive read. The simulations require an explicit start. The guide links to the comparison without asserting a release outcome. |
+
 ## Target design
 
 ## One case, three different questions
