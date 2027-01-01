@@ -1,13 +1,29 @@
+import type { LabApi } from "./features/lab/viewer";
+import { present } from "./features/lab/schema";
+import * as z from "zod/mini";
+import { validate } from "./shared/api";
+import { simulation, type SimulationResult } from "./features/lab/simulations";
+import type { save as download } from "./shared/format";
+type Outcome = SimulationResult["trials"][number]["results"]["Index"];
+type Cell = [string, (t: Outcome) => string];
 import React, { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 
-const routes = ["Index", "Specialist", "Adaptive"];
-const join = (items) => items.join(" · ") || "None";
-const hours = (n) => (n == null ? "—" : n + " h");
+const routes = ["Index", "Specialist", "Adaptive"] as const;
+const join = (items: string[]) => items.join(" · ") || "None";
+const hours = (n: number | null) => (n == null ? "—" : n + " h");
 
-function Trace({ report, index, setIndex }) {
-  const row = report.trials[index];
-  const cells = [
+function Trace({
+  report,
+  index,
+  setIndex,
+}: {
+  report: SimulationResult;
+  index: number;
+  setIndex: (i: number) => void;
+}) {
+  const row = present(report.trials[index]);
+  const cells: Cell[] = [
     [
       "Searches",
       (t) => t.calls.join(" → ") + (t.fallback ? " (fallback)" : ""),
@@ -21,10 +37,9 @@ function Trace({ report, index, setIndex }) {
       "Decision",
       (t) => (t.choice ? t.choice + " · " + hours(t.hours) : t.outcome),
     ],
-    ...["access", "search", "context", "selection"].map((k) => [
-      "Loss at " + k,
-      (t) => hours(t.losses[k]),
-    ]),
+    ...(["access", "search", "context", "selection"] as const).map(
+      (k): Cell => ["Loss at " + k, (t) => hours(t.losses[k])],
+    ),
   ];
   return (
     <div className="trace">
@@ -78,7 +93,7 @@ function Trace({ report, index, setIndex }) {
       <details>
         <summary>Reference market and training examples</summary>
         <p>
-          {Object.entries(report.markets[row.market])
+          {Object.entries(present(report.markets[row.market]))
             .map(([id, v]) => id + " · £" + v.price + " · " + v.hours + " h")
             .join(" / ")}
         </p>
@@ -117,21 +132,31 @@ function Trace({ report, index, setIndex }) {
   );
 }
 
-export default function Consideration({ api, save, fileData }) {
+export default function Consideration({
+  api,
+  save,
+}: {
+  api: LabApi;
+  save: typeof download;
+}) {
   const [verified, verify] = useState("");
-  async function replay(event) {
-    const file = event.target.files[0];
+  async function replay(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
     verify("Checking every assignment…");
     try {
-      const restored = await api("replay", await fileData(file));
+      if (file.size > 1900000)
+        throw Error("Choose a JSON export under 1.9 MB.");
+      const json = await file.text();
+      validate(simulation, JSON.parse(json));
+      const restored = validate(simulation, await api("replay", json));
       change(restored.design);
       verify(
         "Replay matched every trial and result. File origin remains unverified.",
       );
     } catch (e) {
-      verify(e.message);
+      verify(e instanceof Error ? e.message : "Replay unavailable");
     }
   }
   const [design, change] = useState({
@@ -139,16 +164,20 @@ export default function Consideration({ api, save, fileData }) {
     specialist: true,
     selection: "longest",
   });
-  const [report, setReport] = useState(null),
+  const [report, setReport] = useState<SimulationResult | null>(null),
+    [snapshot, setSnapshot] = useState(""),
     [index, setIndex] = useState(0),
     [error, setError] = useState("");
   useEffect(() => {
     let current = true;
     setError("");
     api("study", design)
-      .then((r) => {
+      .then((data) => {
+        const text = validate(z.string(), data);
+        const r = validate(simulation, JSON.parse(text));
         if (current) {
           setIndex(r.regressed[0] ?? r.improved[0] ?? 0);
+          setSnapshot(text);
           setReport(r);
         }
       })
@@ -158,13 +187,13 @@ export default function Consideration({ api, save, fileData }) {
     return () => {
       current = false;
     };
-  }, [design]);
+  }, [design, api]);
   if (error) return <p role="alert">{error}</p>;
   if (!report) return <p>Comparing search routes…</p>;
   const wins = report.improved.length,
     harms = report.regressed.length,
     n = report.trials.length;
-  function reset(update) {
+  function reset(update: Partial<typeof design>) {
     verify("");
     setReport(null);
     change({ ...design, ...update });
@@ -264,11 +293,7 @@ export default function Consideration({ api, save, fileData }) {
       <button
         className="bare"
         onClick={() =>
-          save(
-            "synthetic-consideration-v1.json",
-            "application/json",
-            JSON.stringify(report, null, 2),
-          )
+          save("synthetic-consideration-v1.json", "application/json", snapshot)
         }
       >
         <Download /> Export protocol and trials

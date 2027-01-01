@@ -159,7 +159,6 @@ export default function EvaluationLab(props: Props) {
     initial,
     exit,
     save,
-    Simulation,
   } = props;
   const [catalogue, set] = useState<Catalogue | null>(null),
     [error, fail] = useState(""),
@@ -302,7 +301,7 @@ export default function EvaluationLab(props: Props) {
               key={study.id}
               item={study}
               setStudy={visit}
-              {...{ api, save, Simulation }}
+              {...{ api, save }}
             />
           ) : project || platform ? (
             <>

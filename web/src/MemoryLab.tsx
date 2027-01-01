@@ -1,4 +1,9 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+import { experiment } from "./features/lab/memory";
+import { validate } from "./shared/api";
+import type { Recording } from "./features/lab/memory";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import { Download, Check, X } from "lucide-react";
 
 export default function MemoryLab({
@@ -8,8 +13,8 @@ export default function MemoryLab({
   canRun,
   api,
   save,
-}) {
-  const recordings = [
+}: Recording & Controls) {
+  const recordings: Array<[string, Recording["openai"]]> = [
     ["OpenAI · Original", openai],
     ["OpenAI · Follow-up", transfer],
     ["Gemma · Original", gemma],
@@ -21,13 +26,13 @@ export default function MemoryLab({
   const arms = Object.keys(report.scores);
   const total = report.rows.length;
   const unsupported = report.rows.filter((r) => !r.supported).length;
-  async function run(mode) {
+  async function run(mode: string) {
     setBusy(mode);
     fail("");
     try {
-      show(await api("memory", { mode }));
+      show(validate(experiment, await api("memory", { mode })));
     } catch (err) {
-      fail(err.message);
+      fail(err instanceof Error ? err.message : "Unavailable");
     } finally {
       setBusy("");
     }
@@ -77,7 +82,7 @@ export default function MemoryLab({
                 key={key}
                 className={key === "gepa" ? "accent" : "primary"}
                 disabled={!!busy}
-                onClick={() => run(key)}
+                onClick={() => run(present(key))}
               >
                 {label}
               </button>
@@ -124,7 +129,7 @@ export default function MemoryLab({
           </thead>
           <tbody>
             {arms.map((name) => {
-              const r = report.scores[name];
+              const r = present(report.scores[name]);
               return (
                 <tr key={name}>
                   <td>
@@ -182,7 +187,8 @@ export default function MemoryLab({
           )}
           <p>Original instruction</p>
           <blockquote>
-            {report.instructions[report.model] || report.instructions.Gemma}
+            {report.instructions[report.model ?? ""] ||
+              report.instructions.Gemma}
           </blockquote>
           <p>Selected instruction</p>
           <blockquote>{report.selection.policy}</blockquote>
@@ -204,7 +210,7 @@ export default function MemoryLab({
           <summary>
             {row.question}
             <span>
-              {arms.filter((a) => row.decisions[a].correct).length} /{" "}
+              {arms.filter((a) => present(row.decisions[a]).correct).length} /{" "}
               {arms.length} correct
             </span>
           </summary>
@@ -216,7 +222,7 @@ export default function MemoryLab({
           </p>
           <div className="outcomes">
             {arms.map((a) => {
-              const d = row.decisions[a];
+              const d = present(row.decisions[a]);
               return (
                 <span className={d.correct ? "ok" : "miss"} key={a}>
                   {d.correct ? (

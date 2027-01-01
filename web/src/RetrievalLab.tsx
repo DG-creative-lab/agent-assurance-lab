@@ -1,21 +1,27 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+import type { Recording } from "./features/lab/retrieval";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import { Download } from "lucide-react";
 
-const names = {
+const names: Record<string, string> = {
   "Literal + GEPA": "Literal + GEPA",
   "Expanded + GEPA": "Expanded + GEPA",
   "Expanded + manual": "Expanded + hand-written rule",
   "Expanded + examples": "Expanded + rule and examples",
 };
 const success = new Set(["supported", "abstained"]);
-const comparison = (value, expected) =>
+const comparison = (
+  value: number | null | undefined,
+  expected: number | null,
+) =>
   value === null
     ? "Skip"
     : value === expected
       ? "Correct source"
       : "Wrong source";
 
-function FollowUp({ run, probe }) {
+function FollowUp({ run, probe }: Recording) {
   return (
     <details>
       <summary>Does a clearer question change the decision?</summary>
@@ -25,12 +31,16 @@ function FollowUp({ run, probe }) {
         study above.
       </p>
       {probe.rows.map((row) => {
-        const source = run.rows.find((r) => r.question === row.question);
+        const source = present(
+          run.rows.find((r) => r.question === row.question),
+        );
         return (
           <div key={row.question}>
             <h3>{row.question}</h3>
             <p>Clarified question · {row.clarified}</p>
-            <blockquote>{run.documents[source.group][row.expected]}</blockquote>
+            <blockquote>
+              {present(run.documents[source.group])[row.expected]}
+            </blockquote>
             <div className="scoreWrap">
               <table>
                 <thead>
@@ -69,14 +79,19 @@ function FollowUp({ run, probe }) {
   );
 }
 
-export default function RetrievalLab({ run, probe, save }) {
+export default function RetrievalLab({
+  run,
+  probe,
+  save,
+}: Recording & Controls) {
   const supported = run.rows.filter((row) => row.expected !== null).length;
 
   const [method, choose] = useState("Expanded + GEPA"),
     [errorsOnly, filter] = useState(true);
-  const strategy = run.scores[method].search;
+  const strategy = present(run.scores[method]).search;
   const cases = run.rows.filter(
-    (row) => !errorsOnly || !success.has(row.decisions[method].outcome),
+    (row) =>
+      !errorsOnly || !success.has(present(row.decisions[method]).outcome),
   );
   return (
     <section className="memoryLab retrievalStudy">
@@ -187,7 +202,7 @@ export default function RetrievalLab({ run, probe, save }) {
         </label>
       </div>
       {cases.map((row) => {
-        const d = row.decisions[method];
+        const d = present(row.decisions[method]);
         return (
           <details key={method + row.question}>
             <summary>
@@ -199,25 +214,25 @@ export default function RetrievalLab({ run, probe, save }) {
               {d.source === null
                 ? "Skipped all passages"
                 : "Selected passage " +
-                  (1 + row.ranks[strategy].indexOf(d.source))}
+                  (1 + present(row.ranks[strategy]).indexOf(d.source))}
             </p>
-            {row.ranks[strategy].map((id, i) => (
+            {present(row.ranks[strategy]).map((id, i) => (
               <blockquote key={id}>
                 <small>
                   {i + 1}
                   {id === row.expected ? " · Labelled source" : ""}
                   {id === d.source ? " · Selected" : ""}
                 </small>
-                {run.documents[row.group][id]}
+                {present(run.documents[row.group])[id]}
               </blockquote>
             ))}
             {row.expected === null ? (
               <p>No passage supports a complete answer.</p>
             ) : (
-              !row.ranks[strategy].includes(row.expected) && (
+              !present(row.ranks[strategy]).includes(row.expected) && (
                 <p>
                   Missing from these results ·{" "}
-                  {run.documents[row.group][row.expected]}
+                  {present(run.documents[row.group])[row.expected]}
                 </p>
               )
             )}

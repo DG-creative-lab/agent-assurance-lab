@@ -77,3 +77,19 @@ test("a lost cost row or an unavailable saved source invalidates the comparison"
   archive.study.documents = {};
   expect(discovery.safeParse(archive).success).toBe(false);
 });
+import { memory } from "../src/features/lab/memory";
+import { substitutions } from "../src/features/lab/substitutions";
+test("incomplete comparison arms and impossible scores are unavailable", () => {
+  const result = memory.parse(fixture("memory"));
+  const row = result.openai.rows[0];
+  if (!row) throw Error("No memory results");
+  delete row.decisions.Rules;
+  expect(memory.safeParse(result).success).toBe(false);
+  const comparison = substitutions.parse(fixture("substitutions"));
+  const first = comparison.study.comparisons[0];
+  if (!first) throw Error("No comparisons");
+  first.after.precision = 2;
+  expect(substitutions.safeParse(comparison).success).toBe(false);
+  comparison.study.comparisons = [];
+  expect(substitutions.safeParse(comparison).success).toBe(false);
+});

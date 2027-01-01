@@ -63,9 +63,9 @@ import {
 } from "lucide-react";
 import "../style.css";
 import { ProjectView, EditDialog } from "../Project";
-import Routing from "../Routing";
+
 import Planner from "../Planner";
-import Consideration from "../Consideration";
+
 import { Tess } from "../Identity";
 
 import "../identity.css";
@@ -81,71 +81,6 @@ import {
   save,
   fileData,
 } from "../shared/format";
-function SingleCases({ api }) {
-  const [rows, setRows] = useState([]),
-    [error, setError] = useState("");
-  useEffect(() => {
-    api("lab")
-      .then(setRows)
-      .catch((e) => setError(e.message));
-  }, []);
-  return (
-    <>
-      {error && <div role="alert">{error}</div>}
-      <Routing api={api} />
-      <div className="kicker">02　Recommendation and handoff</div>
-      {[...new Set(rows.map((r) => r.category))].map((name) => (
-        <section key={name}>
-          <h3>{name}</h3>
-          <p>{rows.find((r) => r.category === name).mission} · Target A</p>
-          {rows
-            .filter((r) => r.category === name)
-            .map((r) => (
-              <details key={r.condition}>
-                <summary>
-                  {r.condition}
-                  <span>{r.title}</span>
-                </summary>
-                <p>
-                  Delivered {r.delivered.join(", ")} · Chose {r.chosen} · Opened{" "}
-                  {r.opened}
-                </p>
-                <p>
-                  Target included · {state(r.included, "Yes", "No")}　 Fit ·{" "}
-                  {state(r.fit, "Yes", "No")}　 Variant ·{" "}
-                  {state(r.handoff, "Matches", "Differs")}
-                </p>
-                <p>
-                  Conditional recommendation ·{" "}
-                  {r.eligible
-                    ? r.matches + "/" + r.eligible
-                    : "Unavailable (0 eligible)"}
-                </p>
-                {Object.entries(r.offers).map(([k, v]) => (
-                  <div key={k}>
-                    {k}　{Object.values(v).join(" / ")}
-                  </div>
-                ))}
-                <p>
-                  {r.owner} · {r.retest}
-                </p>
-                <p>{r.recheck}</p>
-              </details>
-            ))}
-        </section>
-      ))}
-    </>
-  );
-}
-
-function Simulation({ api, study }) {
-  return study === "single" ? (
-    <SingleCases api={api} />
-  ) : (
-    <Consideration api={api} save={save} fileData={fileData} />
-  );
-}
-
 export default function WorkspaceView({
   active,
   projects,
@@ -320,7 +255,7 @@ export default function WorkspaceView({
           change,
           openItem,
           save,
-          Simulation,
+
           go,
         }}
         knowledgeFiles={() => {

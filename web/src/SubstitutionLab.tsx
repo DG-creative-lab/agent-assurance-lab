@@ -1,14 +1,17 @@
+import { present } from "./features/lab/schema";
+import type { Recording } from "./features/lab/substitutions";
+import type { Controls } from "./features/lab/viewer";
 import { reviewPercent as pct } from "./sourceChange";
-import React, { useState } from "react";
+import { useState } from "react";
 
-const routes = {
+const routes: Record<string, string> = {
   full: "Read every case",
   original: "Current hybrid",
   scoped_change: "Narrow the price shortcut",
   delegate_changes: "Remove the change shortcut",
   delegate_retained: "Remove the same-value shortcut",
 };
-const descriptions = {
+const descriptions: Record<string, string> = {
   scoped_change:
     "Keep a changed price in Review without a model call only when the same product and terms can be matched after restoring the earlier amount. Send ambiguous changes to the model.",
   delegate_changes:
@@ -21,11 +24,19 @@ const descriptions = {
   skill:
     "Replace the packaged procedure while keeping the same model and routing.",
 };
-const promptName = (p) => (p === "minimal" ? "Short prompt" : "With skill");
-const ms = (n) => (n == null ? "—" : (n / 1000).toFixed(2) + " s");
-const change = (n) => (n > 0 ? "+" : "") + n.toLocaleString();
+const promptName = (p: string) =>
+  p === "minimal" ? "Short prompt" : "With skill";
+const ms = (n: number | null) =>
+  n == null ? "—" : (n / 1000).toFixed(2) + " s";
+const change = (n: number) => (n > 0 ? "+" : "") + n.toLocaleString();
 
-function Decision({ entry, examples }) {
+function Decision({
+  entry,
+  examples,
+}: {
+  entry: Recording["study"]["comparisons"][number];
+  examples: Recording["study"]["examples"];
+}) {
   const { before, after, fixed, regressions } = entry;
   return (
     <div className="evDetail">
@@ -83,8 +94,8 @@ function Decision({ entry, examples }) {
               <b>
                 {fixed.includes(c) ? "Corrected" : "New error"} · {c.product}
               </b>
-              <p>Claim · {examples[c.id].claim}</p>
-              <p>Update · {examples[c.id].latest}</p>
+              <p>Claim · {present(examples[c.id]).claim}</p>
+              <p>Update · {present(examples[c.id]).latest}</p>
               <p>
                 Expected {c.expected === "review" ? "Review" : "Watch"} · Case{" "}
                 {c.id}
@@ -110,7 +121,10 @@ function Decision({ entry, examples }) {
   );
 }
 
-export default function SubstitutionLab({ study, setStudy }) {
+export default function SubstitutionLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   const [group, choose] = useState("Rules"),
     [index, select] = useState(0);
   const entries = study.comparisons.filter((c) =>
@@ -176,7 +190,7 @@ export default function SubstitutionLab({ study, setStudy }) {
           </div>
           <Decision
             key={group + index}
-            entry={entries[index]}
+            entry={present(entries[index])}
             examples={study.examples}
           />
         </div>

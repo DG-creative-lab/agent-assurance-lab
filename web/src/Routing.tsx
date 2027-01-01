@@ -1,14 +1,18 @@
-import React, { useEffect, useState } from "react";
+import { present } from "./features/lab/schema";
+import type { LabApi } from "./features/lab/viewer";
+import { validate } from "./shared/api";
+import { routes, type RouteResult } from "./features/lab/simulations";
+import { useEffect, useState } from "react";
 
-export default function Routing({ api }) {
+export default function Routing({ api }: { api: LabApi }) {
   const [budget, setBudget] = useState(80);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<RouteResult | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
     api("routes", { budget })
       .then((data) => {
-        if (active) setResult(data);
+        if (active) setResult(validate(routes, data));
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -70,10 +74,10 @@ export default function Routing({ api }) {
         </h3>
         <p>
           At £{result.budget}, the index route chooses {baseline.choice} (£
-          {offers[baseline.choice].price}) and the specialist route chooses{" "}
-          {alternative.choice} (£{offers[alternative.choice].price}). The best
-          affordable pair in this market lasts {offers[baseline.best].hours}{" "}
-          hours.
+          {present(offers[baseline.choice]).price}) and the specialist route
+          chooses {alternative.choice} (£
+          {present(offers[alternative.choice]).price}). The best affordable pair
+          in this market lasts {present(offers[baseline.best]).hours} hours.
         </p>
         <div className="testdecision">
           <strong>

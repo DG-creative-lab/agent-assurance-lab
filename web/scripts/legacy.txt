@@ -1,13 +1,4 @@
-src/CalibrationLab.jsx
-src/Consideration.jsx
-src/CycleLab.jsx
-src/MemoryLab.jsx
-src/RetrievalLab.jsx
-src/Routing.jsx
-src/SubstitutionLab.jsx
-src/ValidationLab.jsx
 src/app/WorkspaceView.jsx
-src/validation.mjs
 tests/beliefEvidence.test.mjs
 tests/observations.test.mjs
 tests/readerVersions.test.mjs

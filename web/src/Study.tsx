@@ -1,3 +1,9 @@
+import Simulation from "./Simulation";
+import { calibration } from "./features/lab/calibration";
+import { substitutions } from "./features/lab/substitutions";
+import { retrieval } from "./features/lab/retrieval";
+import { memory } from "./features/lab/memory";
+import { validation } from "./features/lab/validation";
 import { cost } from "./features/lab/cost";
 import { adaptive } from "./features/lab/adaptive";
 import { failures } from "./features/lab/failures";
@@ -13,7 +19,7 @@ import { repeats } from "./features/lab/repeats";
 import { transfer } from "./features/lab/transfer";
 import { sources } from "./features/lab/sources";
 import { merchant } from "./features/lab/merchant";
-import * as z from "zod/mini";
+
 import CostLab from "./CostLab";
 import AdaptiveLab from "./AdaptiveLab";
 import FailureLab from "./FailureLab";
@@ -47,12 +53,10 @@ import {
   skills,
   unavailable,
   type Viewer,
-  type LabApi,
   type Controls,
 } from "./features/lab/viewer";
 type Props = Pick<Controls, "api" | "save" | "setStudy"> & {
   item: Catalogue["studies"][number];
-  Simulation: React.ComponentType<{ study: string; api: LabApi }>;
 };
 export const recordings = new Map<string, Viewer>([
   ["reader", register(reader, ReaderLab)],
@@ -67,40 +71,18 @@ export const recordings = new Map<string, Viewer>([
   ["adaptive", register(adaptive, AdaptiveLab)],
   ["authority", register(authority, AuthorityLab)],
   ["discovery", register(discovery, DiscoveryLab)],
-  ["calibration", register(z.object({ study: z.unknown() }), CalibrationLab)],
+  ["calibration", register(calibration, CalibrationLab)],
   ["transfer", register(transfer, TransferLab)],
-  [
-    "substitutions",
-    register(z.object({ study: z.unknown() }), SubstitutionLab),
-  ],
-  [
-    "memory",
-    register(
-      z.object({
-        gemma: z.unknown(),
-        openai: z.unknown(),
-        transfer: z.unknown(),
-      }),
-      MemoryLab,
-    ),
-  ],
-  [
-    "retrieval",
-    register(z.object({ run: z.unknown(), probe: z.unknown() }), RetrievalLab),
-  ],
-  ["validation", register(z.object({ run: z.unknown() }), ValidationLab)],
+  ["substitutions", register(substitutions, SubstitutionLab)],
+  ["memory", register(memory, MemoryLab)],
+  ["retrieval", register(retrieval, RetrievalLab)],
+  ["validation", register(validation, ValidationLab)],
   ["merchant", register(merchant, MerchantLab)],
   ["challenges", register(challenges, ChallengeLab)],
   ["repeats", register(repeats, RepeatLab)],
   ["completeness", register(completeness, CompletenessLab)],
 ]);
-export default function Study({
-  item,
-  api,
-  save,
-  setStudy,
-  Simulation,
-}: Props) {
+export default function Study({ item, api, save, setStudy }: Props) {
   const [loaded, load] = useState<{ id: string; data: unknown } | null>(null),
     [error, fail] = useState(""),
     [started, start] = useState(false);

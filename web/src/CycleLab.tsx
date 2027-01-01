@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import "./cycle.css";
 
@@ -83,7 +84,7 @@ const stages = [
   },
 ];
 
-export default function CycleLab({ setStudy }) {
+export default function CycleLab({ setStudy }: Pick<Controls, "setStudy">) {
   const [index, select] = useState(1);
   return (
     <section className="memoryLab">
@@ -143,7 +144,7 @@ export default function CycleLab({ setStudy }) {
         className="cycleBack"
         onClick={() => {
           select(0);
-          document.querySelector(".cycleStep")?.focus();
+          document.querySelector<HTMLElement>(".cycleStep")?.focus();
         }}
       >
         <ArrowUp size={16} /> Back to observation

@@ -402,3 +402,40 @@ test("blind review download is usable offline and excludes reviewer labels", asy
   expect(saved).not.toContain('"expected":');
   expect(requests).toEqual([]);
 });
+
+test("paired simulation needs an explicit start and replays the exported assignment", async ({
+  page,
+}) => {
+  const actions: string[] = [];
+  page.on("request", (request) => {
+    const action = request.url().split("/").pop();
+    if (action === "study" || action === "replay") actions.push(action);
+  });
+  await page.goto("/#lab/paired");
+  await expect(button(page, "Run simulation")).toBeVisible();
+  expect(actions).toEqual([]);
+  await button(page, "Run simulation").click();
+  await page.getByLabel("Offers supplied").selectOption("2");
+  await expect(page.getByLabel("Offers supplied")).toHaveValue("2");
+  const download = page.waitForEvent("download");
+  await button(page, "Export protocol and trials").click();
+  const data = await readFile(await (await download).path());
+  await page.getByLabel("Replay file").setInputFiles({
+    name: "protocol.json",
+    mimeType: "application/json",
+    buffer: data,
+  });
+  await expect(page.getByText(/Replay matched every trial/)).toBeVisible();
+  await expect
+    .poll(() => actions)
+    .toEqual(["study", "study", "replay", "study"]);
+});
+
+test("single simulation requests routes only after start", async ({ page }) => {
+  await page.goto("/#lab/single");
+  await button(page, "Run simulation").click();
+  await expect(
+    page.getByRole("heading", { name: "Which search helps the shopper?" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Target A/).first()).toBeVisible();
+});

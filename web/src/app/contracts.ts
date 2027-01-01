@@ -122,6 +122,14 @@ export function legacyAction(
   const path = prefix(scope) + action;
   const read = { readOnly: true };
   switch (action) {
+    // Replay compares Python JSON numerically and lexically, including integral floats.
+    case "study":
+      return post(path, body, text, { readOnly: true, preserveText: true });
+    case "replay":
+      return post(path, body, z.looseObject({}), {
+        readOnly: true,
+        encoded: true,
+      });
     case "plan-reader":
       return post(path, body, readerPreview, read);
     case "plan-evidence":

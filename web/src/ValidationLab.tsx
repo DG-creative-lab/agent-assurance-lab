@@ -1,6 +1,10 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+import type { Limits, Metrics } from "./validation";
+import type { Recording } from "./features/lab/validation";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 import { Download } from "lucide-react";
-import { defaults, policies, score, select, meets } from "./validation.mjs";
+import { defaults, policies, score, select, meets } from "./validation";
 
 const labels = {
   precision: "Min. precision (%)",
@@ -9,20 +13,28 @@ const labels = {
   search: "Min. lookup (%)",
   p95: "Max. p95 (ms)",
 };
-const percent = (n) => (n === null ? "—" : Math.round(n) + "%");
-const action = (key) =>
-  ({
-    ask_product: "Ask which product",
-    ask_variant: "Ask which variant",
-    ask_market: "Ask which market",
-    ask_need: "Ask about priorities",
-    hold: "Withhold",
-    search: "Look up",
-    cite_1: "Cite 1",
-    cite_2: "Cite 2",
-  })[key];
+const percent = (n: number | null) => (n === null ? "—" : Math.round(n) + "%");
+const actionLabels: Record<string, string> = {
+  ask_product: "Ask which product",
+  ask_variant: "Ask which variant",
+  ask_market: "Ask which market",
+  ask_need: "Ask about priorities",
+  hold: "Withhold",
+  search: "Look up",
+  cite_1: "Cite 1",
+  cite_2: "Cite 2",
+};
+const action = (key: string) => actionLabels[key];
 
-function Grid({ rows, candidate, limits }) {
+function Grid({
+  rows,
+  candidate,
+  limits,
+}: {
+  rows: Metrics[];
+  candidate: string | null;
+  limits: Limits;
+}) {
   return (
     <div className="scoreWrap">
       <table>
@@ -60,9 +72,9 @@ function Grid({ rows, candidate, limits }) {
               <td>{percent(s.ask)}</td>
               <td>{percent(s.search)}</td>
               <td>{s.wrongAsks}</td>
-              <td>{(s.p95 / 1000).toFixed(2)}s</td>
+              <td>{s.p95 === null ? "—" : (s.p95 / 1000).toFixed(2)}s</td>
               <td>{s.calls}</td>
-              <td>{s.perThousand.toFixed(3)}</td>
+              <td>{s.perThousand?.toFixed(3) ?? "—"}</td>
               <td>{meets(s, limits) ? "Pass" : "Fail"}</td>
             </tr>
           ))}
@@ -72,7 +84,11 @@ function Grid({ rows, candidate, limits }) {
   );
 }
 
-export default function ValidationLab({ run, save, setStudy }) {
+export default function ValidationLab({
+  run,
+  save,
+  setStudy,
+}: Recording & Controls) {
   const held = run.rows.filter((r) => r.split === "holdout");
   const results = Object.keys(policies).map((key) => score(held, key));
 
@@ -83,20 +99,22 @@ export default function ValidationLab({ run, save, setStudy }) {
   const { scores, candidate } = select(run.rows, limits);
   const test = results.find((s) => s.policy === candidate);
   const misses = test
-    ? Object.keys(labels).filter((k) =>
-        k === "p95" ? test[k] > limits[k] : test[k] < limits[k],
-      )
+    ? entries(labels)
+        .map(([k]) => k)
+        .filter(
+          (k) =>
+            test[k] === null ||
+            (k === "p95" ? test[k] > limits[k] : test[k] < limits[k]),
+        )
     : [];
   const rows = split === "holdout" ? results : scores;
-  const cases = rows
-    .find((s) => s.policy === policy)
-    .cases.filter(
-      (r) =>
-        filter === "all" ||
-        (filter === "review"
-          ? r.expected !== r.choice || r.actor.choice !== r.validator.choice
-          : r.expected.startsWith(filter)),
-    );
+  const cases = present(rows.find((s) => s.policy === policy)).cases.filter(
+    (r) =>
+      filter === "all" ||
+      (filter === "review"
+        ? r.expected !== r.choice || r.actor.choice !== r.validator.choice
+        : r.expected.startsWith(filter)),
+  );
   return (
     <section className="memoryLab retrievalStudy validationLab">
       <div className="resultTop">
@@ -136,7 +154,7 @@ export default function ValidationLab({ run, save, setStudy }) {
         See what happened after a lookup →
       </button>
       <div className="checkFields">
-        {Object.entries(labels).map(([key, label]) => (
+        {entries(labels).map(([key, label]) => (
           <label key={key}>
             {label}
             <input
@@ -167,7 +185,7 @@ export default function ValidationLab({ run, save, setStudy }) {
       </div>
       <div className="decisionSummary" role="status">
         <strong>
-          {!test
+          {!test || !candidate
             ? "No qualifying policy on development"
             : policies[candidate] +
               (meets(test, limits)
@@ -195,8 +213,8 @@ export default function ValidationLab({ run, save, setStudy }) {
                   })[k] +
                   " " +
                   (k === "p95"
-                    ? Math.ceil(test[k]) + " ms"
-                    : test[k].toFixed(1) + "%") +
+                    ? Math.ceil(present(test?.[k])) + " ms"
+                    : test?.[k]?.toFixed(1) + "%") +
                   " vs " +
                   limits[k] +
                   (k === "p95" ? " ms" : "%"),

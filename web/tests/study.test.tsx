@@ -36,15 +36,7 @@ const run = [
 
 function open(api: () => Promise<unknown>) {
   const setStudy = vi.fn();
-  render(
-    <Study
-      item={item}
-      api={api}
-      save={vi.fn()}
-      setStudy={setStudy}
-      Simulation={() => null}
-    />,
-  );
+  render(<Study item={item} api={api} save={vi.fn()} setStudy={setStudy} />);
   return setStudy;
 }
 

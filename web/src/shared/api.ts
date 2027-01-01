@@ -28,6 +28,8 @@ export function validate<T>(schema: z.ZodMiniType<T>, value: unknown): T {
 
 type Options = {
   readOnly?: boolean;
+  preserveText?: boolean;
+  encoded?: boolean;
   signal?: AbortSignal;
   headers?: Record<string, string>;
 };
@@ -52,7 +54,9 @@ export async function post<T>(
   schema: z.ZodMiniType<T>,
   options: Options = {},
 ): Promise<T> {
-  const payload = JSON.stringify(body);
+  const payload = options.encoded
+    ? validate(z.string(), body)
+    : JSON.stringify(body);
   let response: Response;
   let data: unknown;
   try {
@@ -71,7 +75,10 @@ export async function post<T>(
         "Project changed. Reload before continuing.",
       );
     if (response.status >= 500) interrupted(options);
-    data = await response.json();
+    data =
+      response.ok && options.preserveText
+        ? await response.text()
+        : await response.json();
   } catch (error) {
     if (error instanceof ApiError) throw error;
     interrupted(options);

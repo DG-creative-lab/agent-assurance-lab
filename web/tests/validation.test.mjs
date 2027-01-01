@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { defaults, meets, replay, score, select } from "../src/validation.mjs";
+import { defaults, meets, replay, score, select } from "../src/validation.ts";
 const { rows } = JSON.parse(
   readFileSync(new URL("../src/validation-run.json", import.meta.url)),
 );

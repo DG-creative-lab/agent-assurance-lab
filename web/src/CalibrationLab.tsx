@@ -1,6 +1,11 @@
+import { present, entries } from "./features/lab/schema";
+type Study = Recording["study"];
+type Round = Study["rounds"][number];
+import type { Recording } from "./features/lab/calibration";
+import type { Controls } from "./features/lab/viewer";
 import React, { useState } from "react";
 
-const actions = {
+const actions: Record<string, string> = {
   support: "Support",
   contradict: "Contradict",
   investigate: "Look up",
@@ -22,9 +27,18 @@ const routes = {
   scoped_change: "Simplified hybrid",
   full: "Terra · minimal",
 };
-const path = (steps) => steps.map((s) => actions[s]).join(" → ");
-const pct = (n) => (n == null ? "—" : (n * 100).toFixed(1) + "%");
-function Table({ title, headers, children }) {
+const path = (steps: string[]) => steps.map((s) => actions[s]).join(" → ");
+const pct = (n: number | null) =>
+  n == null ? "—" : (n * 100).toFixed(1) + "%";
+function Table({
+  title,
+  headers,
+  children,
+}: {
+  title: string;
+  headers: string[];
+  children: React.ReactNode;
+}) {
   return (
     <div
       className="hybridResults"
@@ -48,11 +62,11 @@ function Table({ title, headers, children }) {
   );
 }
 
-function Journeys({ study, round }) {
-  const [mode, select] = useState("selective"),
+function Journeys({ study, round }: { study: Study; round: Round }) {
+  const [mode, select] = useState<keyof typeof modes>("selective"),
     [index, pick] = useState(2);
-  const row = study.rows[index],
-    trial = round.paths[mode][index],
+  const row = present(study.rows[index]),
+    trial = present(round.paths[mode][index]),
     score = round.scores[mode];
   return (
     <>
@@ -68,7 +82,7 @@ function Journeys({ study, round }) {
           "p95",
         ]}
       >
-        {Object.entries(modes).map(([key, name]) => {
+        {entries(modes).map(([key, name]) => {
           const s = round.scores[key];
           return (
             <tr key={key}>
@@ -97,7 +111,7 @@ function Journeys({ study, round }) {
         role="group"
         aria-label="Continuation policy"
       >
-        {Object.entries(modes).map(([key, name]) => (
+        {entries(modes).map(([key, name]) => (
           <button
             key={key}
             aria-pressed={mode === key}
@@ -120,8 +134,8 @@ function Journeys({ study, round }) {
               [score.wrong_answer, "incorrect answers"],
               [score.failed, "failed reads"],
             ]
-              .filter(([ids]) => ids.length)
-              .map(([ids, text]) => ids.length + " " + text)
+              .filter(([ids]) => ids?.length)
+              .map(([ids, text]) => ids?.length + " " + text)
               .join(" · ")}
       </p>
       <div className="evGrid">
@@ -135,7 +149,7 @@ function Journeys({ study, round }) {
               <strong>{c.question}</strong>
               <small>
                 {score.errors.includes(c.id) ? "Path differs · " : ""}
-                {path(round.paths[mode][i].actual)}
+                {path(present(round.paths[mode][i]).actual)}
               </small>
             </button>
           ))}
@@ -149,8 +163,8 @@ function Journeys({ study, round }) {
           {row.lookup && <p>Available · {row.lookup}</p>}
           <div className="evSteps">
             {trial.actual.map((act, i) => {
-              const result = round.states.find(
-                (s) => s.id === row.id + (i ? "/after" : ""),
+              const result = present(
+                round.states.find((s) => s.id === row.id + (i ? "/after" : "")),
               ).result;
               return (
                 <div key={i}>
@@ -171,14 +185,17 @@ function Journeys({ study, round }) {
                   {result && result.choice !== act && (
                     <p>
                       Policy override · Terra proposed{" "}
-                      {actions[result.choice].toLowerCase()}.
+                      {actions[result.choice]?.toLowerCase()}.
                     </p>
                   )}
                   {result?.quote && act === result.choice && (
                     <p>“{result.quote}”</p>
                   )}
-                  {study.questions[act] && (
-                    <p>Example question · {study.questions[act]}</p>
+                  {entries(study.questions).find(([k]) => k === act)?.[1] && (
+                    <p>
+                      Example question ·{" "}
+                      {entries(study.questions).find(([k]) => k === act)?.[1]}
+                    </p>
                   )}
                 </div>
               );
@@ -201,7 +218,7 @@ function Journeys({ study, round }) {
   );
 }
 
-function Confidence({ round }) {
+function Confidence({ round }: { round: Round }) {
   const c = round.calibration;
   return (
     <>
@@ -252,8 +269,8 @@ function Confidence({ round }) {
               <b>{s.id.replace("/after", " · after lookup")}</b>
               <p>
                 {s.result.sufficient_pct}% estimated sufficient · Expected{" "}
-                {actions[s.expected].toLowerCase()} · Terra chose{" "}
-                {actions[s.result.choice].toLowerCase()}
+                {actions[s.expected]?.toLowerCase()} · Terra chose{" "}
+                {actions[s.result.choice]?.toLowerCase()}
               </p>
             </div>
           ))}
@@ -262,7 +279,15 @@ function Confidence({ round }) {
   );
 }
 
-function Merchant({ study, index, setStudy }) {
+function Merchant({
+  study,
+  index,
+  setStudy,
+}: {
+  study: Study;
+  index: number;
+  setStudy: Controls["setStudy"];
+}) {
   const { totals, outcomes } = study.merchant;
   return (
     <>
@@ -283,8 +308,8 @@ function Merchant({ study, index, setStudy }) {
           "Skipped",
         ]}
       >
-        {Object.entries(routes).map(([key, name]) => {
-          const t = totals[key][index];
+        {entries(routes).map(([key, name]) => {
+          const t = present(totals[key][index]);
           return (
             <tr key={key}>
               <th scope="row">{name}</th>
@@ -298,9 +323,10 @@ function Merchant({ study, index, setStudy }) {
         })}
       </Table>
       <p>
-        The original hybrid skipped {totals.original[index].missing_bypassed} of
-        the two missing offers and still flagged it for review. The simplified
-        route asked Terra about both.
+        The original hybrid skipped{" "}
+        {present(totals.original[index]).missing_bypassed} of the two missing
+        offers and still flagged it for review. The simplified route asked Terra
+        about both.
       </p>
       <p>
         Compare each uncertain note with the direct price from the same record.
@@ -335,10 +361,13 @@ function Merchant({ study, index, setStudy }) {
   );
 }
 
-export default function CalibrationLab({ study, setStudy }) {
+export default function CalibrationLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   const [index, setRound] = useState(0),
     [tab, choose] = useState("Shopper journeys");
-  const round = study.rounds[index];
+  const round = present(study.rounds[index]);
   return (
     <section className="sourceReplay">
       <h2>When should Tess investigate before asking?</h2>

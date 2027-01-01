@@ -1,5 +1,9 @@
+import type { Recording } from "./features/lab/validation";
+type Row = Recording["run"]["rows"][number];
+export type Limits = typeof defaults;
+export type Metrics = ReturnType<typeof score>;
 // Replay only. No decisions depend on the target, split or recorded latency.
-export const policies = {
+export const policies: Record<string, string> = {
   actor: "Assistant",
   validator: "Blind validator",
   selective: "Check citations",
@@ -14,8 +18,11 @@ export const defaults = {
   p95: 6000,
 };
 
-export function replay({ actor, validator, context }, policy) {
-  if (!(policy in policies)) throw new Error("Unknown policy");
+export function replay(
+  { actor, validator, context }: Pick<Row, "actor" | "validator" | "context">,
+  policy: string,
+) {
+  if (!Object.hasOwn(policies, policy)) throw new Error("Unknown policy");
   let calls = [actor],
     choice = actor.choice;
   if (policy === "validator") {
@@ -47,14 +54,15 @@ export function replay({ actor, validator, context }, policy) {
   };
 }
 
-const percent = (n, d) => (d ? (100 * n) / d : null);
-export function score(rows, policy) {
+const percent = (n: number, d: number) => (d ? (100 * n) / d : null);
+export function score(rows: Row[], policy: string) {
   const cases = rows.map((row) => ({ ...row, ...replay(row, policy) }));
-  const count = (fn) => cases.filter(fn).length;
-  const correct = (r) => r.expected === r.choice;
-  const cited = (r) => r.choice.startsWith("cite_");
+  type Sample = (typeof cases)[number];
+  const count = (fn: (r: Sample) => boolean) => cases.filter(fn).length;
+  const correct = (r: Sample) => r.expected === r.choice;
+  const cited = (r: Sample) => r.choice.startsWith("cite_");
   const right = count((r) => cited(r) && correct(r));
-  const recall = (prefix) =>
+  const recall = (prefix: string) =>
     percent(
       count((r) => r.expected.startsWith(prefix) && correct(r)),
       count((r) => r.expected.startsWith(prefix)),
@@ -78,21 +86,21 @@ export function score(rows, policy) {
       : null,
   };
 }
-export function meets(metrics, limits) {
-  return Object.keys(defaults).every(
+export function meets(metrics: Metrics, limits: Limits) {
+  return (["precision", "recall", "ask", "search", "p95"] as const).every(
     (k) =>
       metrics[k] !== null &&
       Number.isFinite(limits[k]) &&
       (k === "p95" ? metrics[k] <= limits[k] : metrics[k] >= limits[k]),
   );
 }
-export function select(rows, limits) {
+export function select(rows: Row[], limits: Limits) {
   const development = rows.filter((r) => r.split === "development");
   const scores = Object.keys(policies).map((p) => score(development, p));
   const eligible = scores.filter((s) => meets(s, limits));
   const candidate = eligible.sort(
     (a, b) =>
-      a.perThousand - b.perThousand ||
+      (a.perThousand ?? Infinity) - (b.perThousand ?? Infinity) ||
       a.wrongAsks - b.wrongAsks ||
       b.correct - a.correct,
   )[0];
