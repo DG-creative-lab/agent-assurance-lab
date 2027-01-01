@@ -1,0 +1,21 @@
+{
+  "protocol": "ff48231caf041a44949faf7949d39ccae38336cef7c0714b1291c14b221f168b",
+  "recording": "4cbb2b46bddd1d10303692ca6b71352c77e92ac07c2a782a7d5283a689538736",
+  "result": "1ef90d3703e7233eddb6439eed03275c1ae071f291ff279ed449aae02e340c99",
+  "limit": 96,
+  "evaluator": "stage-aware/v1",
+  "simulation": {
+    "version": "acquisition/v1",
+    "methods": ["stop", "always", "uncertain", "separate", "combined", "priced"],
+    "scenarios": ["saved", "web", "missing", "budget", "timeout"],
+    "timeout_ms": 6000,
+    "timeout_charge": "full-reservation",
+    "timing": "serial-plus-lookup/nearest-rank-p95/v1",
+    "overhead_ms_per_request": 0,
+    "search_quote": "median-authority-web-calls/v1",
+    "saved": {"micro_usd": 0, "ms": 0},
+    "units": "micro-USD per input token, output token and search",
+    "rate_source": "OpenAI Terra standard uncached and web search list prices, 2026-12-31",
+    "rates": {"input": 1, "output": 5, "search": 10000}
+  }
+}

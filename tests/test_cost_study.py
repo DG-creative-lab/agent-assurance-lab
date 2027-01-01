@@ -1,9 +1,9 @@
 """A combined answer is usable only for its authorised evidence state."""
 
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from assurance_lab.bootstrap import cost_inputs, study_recording
+from assurance_lab.bootstrap import cost_inputs, cost_report, study_recording
 from assurance_lab.commerce.application import cost_study as study
 from assurance_lab.commerce.domain import acquisition_cost as policy
 from assurance_lab.evaluation.adapters.archive import read_recording
@@ -232,3 +232,154 @@ class CostReplayTests(unittest.TestCase):
         self.assertEqual(
             self.data["scenarios"]["saved"]["replay"]["scores"]["priced"]["matched"], 5
         )
+
+    def test_replay_preserves_the_published_report_under_changed_defaults(self):
+        from assurance_lab.commerce.domain.challenges import fingerprint
+
+        with patch.multiple(policy, create=True, TIMEOUT_MS=30000, RATES={}, LOCAL={}):
+            replay = study_recording("cost")["study"]
+        self.assertEqual(replay, self.data)
+        legacy = {
+            k: v for k, v in replay.items() if k not in ("inputs", "projection", "assessment")
+        }
+        self.assertEqual(fingerprint(legacy), cost_inputs()["definition"].result)
+        self.assertEqual(replay["projection"]["kind"], "original")
+        self.assertEqual(replay["assessment"]["kind"], "original")
+        self.assertEqual(
+            replay["inputs"]["measured"],
+            {
+                "requests": 96,
+                "tokens": 52107,
+                "failed": 0,
+                "p95_ms": 3897,
+                "input_tokens": 38784,
+                "output_tokens": 13323,
+            },
+        )
+        self.assertEqual(replay["usage"]["model_cost"], 105399)
+        self.assertEqual(self.combined(replay)["p95_ms"], 8598)
+        self.assertEqual(self.combined(replay)["matched"], 24)
+
+    @staticmethod
+    def combined(report):
+        return report["scenarios"]["timeout"]["fresh"]["scores"]["combined"]
+
+    def test_longer_outage_changes_only_interrupted_journeys_and_never_dispatches(self):
+        with patch.object(study.study, "read", side_effect=AssertionError("live read")):
+            other = cost_report(timeout_ms=30000)
+        self.assertEqual(other["inputs"], self.data["inputs"])
+        for key in ("projection", "assessment"):
+            self.assertNotEqual(other[key]["id"], self.data[key]["id"])
+            self.assertEqual(other[key]["original_id"], self.data[key]["id"])
+        self.assertEqual(other["projection"]["kind"], "hypothetical")
+        self.assertEqual(self.combined(other)["p95_ms"], 32598)
+        self.assertEqual(self.combined(other)["matched"], 24)
+        count = 0
+        for condition, splits in self.data["scenarios"].items():
+            for split, baseline in splits.items():
+                rows = other["scenarios"][condition][split]["rows"]
+                for old, new in zip(baseline["rows"], rows, strict=True):
+                    extra = 24000 if old["status"] == "timeout" else 0
+                    self.assertEqual(new, {**old, "ms": old["ms"] + extra})
+                    count += 1
+        self.assertEqual(count, 960)
+
+    def test_visited_calls_and_reservations_on_each_acquisition_path(self):
+        for condition, status, separate, combined, priced, cost in (
+            ("saved", "opened", ["choice", "after"], ["combined", "after"], ["local", "after"], 0),
+            (
+                "web",
+                "opened",
+                ["choice", "after"],
+                ["combined", "after"],
+                ["search", "after"],
+                23354,
+            ),
+            ("timeout", "timeout", ["choice", "before"], ["combined"], ["search"], 23354),
+            ("missing", "missing", ["before"], ["before"], ["before"], 0),
+            ("budget", "budget", ["before"], ["before"], ["before"], 0),
+        ):
+            rows = self.data["scenarios"][condition]["replay"]["rows"]
+            voice = {r["method"]: r for r in rows if r["id"] == "C1" and r["round"] == 1}
+            for method, steps in (
+                ("separate", separate),
+                ("combined", combined),
+                ("priced", priced),
+            ):
+                row = voice[method]
+                self.assertEqual(
+                    (row["steps"], row["status"], row["lookup_cost"]), (steps, status, cost)
+                )
+
+    def test_repricing_preserves_the_actual_offer_and_measured_usage(self):
+        other = cost_report(rates=[2, 10, 20000])
+        self.assertEqual(other["inputs"], self.data["inputs"])
+        self.assertEqual(other["inputs"]["offered_quote"], self.data["quote"])
+        self.assertEqual(other["quote"]["micro_usd"], 46708)
+        self.assertNotEqual(other["projection"]["id"], self.data["projection"]["id"])
+        terms = other["projection"]["assumptions"]
+        self.assertIn("Hypothetical", terms["rate_source"])
+        self.assertIn("micro-USD", terms["units"])
+        for condition, splits in self.data["scenarios"].items():
+            for split, baseline in splits.items():
+                rows = other["scenarios"][condition][split]["rows"]
+                for old, new in zip(baseline["rows"], rows, strict=True):
+                    self.assertEqual(
+                        new,
+                        {
+                            **old,
+                            "model_cost": 2 * old["model_cost"],
+                            "lookup_cost": 2 * old["lookup_cost"],
+                        },
+                    )
+
+    def test_serial_delay_applies_per_visited_request_only(self):
+        other = cost_report(overhead_ms_per_request=150)
+        self.assertNotEqual(other["projection"]["id"], self.data["projection"]["id"])
+        self.assertEqual(other["inputs"], self.data["inputs"])
+        self.assertEqual(self.combined(other)["p95_ms"], 8598 + 150)
+        scores = other["scenarios"]["timeout"]["fresh"]["scores"]
+        baseline = self.data["scenarios"]["timeout"]["fresh"]["scores"]
+        self.assertEqual(scores["separate"]["p95_ms"], baseline["separate"]["p95_ms"] + 300)
+
+    def test_rescoring_changes_assessment_without_changing_projection(self):
+        other = cost_report(evaluator="full-evidence/v1")
+        self.assertEqual(other["projection"], self.data["projection"])
+        self.assertEqual(other["assessment"]["projection_id"], self.data["projection"]["id"])
+        self.assertNotEqual(other["assessment"]["id"], self.data["assessment"]["id"])
+        self.assertEqual(other["assessment"]["kind"], "reassessment")
+        self.assertEqual(self.combined(other)["matched"], 10)
+        self.assertEqual(other["release"], "hold")
+        self.assertEqual(cost_report(), self.data)
+
+    def test_publication_pin_is_checked_independently_of_the_recording(self):
+        with (
+            patch(
+                "assurance_lab.evaluation.adapters.archive.published_study_id", return_value="wrong"
+            ),
+            self.assertRaisesRegex(ValueError, "Changed published cost definition"),
+        ):
+            cost_report(timeout_ms=30000)
+
+    def test_invalid_overrides_and_corrupt_controls_fail_closed(self):
+        from dataclasses import replace
+
+        for options in (
+            {"timeout_ms": True},
+            {"timeout_ms": 0},
+            {"overhead_ms_per_request": -1},
+            {"rates": [1, 2, -1]},
+            {"rates": [True, 5, 10]},
+            {"evaluator": "unknown"},
+        ):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                cost_report(**options)
+        inputs = {**cost_inputs(), **read_recording("cost-reads")}
+        control = inputs["definition"]
+        with self.assertRaises(ValueError):
+            replace(control.simulation, timing="parallel")
+        inputs["definition"] = replace(
+            control, simulation=replace(control.simulation, timeout_ms=30000)
+        )
+        with self.assertRaisesRegex(ValueError, "Historical cost result"):
+            study.replay(**inputs, evaluator="full-evidence/v1")

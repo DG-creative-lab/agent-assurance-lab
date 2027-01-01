@@ -2,24 +2,6 @@
 
 from . import adaptive
 
-# Integer millionths of a US dollar, standard uncached short-context list prices.
-RATES = {"input": 1, "output": 5, "search": 10000}
-LOCAL = {"micro_usd": 0, "ms": 0}
-
-
-def model_price(call):
-    return call["input_tokens"] * RATES["input"] + call["output_tokens"] * RATES["output"]
-
-
-def web_quote(calls):
-    from statistics import median
-
-    readings = [c for c in calls if c["kind"] == "web"]
-    return {
-        "micro_usd": median(model_price(c) + RATES["search"] for c in readings),
-        "ms": median(c["ms"] for c in readings),
-    }
-
 
 def valid_assessment(state, result):
     if not isinstance(result, dict) or set(result) != {"answer", "choice"}:
@@ -31,13 +13,11 @@ def valid_assessment(state, result):
 
 METHODS = ("stop", "always", "uncertain", "separate", "combined", "priced")
 SCENARIOS = ("saved", "web", "missing", "budget", "timeout")
-TIMEOUT_MS = 6000
 
 
-def scenario(name, price):
+def scenario(name, quote):
     if name not in SCENARIOS:
         raise ValueError("Unknown lookup condition.")
-    quote = LOCAL if name == "saved" else price
     return {
         **quote,
         "available": name != "missing",
@@ -66,13 +46,20 @@ def fallback(answer):
     return {"finding": "insufficient", "reason": "The requested evidence was unavailable."}
 
 
-def evaluate(trace, target):
+def evaluate(trace, target, evaluator):
     action = trace["action"]
     stage = "after" if trace["status"] == "opened" else "before"
     finding = trace["answer"]["finding"] if trace["answer"] else "failed"
     precluded = trace["status"] in ("missing", "budget")
     wanted = "stop" if precluded else target["action"]
-    expected = target["before"] if precluded or trace["status"] == "timeout" else target["after"]
+    if evaluator == "stage-aware/v1":
+        expected = (
+            target["before"] if precluded or trace["status"] == "timeout" else target["after"]
+        )
+    elif evaluator == "full-evidence/v1":
+        expected = target["after"]
+    else:
+        raise ValueError("Unknown cost evaluator.")
     route = action == wanted if wanted else None
     correct = finding == expected if expected else None
     visible = target[stage]
