@@ -140,7 +140,7 @@ For the two saved-passage workflows, the host checks **AI Visibility**, selects 
 
 ### Tenant and authority model
 
-The [pilot](workspace.md#provisional-permissions) checks tenant membership and project ownership. The [hosted design](decisions/0007-tenant-access.md) also requires an explicit assignment for project access, including for a tenant Admin. The current schema has no assignment table.
+The [pilot](workspace.md#provisional-permissions) checks tenant membership and project ownership. The [hosted design](decisions/0007-tenant-access.md) also requires an explicit assignment for project access, including for a tenant Admin. Project administration requires both tenant Admin status and approval on that assignment. The current schema has no assignment table.
 
 A tenant is a client workspace. A person can be an analyst for one client and a reviewer for another. A project belongs to exactly one tenant. Project names and resource identifiers can repeat across clients.
 

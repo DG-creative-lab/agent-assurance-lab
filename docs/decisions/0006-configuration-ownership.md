@@ -28,10 +28,24 @@ Bootstrap composes approved implementations, deployment profiles and credential 
 
 1. **Define.** The owner specifies the type, units, schema version, allowed scopes, default, bounds, sensitivity, approval rule and compatibility with readers and runners. An absent value inherits only where declared. Explicit clearing has a declared meaning or fails validation.
 2. **Resolve.** Check [current authority](0007-tenant-access.md). Apply platform defaults, permitted tenant choices and then permitted project overrides. Validate each layer against its parent and host restrictions. Reject unknown keys, unsupported versions, conflicting activations and missing required values before any effect. Show users only the effective fields they may see.
-3. **Activate.** Append an immutable revision with actor, reason, scope, parent, effective time and approval reference where required. Compare the expected active revision before switching the pointer. A losing writer must reload. Rollback is another recorded activation of a compatible, permitted revision.
+3. **Activate.** Store immutable revisions. Rollback is a new activation of a compatible earlier revision under current rules. Apply the [same transaction checks](#activation-and-rollback) to both.
 4. **Pin.** Record the resolved values or immutable references, their origins, runner and evaluator versions, evidence revisions and cost assumptions. Preserve the exact ordered request representation where order affects the model. A digest over sorted keys alone misses presentation changes. Distinguish estimates, reservations and actual usage.
 5. **Replay.** Load the original versions and verify content under current access. Changing a timeout or evaluator creates a linked projection or assessment. Preserve the original result. A new execution gets a new run ID. Retrying finalisation cannot dispatch the provider again.
 6. **Retire.** Additive fields may use an old reader only when compatibility tests prove identical meaning. A changed unit, default, order or interpretation requires a new compatible reader or explicit migration. Deprecate for new work first. Inventory dependants, verify migration and rollback, then retire readers only after retention and replay obligations are addressed. Report unavailable history explicitly when the original cannot be reproduced.
+
+### Activation and rollback
+
+At the time the change takes effect, perform all three steps in one transaction.
+
+1. Compare the active revisions at the target and every inherited scope with those observed during validation. Check for newly inserted overrides where none existed.
+2. Recheck authority and approvals. Resolve the proposed configuration against current parents and validate the complete result against current limits.
+3. Switch the active pointer and append a record of actor, reason, scope, selected revision, inherited revisions, effective time and required approval references.
+
+Protect the checked revisions through commit. On conflict leave the pointer unchanged and require fresh resolution and validation.
+
+**Acceptance check.** Validate a project override of eight reads under a tenant ceiling of ten. Lower the ceiling to five without changing the project revision. Both activating the pending override and rolling back to a historical eight-read revision must fail, including when the tenant change commits between validation and the switch. Verify the project pointer stays unchanged.
+
+Repeat with a fresh, permitted four-read override and verify the activation records the new tenant revision. If the ceiling drops after activation, reject an out-of-bounds configuration at the next resolution before any effect.
 
 ## Two ways to extend a study
 
@@ -42,7 +56,7 @@ Bootstrap composes approved implementations, deployment profiles and credential 
 ## Review checklist
 
 - [ ] Identify the owner, scope, lifecycle, compatibility rule and one source of truth. Record the migration test in the [inventory](../configuration-inventory.md).
-- [ ] Test a permitted operation, denied direct request, tenant switch, revoked grant and conflicting revision. Recheck authority before effects and delivery.
+- [ ] Test a permitted operation, denied direct request, tenant switch and revoked grant. Race activation and rollback against changes to the target and inherited revisions. Recheck authority before effects and delivery.
 - [ ] Show evidence provenance, ordered inputs, unavailable-content handling and independent scoring. Keep labels and future evidence out of decisions.
 - [ ] Compare workloads and cost, protecting caps and reservations in every arm. Show safe retries and reconciliation of unknown outcomes.
 - [ ] Demonstrate replay, rollback and an offline control. Report changed shopper outcomes and reviewer work. Keep contributor instructions out of runtime skills.
