@@ -293,6 +293,12 @@ export default function EvaluationLab(props: Props) {
           )}
         </header>
         <div className="evBody">
+          {project && state.legacy_baseline && (
+            <p role="note">
+              Content checks began at revision {state.legacy_baseline}. Earlier
+              settings and contents are unverified.
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
           {!catalogue ? (
             !error && <p role="status">Opening Lab…</p>

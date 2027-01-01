@@ -30,6 +30,7 @@ from .domain import (
     title,
 )
 from .domain import validation_memory as memory
+from .domain.history import ContentError, LegacyProject, check_capacity
 from .ports import (
     Authorize,
     BindInvestigation,
@@ -41,6 +42,7 @@ from .ports import (
     EvidenceReadStore,
     FileSource,
     FormKnowledge,
+    HistoryStore,
     PlanCollection,
     PrepareReading,
     ProjectStore,
@@ -57,6 +59,7 @@ def create(store: ProjectStore, project: Project, name: str, instructions: str):
         "id": project.project_id,
         "name": title(name),
         "revision": 1,
+        "settings_revision": 1,
         "updated": now(),
         "instructions": text(instructions, 4000, blank=True),
         "files": [],
@@ -65,6 +68,50 @@ def create(store: ProjectStore, project: Project, name: str, instructions: str):
     }
     store.commit(project, state, 0)
     return state
+
+
+def project_snapshot(project, store: HistoryStore, authorize, action, payload):
+    """Authorise the requested scope again before returning history or exporting data."""
+    actor = authorize()
+
+    def check():
+        if actor != authorize():
+            raise PermissionError("Project access changed.")
+
+    if action == "open":
+        try:
+            result = {"state": store.read(project)}
+        except LegacyProject:
+            result = {"legacy": store.legacy_preview(project)}
+    elif action == "upgrade-project":
+        if not isinstance(payload, dict) or set(payload) != {"baseline"}:
+            raise ValueError("Review the unverified baseline first.")
+        store.upgrade(project, payload["baseline"], check)
+        result = {"state": store.read(project)}
+    else:
+        keys = {"revision", "file"} if action == "download" else {"revision"}
+        if (
+            not isinstance(payload, dict)
+            or set(payload) != keys
+            or type(payload["revision"]) is not int
+        ):
+            raise ValueError("Supply the current project revision.")
+        if action == "download":
+            result = store.download(project, payload["revision"], payload["file"])
+        elif action == "settings-history":
+            revision, history = store.settings_history(project)
+            if revision != payload["revision"]:
+                raise ValueError("Project changed. Reload before reading history.")
+            result = {"revision": revision, "history": history}
+        elif action == "export":
+            state = store.read(project)
+            if state["revision"] != payload["revision"]:
+                raise ValueError("Project changed. Reload before exporting.")
+            result = {"state": state}
+        else:
+            raise PermissionError
+    check()
+    return result
 
 
 ACTIONS = {
@@ -200,7 +247,11 @@ def review_match(project, store, authorize, payload, decide, search):
     if value is None:
         reviews.pop(key, None)
     else:
-        reviews[key] = {"value": value, "at": now()}
+        reviews[key] = {
+            "value": value,
+            "at": now(),
+            "settings_revision": state["settings_revision"],
+        }
     item["review"] = reviews.get(key)
     # Restore the original search order on ties, including when clearing a review.
     result["matches"].sort(key=review_rank)
@@ -211,8 +262,7 @@ def review_match(project, store, authorize, payload, decide, search):
 
 def _commit(project, store, state, revision):
     state.update(updated=now(), revision=revision + 1)
-    if len(json.dumps(state, ensure_ascii=False).encode()) > 16_000_000:
-        raise ValueError("This local project has reached its 16 MB limit")
+    check_capacity(state)
     store.commit(project, state, revision)
 
 
@@ -277,6 +327,7 @@ def change(
     saved = None
     if action == "settings":
         state.update(
+            settings_revision=revision + 1,
             name=title(payload["name"]),
             instructions=text(payload["instructions"], 4000, blank=True),
         )
@@ -292,6 +343,7 @@ def change(
                     id=key(),
                     actor=actor,
                     file=incoming["id"],
+                    settings_revision=state["settings_revision"],
                     recorded=now(),
                     revision=revision + 1,
                 )
@@ -300,6 +352,8 @@ def change(
         if monitor and index and state.get("beliefs"):
             projection = knowledge_view(project, state, index, monitor.today)
             formation.source_changed(state, projection, incoming["id"])
+        if payload["text"] != incoming["text"]:
+            incoming["_original"] = payload["text"]
     elif action == "acknowledge-source":
         if not monitor:
             raise PermissionError
@@ -338,7 +392,14 @@ def change(
                 decision["method"],
                 decision["limit"],
             )
-            chat["context"] = {**context, "route": decision}
+            # Follow-ups inherit the saved plan, even after project defaults change.
+            if not previous:
+                chat["settings_revision"] = state["settings_revision"]
+            chat["context"] = {
+                **context,
+                "route": decision,
+                "settings_revision": chat.get("settings_revision"),
+            }
             plan = run("plan", {"fields": fields})
             proposal = None
             if action == "investigate":
@@ -348,7 +409,14 @@ def change(
             chat["engine"] = "agent" if proposal else "rules"
             chat["plan"] = plan
             chat["name"] = chat["name"] or message.splitlines()[0][:72]
-            chat["messages"].append({"role": "user", "text": message, "created": now()})
+            chat["messages"].append(
+                {
+                    "role": "user",
+                    "text": message,
+                    "created": now(),
+                    "settings_revision": chat.get("settings_revision"),
+                }
+            )
             if plan["ready"]:
                 saved = artifact(
                     chat, "plan", plan["inputs"]["product"] + " · " + plan["method"], plan
@@ -356,6 +424,7 @@ def change(
             chat["messages"].append(
                 {
                     "role": "assistant",
+                    "settings_revision": chat.get("settings_revision"),
                     "text": response(plan),
                     "proposal": proposal,
                     "created": now(),
@@ -376,11 +445,14 @@ def change(
                 raise ValueError("Review the current plan before saving")
             for scenario, query in zip(plan["scenarios"], queries, strict=True):
                 scenario["text"] = text(query, 4000)
+            if not chat.get("plan"):
+                chat["settings_revision"] = state["settings_revision"]
             chat.pop("context", None)
             chat["plan"] = plan
             name = (plan["inputs"]["product"] or "Draft") + " · " + plan["method"]
             saved = artifact(chat, "plan", name, plan)
         if saved:
+            saved["settings_revision"] = chat.get("settings_revision")
             _attach(state, chat, saved, activity=action == "save-plan")
         chat["updated"] = now()
         chats.insert(0, chat)
@@ -401,6 +473,7 @@ def _attach(state, chat, saved, *, activity):
         chat["messages"].append(
             {
                 "role": "activity",
+                "settings_revision": saved["settings_revision"],
                 "text": "Saved " + saved["name"],
                 "created": now(),
                 "artefact": saved["id"],
@@ -436,6 +509,7 @@ def acquire(project, store, authorize, actor, run, state, payload, form=None):
         if event["artefact"]:
             chat_id = find(state["artefacts"], event["artefact"])["chat"]
     else:
+        event["settings_revision"] = state["settings_revision"]
         if report:
             if chat:
                 chats.remove(chat)
@@ -443,6 +517,7 @@ def acquire(project, store, authorize, actor, run, state, payload, form=None):
                 chat = new_chat("")
             chat_id = chat["id"]
             saved = artifact(chat, "investigation", report["comparison"]["target"], report)
+            saved["settings_revision"] = state["settings_revision"]
             saved["parent"] = parent
             event["artefact"] = saved["id"]
             report["acquisition"] = event
@@ -558,6 +633,7 @@ class _ApprovedReads:
                 raise ValueError("Date changed. Review the request again.")
             receipt = {
                 "schema": self.schema,
+                "settings_revision": state["settings_revision"],
                 "id": identity,
                 "artefact": item_id,
                 "origin": self.origin,
@@ -571,8 +647,7 @@ class _ApprovedReads:
                 "permission": self.permission,
             }
             state.setdefault(self.ledger, []).append(receipt)
-            if len(json.dumps(state, ensure_ascii=False).encode()) > 15_750_000:
-                raise ValueError("Insufficient project space for a collection receipt.")
+            check_capacity(state, reserving=True)
             check_access()
             _commit(project, self.store, state, revision)
             self.running.add(identity)
@@ -744,6 +819,7 @@ class ResearchProbes(_ApprovedReads):
             "limitations": "Single provider run. No evidence of population demand.",
         }
         event, _ = observations.prepare(state, row["actor"], meta, kind, capture, report, None)
+        event["settings_revision"] = row.get("settings_revision")
         event["probe"] = row["id"]
         if report:
             chat_id = plan["chat"]
@@ -752,6 +828,7 @@ class ResearchProbes(_ApprovedReads):
             if chat_id:
                 chats.remove(chat)
             saved = artifact(chat, "investigation", plan["target"], report)
+            saved["settings_revision"] = row.get("settings_revision")
             saved["parent"] = None
             row["artefact"] = event["artefact"] = saved["id"]
             report["acquisition"] = event
@@ -775,7 +852,7 @@ def review_evidence(project, store, authorize, action, payload, check):
         raise ValueError("Project changed. Reload before reviewing.")
     identity = observations.identifier(payload["id"])
     fields = payload["review"]
-    stamp = {"actor": actor, "recorded": now()}
+    stamp = {"actor": actor, "recorded": now(), "settings_revision": state["settings_revision"]}
     if action == "resolve":
         receipt = find(state.get("probes", []), identity)
         if not receipt.get("quarantine") or receipt.get("resolution"):
@@ -813,8 +890,8 @@ class _EvidenceReads(_ApprovedReads):
         run, usage = binding
         try:
             return super()._execute(project, check_access, receipt, run, started)
-        except PermissionError:
-            # The reservation permits accounting only, even if the actor has gone away.
+        except (PermissionError, ContentError):
+            # A failed integrity check must also withhold results and preserve usage.
             self.store.discard_pending_read(
                 project, self.ledger, receipt, usage(), round((monotonic() - started) * 1000)
             )

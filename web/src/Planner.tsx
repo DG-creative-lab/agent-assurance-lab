@@ -47,6 +47,7 @@ export default function Planner({
   fileData,
   save,
   savePlan,
+  verifiedExport,
   capture,
   probe,
 }: Props) {
@@ -374,13 +375,24 @@ export default function Planner({
           )}
           {plan && (
             <button
-              onClick={() =>
-                save(
-                  "plan.json",
-                  "application/json",
-                  JSON.stringify(plan, null, 2),
-                )
-              }
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  // Preserve unsaved query edits only after rechecking the source snapshot.
+                  await verifiedExport();
+                  save(
+                    "plan.json",
+                    "application/json",
+                    JSON.stringify(plan, null, 2),
+                  );
+                } catch (err) {
+                  setError(err.message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
             >
               <Download /> Export
             </button>

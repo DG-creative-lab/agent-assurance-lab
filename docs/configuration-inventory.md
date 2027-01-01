@@ -26,6 +26,8 @@ The owner controls the meaning and writes for its records. Database means scoped
 | [Frontend build and contracts](decisions/0008-frontend.md) | Web · repository and browser session | Reviewed code and lockfile in Git. Rebuild the previous matched host and assets to roll back. | [Control](frontend-baseline.md), offline bookmarks, callback and export comparison. |
 | [Study views](../web/src/Study.tsx), [conclusions](../web/src/SkillLab.tsx) and [upload limits](../web/src/features/chat/Library.tsx) | Web owns rendering. Each service owns its scoped values. | Render verified server projections. Keep temporary exploration local and labelled. | Compare API, UI and export. Reject altered gates and clear stale results on tenant switch. |
 
+The [local project history](decisions/0003-project-memory.md#local-history-and-integrity) now uses a single versioned manifest with settings revisions and scoped content digests. The [migration tests](../tests/test_project_history.py) cover restart, two projects, interrupted publication and explicit adoption of unverified legacy content. Hosted settings and private object storage remain separate work.
+
 ## Frozen fingerprints
 
 The baseline contains **39** lowercase 64-character hexadecimal literals in **19** application Python files. These identify different things, including prompts, labels and prior recordings. Import each by its original meaning and algorithm. Do not regenerate expected values from the file being verified.
