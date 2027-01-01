@@ -1,3 +1,13 @@
+import type {
+  Knowledge,
+  KnowledgeDraft,
+  ReviewState,
+  Change,
+  Edit,
+  Case,
+} from "./features/knowledge/contracts";
+type Context = { state: ReviewState; knowledge: Knowledge };
+type Props = Context & { change: Change; edit: Edit | null };
 import React, { useState } from "react";
 
 const title = {
@@ -6,9 +16,14 @@ const title = {
   challenge: "Evidence changed",
 };
 
-function Details({ draft, knowledge, state }) {
+function Details({
+  draft,
+  knowledge,
+  state,
+}: Context & { draft: KnowledgeDraft }) {
   if (draft.belief) {
-    const belief = knowledge.beliefs[draft.belief];
+    const belief = draft.belief ? knowledge.beliefs[draft.belief] : undefined;
+    if (!belief) return <p>Original belief unavailable.</p>;
     return (
       <>
         <b>{belief.statement}</b>
@@ -23,11 +38,11 @@ function Details({ draft, knowledge, state }) {
     );
   }
   return Object.keys(draft.evidence).map((id) => {
-    const {
-      capture: c,
-      comparison: m,
-      acquisition: a,
-    } = state.artefacts.find((item) => item.id === id).data;
+    const item = state.artefacts.find(
+      (item): item is Case => item.kind === "investigation" && item.id === id,
+    );
+    if (!item) return <p key={id}>Original answer unavailable.</p>;
+    const { capture: c, comparison: m, acquisition: a } = item.data;
     return (
       <div key={id}>
         <b>
@@ -40,7 +55,7 @@ function Details({ draft, knowledge, state }) {
         </b>
         <p>
           {m.target} · {m.seller || "Seller unknown"} · {c.market} · {c.surface}{" "}
-          · {a.origin.replaceAll("_", " ")}
+          · {(a?.origin ?? "unknown").replaceAll("_", " ")}
         </p>
         <p>{c.question}</p>
         <blockquote>{c.answer}</blockquote>
@@ -59,28 +74,38 @@ function Details({ draft, knowledge, state }) {
   });
 }
 
-function Draft({ draft, knowledge, state, change, edit }) {
+function Draft({
+  draft,
+  knowledge,
+  state,
+  change,
+  edit,
+}: Props & { draft: KnowledgeDraft }) {
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
-  async function submit(event) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    const submitter =
+      event.nativeEvent instanceof SubmitEvent
+        ? event.nativeEvent.submitter
+        : null;
     event.preventDefault();
-    if (busy) return;
+    if (busy || !(submitter instanceof HTMLButtonElement)) return;
     const note = new FormData(event.currentTarget).get("note");
     wait(true);
     try {
       await change("review-draft", {
         draft: draft.id,
-        choice: event.nativeEvent.submitter.value,
+        choice: submitter.value,
         note,
       });
     } catch (err) {
-      fail(err.message);
+      fail(err instanceof Error ? err.message : "Review unavailable.");
       wait(false);
     }
   }
   const current = draft.status === "pending";
   const mission = knowledge.missions[draft.case];
-  const belief = knowledge.beliefs[draft.belief];
+  const belief = draft.belief ? knowledge.beliefs[draft.belief] : undefined;
   return (
     <article className="kbEntry">
       <div className="evMeta">
@@ -143,7 +168,7 @@ function Draft({ draft, knowledge, state, change, edit }) {
       {draft.decision && (
         <p>
           Linked to the decision at revision{" "}
-          {knowledge.beliefs[draft.decision].revision}.
+          {knowledge.beliefs[draft.decision]?.revision ?? "unavailable"}.
         </p>
       )}
       {edit &&
@@ -184,7 +209,7 @@ function Draft({ draft, knowledge, state, change, edit }) {
   );
 }
 
-export default function KnowledgeDrafts({ knowledge, ...props }) {
+export default function KnowledgeDrafts({ knowledge, ...props }: Props) {
   const rows = Object.values(knowledge.drafts).sort(
     (a, b) => b.revision - a.revision,
   );

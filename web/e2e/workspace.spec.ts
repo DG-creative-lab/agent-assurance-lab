@@ -259,3 +259,32 @@ test("failed submission preserves the draft and makes one request", async ({
   await expect(message(page)).toHaveValue("Keep this question");
   expect(count).toBe(1);
 });
+
+test("a dated offer stays in project history and is available on reopen", async ({
+  page,
+}) => {
+  await page.goto("/#lab/knowledge/Commerce");
+  await button(page, "Record offer").click();
+  for (const [label, value] of Object.entries({
+    Brand: "Demo",
+    Product: "Coffee",
+    "Variant ID or SKU": "D-1",
+    Seller: "Demo seller",
+    "Review by": "2099-01-01",
+    "Page URL": "https://example.org/coffee",
+    "Exact merchant passage": "A bag of coffee.",
+  })) {
+    await page.getByRole("main").getByLabel(label, { exact: true }).fill(value);
+  }
+  await button(page, "Save offer").click();
+  await expect(
+    page.getByText("Current offers · 1", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await page.getByText("Current offers · 1", { exact: true }).click();
+  await expect(
+    page.getByText("A bag of coffee.", { exact: true }),
+  ).toBeVisible();
+  await button(page, "Activity").click();
+  await expect(page.getByText("Activity record")).toBeVisible();
+});

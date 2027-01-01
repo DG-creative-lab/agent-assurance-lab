@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { firstChange, linkedClaim, reviewPercent } from "../src/sourceChange.mjs";
+import { firstChange, linkedClaim, reviewPercent } from "../src/sourceChange.ts";
 
 test("compare page text independently of headers and whitespace", () => {
   const before = { text: "Captured: Monday\r\n\r\nDecaf  in stock" };

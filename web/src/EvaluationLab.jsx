@@ -1,3 +1,5 @@
+import { historySchema } from "./features/knowledge/contracts";
+import { validate } from "./shared/api";
 import { PatternReview } from "./AuthorityLab";
 import React, { useEffect, useState } from "react";
 import {
@@ -155,7 +157,12 @@ export default function EvaluationLab(props) {
         set(cat);
         if (!standalone && cat.project.activity) {
           const value = await api("lab-history", { revision: state.revision });
-          if (active) update(value);
+          if (active) {
+            const history = validate(historySchema, value);
+            if (history.revision !== state.revision)
+              throw Error("Project changed. Reload before continuing.");
+            update(history);
+          }
         }
       })
       .catch((e) => {

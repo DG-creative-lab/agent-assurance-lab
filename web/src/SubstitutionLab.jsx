@@ -1,4 +1,4 @@
-import { reviewPercent as pct } from "./sourceChange.mjs";
+import { reviewPercent as pct } from "./sourceChange";
 import React, { useState } from "react";
 
 const routes = {

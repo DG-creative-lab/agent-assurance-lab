@@ -1,5 +1,5 @@
 import HybridLab from "./HybridLab";
-import { impactReasons } from "./sourceChange.mjs";
+import { impactReasons } from "./sourceChange";
 import React, { useState } from "react";
 
 const names = {

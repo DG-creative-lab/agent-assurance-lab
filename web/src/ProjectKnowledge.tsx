@@ -1,9 +1,24 @@
+import type {
+  ReviewProps,
+  Knowledge,
+  Offer,
+  Belief,
+  Pattern,
+  Edit,
+  Prior,
+  Mode,
+  ReviewState,
+  Change,
+  Case,
+} from "./features/knowledge/contracts";
+type Context = { knowledge: Knowledge; state: ReviewState };
+type EditorState = { mode: Mode; prior?: Prior };
 import React, { useState } from "react";
-import { emptyRef, initialEvidence } from "./beliefEvidence.mjs";
+import { emptyRef, initialEvidence } from "./beliefEvidence";
 import KnowledgeDrafts from "./KnowledgeDrafts";
 import "./knowledge.css";
 
-const statuses = {
+const statuses: Record<string, string> = {
   proposed: "Proposed",
   disputed: "Counterevidence",
   recorded: "Recorded",
@@ -20,12 +35,17 @@ const heading = {
   belief: "Record belief",
   pattern: "Propose pattern",
 };
-const label = (o) =>
+const label = (
+  o: Pick<
+    Offer,
+    "brand" | "product" | "variant" | "seller" | "market" | "captured"
+  >,
+) =>
   [o.brand, o.product, o.variant, o.seller, o.market, o.captured].join(" · ");
-const sortRecent = (rows) =>
+const sortRecent = <T extends { revision: number }>(rows: Record<string, T>) =>
   Object.values(rows).sort((a, b) => b.revision - a.revision);
 
-function OfferFields({ source, today }) {
+function OfferFields({ source, today }: { source?: Prior; today: string }) {
   return (
     <>
       <p>
@@ -55,7 +75,9 @@ function OfferFields({ source, today }) {
               defaultValue={
                 k === "captured"
                   ? today
-                  : (source?.[k] ?? (k === "market" ? "GB" : ""))
+                  : (source?.[
+                      k as "brand" | "product" | "variant" | "seller" | "market"
+                    ] ?? (k === "market" ? "GB" : ""))
               }
             />
           </label>
@@ -79,9 +101,9 @@ function OfferFields({ source, today }) {
   );
 }
 
-function Evidence({ offers, prior }) {
+function Evidence({ offers, prior }: { offers: Offer[]; prior?: Prior }) {
   const [refs, set] = useState(() => initialEvidence(offers, prior?.facts));
-  const update = (i, patch) =>
+  const update = (i: number, patch: Partial<ReturnType<typeof emptyRef>>) =>
     set(refs.map((v, j) => (i === j ? { ...v, ...patch } : v)));
   return (
     <>
@@ -159,10 +181,15 @@ function Evidence({ offers, prior }) {
     </>
   );
 }
-function BeliefFields({ knowledge, prior, state }) {
+function BeliefFields({
+  knowledge,
+  prior,
+  state,
+}: Context & { prior?: Prior }) {
   const cases = Object.entries(knowledge.missions);
   const [id, select] = useState(prior?.case || cases.at(-1)?.[0]);
-  const mission = knowledge.missions[id];
+  const mission = id ? knowledge.missions[id] : undefined;
+  if (!mission) return <p role="alert">Original question unavailable.</p>;
   const offers = Object.values(knowledge.offers).filter(
     (o) => o.status === "current" && o.market === mission.market,
   );
@@ -196,7 +223,11 @@ function BeliefFields({ knowledge, prior, state }) {
         · Consideration unknown
       </p>
       <blockquote>
-        {state.artefacts.find((a) => a.id === id).data.capture.answer}
+        {
+          state.artefacts.find(
+            (a): a is Case => a.kind === "investigation" && a.id === id,
+          )?.data.capture.answer
+        }
       </blockquote>
       <p>
         Choose evidence for one product variant. Only current offers in{" "}
@@ -221,15 +252,22 @@ function BeliefFields({ knowledge, prior, state }) {
   );
 }
 
-function Editor({ mode, prior, knowledge, change, cancel, state }) {
+function Editor({
+  mode,
+  prior,
+  knowledge,
+  change,
+  cancel,
+  state,
+}: Context & EditorState & { change: Change; cancel: () => void }) {
   const [error, fail] = useState(""),
     [busy, wait] = useState(false);
-  async function save(e) {
+  async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const form = new FormData(e.currentTarget);
-    let action = "save-offer",
-      payload = Object.fromEntries(form.entries());
+    let action: Parameters<Change>[0] = "save-offer",
+      payload: Record<string, unknown> = Object.fromEntries(form.entries());
     if (mode !== "offer") {
       payload = {
         previous: prior?.id ?? null,
@@ -258,7 +296,7 @@ function Editor({ mode, prior, knowledge, change, cancel, state }) {
       await change(action, payload);
       cancel();
     } catch (err) {
-      fail(err.message);
+      fail(err instanceof Error ? err.message : "Unable to save.");
       wait(false);
     }
   }
@@ -296,7 +334,9 @@ function Editor({ mode, prior, knowledge, change, cancel, state }) {
                       type="checkbox"
                       name="belief"
                       value={b.id}
-                      defaultChecked={prior?.beliefs.some((r) => r.id === b.id)}
+                      defaultChecked={prior?.beliefs?.some(
+                        (r) => r.id === b.id,
+                      )}
                     />
                     <span>
                       {b.statement}
@@ -332,26 +372,35 @@ function Editor({ mode, prior, knowledge, change, cancel, state }) {
   );
 }
 
-function Trace({ item, knowledge, state, edit }) {
-  const mission = item.mission;
-  const file = (id) => state.files.find((f) => f.id === id);
+function Trace({
+  item,
+  knowledge,
+  state,
+  edit,
+}: Context & { item: Belief | Pattern; edit: Edit | null }) {
+  const belief = "mission" in item;
+  const offerLabel = (id: string) => {
+    const offer = knowledge.offers[id];
+    return offer ? label(offer) : file(id)?.name;
+  };
+  const file = (id: string) => state.files.find((f) => f.id === id);
   const prior =
     item.previous &&
     (knowledge.beliefs[item.previous] || knowledge.patterns[item.previous]);
   return (
     <article className="kbEntry">
       <div className="evMeta">
-        {mission ? "Belief" : "Project pattern"} · {statuses[item.status]} ·
+        {belief ? "Belief" : "Project pattern"} · {statuses[item.status]} ·
         Revision {item.revision}
       </div>
       <h3>{item.statement}</h3>
-      {item.draft && (
+      {belief && item.draft && (
         <p>
           Based on a reviewed Tess draft from revision{" "}
-          {knowledge.drafts[item.draft].revision}.
+          {knowledge.drafts[item.draft]?.revision ?? "unavailable"}.
         </p>
       )}
-      {mission ? (
+      {belief ? (
         <p>{item.decision}</p>
       ) : (
         <p>
@@ -365,14 +414,13 @@ function Trace({ item, knowledge, state, edit }) {
       {item.issues.map((issue, i) => (
         <div key={i} className="evNext">
           <b>{statuses[issue.reason]}</b>
-          {issue.belief && <p>{knowledge.beliefs[issue.belief].statement}</p>}
-          {issue.file && (
+          {issue.belief && (
             <p>
-              {knowledge.offers[issue.file]
-                ? label(knowledge.offers[issue.file])
-                : file(issue.file)?.name}
+              {knowledge.beliefs[issue.belief]?.statement ??
+                "Belief unavailable"}
             </p>
           )}
+          {issue.file && <p>{offerLabel(issue.file)}</p>}
           {issue.replacement && (
             <details>
               <summary>Inspect replacement</summary>
@@ -381,7 +429,7 @@ function Trace({ item, knowledge, state, edit }) {
           )}
         </div>
       ))}
-      {item.status === "narrowed" && (
+      {belief && item.status === "narrowed" && (
         <p>
           Remaining support ·{" "}
           {item.facts
@@ -394,32 +442,34 @@ function Trace({ item, knowledge, state, edit }) {
       )}
       <details>
         <summary>
-          {mission ? "Replay original decision" : "Inspect supporting beliefs"}
+          {belief ? "Replay original decision" : "Inspect supporting beliefs"}
         </summary>
         <p>
           {item.actor} · {new Date(item.recorded).toLocaleString()} ·{" "}
           {statuses[item.initial]}
         </p>
-        {mission ? (
+        {belief ? (
           <>
             <p>
-              <b>{mission.question}</b>
+              <b>{item.mission.question}</b>
             </p>
             <p>
-              {mission.surface} · {mission.origin} · {mission.market} ·{" "}
-              {mission.captured}
+              {item.mission.surface} · {item.mission.origin} ·{" "}
+              {item.mission.market} · {item.mission.captured}
             </p>
             <blockquote>
               {
-                state.artefacts.find((a) => a.id === item.case)?.data.capture
-                  .answer
+                state.artefacts.find(
+                  (a): a is Case =>
+                    a.kind === "investigation" && a.id === item.case,
+                )?.data.capture.answer
               }
             </blockquote>
             <p>
-              {mission.target} ·{" "}
-              {mission.mention === null
+              {item.mission.target} ·{" "}
+              {item.mission.mention === null
                 ? "Mention unchecked"
-                : mission.mention
+                : item.mission.mention
                   ? "Mentioned"
                   : "No mention"}{" "}
               · Consideration unknown
@@ -450,6 +500,7 @@ function Trace({ item, knowledge, state, edit }) {
         ) : (
           item.beliefs.map((ref) => {
             const b = knowledge.beliefs[ref.id];
+            if (!b) return <p key={ref.id}>Original belief unavailable.</p>;
             return (
               <p key={ref.id}>
                 <b>
@@ -474,12 +525,12 @@ function Trace({ item, knowledge, state, edit }) {
       </details>
       {edit &&
         !item.successor &&
-        (!mission || knowledge.missions[item.case]) && (
+        (!belief || knowledge.missions[item.case]) && (
           <button
             className="evBack"
-            onClick={() => edit(mission ? "belief" : "pattern", item)}
+            onClick={() => edit(belief ? "belief" : "pattern", item)}
           >
-            Revise {mission ? "belief" : "pattern"}
+            Revise {belief ? "belief" : "pattern"}
           </button>
         )}
     </article>
@@ -492,8 +543,8 @@ export default function ProjectKnowledge({
   change,
   state,
   record,
-}) {
-  const [editor, setEditor] = useState(null);
+}: ReviewProps) {
+  const [editor, setEditor] = useState<EditorState | null>(null);
   const knowledge = log.knowledge;
   const offers = Object.values(knowledge.offers).filter(
     (o) => o.status === "current",
@@ -501,7 +552,7 @@ export default function ProjectKnowledge({
   const beliefs = sortRecent(knowledge.beliefs);
   const items = sortRecent({ ...knowledge.beliefs, ...knowledge.patterns });
   const canWrite = actions.includes("write-knowledge");
-  const edit = (mode, prior) => setEditor({ mode, prior });
+  const edit: Edit = (mode, prior) => setEditor({ mode, prior });
   const ready =
     new Set(beliefs.filter((b) => b.status === "recorded").map((b) => b.case))
       .size >= 2;

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { impactReasons } from "./sourceChange.mjs";
+import { impactReasons } from "./sourceChange";
 
 const routes = {
   original: "Original hybrid",

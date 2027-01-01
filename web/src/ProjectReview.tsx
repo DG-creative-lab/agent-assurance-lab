@@ -1,10 +1,21 @@
+import type {
+  ReviewState,
+  ReviewProps,
+  History,
+  Case,
+  SourceCheck,
+} from "./features/knowledge/contracts";
+type Entry = History["events"][number];
+type Task = History["pending"][number];
+const verdict = (value: string) =>
+  Object.entries(outcomes).find(([key]) => key === value)?.[1] ?? "Unavailable";
 import ProjectKnowledge from "./ProjectKnowledge";
 import React, { useState } from "react";
-import { firstChange, impactReasons, linkedClaim } from "./sourceChange.mjs";
+import { firstChange, impactReasons, linkedClaim } from "./sourceChange";
 import { outcomes } from "./Investigation";
 
-const when = (value) => new Date(value).toLocaleString();
-const reasons = {
+const when = (value: string) => new Date(value).toLocaleString();
+const reasons: Record<string, string> = {
   first: "First eligible copy for this product and page.",
   changed: "The text differs from the previous eligible copy.",
   duplicate: "The page text is unchanged. No additional review was queued.",
@@ -12,7 +23,13 @@ const reasons = {
   unmatched: "No current case cites this page in the same market.",
   ineligible: "This file is not an eligible dated web source.",
 };
-function FileText({ file, label }) {
+function FileText({
+  file,
+  label,
+}: {
+  file?: ReviewState["files"][number];
+  label: string;
+}) {
   return (
     file && (
       <details>
@@ -24,13 +41,25 @@ function FileText({ file, label }) {
     )
   );
 }
-function Impacts({ state, event, caseId }) {
+function Impacts({
+  state,
+  event,
+  caseId,
+}: {
+  state: ReviewState;
+  event: Entry | SourceCheck;
+  caseId: string;
+}) {
   if (event.discovery_only?.includes(caseId))
     return (
       <div>
         <b>
           Possible match ·{" "}
-          {state.artefacts.find((a) => a.id === caseId)?.data.capture.question}
+          {
+            state.artefacts.find(
+              (a): a is Case => a.kind === "investigation" && a.id === caseId,
+            )?.data.capture.question
+          }
         </b>
         <p>
           The citation has Google UK tracking parameters. The saved page has the
@@ -63,7 +92,7 @@ function Impacts({ state, event, caseId }) {
         {item && (
           <details>
             <summary>
-              {item.origin} · {outcomes[item.verdict]} · Earlier check
+              {item.origin} · {verdict(item.verdict)} · Earlier check
             </summary>
             <p>{item.quote || "No decisive quote recorded."}</p>
             {entry.file !== event.previous && (
@@ -88,7 +117,7 @@ function CaseReview({
   change,
   actions,
   log,
-}) {
+}: ReviewProps & { item: Case; task?: Task; event?: SourceCheck }) {
   const [error, fail] = useState(""),
     [busy, setBusy] = useState(false);
   const capture = item.data.capture;
@@ -104,21 +133,22 @@ function CaseReview({
     (r) => r.artefact === item.id && r.assessment,
   );
   const current = log.current.includes(item.id);
-  const file = (id) => state.files.find((f) => f.id === id);
+  const file = (id?: string | null) => state.files.find((f) => f.id === id);
   const currentCopy =
     event &&
-    state.source_checks.find(
+    state.source_checks?.find(
       (check) => check.file === (log.source_files?.[event.id] ?? event.file),
     );
   const excerpt =
     event?.previous &&
-    firstChange(file(event.previous), file(currentCopy.file));
+    firstChange(file(event.previous), file(currentCopy?.file));
   async function acknowledge() {
+    if (!task || !currentCopy) return;
     setBusy(true);
     try {
       await change("acknowledge-source", task);
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Review unavailable.");
       setBusy(false);
     }
   }
@@ -134,7 +164,7 @@ function CaseReview({
             <b>What changed</b>
             <p>
               {reasons[event.outcome]} {event.product} · Captured{" "}
-              {currentCopy.captured}
+              {currentCopy?.captured ?? "unavailable"}
             </p>
             {excerpt && (
               <div className="evDiff">
@@ -144,7 +174,7 @@ function CaseReview({
               </div>
             )}
             <FileText file={file(event.previous)} label="Earlier copy" />
-            <FileText file={file(currentCopy.file)} label="Current copy" />
+            <FileText file={file(currentCopy?.file)} label="Current copy" />
           </div>
         )}
         {event && <Impacts state={state} event={event} caseId={item.id} />}
@@ -161,23 +191,23 @@ function CaseReview({
             {!current && (
               <p>Corrected observation · Historical evidence only</p>
             )}
-            {run && (
+            {run?.decision && (
               <p>
-                {outcomes[run.decision.action]} · {run.decision.reason}
+                {verdict(run.decision.action)} · {run.decision.reason}
               </p>
             )}
-            {reading && (
+            {reading?.assessment && (
               <p>
                 Reader · {reading.plan.claim} ·{" "}
-                {outcomes[reading.assessment.verdict]}
+                {verdict(reading.assessment.verdict)}
               </p>
             )}
             {review && (
               <p>
-                Analyst · {review.claim} · {outcomes[review.verdict]}
+                Analyst · {review.claim} · {verdict(review.verdict)}
               </p>
             )}
-            {!run && !review && !reading && (
+            {!run && !review && !reading?.assessment && (
               <p>No claim assessment recorded.</p>
             )}
           </div>
@@ -204,7 +234,7 @@ function CaseReview({
         <button className="evPrimary" onClick={() => openItem(item)}>
           Open case
         </button>
-        {event && actions.includes("acknowledge") && (
+        {event && currentCopy && actions.includes("acknowledge") && (
           <button disabled={busy} onClick={acknowledge}>
             Acknowledge
           </button>
@@ -233,7 +263,7 @@ function CaseReview({
                 impact: event.impacts?.[item.id],
                 trigger: "upload",
                 file: event.file,
-                current_file: currentCopy.file,
+                current_file: currentCopy?.file,
                 ...task,
                 mode: "shadow",
                 operations: actions.includes("acknowledge")
@@ -250,10 +280,12 @@ function CaseReview({
   );
 }
 
-function Receipt({ entry, state, openItem }) {
+function Receipt({ entry, state, openItem }: ReviewProps & { entry: Entry }) {
   const file = state.files.find((f) => f.id === entry.file);
   const related = state.artefacts.filter(
-    (a) => a.id === entry.case || entry.cases?.includes(a.id),
+    (a): a is Case =>
+      a.kind === "investigation" &&
+      (a.id === entry.case || !!entry.cases?.includes(a.id)),
   );
   return (
     <>
@@ -313,7 +345,7 @@ function Receipt({ entry, state, openItem }) {
   );
 }
 
-export default function ProjectReview(props) {
+export default function ProjectReview(props: ReviewProps) {
   const { state, log, page, go, actions, knowledgeFiles, visit, record } =
     props;
   const [index, select] = useState(0);
@@ -366,7 +398,8 @@ export default function ProjectReview(props) {
     : inbox
       ? log.pending.map((task) => {
           const item = cases.find((a) => a.id === task.case);
-          const event = state.source_checks.find((e) => e.id === task.event);
+          const event = state.source_checks?.find((e) => e.id === task.event);
+          if (!event || !item) return null;
           return {
             item,
             event,
@@ -392,6 +425,8 @@ export default function ProjectReview(props) {
           title: item.data.capture.question,
           sub: item.data.capture.surface + " · " + item.data.capture.captured,
         }));
+  if (rows.some((row) => !row))
+    return <p role="alert">Linked evidence unavailable.</p>;
   const row = rows[index];
   if (!row)
     return (
@@ -430,20 +465,23 @@ export default function ProjectReview(props) {
     <>
       <div className="evGrid">
         <div className="evChoices">
-          {rows.map((r, i) => (
-            <button
-              key={i}
-              aria-pressed={index === i}
-              onClick={() => select(i)}
-            >
-              <small>{r.label}</small>
-              <strong>{r.title}</strong>
-              <small>{r.sub}</small>
-            </button>
-          ))}
+          {rows.map(
+            (r, i) =>
+              r && (
+                <button
+                  key={i}
+                  aria-pressed={index === i}
+                  onClick={() => select(i)}
+                >
+                  <small>{r.label}</small>
+                  <strong>{r.title}</strong>
+                  <small>{r.sub}</small>
+                </button>
+              ),
+          )}
         </div>
         <div key={index} className="evDetail">
-          {activity ? (
+          {"entry" in row ? (
             <Receipt {...props} entry={row.entry} />
           ) : (
             <CaseReview {...props} {...row} />

@@ -1,3 +1,4 @@
+import { evidenceHistory } from "../features/knowledge/contracts";
 import {
   library,
   planSchema,
@@ -27,6 +28,7 @@ export const stateSchema = z.looseObject({
   instructions: z.string(),
   revision: z.int().check(z.nonnegative()),
   ...library,
+  ...evidenceHistory,
 });
 const opened = z.object({
   state: stateSchema,
@@ -112,6 +114,12 @@ export function legacyAction(
         body,
         z.object({ state: stateSchema, preview: suggestionSchema }),
       );
+    case "review-draft":
+    case "save-belief":
+    case "save-offer":
+    case "propose-pattern":
+    case "acknowledge-source":
+      return post(path, body, z.looseObject({ state: stateSchema }));
     case "message":
     case "live":
     case "save-plan":

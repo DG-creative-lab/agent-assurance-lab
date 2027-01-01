@@ -1,5 +1,7 @@
+import type { Ledgers, Reference } from "./features/knowledge/contracts";
+type Copy = { text: string };
 // Compare the body only. The server owns eligibility and the decision to queue.
-function words(file) {
+function words(file: Copy) {
   const text = file.text.replaceAll("\r\n", "\n");
   return text
     .slice(text.indexOf("\n\n") + 2)
@@ -7,13 +9,14 @@ function words(file) {
     .split(/\s+/);
 }
 
-export function firstChange(previous, current) {
+export function firstChange(previous?: Copy, current?: Copy) {
+  if (!previous || !current) return null;
   const a = words(previous),
     b = words(current);
   let index = 0;
   while (index < a.length && a[index] === b[index]) index++;
   if (index === a.length && index === b.length) return null;
-  function excerpt(tokens) {
+  function excerpt(tokens: string[]) {
     const start = Math.max(0, index - 5);
     const text = tokens.slice(start, index + 9).join(" ");
     return (
@@ -25,7 +28,7 @@ export function firstChange(previous, current) {
   return { earlier: excerpt(a), latest: excerpt(b) };
 }
 
-export const impactReasons = {
+export const impactReasons: Record<string, string> = {
   value_retained:
     "The same named price or pack options appear in both notes. Other details may differ.",
   value_changed:
@@ -41,30 +44,50 @@ export const impactReasons = {
 };
 
 // Resolve the exact historical receipt. Never substitute a later assessment.
-export function linkedClaim(state, caseId, entry) {
+export function linkedClaim(
+  state: Ledgers,
+  caseId: string,
+  entry: Pick<Reference, "ref" | "file">,
+) {
   const [ledger, index, step] = entry.ref;
-  const row = state[ledger]?.[index];
-  if (!row || row.artefact !== caseId) return null;
-  const plan = row.plan || row;
-  const read = ledger === "evidence_runs" ? row.steps?.[step] : row;
-  const source = ledger === "evidence_runs" ? plan.sources?.[step] : plan;
-  if (source?.file !== entry.file || !read) return null;
-  const assessment = read.assessment || read;
-  return {
-    claim: plan.claim,
-    quote: assessment.quote,
-    verdict: assessment.verdict,
-    origin:
-      ledger === "citation_reviews"
-        ? "Analyst"
-        : ledger === "citation_checks"
-          ? "Reader"
-          : "Investigation",
-  };
+  if (ledger === "citation_reviews") {
+    const row = state.citation_reviews?.[index];
+    if (!row || row.artefact !== caseId || row.file !== entry.file) return null;
+    return {
+      claim: row.claim,
+      quote: row.quote,
+      verdict: row.verdict,
+      origin: "Analyst",
+    };
+  }
+  if (ledger === "citation_checks") {
+    const row = state.citation_checks?.[index];
+    if (
+      !row ||
+      row.artefact !== caseId ||
+      row.plan.file !== entry.file ||
+      !row.assessment
+    )
+      return null;
+    return { claim: row.plan.claim, ...row.assessment, origin: "Reader" };
+  }
+  if (ledger !== "evidence_runs") return null;
+  const row = state.evidence_runs?.[index];
+  const read = row?.steps?.[step];
+  if (
+    !row ||
+    row.artefact !== caseId ||
+    row.plan.sources?.[step]?.file !== entry.file ||
+    !read?.assessment ||
+    (read.file != null && read.file !== entry.file)
+  )
+    return null;
+  return { claim: row.plan.claim, ...read.assessment, origin: "Investigation" };
 }
 
 const percent = new Intl.NumberFormat("en-GB", {
   style: "percent",
   maximumFractionDigits: 1,
 });
-export const reviewPercent = (n) => (n == null ? "—" : percent.format(n));
+export const reviewPercent = (n: number | null | undefined) =>
+  n == null ? "—" : percent.format(n);

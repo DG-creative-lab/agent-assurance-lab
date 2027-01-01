@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { impactReasons, reviewPercent as percent } from "./sourceChange.mjs";
+import { impactReasons, reviewPercent as percent } from "./sourceChange";
 
 const names = {
   rules: "Rules",

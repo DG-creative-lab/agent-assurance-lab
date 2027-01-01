@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialEvidence } from "../src/beliefEvidence.mjs";
+import { initialEvidence } from "../src/beliefEvidence.ts";
 
 test("a replaced counter source needs a new passage but still challenges the belief", () => {
   const dock = { file: "dock", quote: "only decaf", role: "support" };

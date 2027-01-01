@@ -93,3 +93,8 @@
 .kbDrafts textarea {
   min-height: 72px;
 }
+
+/* These forms flow with the page and can grow with each evidence row. */
+.kb form {
+  max-height: none;
+}

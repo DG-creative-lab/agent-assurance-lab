@@ -128,3 +128,40 @@ if (false) {
   // @ts-expect-error -- project creation always includes an instructions field.
   void newProject({ name: "Demo" });
 }
+
+test("a correction keeps the original quote and reopens only linked decisions", async () => {
+  const { historySchema } = await import("../src/features/knowledge/contracts");
+  const raw = execFileSync(
+    "python3",
+    [
+      "-B",
+      "-c",
+      `
+import json
+from tests.test_commercial_knowledge import ProjectKnowledgeTests, quote, BASE
+test=ProjectKnowledgeTests()
+test.setUp()
+try:
+    first, second=test.observe(),test.observe("two")
+    a,b=test.offer(),test.offer(seller="Pier")
+    left=test.belief(first,quote(a))
+    right=test.belief(second,quote(b))
+    test.pattern(left,right)
+    test.offer(body="This pack includes regular coffee.",variant="B")
+    print(json.dumps(test.app(BASE+"lab-history",{"revision":test.revision})))
+finally:
+    test.doCleanups()
+`,
+    ],
+    { cwd: "..", encoding: "utf8" },
+  );
+  const history = historySchema.parse(JSON.parse(raw));
+  const beliefs = Object.values(history.knowledge.beliefs);
+  expect(beliefs.map((row) => row.status).sort()).toEqual([
+    "needs_review",
+    "recorded",
+  ]);
+  expect(
+    beliefs.find((row) => row.status === "needs_review")?.facts[0]?.quote,
+  ).toBe("only decaf");
+});
