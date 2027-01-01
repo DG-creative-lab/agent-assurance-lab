@@ -4,7 +4,7 @@
 
 The [three-order architecture](learning-system.md) is the conceptual model. This page maps the existing code to it. See the [knowledge contracts](knowledge-contracts.md), [evaluation design](evaluation.md) and [delivery phases](roadmap.md) for proposed behaviour.
 
-For new work, use [configuration ownership](decisions/0006-configuration-ownership.md), the [migration inventory](configuration-inventory.md) and the [hosted access matrix](decisions/0007-tenant-access.md). These decisions guide the transition from the local pilot. The inventory below describes what runs today.
+For the workspace migration see [frontend decision 0008](decisions/0008-frontend.md). For new work, use [configuration ownership](decisions/0006-configuration-ownership.md), the [migration inventory](configuration-inventory.md) and the [hosted access matrix](decisions/0007-tenant-access.md). These decisions guide the transition from the local pilot. The inventory below describes what runs today.
 
 ## Implementation inventory
 
