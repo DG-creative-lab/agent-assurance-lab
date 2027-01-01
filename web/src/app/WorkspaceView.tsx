@@ -1,3 +1,4 @@
+import { useDrawer } from "../shared/useDrawer";
 import {
   Brief,
   Evidence,
@@ -66,7 +67,6 @@ import {
   FileText,
   FlaskConical,
   Shapes,
-  Menu,
   MessageSquareText,
   Monitor,
   Plus,
@@ -111,6 +111,7 @@ export default function WorkspaceView({
     navigation,
     go,
   } = useNavigation(active, initialChat);
+  const drawer = useDrawer("Menu", menu, setMenu);
   const showingLab = currentMode === "lab";
   const mode = showingLab ? "project" : currentMode;
   const [memoryId, focusMemory] = useState<string | null>(null);
@@ -314,16 +315,11 @@ export default function WorkspaceView({
     <>
       <Activity mode={showingLab ? "hidden" : "visible"}>
         <div className="shell">
-          {menu && (
-            <button
-              className="veil"
-              aria-label="Close navigation"
-              onClick={() => setMenu(false)}
-            />
-          )}
-          <aside className={menu ? "shown" : ""}>
+          {drawer.backdrop}
+          <aside {...drawer.panel}>
             <div className="brand">
               <Tess /> Tess
+              {drawer.close}
             </div>
             <button className="new" onClick={newChat}>
               <Plus /> New chat
@@ -409,15 +405,9 @@ export default function WorkspaceView({
               </div>
             </div>
           </aside>
-          <main key={mode + generation}>
+          <main inert={menu} key={mode + generation}>
             <header className="top">
-              <button
-                aria-label="Menu"
-                className="hamburger"
-                onClick={() => setMenu(true)}
-              >
-                <Menu />
-              </button>
+              {drawer.trigger}
               <button className="breadcrumb" onClick={fresh}>
                 {state.name}
               </button>

@@ -1,0 +1,89 @@
+import { Menu, X } from "lucide-react";
+import { useId, useLayoutEffect, useRef, type KeyboardEvent } from "react";
+
+export function useDrawer(
+  label: string,
+  open: boolean,
+  setOpen: (open: boolean) => void,
+) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      if (wasOpen.current || document.activeElement === document.body) {
+        if (trigger.current?.getClientRects().length)
+          trigger.current.focus({ preventScroll: true });
+        else if (wasOpen.current)
+          panel.current?.querySelector<HTMLElement>("button,select")?.focus();
+      }
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
+    close.current?.focus();
+    const mobile = window.matchMedia("(max-width: 980px)");
+    function resize() {
+      if (!mobile.matches) setOpen(false);
+    }
+    mobile.addEventListener("change", resize);
+    return () => mobile.removeEventListener("change", resize);
+  }, [open, setOpen]);
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+    }
+    if (event.key !== "Tab") return;
+    const controls = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        "button:enabled,select:enabled,a[href],input:enabled,[tabindex]",
+      ),
+    ).filter((el) => el.tabIndex >= 0 && el.getClientRects().length);
+    const current = controls.findIndex((el) => el === document.activeElement);
+    event.preventDefault();
+    controls[
+      (current + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
+    ]?.focus();
+  }
+  return {
+    trigger: (
+      <button
+        ref={trigger}
+        className="hamburger"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(true)}
+      >
+        <Menu />
+      </button>
+    ),
+    backdrop: open && (
+      <div className="veil" aria-hidden="true" onClick={() => setOpen(false)} />
+    ),
+    close: open && (
+      <button
+        className="drawerClose"
+        aria-label="Close navigation"
+        ref={close}
+        onClick={() => setOpen(false)}
+      >
+        <X />
+      </button>
+    ),
+    panel: {
+      id,
+      ref: panel,
+      className: open ? "shown" : "",
+      role: open ? "dialog" : undefined,
+      "aria-modal": open || undefined,
+      "aria-label": label,
+      onKeyDown: open ? onKeyDown : undefined,
+    },
+  };
+}

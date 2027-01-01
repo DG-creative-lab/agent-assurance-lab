@@ -1083,3 +1083,16 @@ footer button.accent {
 .history article > div:first-child {
   min-width: 0;
 }
+
+aside .drawerClose {
+  margin: 0 0 0 auto;
+  width: 40px;
+  justify-content: center;
+}
+aside.shown {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body:has(aside.shown) {
+  overflow: hidden;
+}
