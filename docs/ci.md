@@ -37,7 +37,7 @@ ruff format --check assurance_lab tests ci
 make check-postgres PYTHON=.venv/bin/python
 npm --prefix web ci --ignore-scripts --no-audit --no-fund
 npm --prefix web run check
-node --test web/tests/*.test.mjs
+npm --prefix web test
 npm --prefix web run build
 ```
 

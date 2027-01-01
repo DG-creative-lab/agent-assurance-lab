@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import template from "../challenge-review.html";
+import template from "../challenge-review.html?raw";
 
 function download(save, report, rows) {
   const packet = {

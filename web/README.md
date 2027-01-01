@@ -115,3 +115,5 @@ For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evalu
 ## Converting a feature
 
 Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then migrate the component and its callers. Remove each converted source or test from `web/scripts/legacy.txt`. This temporary inventory keeps the remaining JavaScript visible. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md).
+
+Run `npm --prefix web test` for the existing Node tests and Vitest component tests. The six helper suites and the Python-backed skill replay suite retain their original assertions. Vitest renders the actual mixed JSX and TSX tree. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.

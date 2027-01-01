@@ -76,7 +76,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run check
-          node --test tests/*.test.mjs
+          npm test
           npm run build
 
       - name: Confirm every selected suite passed
