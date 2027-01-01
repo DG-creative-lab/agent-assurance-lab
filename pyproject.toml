@@ -17,5 +17,6 @@ line-length = 100
 target-version = "py312"
 
 [tool.setuptools.package-data]
+"assurance_lab.evaluation.adapters" = ["published-studies.json"]
 "assurance_lab.evidence.adapters" = ["decaf.json"]
 "assurance_lab.commerce" = ["skills/*/SKILL.md"]

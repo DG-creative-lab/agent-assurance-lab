@@ -39,7 +39,34 @@ function Scores({ labels, scores }) {
   );
 }
 
-export default function SkillLab({ study, save }) {
+export default function SkillLab({ study, studyId, save }) {
+  const gate = study?.report?.gate;
+  const blockers = gate?.blockers;
+  const hold = gate?.status === "hold" && blockers?.length > 0;
+  const eligible =
+    gate?.status === "eligible for review" && blockers?.length === 0;
+  if (
+    typeof studyId !== "string" ||
+    !studyId.trim() ||
+    !Array.isArray(blockers) ||
+    (!hold && !eligible) ||
+    ![gate.baseline, gate.candidate].every(
+      (score) =>
+        score?.n > 0 &&
+        score.n === study.cases?.holdout?.length &&
+        Number.isInteger(score.correct) &&
+        Number.isFinite(score.mean_tokens) &&
+        score.mean_tokens > 0 &&
+        score.supports &&
+        score.contradicts,
+    )
+  ) {
+    return <p role="alert">Skill comparison unavailable.</p>;
+  }
+  return <Comparison key={studyId} {...{ study, studyId, save, hold }} />;
+}
+
+function Comparison({ study, studyId, save, hold }) {
   const { report, cases } = study;
   const { gate, winner, limits, instructions, binding } = report;
   const labels = {
@@ -62,30 +89,36 @@ export default function SkillLab({ study, save }) {
       <h2>Should Tess change how she reads a claim?</h2>
       <p>
         {binding.name} · {binding.model} · {report.started.slice(0, 10)} ·
-        Recorded experiment. Exploring these fictional cases makes no model
-        requests.
+        Verified offline replay · {studyId.slice(0, 12)}
       </p>
       <div className="quality">
-        <h3>
-          {gate.status === "hold"
-            ? "Keep version " + binding.version
-            : "Ready for review"}
-        </h3>
+        <h3>{hold ? "Keep version " + binding.version : "Eligible for review"}</h3>
         <p>
-          Both readers matched all {candidate.n} held-out labels.{" "}
-          {labels[winner]} used {change.toFixed(1)}% more tokens per passage.
-          Its observed latency was lower, but twelve examples are too few to
-          establish a speed advantage.
+          {labels[winner]} matched {candidate.correct} of {candidate.n} held-out
+          labels. The packaged reader matched {baseline.correct} of {baseline.n}.{" "}
+          {change === 0
+            ? "Both used the same mean number of tokens per passage."
+            : `The challenger used ${Math.abs(change).toFixed(1)}% ${change > 0 ? "more" : "fewer"} tokens per passage.`}
         </p>
+        {hold && <p>Reasons for holding · {gate.blockers.join(" · ")}</p>}
+        <p>This historical comparison cannot approve a release.</p>
         <Scores labels={labels} scores={{ baseline, [winner]: candidate }} />
         <details>
           <summary>Release criteria and measurements</summary>
           <p>
             Require {percent(limits.precision)} precision and at least{" "}
             {percent(limits.recall)} recall separately for support and
-            contradiction. Both readers reached 100% on each measure. Four cases
-            correctly lacked sufficient evidence.
+            contradiction.
           </p>
+          {["supports", "contradicts"].map((label) => (
+            <p key={label}>
+              {label === "supports" ? "Support" : "Contradiction"} precision
+              and recall · Packaged {percent(baseline[label].precision)} and{" "}
+              {percent(baseline[label].recall)} · {labels[winner]}{" "}
+              {percent(candidate[label].precision)} and{" "}
+              {percent(candidate[label].recall)}
+            </p>
+          ))}
           <p>
             Minimum decisive coverage {percent(limits.coverage)} · observed{" "}
             {percent(candidate.coverage)}. Limit p95 to {seconds(limits.p95_ms)}{" "}
@@ -95,8 +128,7 @@ export default function SkillLab({ study, save }) {
           <p>
             With those conditions met, require more correct answers or at least{" "}
             {percent(limits.min_saving)} fewer tokens. Token volume is a cost
-            proxy. This report records the decision at study time. Only a local
-            operator can approve a release.
+            proxy. A speed advantage needs repeated measurements.
           </p>
           <small>
             {report.requests} of {report.budget} allowed calls ·{" "}
@@ -106,10 +138,12 @@ export default function SkillLab({ study, save }) {
       </div>
       <h3>How the challenger was chosen</h3>
       <p>
-        GEPA used feedback from three training examples and retained the
-        packaged instructions. On six development cases all four versions tied
-        on accuracy. Tess tested the least token-intensive eligible alternative
-        against the original.
+        GEPA selected {labels[report.gepa_choice]}. Tess compared{" "}
+        {Object.keys(report.development).length} versions on{" "}
+        {cases.development.length} development cases. The comparison prioritised
+        meeting the criteria, avoiding false decisions, matching more labels and
+        then using fewer tokens. Tess tested {labels[winner]} against the
+        packaged reader on separate cases.
       </p>
       <Scores labels={labels} scores={report.development} />
       <div className="quality">
@@ -145,7 +179,7 @@ export default function SkillLab({ study, save }) {
         <button
           onClick={() =>
             save(
-              "passage-study-v1.json",
+              `passage-study-${studyId}.json`,
               "application/json",
               JSON.stringify(study, null, 2),
             )

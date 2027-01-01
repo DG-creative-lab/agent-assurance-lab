@@ -52,7 +52,11 @@ python3 -B -m assurance_lab --skill-replay
 python3 -B -m assurance_lab --skill-release status
 ```
 
-Replay checks the bundled public recording. Status inspects the private operator journal at `.local/passage-study-v1.sqlite`. A fresh checkout has no local trial. Downloading the recording cannot make it eligible for activation. In the Skills tab, inspect the instruction changes, filter the held-out cases or export the redacted synthetic study without contacting a provider.
+Replay and the [operator comparison](../web/src/SkillLab.jsx) check the same public recording. [Governance](../assurance_lab/governance/application.py) compares the ordered panel, reconstructs the selection, scores and gate, and checks the report ID against the [published study IDs](../assurance_lab/evaluation/adapters/published-studies.json). This offline metadata comes from the reviewed control. Never refresh it from a failed replay. A change to training telemetry can preserve the gate while identifying a different run.
+
+The operator can inspect and export the same verified snapshot without contacting a provider. A missing or inconsistent recording makes the comparison unavailable. Unknown or incomplete decisions offer no recommendation or export. See the [CLI and access tests](../tests/test_evaluation_lab.py), [rendering tests](../web/tests/skillLab.test.mjs) and [archive inventory](evaluation-lab-design.md#what-each-recording-verifies).
+
+Status inspects the private operator journal at `.local/passage-study-v1.sqlite`. A fresh checkout has no local trial. Downloading the recording cannot make it eligible for activation.
 
 The optional `--skill-study-openai ORG_ID` command is billable and requires the private development configuration and the optional `memory` extra. The study uses fixed fictional cases only. It reserves each request before transmission and stops at 60 attempts including reflection. The same local journal rejects a second start. After interruption inspect the recorded reservations and provider usage. No approval, retry or resumption follows automatically. The public v1 holdout is exhausted. For a new qualification round, preserve the existing artefacts, author an unseen panel, version the protocol and journal, and declare the next release version before running it.
 
