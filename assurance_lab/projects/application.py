@@ -619,6 +619,7 @@ class _ApprovedReads:
             try:
                 _commit(project, self.store, state, revision)
             except ValueError:
+                check_access()
                 if attempt == 2 or self.store.read(project)["revision"] == revision:
                     raise
             else:

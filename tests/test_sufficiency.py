@@ -342,6 +342,54 @@ class ProjectInvestigationTests(unittest.TestCase):
     def test_revocation_after_first_read_blocks_challenge_and_delivery(self):
         self.check_revoked_read("evidence")
 
+    def check_revoked_conflict(self, kind, revoke_on):
+        request = self.reading_request(kind)
+        self.post.side_effect = [response("unclear", "") | {"usage": USAGE}]
+        commit = application._commit
+        conflicts = 0
+
+        def competing_write(project, store, state, revision):
+            nonlocal conflicts
+            # Let the reservation succeed, then make each result write stale.
+            if self.post.called:
+                conflicts += 1
+                other = store.read(project)
+                other["name"] = f"Concurrent edit {conflicts}"
+                commit(project, store, other, revision)
+                if conflicts == revoke_on:
+                    stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+                    stack.enter_context(patch.object(Directory, "read", side_effect=AssertionError))
+            commit(project, store, state, revision)
+
+        with (
+            ExitStack() as stack,
+            patch.object(application, "_commit", competing_write),
+            self.assertRaises(PermissionError),
+        ):
+            self.app(BASE + "approve-" + kind, request)
+
+        self.assertEqual(conflicts, revoke_on)
+        saved = self.app(BASE + "approve-" + kind, request)
+        self.assertTrue(saved["duplicate"])
+        self.assertEqual(saved["state"]["name"], f"Concurrent edit {revoke_on}")
+        row = saved["receipt"]
+        self.assertEqual(row["status"], "discarded")
+        self.assertEqual(row["usage"], USAGE)
+        self.assertFalse({"assessment", "steps", "decision", "served_models"} & row.keys())
+        self.post.assert_called_once()
+
+    def test_citation_revoked_during_first_write_conflict(self):
+        self.check_revoked_conflict("reader", 1)
+
+    def test_citation_revoked_during_final_write_conflict(self):
+        self.check_revoked_conflict("reader", 3)
+
+    def test_investigation_revoked_during_first_write_conflict(self):
+        self.check_revoked_conflict("evidence", 1)
+
+    def test_investigation_revoked_during_final_write_conflict(self):
+        self.check_revoked_conflict("evidence", 3)
+
     def test_revoked_final_read_retains_both_calls_and_concurrent_edit(self):
         request = self.reading_request("evidence")
 
