@@ -98,16 +98,12 @@ const review = z.looseObject({
   artefact: s,
 });
 const procedure = {
-  policy: s,
   model: z.nullable(s),
   funding: s,
   tool: z.optional(s),
   skill: z.optional(s),
   skill_sha256: z.optional(s),
   engine: s,
-  claim: s,
-  product: s,
-  market: s,
 };
 // Terra with no eligible sources only asks for clarification locally.
 // Keep preview checks separate from historical receipt compatibility.
@@ -124,35 +120,66 @@ function validBilling(
   );
 }
 
-const passage = { claim: s, market: s, product: s, captured: s, passage: s };
-const reading = { ...procedure, captured: s, citation: s, file: s };
+// The host retains the plan by ID. Compare every shared field before showing
+// the separate evidence copy, including the order of the source passages.
+function matchesMetadata(
+  fields: Record<string, z.ZodMiniType>,
+  plan: Record<string, unknown>,
+  evidence: Record<string, unknown>,
+) {
+  return Object.keys(fields).every((key) => plan[key] === evidence[key]);
+}
+
+const subject = { claim: s, market: s, product: s };
+const readerContext = { ...subject, captured: s };
+const reading = {
+  ...procedure,
+  ...readerContext,
+  policy: s,
+  citation: s,
+  file: s,
+};
 export const readerPreview = z
   .looseObject({
     ...reading,
     id: s,
-    evidence: z.looseObject(passage),
+    evidence: z.looseObject({ ...readerContext, passage: s }),
   })
-  .check(z.refine((plan) => validBilling(plan, true)));
+  .check(
+    z.refine(
+      (plan) =>
+        validBilling(plan, true) &&
+        matchesMetadata(readerContext, plan, plan.evidence),
+    ),
+  );
 const source = { file: s, source: url, cited: b, captured: s, review_by: s };
+const investigationContext = { ...subject, policy: s, remaining: n };
 const multi = {
   ...procedure,
+  ...investigationContext,
   sources: z.array(z.looseObject(source)),
-  remaining: n,
 };
 export const evidencePreview = z
   .looseObject({
     ...multi,
     id: s,
     evidence: z.looseObject({
+      ...investigationContext,
       sources: z.array(z.looseObject({ ...source, passage: s })),
     }),
   })
   .check(
     z.refine(
-      (r) =>
-        validBilling(r, r.sources.length > 0) &&
-        r.sources.length === r.evidence.sources.length &&
-        r.sources.every((v, i) => v.file === r.evidence.sources[i]?.file),
+      ({ evidence, ...plan }) =>
+        validBilling(plan, plan.sources.length > 0) &&
+        matchesMetadata(investigationContext, plan, evidence) &&
+        plan.sources.length === evidence.sources.length &&
+        plan.sources.every((entry, i) => {
+          const displayed = evidence.sources[i];
+          return (
+            displayed !== undefined && matchesMetadata(source, entry, displayed)
+          );
+        }),
     ),
   );
 const assessment = z.looseObject({ verdict, reason: s, message: s, quote: s });

@@ -85,6 +85,45 @@ test("only consistent billing terms permit approval", () => {
   ).toBe(false);
 });
 
+test("reader evidence must match every field shared with the plan", () => {
+  for (const field of ["claim", "product", "market", "captured"] as const) {
+    const evidence = { ...reading.evidence, [field]: "different" };
+    expect(
+      readerPreview.safeParse({ ...reading, evidence }).success,
+      field,
+    ).toBe(false);
+  }
+});
+
+test("investigations require matching context and metadata for every ordered passage", () => {
+  const { evidence } = investigation;
+  const accepts = (changes: object) =>
+    evidencePreview.safeParse({
+      ...investigation,
+      evidence: { ...evidence, ...changes },
+    }).success;
+  for (const field of ["claim", "market", "product", "policy"])
+    expect(accepts({ [field]: "different" }), field).toBe(false);
+  expect(accepts({ remaining: investigation.remaining + 1 })).toBe(false);
+  expect(accepts({ claim: undefined })).toBe(false);
+  expect(accepts({ sources: [...evidence.sources].reverse() })).toBe(false);
+  expect(evidence.sources).toHaveLength(2);
+  for (const [index, source] of evidence.sources.entries()) {
+    for (const change of [
+      { file: "different" },
+      { source: "https://example.org/other" },
+      { cited: !source.cited },
+      { captured: "2030-03-04" },
+      { review_by: "2030-03-04" },
+    ]) {
+      const sources = evidence.sources.map((item, i) =>
+        i === index ? { ...item, ...change } : item,
+      );
+      expect(accepts({ sources }), JSON.stringify(change)).toBe(false);
+    }
+  }
+});
+
 test.each(["reader", "investigation"])(
   "a malformed %s preview cannot offer offline or billable approval",
   async (kind) => {
@@ -136,11 +175,25 @@ test.each(["reader", "investigation"])(
       /different reader/,
     );
     expect(screen.queryByRole("button", { name: /^(Run|Approve)/ })).toBeNull();
+    const evidence = single
+      ? { ...reading.evidence, claim: "A different claim" }
+      : {
+          ...investigation.evidence,
+          sources: investigation.evidence.sources.map((source, i) =>
+            i === 1 ? { ...source, captured: "2030-03-04" } : source,
+          ),
+        };
+    fetch.mockResolvedValueOnce(Response.json({ ...plan, evidence }));
+    await user.click(preview);
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /unavailable/,
+    );
+    expect(screen.queryByRole("button", { name: /^(Run|Approve)/ })).toBeNull();
     fetch.mockResolvedValueOnce(Response.json(plan));
     await user.click(preview);
     await screen.findByRole("button", { name: /Approve .*Terra/ });
     expect(screen.getByText(/billable OpenAI/)).toBeTruthy();
     expect(change).not.toHaveBeenCalled();
-    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenCalledTimes(4);
   },
 );
