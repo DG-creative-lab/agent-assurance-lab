@@ -15,7 +15,7 @@ class LegacyProject(ValueError):
 
 
 def normalise(value):
-    return value.replace("\r\n", "\n").replace("\r", "\n")
+    return value.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
 
 
 def binding(project, collection, item, raw, revision, origin):
@@ -64,11 +64,9 @@ def current_settings(state):
     return state["settings_history"][-1]
 
 
-def check_capacity(state, *, earlier_settings=(), reserving=False):
+def check_capacity(state, *, reserving=False):
     """Count the full local snapshot, leaving the existing headroom for a new receipt."""
     size = len(json.dumps(state, ensure_ascii=False).encode())
-    if earlier_settings:
-        size += len(json.dumps(earlier_settings, ensure_ascii=False).encode())
     if reserving and size > 15_750_000:
         raise ValueError("Insufficient project space for a collection receipt.")
     if size > 16_000_000:

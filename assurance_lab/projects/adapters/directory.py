@@ -25,6 +25,7 @@ from ..domain.observations import digest
 LOCK = RLock()
 SCHEMA = "local-project/v2"
 BODIES = {"files": "text", "artefacts": "data"}
+READ_LEDGERS = ("collections", "probes", "citation_checks", "evidence_runs")
 
 
 @contextmanager
@@ -85,6 +86,17 @@ def _decode(collection, raw):
         raise ContentError("Unreadable project content. Restore the original bytes.") from exc
 
 
+def _check_snapshot(index, bodies, *, reserving=False):
+    """Count the complete next revision, including the original text of each upload."""
+    snapshot = index.copy()
+    for collection, field in BODIES.items():
+        snapshot[collection] = [
+            {**meta, field: body}
+            for meta, body in zip(index[collection], bodies[collection], strict=True)
+        ]
+    check_capacity(snapshot, reserving=reserving)
+
+
 class Directory:
     def __init__(self, root: Path):
         self.root = root.resolve()
@@ -115,9 +127,15 @@ class Directory:
             raise PermissionError("Invalid project scope")
         return state, raw
 
-    def _index(self, p):
+    def _index(self, p, *, allow_legacy=False):
         state, _ = self._manifest(p)
         if "schema" not in state:
+            if (
+                allow_legacy
+                and "settings_history" not in state
+                and "settings_revision" not in state
+            ):
+                return state
             raise LegacyProject("Unverified legacy project. Review before establishing a baseline.")
         if state["schema"] != SCHEMA:
             raise ContentError("Unsupported project manifest.")
@@ -131,10 +149,18 @@ class Directory:
 
     def summary(self, p):
         try:
-            state = self._index(p)
-        except LegacyProject:
-            state, _ = self._manifest(p)
-        return {k: state[k] for k in ("id", "name", "updated")}
+            state = self._index(p, allow_legacy=True)
+            if not isinstance(state["updated"], str) or not isinstance(state["name"], str):
+                raise ContentError("Invalid project summary.")
+            return {k: state[k] for k in ("id", "name", "updated")}
+        except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError):
+            # The caller has authorised the project ID. Trust no fields from a damaged index.
+            return {
+                "id": p.project_id,
+                "name": "Unavailable project",
+                "updated": "",
+                "unavailable": True,
+            }
 
     def _path(self, p, collection, item):
         base = self.folder(p) / collection
@@ -205,14 +231,14 @@ class Directory:
         state, original = self._manifest(project)
         if any(k in state for k in ("schema", "settings_revision", "settings_history")):
             raise ValueError("Only an unversioned project can be upgraded.")
-        counts = {}
+        bodies = {collection: [] for collection in BODIES}
         for collection in BODIES:
-            counts[collection] = len(state[collection])
             for item in state[collection]:
                 if "content" in item:
                     raise ContentError("Partially versioned project. Restore its manifest.")
                 raw = self._bytes(project, collection, item)
-                _decode(collection, raw)
+                data = _decode(collection, raw)
+                bodies[collection].append(raw.decode() if collection == "files" else data)
                 item["content"] = binding(
                     project, collection, item, raw, state["revision"] + 1, "legacy"
                 )
@@ -220,23 +246,24 @@ class Directory:
             "status": "unverified",
             "name": state["name"],
             "revision": state["revision"],
-            **counts,
+            **{collection: len(items) for collection, items in bodies.items()},
             "baseline": digest(state),
         }
-        return state, original, preview
+        return state, original, preview, bodies
 
     def legacy_preview(self, project):
         return self._legacy(project)[2]
 
     def upgrade(self, project, baseline, authorize):
         with _writer(self.folder(project)):
-            index, original, preview = self._legacy(project)
+            index, original, preview, bodies = self._legacy(project)
             if baseline != preview["baseline"]:
                 raise ValueError("Legacy project changed. Review it again before upgrading.")
             folder = self.folder(project)
             index.update(schema=SCHEMA, revision=index["revision"] + 1, updated=now())
             index["legacy_baseline"] = index["settings_revision"] = index["revision"]
             index["settings_history"] = [settings(index, origin="legacy")]
+            _check_snapshot(index, bodies)
             authorize()
             _publish(folder / "project.legacy.json", original)
             authorize()
@@ -247,9 +274,17 @@ class Directory:
         _save(self.folder(project) / "project.json", _json(manifest))
 
     def discard_pending_read(self, project, ledger, reservation, usage, elapsed_ms):
-        """Close only this reservation, without loading files or artefacts after revocation."""
-        if ledger not in ("citation_checks", "evidence_runs"):
+        """Close only this reservation without loading inaccessible or damaged bodies."""
+        if ledger not in READ_LEDGERS:
             raise PermissionError
+        counters = ("requests", "input_tokens", "output_tokens")
+        if ledger == "probes":
+            counters += (
+                "account_checks",
+                "web_search_calls",
+                "completed_search_events",
+                "unresolved_search_events",
+            )
         with _writer(self.folder(project)):
             index = self._index(project)
             row = find(index.get(ledger, []), reservation["id"])
@@ -260,9 +295,7 @@ class Directory:
                 status="discarded",
                 reason="Access or project content changed. No result was delivered.",
                 usage={
-                    k: usage[k]
-                    for k in ("requests", "input_tokens", "output_tokens")
-                    if type(usage.get(k)) is int and usage[k] >= 0
+                    k: usage[k] for k in counters if type(usage.get(k)) is int and usage[k] >= 0
                 },
                 elapsed_ms=elapsed_ms,
                 finished=finished,
@@ -270,20 +303,20 @@ class Directory:
             index.update(revision=index["revision"] + 1, updated=finished)
             self._write(project, index)
 
-    def _resources(self, project, state, previous, collection, field):
+    def _resources(self, project, state, previous, collection, pending):
+        field = BODIES[collection]
         existing = previous.get(collection, [])
         items = state[collection]
         if len(items) < len(existing) or len({item["id"] for item in items}) != len(items):
             raise ContentError("Project resources must be append-only.")
-        records = []
+        records, bodies = [], []
         for position, item in enumerate(items):
             meta = item.copy()
             data = meta.pop(field)
             if position < len(existing):
                 old = existing[position]
-                if meta != old or _json(data) != _json(
-                    _decode(collection, self._verified(project, collection, old))
-                ):
+                raw = self._verified(project, collection, old)
+                if meta != old or _json(data) != _json(_decode(collection, raw)):
                     raise ContentError("Existing project content cannot be edited.")
             else:
                 raw = meta.pop("_original", data).encode() if collection == "files" else _json(data)
@@ -292,9 +325,10 @@ class Directory:
                 meta["content"] = binding(
                     project, collection, meta, raw, state["revision"], "created"
                 )
-                _publish(self._path(project, collection, meta), raw)
+                pending.append((self._path(project, collection, meta), raw))
             records.append(meta)
-        return records
+            bodies.append(raw.decode() if collection == "files" else data)
+        return records, bodies
 
     def commit(self, project, state, previous):
         folder = self.folder(project)
@@ -340,14 +374,19 @@ class Directory:
                 )
             index["settings_history"] = history
             index["settings_revision"] = history[-1]["revision"]
-            for collection, field in BODIES.items():
-                index[collection] = self._resources(project, state, before, collection, field)
+            pending, bodies = [], {}
+            for collection in BODIES:
+                index[collection], bodies[collection] = self._resources(
+                    project, state, before, collection, pending
+                )
             reserving = any(
                 row.get("status") == "pending"
-                for ledger in ("collections", "probes", "citation_checks", "evidence_runs")
+                for ledger in READ_LEDGERS
                 for row in state.get(ledger, [])[len(before.get(ledger, [])) :]
             )
-            check_capacity(state, earlier_settings=history[:-1], reserving=reserving)
+            _check_snapshot(index, bodies, reserving=reserving)
+            for path, raw in pending:
+                _publish(path, raw)
             self._write(project, index)
             state.update(schema=SCHEMA, settings_revision=index["settings_revision"])
             for collection in BODIES:

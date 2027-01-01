@@ -86,11 +86,12 @@ export const probeReceipt = z.looseObject({
     "unavailable",
     "observed",
     "quarantined",
+    "discarded",
   ]),
   usage: z.nullish(
     z.looseObject({
       requests: n,
-      provider_ids: z.array(s),
+      provider_ids: z.optional(z.array(s)),
       input_tokens: count,
       output_tokens: count,
       web_search_calls: count,

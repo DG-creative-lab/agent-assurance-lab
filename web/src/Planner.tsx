@@ -17,6 +17,7 @@ type Props = {
   fileData: typeof readFile;
   save: typeof download;
   savePlan: () => Promise<void>;
+  verifiedExport: () => Promise<unknown>;
   capture: (plan: Plan, scenario: Plan["scenarios"][number]) => void;
   probe:
     | ((data: { question: string; target: string; market: string }) => void)
@@ -388,7 +389,9 @@ export default function Planner({
                     JSON.stringify(plan, null, 2),
                   );
                 } catch (err) {
-                  setError(err.message);
+                  setError(
+                    err instanceof Error ? err.message : "Export failed.",
+                  );
                 } finally {
                   setBusy(false);
                 }

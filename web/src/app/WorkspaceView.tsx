@@ -85,6 +85,51 @@ import "../identity.css";
 import { newProject as createProject } from "./contracts";
 import { useNavigation } from "./navigation";
 import { save, fileData } from "../shared/format";
+function projectCases(
+  state: Opened["state"],
+  published: boolean,
+  standalone: boolean,
+  workspace: Opened["workspace"],
+) {
+  const { corrected } = coverage(state.observations);
+  const cases: Report[] = state.artefacts
+    .filter((x) => x.kind === "investigation")
+    .map((a) => ({
+      ...a.data,
+      key: a.id,
+      parent: a.parent,
+      chat: a.chat,
+      corrected: !!a.data.acquisition && corrected.has(a.data.acquisition.id),
+      quality: standalone ? undefined : state.quality?.[a.id],
+      runs: (state.evidence_runs || [])
+        .filter((v) => v.artefact === a.id)
+        .reverse(),
+      readings: (state.citation_checks || [])
+        .filter((v) => v.artefact === a.id)
+        .reverse()
+        .map((v) => ({ ...v, comparison: state.reader_comparisons?.[v.id] })),
+      reviews: (state.citation_reviews || []).filter(
+        (v) => v.artefact === a.id,
+      ),
+      receipts: (state.collections || []).filter(
+        (row) => row.artefact === a.id,
+      ),
+    }));
+  if (published && workspace.case)
+    cases.unshift({
+      ...workspace.case,
+      key: "published",
+      receipts: [],
+      runs: [],
+      readings: [],
+      reviews: [],
+    });
+  cases.forEach((item) => {
+    const parent = cases.findIndex((x) => x.key === item.parent);
+    if (cases[parent]) addNote(item, cases[parent], parent);
+  });
+  return cases;
+}
 export default function WorkspaceView({
   active,
   projects,
@@ -130,43 +175,46 @@ export default function WorkspaceView({
   const newChat = () => (standalone ? fresh() : switchProject("new"));
   const chat = state.chats.find((c) => c.id === chatId);
   const published = projectId === "Commerce";
-  const { corrected } = coverage(state.observations);
-  const cases: Report[] = state.artefacts
-    .filter((x) => x.kind === "investigation")
-    .map((a) => ({
-      ...a.data,
-      key: a.id,
-      parent: a.parent,
-      chat: a.chat,
-      corrected: !!a.data.acquisition && corrected.has(a.data.acquisition.id),
-      quality: standalone ? undefined : state.quality?.[a.id],
-      runs: (state.evidence_runs || [])
-        .filter((v) => v.artefact === a.id)
-        .reverse(),
-      readings: (state.citation_checks || [])
-        .filter((v) => v.artefact === a.id)
-        .reverse()
-        .map((v) => ({ ...v, comparison: state.reader_comparisons?.[v.id] })),
-      reviews: (state.citation_reviews || []).filter(
-        (v) => v.artefact === a.id,
-      ),
-      receipts: (state.collections || []).filter(
-        (row) => row.artefact === a.id,
-      ),
-    }));
-  if (published && workspace.case)
-    cases.unshift({
-      ...workspace.case,
-      key: "published",
-      receipts: [],
-      runs: [],
-      readings: [],
-      reviews: [],
-    });
-  cases.forEach((item) => {
-    const parent = cases.findIndex((x) => x.key === item.parent);
-    if (cases[parent]) addNote(item, cases[parent], parent);
-  });
+  const [exportError, setExportError] = useState("");
+  const cases = projectCases(state, published, standalone, workspace);
+  async function verifiedExport() {
+    const result = await api("export", { revision: state.revision });
+    if (
+      result.state.tenant !== state.tenant ||
+      result.state.id !== state.id ||
+      result.state.revision !== state.revision
+    )
+      throw Error("Reload before exporting this project.");
+    return result.state;
+  }
+  async function downloadFile(file: string) {
+    const expected = state.files.find((item) => item.id === file);
+    const original = await api("download", { file, revision: state.revision });
+    if (
+      !expected ||
+      original.id !== file ||
+      original.content.revision !== expected.content.revision ||
+      original.name !== expected.name
+    )
+      throw Error("Reload before downloading this file.");
+    save(original.name, "text/plain", original.text);
+  }
+  async function downloadBrief(item: Report) {
+    setExportError("");
+    try {
+      const snapshot = await verifiedExport();
+      const report = projectCases(
+        snapshot,
+        published,
+        standalone,
+        workspace,
+      ).find((row) => row.key === item.key);
+      if (!report) throw Error("Reload the investigation before exporting.");
+      exportBrief(report);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Export failed.");
+    }
+  }
   async function change<K extends Mutation>(
     action: K,
     fields: Record<string, unknown>,
@@ -359,6 +407,7 @@ export default function WorkspaceView({
                 <button
                   key={p.id}
                   className={p.id === projectId ? "current" : ""}
+                  disabled={p.unavailable}
                   title={p.name}
                   onClick={() =>
                     p.id === projectId ? fresh() : switchProject(p.id)
@@ -449,6 +498,12 @@ export default function WorkspaceView({
                 </button>
               )}
             </header>
+            {state.legacy_baseline && (
+              <p role="note">
+                Content checks began at revision {state.legacy_baseline}.
+                Earlier settings and contents are unverified.
+              </p>
+            )}
             {mode === "project" && (
               <ProjectView
                 {...{
@@ -461,7 +516,7 @@ export default function WorkspaceView({
                   goTab,
                   openChat,
                   openItem,
-                  save,
+                  downloadFile,
                   openPlanner,
                 }}
                 remember={async (fields) => {
@@ -550,10 +605,11 @@ export default function WorkspaceView({
                   <header>
                     <FileText />
                     Investigation brief
-                    <button onClick={() => exportBrief(r)}>
+                    <button onClick={() => downloadBrief(r)}>
                       <Download /> Export
                     </button>
                   </header>
+                  {exportError && <p role="alert">{exportError}</p>}
                   <Brief
                     r={r}
                     planning={mode === "retest"}
@@ -564,7 +620,16 @@ export default function WorkspaceView({
             )}
             {mode === "plan" && (
               <Planner
-                {...{ draft, update, workspace, api, fileData, save, savePlan }}
+                {...{
+                  draft,
+                  update,
+                  workspace,
+                  api,
+                  fileData,
+                  save,
+                  savePlan,
+                  verifiedExport,
+                }}
                 probe={beginProbe}
                 capture={(plan, q) =>
                   setModal({
@@ -630,6 +695,14 @@ export default function WorkspaceView({
                     : null
               }
               close={() => edit("")}
+              loadHistory={async () => {
+                const result = await api("settings-history", {
+                  revision: state.revision,
+                });
+                if (result.revision !== state.revision)
+                  throw Error("Reload to view settings history.");
+                return result;
+              }}
               submit={submitEditor}
             />
           )}

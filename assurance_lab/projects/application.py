@@ -30,8 +30,9 @@ from .domain import (
     title,
 )
 from .domain import validation_memory as memory
-from .domain.history import ContentError, LegacyProject, check_capacity
+from .domain.history import ContentError, LegacyProject
 from .ports import (
+    ApprovedReadStore,
     Authorize,
     BindInvestigation,
     BindReading,
@@ -39,7 +40,6 @@ from .ports import (
     Collect,
     CommercialIndex,
     Decide,
-    EvidenceReadStore,
     FileSource,
     FormKnowledge,
     HistoryStore,
@@ -262,7 +262,6 @@ def review_match(project, store, authorize, payload, decide, search):
 
 def _commit(project, store, state, revision):
     state.update(updated=now(), revision=revision + 1)
-    check_capacity(state)
     store.commit(project, state, revision)
 
 
@@ -554,7 +553,7 @@ class _Preview:
 class _ApprovedReads:
     """Single-process pilot. Reserve one read on disk before entering the connector."""
 
-    def __init__(self, store: ProjectStore, plan, collect):
+    def __init__(self, store: ApprovedReadStore, plan, collect):
         self.store = store
         self.plan = plan
         self.collect = collect
@@ -628,7 +627,7 @@ class _ApprovedReads:
                 raise ValueError("Preview expired or unavailable. Review the request again.")
             del self.previews[identity]
             item_id, plan = preview.artefact, preview.plan
-            run = self._bind(state, preview, credentials)
+            binding = self._bind(state, preview, credentials)
             if plan["day"] != now()[:10]:
                 raise ValueError("Date changed. Review the request again.")
             receipt = {
@@ -647,21 +646,33 @@ class _ApprovedReads:
                 "permission": self.permission,
             }
             state.setdefault(self.ledger, []).append(receipt)
-            check_capacity(state, reserving=True)
             check_access()
             _commit(project, self.store, state, revision)
             self.running.add(identity)
         try:
-            return deliver(self._execute(project, check_access, receipt, run, monotonic()))
+            return deliver(self._execute(project, check_access, receipt, binding, monotonic()))
         finally:
             with self.lock:
                 self.running.discard(identity)
 
-    def _execute(self, project, check_access, receipt, run, started):
-        check_access()
-        result = run(check_access)
-        elapsed = round((monotonic() - started) * 1000)
-        return self._finish(project, check_access, receipt["id"], elapsed, result)
+    def _execute(self, project, check_access, receipt, binding, started):
+        run, meter = binding
+        result = {}
+        try:
+            check_access()
+            result = run(check_access)
+            elapsed = round((monotonic() - started) * 1000)
+            return self._finish(project, check_access, receipt["id"], elapsed, result)
+        except (PermissionError, ContentError) as error:
+            # Only metered readers can account for a request interrupted by revocation.
+            # All connectors can report completed usage if content verification fails.
+            if isinstance(error, PermissionError) and meter is None:
+                raise
+            usage = meter() if meter else result.get("usage", {})
+            self.store.discard_pending_read(
+                project, self.ledger, receipt, usage, round((monotonic() - started) * 1000)
+            )
+            raise
 
     def _issue(self, project, actor, state, item_id, basis, plan):
         identity = key()
@@ -693,6 +704,8 @@ class _ApprovedReads:
             revision = state["revision"]
             try:
                 _commit(project, self.store, state, revision)
+            except ContentError:
+                raise
             except ValueError:
                 check_access()
                 if attempt == 2 or self.store.read(project)["revision"] == revision:
@@ -708,7 +721,7 @@ class Acquisitions(_ApprovedReads):
     permission = "public_read_approved"
     fields = frozenset({"revision", "artefact", "details", "goal"})
 
-    def __init__(self, store: ProjectStore, plan: PlanCollection, collect: Collect | None):
+    def __init__(self, store: ApprovedReadStore, plan: PlanCollection, collect: Collect | None):
         super().__init__(store, plan, collect)
 
     def _preview(self, project, actor, state, payload):
@@ -731,7 +744,7 @@ class Acquisitions(_ApprovedReads):
         item = memory.observation(state, preview.artefact)
         if observations.digest(item["data"]) != preview.basis:
             raise ValueError("Evidence changed. Review the request again.")
-        return lambda check: self.collect(item["data"], preview.plan)
+        return (lambda check: self.collect(item["data"], preview.plan)), None
 
     def _apply(self, state, row, result):
         item = find(state["artefacts"], row["artefact"])
@@ -743,11 +756,13 @@ class Acquisitions(_ApprovedReads):
             outcome = {
                 "status": "discarded",
                 "reason": "The original observation changed during collection.",
+                "usage": result["usage"],
             }
         elif len(json.dumps(result).encode()) > 64000:
             outcome = {
                 "status": "failed",
                 "reason": "Merchant result exceeds the local receipt limit.",
+                "usage": result["usage"],
             }
         row.update(outcome)
         if row["status"] == "observed":
@@ -757,7 +772,7 @@ class Acquisitions(_ApprovedReads):
 class ResearchProbes(_ApprovedReads):
     """Probe approval starts from a question, without assuming any answer exists."""
 
-    def __init__(self, store, plan, collect, form: FormKnowledge | None = None):
+    def __init__(self, store: ApprovedReadStore, plan, collect, form: FormKnowledge | None = None):
         super().__init__(store, plan, collect)
         self.form = form
 
@@ -779,7 +794,7 @@ class ResearchProbes(_ApprovedReads):
         return self._issue(project, actor, state, None, basis, plan)
 
     def _bind(self, state, preview, credentials):
-        return self.collect(preview.plan, credentials)
+        return self.collect(preview.plan, credentials), None
 
     def _apply(self, state, row, result):
         plan = row["plan"]
@@ -886,17 +901,6 @@ def review_evidence(project, store, authorize, action, payload, check):
 class _EvidenceReads(_ApprovedReads):
     fields = frozenset({"revision", "artefact", "selection", "engine"})
 
-    def _execute(self, project, check_access, receipt, binding, started):
-        run, usage = binding
-        try:
-            return super()._execute(project, check_access, receipt, run, started)
-        except (PermissionError, ContentError):
-            # A failed integrity check must also withhold results and preserve usage.
-            self.store.discard_pending_read(
-                project, self.ledger, receipt, usage(), round((monotonic() - started) * 1000)
-            )
-            raise
-
     def _item(self, state, identity):
         item = find(state["artefacts"], identity)
         if item["kind"] != "investigation" or observations.superseded(state, identity):
@@ -935,7 +939,7 @@ class CitationChecks(_EvidenceReads):
     origin = "independent_reader"
     permission = "check_approved"
 
-    def __init__(self, store: EvidenceReadStore, plan: PrepareReading, collect: BindReading):
+    def __init__(self, store: ApprovedReadStore, plan: PrepareReading, collect: BindReading):
         super().__init__(store, plan, collect)
 
     def _prepare(self, state, identity, selection, engine):
@@ -996,7 +1000,7 @@ class EvidenceInvestigations(_EvidenceReads):
     origin = "evidence_investigator"
     permission = "investigation_approved"
 
-    def __init__(self, store: EvidenceReadStore, plan: PrepareReading, collect: BindInvestigation):
+    def __init__(self, store: ApprovedReadStore, plan: PrepareReading, collect: BindInvestigation):
         super().__init__(store, plan, collect)
 
     def _prepare(self, state, identity, selection, engine):

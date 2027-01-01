@@ -1,16 +1,23 @@
 import React, { useState, useRef, useEffect } from "react";
 import { X } from "lucide-react";
+import { stamp } from "./Library";
+import type { ResponseFor } from "../../app/contracts";
 export function EditDialog({
   type,
   initial,
   close,
   submit,
+  loadHistory,
 }: {
   type: "New project" | "Rename chat" | "Project settings";
   initial?: { name: string; instructions?: string } | null;
   close: () => void;
+  loadHistory: () => Promise<ResponseFor<"settings-history">>;
   submit: (data: Record<string, FormDataEntryValue>) => Promise<void>;
 }) {
+  const [history, setHistory] = useState<
+    ResponseFor<"settings-history">["history"] | null
+  >(null);
   const dialog = useRef<HTMLDialogElement>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -72,6 +79,45 @@ export function EditDialog({
                 Product, Market, Audience, Need, Restriction, Source or SKU.
                 Only use public or sanitised information.
               </p>
+              {type === "Project settings" && (
+                <details
+                  className="settingsHistory"
+                  onToggle={async (event) => {
+                    const panel = event.currentTarget;
+                    setHistory(null);
+                    if (!panel.open) return;
+                    setError("");
+                    try {
+                      const data = await loadHistory();
+                      if (panel.open) setHistory(data.history);
+                    } catch (err) {
+                      setError(
+                        err instanceof Error
+                          ? err.message
+                          : "History unavailable.",
+                      );
+                    }
+                  }}
+                >
+                  <summary>Settings history</summary>
+                  {history
+                    ?.slice()
+                    .reverse()
+                    .map((entry) => (
+                      <section key={entry.revision}>
+                        <strong>
+                          Revision {entry.revision} · {entry.name}
+                        </strong>
+                        <p>
+                          {stamp(entry.recorded)}
+                          {entry.origin === "legacy" &&
+                            " · Unverified before this baseline"}
+                        </p>
+                        <pre>{entry.instructions || "No instructions"}</pre>
+                      </section>
+                    ))}
+                </details>
+              )}
             </>
           )}
           {error && <p role="alert">{error}</p>}

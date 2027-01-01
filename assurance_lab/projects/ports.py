@@ -10,7 +10,10 @@ from assurance_lab.contracts import Project
 class ProjectStore(Protocol):
     def read(self, project: Project) -> dict: ...
     def commit(self, project: Project, state: dict, previous: int) -> None:
-        """Publish once against previous and return generated revisions in state."""
+        """Check full capacity and receipt headroom before publishing against previous.
+
+        Return generated revisions in state.
+        """
         ...
 
 
@@ -21,7 +24,7 @@ class HistoryStore(ProjectStore, Protocol):
     def upgrade(self, project: Project, baseline: str, authorize: Callable[[], None]) -> None: ...
 
 
-class EvidenceReadStore(ProjectStore, Protocol):
+class ApprovedReadStore(ProjectStore, Protocol):
     def discard_pending_read(
         self, project: Project, ledger: str, reservation: dict, usage: dict, elapsed_ms: int
     ) -> None:

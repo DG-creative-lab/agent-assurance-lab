@@ -92,10 +92,22 @@ const artefact = z.discriminatedUnion("kind", [
     data: investigation,
   }),
 ]);
+export const projectFile = z.looseObject({
+  ...named,
+  text: str,
+  content: z.object({
+    origin: z.enum(["created", "legacy"]),
+    revision: str.check(z.regex(/^[a-f0-9]{64}$/)),
+    sha256: str.check(z.regex(/^[a-f0-9]{64}$/)),
+    bytes: z.int().check(z.nonnegative()),
+    format: str,
+    project_revision: z.int().check(z.positive()),
+  }),
+});
 export const library = {
   chats: z.array(chat),
   artefacts: z.array(artefact),
-  files: z.array(z.looseObject({ ...named, text: str })),
+  files: z.array(projectFile),
 };
 export const suggestionSchema = z.object({
   route,

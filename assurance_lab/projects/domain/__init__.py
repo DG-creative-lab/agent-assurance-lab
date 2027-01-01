@@ -43,11 +43,11 @@ def knowledge(name, content):
     text(content, 250_000)
     if len(content.encode()) > 250_000:
         raise ValueError("Choose a UTF-8 file smaller than 250 KB")
-    if suffix == "json":
-        json.loads(content)
     from .history import normalise
 
-    content = normalise(content)
+    content = text(normalise(content), 250_000)
+    if suffix == "json":
+        json.loads(content)
     return {"id": key(), "name": name, "text": content, "created": now()}
 
 

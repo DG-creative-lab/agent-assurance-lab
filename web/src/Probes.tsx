@@ -300,6 +300,7 @@ const status = {
   observed: "Observed",
   quarantined: "Needs review",
   pending: "Pending",
+  discarded: "Result discarded",
   failed: "Failed",
   unknown: "Outcome unknown",
   denied: "Access denied",
@@ -430,7 +431,7 @@ export function ProbeHistory({ state, openItem, start, change }: ProbeProps) {
                 </p>
               )}
               <p>Receipt {row.id}</p>
-              {usage?.provider_ids.map((id, i) => (
+              {usage?.provider_ids?.map((id, i) => (
                 <p key={i}>Provider run {id}</p>
               ))}
             </details>

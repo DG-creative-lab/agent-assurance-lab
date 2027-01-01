@@ -126,6 +126,21 @@ class HistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.call("upgrade-project", baseline="invented")
 
+    def test_damaged_settings_do_not_block_other_projects_after_restart(self):
+        healthy = self.app("/api/new-project", {"name": "Healthy", "instructions": ""})
+        state = json.loads(self.manifest.read_bytes())
+        state["settings_history"][0]["name"] = "Untrusted name"
+        self.manifest.write_text(json.dumps(state))
+        app = local_dispatch(self.root)
+        available, unavailable = app("/api/projects", {})
+        self.assertEqual(available, healthy)
+        self.assertEqual(unavailable["id"], "Commerce")
+        self.assertTrue(unavailable["unavailable"])
+        self.assertNotIn("Untrusted name", str(unavailable))
+        self.assertEqual(app(f"/api/p/{healthy['id']}/open", {})["state"]["name"], "Healthy")
+        with self.assertRaises(ContentError):
+            app("/api/p/Commerce/open", {})
+
     def test_concurrent_settings_edits_have_one_winner(self):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
@@ -195,6 +210,19 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaises(ContentError):
             self.call("open")
 
+    def test_bom_is_preserved_only_in_original_bytes_including_json(self):
+        for revision, (name, text) in enumerate(
+            [("note.txt", "Product: Café"), ("note.json", '{"Product": "Café"}')], 1
+        ):
+            raw = "\ufeff" + text + "\r\n"
+            self.call("upload", revision=revision, name=name, text=raw)
+            item = self.call("open")["state"]["files"][-1]
+            self.assertEqual(item["text"], text + "\n")
+            self.assertEqual(item["content"]["sha256"], sha256(raw.encode()).hexdigest())
+            self.assertEqual(item["content"]["bytes"], len(raw.encode()))
+            download = self.call("download", revision=revision + 1, file=item["id"])
+            self.assertEqual(download["text"].encode(), raw.encode())
+
     def test_changed_or_missing_bytes_never_reach_lazy_reads_search_reviews_or_exports(self):
         doc = self.upload()
         path = self.folder / "files" / (doc["id"] + ".txt")
@@ -254,6 +282,48 @@ class HistoryTests(unittest.TestCase):
                     self.call(action, **payload)
         path.write_bytes(original)
         self.assertEqual(self.call("open")["state"]["revision"], 2)
+
+    def test_capacity_includes_new_content_pins_and_history_before_any_publication(self):
+        state = self.store.read(self.project)
+        state.update(revision=2, files=[knowledge("notes.md", "x" * 250_000) for _ in range(63)])
+        self.store.commit(self.project, state, 1)
+        before = self.manifest.read_bytes()
+        files = set((self.folder / "files").iterdir())
+        state.update(revision=3)
+        with self.assertRaisesRegex(ValueError, "space for a collection receipt"):
+            self.store.commit(self.project, state | {"probes": [{"status": "pending"}]}, 2)
+        state["files"].append(knowledge("last.md", "x"))
+        spare = 16_000_000 - len(json.dumps(state, ensure_ascii=False).encode())
+        # The caller's provisional state fits. Its generated metadata will not.
+        state["files"][-1]["text"] += "y" * (spare - 100)
+        with self.assertRaisesRegex(ValueError, "16 MB"):
+            self.store.commit(self.project, state, 2)
+        state["files"][-1] = knowledge("over.md", "z" * 250_000)
+        with self.assertRaisesRegex(ValueError, "16 MB"):
+            self.store.commit(self.project, state, 2)
+        self.assertEqual(set((self.folder / "files").iterdir()), files)
+        self.assertEqual(self.manifest.read_bytes(), before)
+        self.call("settings", revision=2, name="Healthy", instructions="Still editable")
+
+    def test_capacity_sees_the_new_settings_entry_and_original_text_before_staging(self):
+        state = self.store.read(self.project)
+        raw = "\ufeffCafé\r\n"
+        item = knowledge("note.md", raw)
+        state.update(revision=2, name="Renamed", files=[item | {"_original": raw}])
+        with (
+            patch.object(directory, "check_capacity", side_effect=ValueError("full")) as check,
+            patch.object(directory, "_publish") as publish,
+            self.assertRaisesRegex(ValueError, "full"),
+        ):
+            self.store.commit(self.project, state, 1)
+        publish.assert_not_called()
+        snapshot = check.call_args.args[0]
+        self.assertEqual([r["revision"] for r in snapshot["settings_history"]], [1, 2])
+        self.assertEqual(snapshot["settings_revision"], 2)
+        self.assertEqual(snapshot["files"][0]["text"], raw)
+        self.assertNotIn("_original", snapshot["files"][0])
+        self.assertEqual(snapshot["files"][0]["content"]["bytes"], len(raw.encode()))
+        self.assertEqual(self.store.read(self.project)["revision"], 1)
 
     def test_interrupted_publication_cannot_replace_or_adopt_an_unrelated_staged_file(self):
         state = self.store.read(self.project)
