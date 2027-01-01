@@ -12,6 +12,14 @@ class ProjectStore(Protocol):
     def commit(self, project: Project, state: dict, previous: int) -> None: ...
 
 
+class EvidenceReadStore(ProjectStore, Protocol):
+    def discard_pending_read(
+        self, project: Project, ledger: str, reservation: dict, usage: dict, elapsed_ms: int
+    ) -> None:
+        """Host-only accounting for a reserved read. Never return project data."""
+        ...
+
+
 Authorize = Callable[[str], str]
 RunMethod = Callable[[str, dict], dict]
 
@@ -36,10 +44,12 @@ Collect = Callable[[dict, dict], dict]
 
 # The project selects immutable inputs. Only the isolated case reaches the reader.
 PrepareReading = Callable[[dict, list[dict], dict, str], tuple[dict, dict]]
-BindReading = Callable[[dict, dict, tuple | None], Callable[[], dict]]
-
-
-BindInvestigation = Callable[[dict, dict, tuple | None], Callable[[Callable[[], None]], dict]]
+# Each binding owns its meter so a stopped investigation can still report usage.
+ReadUsage = Callable[[], dict]
+BindReading = Callable[[dict, dict, tuple | None], tuple[Callable[[], dict], ReadUsage]]
+BindInvestigation = Callable[
+    [dict, dict, tuple | None], tuple[Callable[[Callable[[], None]], dict], ReadUsage]
+]
 
 
 class SourceMonitor(Protocol):

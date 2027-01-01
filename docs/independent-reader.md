@@ -28,6 +28,20 @@ The [reader boundary](../assurance_lab/commerce/application/validator.py) snapsh
 
 In the [#19](https://github.com/DG-creative-lab/agent-assurance-lab/issues/19) reproduction on `96bd0c9`, a mock replaced the authorised passage with invented text and quoted it. The citation check accepted support. The two-source investigation read twice and also reported support. With isolation, the citation check records a failed read and the investigation stops at the first failure for manual review. The receipt retains usage. Repeating that approval returns the receipt without another request. If access is lost during the final write, the saved receipt remains in the project and delivery is denied.
 
+### Interrupted and revoked checks
+
+Both the single citation check and the multi-source investigation check access again after committing a result or closing an interrupted receipt. The [receipt tests](../tests/test_sufficiency.py) cover three distinct outcomes.
+
+| Interruption | What the host keeps |
+| --- | --- |
+| Access is lost while a read is in progress | Stop before another read and deny delivery. The [local store](../assurance_lab/projects/adapters/directory.py) can mark only the matching pending reservation as discarded. It records elapsed time, attempts and available token counts without opening source files or saving assessments. |
+| The evidence or reader changes between passages | Discard the investigation and retain usage from the attempted reads. No second request or decision follows. |
+| The process stops before it can finalise the receipt | The pending receipt still needs reconciliation. After checking provider usage, the authorised actor can close it as unknown. Closure never dispatches a request. |
+
+In the one-call revocation and source-change tests, the receipt retained 45 input and 10 output tokens. Those are simulated counts. A fresh preview requires current access, and repeating an approval cannot restart a discarded check.
+
+### Saved comparisons
+
 With saved answers, all 144 serialised model requests matched the control byte for byte, including field order. The literal control, quoted evidence, step sequences and final decisions also matched. The figures below describe the original calls. The offline comparison made no provider requests.
 
 | Saved panel | Calls | Tokens | Recorded call time | Result on both versions |

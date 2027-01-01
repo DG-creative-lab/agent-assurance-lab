@@ -462,38 +462,51 @@ def local_dispatch(
             ):
                 raise ValueError("Reader changed. Preview again.")
             model = LiveModel("openai", probe_key("openai", configured["openai"], credentials))
-            return model_reader(model, skill.instructions), model
-        if credentials:
-            raise PermissionError
-        return literal_reader, None
+            reader = model_reader(model, skill.instructions)
+        else:
+            if credentials:
+                raise PermissionError
+            model = None
+            reader = literal_reader
+
+        attempts = 0
+
+        def read(case):
+            nonlocal attempts
+            if model:
+                attempts += 1
+            return reader(case)
+
+        def usage():
+            return {**model.usage, "requests": attempts} if model else {"requests": 0}
+
+        return read, model, usage
 
     def bind_investigation(plan, evidence, credentials):
-        read, model = bind_passage(plan, credentials)
+        read, model, usage = bind_passage(plan, credentials)
 
         def execute(check):
             result = investigate_sources(evidence, read, check)
-            result["usage"] = dict(model.usage) if model else {"requests": 0}
+            result["usage"] = usage()
             if model:
-                result["usage"]["requests"] = len(result["steps"])
                 result["served_models"] = sorted(model.served_models)
             return result
 
-        return execute
+        return execute, usage
 
     investigations = EvidenceInvestigations(store, plan_investigation, bind_investigation)
 
     def bind_reading(plan, case, credentials):
-        read, model = bind_passage(plan, credentials)
+        read, model, usage = bind_passage(plan, credentials)
 
         def execute():
             result = read(case)
-            result["usage"] = dict(model.usage) if model else {"requests": 0}
+            result["usage"] = usage()
             if model:
-                result["usage"]["requests"] = 1
                 result["served_models"] = sorted(model.served_models)
             return result
 
-        return execute
+        return execute, usage
 
     checks = CitationChecks(store, plan_reading, bind_reading)
     # A service and its required method are registered together. No default grant.
