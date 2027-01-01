@@ -2,6 +2,8 @@
 
 [Operator replay](http://127.0.0.1:8765/#lab/falsification) · [Discovery study](pattern-generalisation.md) · [Case notes and source links](../web/src/falsification-cases.json) · [Blind reviews](../web/src/falsification-reviews.json) · [Terra recording](../web/src/falsification-run.json)
 
+The [failure-driven follow-up](failures.md) isolates a single instruction to seek disconfirming evidence. It uses a new panel with neither candidate lesson.
+
 **Keep the short instruction. Leave both lessons inactive.** Adding a lesson changed the direction of some early predictions but made no difference to the final decisions. The two conditions used the same number of requests. The lesson used 3,348 additional tokens, about 18% more. The packaged review skill stays available to reproduce earlier experiments.
 
 ## What Tess controls

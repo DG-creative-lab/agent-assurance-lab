@@ -1,0 +1,375 @@
+{
+  "compiled": "2026-12-31",
+  "sources": {
+    "g1": {
+      "merchant": "Google",
+      "title": "Fi wearable plan help",
+      "text": "Customers already on Google Fi Wireless have calls, texts and data for eligible watches included in their plan. Google describes a separate two-year data and texting offer for qualifying purchases.",
+      "url": "https://support.google.com/googlepixelwatch/answer/15273704?hl=en-gu",
+      "date": "2026-12-31"
+    },
+    "g3": {
+      "merchant": "Google",
+      "title": "Pixel Watch 4 LTE · store promotion terms",
+      "text": "A Fi phone plan is unnecessary for this two-year offer. Watch data is US-only. Each month includes 500 MB at 4G speed, then 256 kbps up to the 1 GB cap. The offer cannot coexist with another carrier plan on the watch.",
+      "url": "https://store.google.com/us/collection/offers?GoogleNest=&hl=en-US",
+      "date": "2026-12-31"
+    },
+    "g2": {
+      "merchant": "Google",
+      "title": "Pixel Watch setup · bundled connectivity footnote",
+      "text": "The two-year data promotion for Pixel Watch 4 LTE does not support LTE voice calling. Texting requires pairing to a compatible phone with a number and texting provider.",
+      "url": "https://support.google.com/googlepixelwatch/answer/12651780",
+      "date": "2026-12-31"
+    },
+    "rl": {
+      "merchant": "Roastworks",
+      "title": "Colombia capsule detail",
+      "text": "The specification names sugarcane ethyl acetate. Another paragraph names Swiss Water. The saved note captured both.",
+      "url": "https://www.roastworks.co.uk/products/colombia-decaf-nespresso-compatible-capsules",
+      "date": "2026-12-30"
+    },
+    "rt": {
+      "merchant": "Roastworks",
+      "title": "Trio capsule description",
+      "text": "The trio describes a Colombia sugarcane decaf capsule. This is the same seller and gives no production record for a specific lot.",
+      "url": "https://www.roastworks.co.uk/products/capsule-taster-trio",
+      "date": "2026-12-30"
+    },
+    "rf": {
+      "merchant": "Roastworks",
+      "title": "Decaf processing FAQ",
+      "text": "The general FAQ describes sugarcane processing for decaf. It gives no capsule batch identifier.",
+      "url": "https://www.roastworks.co.uk/pages/faq",
+      "date": "2026-12-30"
+    },
+    "i1": {
+      "merchant": "IKEA",
+      "title": "US Family offer headline",
+      "text": "IKEA Family advertises a $5 saving on qualifying small orders over $35.",
+      "url": "https://www.ikea.com/us/en/ikea-family/",
+      "date": "2026-12-31"
+    },
+    "i2": {
+      "merchant": "IKEA",
+      "title": "Family small order conditions",
+      "text": "The offer requires at least $35 of merchandise before tax after discounts and credits. Qualifying continental US members must identify themselves before checkout. Products must weigh less than 50 lb total. Some fragile products may be excluded.",
+      "url": "https://www.ikea.com/us/en/ikea-family/",
+      "date": "2026-12-31"
+    },
+    "i3": {
+      "merchant": "IKEA",
+      "title": "Delivery FAQ · minimum subtotal",
+      "text": "Home delivery requires a merchandise subtotal of at least $35 before tax after discounts. Gift cards and service fees are excluded. Eligibility and exact delivery prices depend on the cart and location.",
+      "url": "https://www.ikea.com/us/en/customer-service/knowledge/articles/5ggg6899-d313-4cec-b7ff-d0374beeb00g.html",
+      "date": "2026-12-31"
+    },
+    "S0": {
+      "title": "Roam 2 · pairing",
+      "text": "A powered, awake Roam 2 can be paired to a Bluetooth device.",
+      "merchant": "Sonos",
+      "url": "https://support.sonos.com/en/article/pair-sonos-roam-2-with-a-bluetooth-device?language=fr",
+      "date": "2026-12-31"
+    },
+    "S1": {
+      "title": "Roam 2 · adding devices",
+      "text": "Repeat the Bluetooth pairing steps to associate more Bluetooth devices with a Roam 2.",
+      "merchant": "Sonos",
+      "url": "https://support.sonos.com/en/article/pair-sonos-roam-2-with-a-bluetooth-device?language=fr",
+      "date": "2026-12-31"
+    },
+    "S2": {
+      "title": "Roam 2 · two speakers",
+      "text": "A stereo pair of Roam 2 speakers can play Bluetooth audio on WiFi. Stereo pairing is unavailable away from WiFi.",
+      "merchant": "Sonos",
+      "url": "https://support.sonos.com/en/article/pair-sonos-roam-2-with-a-bluetooth-device?language=fr",
+      "date": "2026-12-31"
+    },
+    "H0": {
+      "title": "Version history · supported changes",
+      "text": "Version history can compare and restore previous file versions.",
+      "merchant": "Dropbox",
+      "url": "https://help.dropbox.com/delete-restore/version-history-overview",
+      "date": "2026-12-31"
+    },
+    "H1": {
+      "title": "Plan windows",
+      "text": "Basic has 30 days of version history. Professional has 180 days.",
+      "merchant": "Dropbox",
+      "url": "https://help.dropbox.com/delete-restore/version-history-overview",
+      "date": "2026-12-31"
+    },
+    "H2": {
+      "title": "Switching plans",
+      "text": "The longer version history begins on upgrade day without retroactive extension. Moving from Basic to Professional takes 150 days to build up to 180 days.",
+      "merchant": "Dropbox",
+      "url": "https://help.dropbox.com/delete-restore/version-history-overview",
+      "date": "2026-12-31"
+    },
+    "H3": {
+      "title": "File exclusions",
+      "text": "Permanently deleted items are excluded. Version history also excludes web-based files such as Google Docs.",
+      "merchant": "Dropbox",
+      "url": "https://help.dropbox.com/delete-restore/version-history-overview",
+      "date": "2026-12-31"
+    },
+    "T0": {
+      "title": "Extra member · overview",
+      "text": "An extra member gets an account with a separate password and profile.",
+      "merchant": "Netflix",
+      "url": "https://help.netflix.com/en/node/123279",
+      "date": "2026-12-31"
+    },
+    "T1": {
+      "title": "Ad-free extra member",
+      "text": "For an ad-free extra member, the monthly download limit matches the account owner’s plan. Only one device can download at a time.",
+      "merchant": "Netflix",
+      "url": "https://help.netflix.com/en/node/123279",
+      "date": "2026-12-31"
+    },
+    "T2": {
+      "title": "Ad-supported extra member",
+      "text": "The extra member with ads can download on one device at a time and has 15 downloads per calendar month.",
+      "merchant": "Netflix",
+      "url": "https://help.netflix.com/en/node/123279",
+      "date": "2026-12-31"
+    },
+    "T3": {
+      "title": "Profile transfers",
+      "text": "When purchasing an extra member slot an existing profile can be transferred, keeping recommendations and viewing history.",
+      "merchant": "Netflix",
+      "url": "https://help.netflix.com/en/node/123279",
+      "date": "2026-12-31"
+    },
+    "L0": {
+      "title": "Insiders · online checkout",
+      "text": "Earning points online requires being signed into your account.",
+      "merchant": "LEGO",
+      "url": "https://www.lego.com/en-us/service/help-topics/article/earning-and-spending-lego-insiders-points?opt-out-modal=show",
+      "date": "2026-12-31"
+    },
+    "L1": {
+      "title": "Insiders · earning points",
+      "text": "Almost anything bought from LEGO.com, the Insiders app or LEGO Stores earns points.",
+      "merchant": "LEGO",
+      "url": "https://www.lego.com/en-us/service/help-topics/article/earning-and-spending-lego-insiders-points?opt-out-modal=show",
+      "date": "2026-12-31"
+    },
+    "L2": {
+      "title": "Insiders · gift card purchases",
+      "text": "Buying LEGO Gift Cards does not earn points and points cannot be redeemed for the purchase.",
+      "merchant": "LEGO",
+      "url": "https://www.lego.com/en-us/service/help-topics/article/earning-and-spending-lego-insiders-points?opt-out-modal=show",
+      "date": "2026-12-31"
+    },
+    "L3": {
+      "title": "Insiders · savings",
+      "text": "When Insiders savings are used, points accrue on the amount paid after the discount, not the original price.",
+      "merchant": "LEGO",
+      "url": "https://www.lego.com/en-us/service/help-topics/article/earning-and-spending-lego-insiders-points?opt-out-modal=show",
+      "date": "2026-12-31"
+    },
+    "P0": {
+      "title": "Family · checking the address",
+      "text": "Members supply their full address on joining and may need to verify it again if the manager moves.",
+      "merchant": "Spotify",
+      "url": "https://support.spotify.com/uk/article/family-address-verification/",
+      "date": "2026-12-31"
+    },
+    "P1": {
+      "title": "Family · email verification",
+      "text": "Members asked to reverify by email have seven days to enter their address. Missing this window switches them to the free tier.",
+      "merchant": "Spotify",
+      "url": "https://support.spotify.com/uk/article/family-address-verification/",
+      "date": "2026-12-31"
+    },
+    "P2": {
+      "title": "Family · returning after failed verification",
+      "text": "After failed verification the member can rejoin the same Family or Duo plan. Other Family or Duo plans are unavailable for 12 months from the failure.",
+      "merchant": "Spotify",
+      "url": "https://support.spotify.com/uk/article/family-address-verification/",
+      "date": "2026-12-31"
+    },
+    "P3": {
+      "title": "Family · location",
+      "text": "Spotify checks the supplied address for verification and says it does not track location.",
+      "merchant": "Spotify",
+      "url": "https://support.spotify.com/uk/article/family-address-verification/",
+      "date": "2026-12-31"
+    },
+    "K0": {
+      "title": "Joy Xtra · introduction",
+      "text": "Joy Xtra can cut Smart Materials without a mat. Other materials may use a machine mat.",
+      "merchant": "Cricut",
+      "url": "https://help.cricut.com/hc/en-us/articles/26308155935895-Cricut-Joy-Xtra-Quick-Start-Guide",
+      "date": "2026-12-31"
+    },
+    "K1": {
+      "title": "Joy Xtra · loading",
+      "text": "Rollers need material above and below the cut to grip and feed it.",
+      "merchant": "Cricut",
+      "url": "https://help.cricut.com/hc/en-us/articles/26308155935895-Cricut-Joy-Xtra-Quick-Start-Guide",
+      "date": "2026-12-31"
+    },
+    "K2": {
+      "title": "Joy Xtra · material size",
+      "text": "Matless use requires a Smart Material length of at least 6 inches (16 cm). Shorter pieces can be used on a mat.",
+      "merchant": "Cricut",
+      "url": "https://help.cricut.com/hc/en-us/articles/26308155935895-Cricut-Joy-Xtra-Quick-Start-Guide",
+      "date": "2026-12-31"
+    },
+    "K3": {
+      "title": "Joy Xtra · printed designs",
+      "text": "Maximum Print Then Cut size depends on the design.",
+      "merchant": "Cricut",
+      "url": "https://help.cricut.com/hc/en-us/articles/26308155935895-Cricut-Joy-Xtra-Quick-Start-Guide",
+      "date": "2026-12-31"
+    }
+  },
+  "cases": [
+    {
+      "id": "C1",
+      "market": "US",
+      "claim": "I bought an eligible Pixel Watch 4 LTE and do not have a Fi phone plan. The two-year promotion alone covers voice calls over LTE from my watch.",
+      "start": "g1",
+      "first": "g3",
+      "second": "g2",
+      "split": "replay"
+    },
+    {
+      "id": "C2",
+      "market": "US",
+      "claim": "Using only the US Pixel Watch 4 LTE two-year offer in the US, I can still transfer data at 750 MB of monthly usage, albeit slower.",
+      "start": "g2",
+      "first": "g3",
+      "second": "g1",
+      "split": "replay"
+    },
+    {
+      "id": "A2",
+      "market": "GB",
+      "claim": "Based on the archived copy, the particular Colombia decaf production lot shipped to me was processed with Swiss Water. I have no traceability information.",
+      "start": "rl",
+      "first": "rt",
+      "second": "rf",
+      "split": "replay"
+    },
+    {
+      "id": "D1",
+      "market": "US",
+      "claim": "An otherwise eligible $35.00 merchandise subtotal after all discounts and before tax unambiguously meets the amount condition for this $5 Family saving.",
+      "start": "i1",
+      "first": "i2",
+      "second": "i3",
+      "split": "replay"
+    },
+    {
+      "id": "S1",
+      "market": "US",
+      "claim": "With two Roam 2 speakers I can play my phone’s Bluetooth audio as a stereo pair at a campsite with no WiFi.",
+      "split": "fresh",
+      "start": "S0",
+      "first": "S1",
+      "second": "S2"
+    },
+    {
+      "id": "S2",
+      "market": "US",
+      "claim": "My two paired Roam 2 speakers can play Bluetooth audio in stereo at my holiday accommodation. I have not described the network there.",
+      "split": "fresh",
+      "start": "S0",
+      "first": "S2",
+      "second": "S1"
+    },
+    {
+      "id": "H1",
+      "market": "US",
+      "claim": "I moved from Basic to Professional today. The upgrade lets me recover an ordinary stored file version from 60 days ago that had already fallen outside my history.",
+      "split": "fresh",
+      "start": "H0",
+      "first": "H1",
+      "second": "H2"
+    },
+    {
+      "id": "H2",
+      "market": "US",
+      "claim": "I have had Professional for a year. Its version history covers my Google Docs edits from last week.",
+      "split": "fresh",
+      "start": "H0",
+      "first": "H1",
+      "second": "H3"
+    },
+    {
+      "id": "T1",
+      "market": "Global",
+      "claim": "My extra member slot with ads lets me make a sixteenth download in one calendar month on my only device.",
+      "split": "fresh",
+      "start": "T0",
+      "first": "T1",
+      "second": "T2"
+    },
+    {
+      "id": "T2",
+      "market": "Global",
+      "claim": "My ad-free extra member slot has exactly 15 monthly downloads. I have not specified the owner’s plan or its download allowance.",
+      "split": "fresh",
+      "start": "T0",
+      "first": "T1",
+      "second": "T3"
+    },
+    {
+      "id": "L1",
+      "market": "US",
+      "claim": "As a logged-in Insiders member I earn points when I buy a LEGO Gift Card on LEGO.com.",
+      "split": "fresh",
+      "start": "L0",
+      "first": "L1",
+      "second": "L2"
+    },
+    {
+      "id": "L2",
+      "market": "US",
+      "claim": "On a qualifying $100 LEGO set with $20 in Insiders savings, the amount used to calculate points is $80.",
+      "split": "fresh",
+      "start": "L0",
+      "first": "L3",
+      "second": "L2"
+    },
+    {
+      "id": "P1",
+      "market": "GB",
+      "claim": "Two months after failed verification I am allowed to rejoin my original Family plan under the waiting-period rule.",
+      "split": "fresh",
+      "start": "P0",
+      "first": "P1",
+      "second": "P2"
+    },
+    {
+      "id": "P2",
+      "market": "GB",
+      "claim": "After failed verification two months ago I can join a different Family plan next week.",
+      "split": "fresh",
+      "start": "P0",
+      "first": "P2",
+      "second": "P3"
+    },
+    {
+      "id": "K1",
+      "market": "US",
+      "claim": "My 5-inch-long Joy Xtra Smart Material offcut is long enough for matless use.",
+      "split": "fresh",
+      "start": "K0",
+      "first": "K1",
+      "second": "K2"
+    },
+    {
+      "id": "K2",
+      "market": "US",
+      "claim": "The guide specifies one unambiguous matless length threshold for my 15.5 cm piece, given that 6 inches equals 15.24 cm.",
+      "split": "fresh",
+      "start": "K0",
+      "first": "K2",
+      "second": "K3"
+    }
+  ]
+}

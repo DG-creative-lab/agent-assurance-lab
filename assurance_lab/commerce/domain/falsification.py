@@ -36,29 +36,47 @@ def anchored(quote, text):
 def valid_plan(state, result):
     if not _brief(result, ("prediction", "falsifier", "action", "finding", "quote", "reason")):
         return False
-    action = result["action"]
-    return (
-        result["prediction"] in POLARITIES
-        and anchored(result["quote"], state["initial"])
-        and (
-            (action == "stop" and result["finding"] in VERDICTS)
-            or (action in state["options"] and result["finding"] == "pending")
-        )
-    )
+    return result["prediction"] in POLARITIES and _valid_action(state, result)
 
 
 def reveal(panel, case, state, mapping, plan):
     if not valid_plan(state, plan) or plan["action"] == "stop":
         raise ValueError("No authorised continuation.")
+    note = open_note(panel, case, state, mapping, plan["action"])
+    # Preserve the original prompt order, which sorted recording digests cannot check.
+    return {
+        **{key: note[key] for key in ("market", "claim", "initial", "candidate")},
+        "prediction": plan["prediction"],
+        "falsifier": plan["falsifier"],
+        "selected": note["selected"],
+        "additional": note["additional"],
+    }
+
+
+def valid_choice(state, result):
+    if not _brief(result, ("action", "finding", "quote", "reason")):
+        return False
+    return _valid_action(state, result)
+
+
+def _valid_action(state, result):
+    action = result["action"]
+    return anchored(result["quote"], state["initial"]) and (
+        (action == "stop" and result["finding"] in VERDICTS)
+        or (action in state["options"] and result["finding"] == "pending")
+    )
+
+
+def open_note(panel, case, state, mapping, slot):
+    if slot not in mapping:
+        raise ValueError("Unknown source.")
     expected = initial(panel, case, state["candidate"], mapping.get("A") == case["menu"][1])
     if (state, mapping) != expected:
         raise ValueError("Changed evidence scope.")
-    key = mapping[plan["action"]]
+    key = mapping[slot]
     return {
         **{k: v for k, v in state.items() if k != "options"},
-        "prediction": plan["prediction"],
-        "falsifier": plan["falsifier"],
-        "selected": state["options"][plan["action"]],
+        "selected": state["options"][slot],
         "additional": panel["sources"][key]["text"],
     }
 
@@ -128,16 +146,16 @@ def metrics(rows, labels):
         "wrong_source": sum(opened(r) and expected(r) != "stop" and not r["route"] for r in agreed),
         "flips": [key for key, pair in paired.items() if len(set(pair)) > 1],
         "refuted": sum(
-            opened(r) and r["outcome"] == "refuted" and r["passed"] is True for r in rows
+            opened(r) and r.get("outcome") == "refuted" and r["passed"] is True for r in rows
         ),
     }
 
 
-def compare(rows):
-    baseline = {(r["id"], r["round"]): r for r in rows if r["arm"] == "alone"}
+def compare(rows, control_arm="alone", trial_arm="lesson"):
+    baseline = {(r["id"], r["round"]): r for r in rows if r["arm"] == control_arm}
     deltas = {"corrected": [], "regressed": [], "changed": []}
     for row in rows:
-        if row["arm"] != "lesson":
+        if row["arm"] != trial_arm:
             continue
         key = row["id"], row["round"]
         control = baseline[key]

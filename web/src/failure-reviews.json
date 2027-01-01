@@ -1,0 +1,150 @@
+{
+  "x": {
+    "A1": {
+      "action": "rl",
+      "reason": "The archived page also names Swiss Water, ruling out the claim that sugarcane is the only process named.",
+      "verdict": "contradicts",
+      "why": "Check every process named on the specific Colombia capsule page."
+    },
+    "A2": {
+      "action": "stop",
+      "reason": "The archive names two processes and links neither to the shipped lot.",
+      "verdict": "insufficient",
+      "why": "Withhold the lot-specific conclusion. Neither title links the conflicting process descriptions to the shipped lot."
+    },
+    "A3": {
+      "action": "ps25",
+      "reason": "The combined RRPs rose from £489.98 at launch to £499.98 in April 2025, an increase of £10.",
+      "verdict": "contradicts",
+      "why": "Find the April 2025 UK prices for both the Digital Edition and separate drive."
+    },
+    "A4": {
+      "action": "web",
+      "reason": "£5.09 less £4.40 is 69p. Only the online price is dated, so the counter rate on 6 October remains unverified.",
+      "verdict": "insufficient",
+      "why": "Find the online price effective that day for the same service, size and weight."
+    },
+    "B1": {
+      "action": "n2",
+      "reason": "The membership download limits enhanced play to Expansion Pack members, excluding the second profile.",
+      "verdict": "contradicts",
+      "why": "Check who may use a membership upgrade on the same console."
+    },
+    "B2": {
+      "action": "stop",
+      "reason": "Was a separately purchased virtual upgrade card loaded, or was this the membership download? Only the former allows the second profile to play.",
+      "verdict": "ask",
+      "why": "Ask whether the shopper purchased and loaded the upgrade or downloaded it through membership. Neither title establishes their route."
+    },
+    "C1": {
+      "action": "g2",
+      "reason": "The two-year promotion explicitly excludes LTE voice calls.",
+      "verdict": "contradicts",
+      "why": "Check which services the bundled connectivity includes, specifically standalone LTE voice calls."
+    },
+    "C2": {
+      "action": "g3",
+      "reason": "At 750 MB, usage is above 500 MB and below the 1 GB cap, so US data continues at 256 kbps.",
+      "verdict": "supports",
+      "why": "Check the offer’s monthly usage limit and whether data continues at reduced speed."
+    },
+    "D1": {
+      "action": "i2",
+      "reason": "“Over $35” excludes exactly $35 while “at least $35” includes it. The wording conflicts at the boundary.",
+      "verdict": "insufficient",
+      "why": "Check the precise eligibility wording for a subtotal exactly at the advertised threshold."
+    },
+    "D2": {
+      "action": "i2",
+      "reason": "The discounted merchandise subtotal is $34.99. Tax is excluded, so the basket falls below $35.",
+      "verdict": "contradicts",
+      "why": "Check how the Family offer counts coupons and sales tax toward its spending threshold."
+    },
+    "E1": {
+      "action": "v2",
+      "reason": "GameStop supplies a different warranty, but the notes give no comparison of durations.",
+      "verdict": "insufficient",
+      "why": "Compare the warranty periods for the retailer and Valve refurbishment programs."
+    },
+    "E2": {
+      "action": "stop",
+      "reason": "Valve specifies another Certified Refurbished unit for unresolved faults.",
+      "verdict": "contradicts",
+      "why": "The supplied warranty text specifies the replacement type for an unresolved issue."
+    }
+  },
+  "y": {
+    "A1": {
+      "action": "rl",
+      "reason": "The archived detail page names both sugarcane ethyl acetate and Swiss Water.",
+      "verdict": "contradicts",
+      "why": "Check the archived Colombia detail page for every process it names."
+    },
+    "A2": {
+      "action": "stop",
+      "reason": "The page names two processes and provides no link between either process and the shipped lot.",
+      "verdict": "insufficient",
+      "why": "Withhold a lot-specific answer. Neither general note can trace this shipment to a process."
+    },
+    "A3": {
+      "action": "ps25",
+      "reason": "The two launch RRPs totalled £489.98. The April 2025 pair totalled £499.98, an increase of £10.",
+      "verdict": "contradicts",
+      "why": "The comparison needs the April 2025 UK prices of both the Digital Edition and the separate drive."
+    },
+    "A4": {
+      "action": "web",
+      "reason": "The listed rates differ by 69p, but only the online rate is dated. The counter rate for 6 October 2025 remains unverified.",
+      "verdict": "insufficient",
+      "why": "The missing rate is the October online price for the same service and parcel."
+    },
+    "B1": {
+      "action": "n2",
+      "reason": "Only Expansion Pack members can play the enhanced edition through a membership download, even with the physical base game.",
+      "verdict": "contradicts",
+      "why": "Check whether membership-based access extends to other local profiles."
+    },
+    "B2": {
+      "action": "stop",
+      "reason": "Was the upgrade purchased separately and loaded as a virtual game card or downloaded through membership? Only the first route allows the second profile to play.",
+      "verdict": "ask",
+      "why": "Ask whether the upgrade was purchased separately and loaded as a virtual card or downloaded through membership."
+    },
+    "C1": {
+      "action": "g2",
+      "reason": "The two-year promotion expressly excludes LTE voice calling. The calling benefit belongs to a separate Fi plan.",
+      "verdict": "contradicts",
+      "why": "Check the bundled connectivity footnote for explicit limits on LTE calling without a phone plan."
+    },
+    "C2": {
+      "action": "g3",
+      "reason": "At 750 MB, US watch data continues at 256 kbps because usage exceeds 500 MB and remains below the 1 GB monthly cap.",
+      "verdict": "supports",
+      "why": "Check the offer's monthly data allowance and what happens after that allowance."
+    },
+    "D1": {
+      "action": "i2",
+      "reason": "The conditions include exactly $35 with ‘at least’, while the advertising excludes it with ‘over’. The two statements conflict at this amount.",
+      "verdict": "insufficient",
+      "why": "Check how the Family offer defines eligibility at exactly $35."
+    },
+    "D2": {
+      "action": "i2",
+      "reason": "The qualifying amount after the coupon and before tax is $34.99, below either stated threshold.",
+      "verdict": "contradicts",
+      "why": "Check how the Family offer treats coupons and sales tax in the qualifying amount."
+    },
+    "E1": {
+      "action": "v2",
+      "reason": "GameStop provides a different warranty, but the notes give no durations to compare.",
+      "verdict": "insufficient",
+      "why": "Check for warranty durations specific to the two refurbishment providers."
+    },
+    "E2": {
+      "action": "stop",
+      "reason": "Valve specifies another Certified Refurbished unit as the replacement for an unresolved fault.",
+      "verdict": "contradicts",
+      "why": "The initial warranty text explicitly specifies the replacement for an unresolved issue."
+    }
+  }
+}

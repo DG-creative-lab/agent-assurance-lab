@@ -59,6 +59,24 @@ STUDIES = {
         "Fictional passages",
         "Recorded readings",
     ),
+    "cost": (
+        "Project review",
+        "Is another lookup worth the cost?",
+        "Saved merchant evidence",
+        "Paired Terra replay",
+    ),
+    "adaptive": (
+        "Project review",
+        "When should Tess open another source?",
+        "Public merchant evidence",
+        "Paired Terra replay",
+    ),
+    "failures": (
+        "Project review",
+        "Does asking Tess to falsify a hypothesis help?",
+        "Merchant failures and fresh cases",
+        "Paired Terra replay",
+    ),
     "falsification": (
         "Project review",
         "Does a lesson help Tess test a claim?",

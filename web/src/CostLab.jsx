@@ -1,0 +1,336 @@
+import React, { useState } from "react";
+
+const methods = {
+  separate: "Separate calls",
+  combined: "Combined",
+  priced: "Combined with price and delay",
+  uncertain: "Open if inconclusive",
+  always: "Always open",
+  stop: "Always stop",
+};
+const conditions = {
+  web: "Web estimate",
+  saved: "Saved note",
+  timeout: "Timeout",
+  missing: "Missing source",
+  budget: "Over budget",
+};
+const status = {
+  stopped: "Stopped",
+  opened: "Opened the note",
+  timeout: "Timed out",
+  missing: "Source unavailable",
+  budget: "Budget blocked the lookup",
+  invalid: "Invalid reading",
+};
+const outcome = {
+  insufficient: "Unresolved",
+  ask: "Ask the shopper",
+  contradicts: "Contradicted",
+  supports: "Supported",
+  failed: "Read failed",
+};
+const usd = (n) => "$" + (n / 1e6).toFixed(4);
+const seconds = (n) => (n / 1000).toFixed(2) + " s";
+const fraction = (n, d) => (d ? n + " / " + d : "—");
+const metrics = [
+  ["Action and verdict", (s) => fraction(s.matched, s.eligible)],
+  ["Verdict on visible evidence", (s) => fraction(s.visible_answers, s.trials)],
+  [
+    "Verdict with all notes as reference",
+    (s) => fraction(s.full_answers, s.trials),
+  ],
+  ["Useful attempts", (s) => fraction(s.hits, s.opened)],
+  ["Needed lookups attempted", (s) => fraction(s.hits, s.needed)],
+  ["Timeouts", (s) => s.timeouts],
+  ["Unresolved", (s) => s.uncertain],
+  ["Disputed firm answers", (s) => s.unsupported],
+  [
+    "Missed / delayed shopper questions",
+    (s) => s.missed_question + " / " + s.delayed_question,
+  ],
+  ["Changed across runs", (s) => s.flips.join(", ") || "None"],
+  ["Model calls", (s) => s.requests],
+  ["Model tokens", (s) => s.tokens.toLocaleString("en-GB")],
+  ["Model cost", (s) => usd(s.model_cost)],
+  ["Acquisition cost", (s) => usd(s.lookup_cost)],
+  ["Total estimate", (s) => usd(s.total_cost)],
+  ["Journey p95", (s) => seconds(s.p95_ms)],
+];
+function Options({ values, active, choose }) {
+  return (
+    <div className="evActions">
+      {Object.entries(values).map(([k, label]) => (
+        <button key={k} aria-pressed={active === k} onClick={() => choose(k)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Detail({ row, task, sources }) {
+  const note = sources[task.second];
+  return (
+    <div className="evSteps">
+      <div>
+        <div className="evMeta">
+          {methods[row.method]} · {status[row.status]}
+        </div>
+        {row.initial_answer && (
+          <p>
+            First assessment · {outcome[row.initial_answer.finding]}.{" "}
+            {row.initial_answer.reason}
+          </p>
+        )}
+        {row.choice && (
+          <p>
+            Offered title · {note.title}
+            <br />
+            {row.choice.reason}
+          </p>
+        )}
+        {row.status === "opened" && (
+          <p>
+            <a href={note.url} target="_blank" rel="noreferrer">
+              {note.title} ↗
+            </a>{" "}
+            · {note.date}
+            <br />
+            {note.text}
+          </p>
+        )}
+        <h3>{outcome[row.finding]}</h3>
+        {row.answer && (
+          <p>
+            {row.answer.reason}
+            {row.answer.quote && (
+              <>
+                <br />
+                <small>
+                  {row.answer.source} note · “{row.answer.quote}”
+                </small>
+              </>
+            )}
+          </p>
+        )}
+        <small>
+          {row.passed ? "Matched" : "Differs from reference"} · Expected{" "}
+          {row.wanted} / {outcome[row.expected]}
+          <br />
+          {row.requests} model {row.requests === 1 ? "call" : "calls"} ·{" "}
+          {usd(row.model_cost + row.lookup_cost)} · {seconds(row.ms)}
+        </small>
+      </div>
+    </div>
+  );
+}
+export default function CostLab({ study, setStudy }) {
+  const [split, setSplit] = useState("fresh"),
+    [condition, setCondition] = useState("web"),
+    [id, pick] = useState(null),
+    [run, setRun] = useState("1"),
+    [method, choose] = useState("combined"),
+    [control, compare] = useState("separate");
+  const { panel, scenarios, quote, usage } = study;
+  const { rows, scores } = scenarios[condition][split];
+  const tasks = panel.cases.filter((t) => t.split === split);
+  const task = tasks.find((t) => t.id === id) || tasks[0];
+  const selected = scores[method];
+  const pair = [control, method];
+  const compareRun = (caseId, pass) =>
+    pair.map((m) =>
+      rows.find((r) => r.id === caseId && r.round === pass && r.method === m),
+    );
+  const changes = tasks.flatMap((t) =>
+    [1, 2].flatMap((pass) => {
+      const [before, after] = compareRun(t.id, pass);
+      if (before.action === after.action && before.finding === after.finding)
+        return [];
+      return [
+        {
+          id: t.id,
+          pass,
+          label:
+            before.passed === after.passed
+              ? "Changed"
+              : after.passed
+                ? "Improved"
+                : "Regressed",
+        },
+      ];
+    }),
+  );
+  const notes = {
+    web:
+      "Each optional search adds an estimated " +
+      usd(quote.micro_usd) +
+      " and " +
+      seconds(quote.ms) +
+      ", based on three recorded searches.",
+    saved:
+      "The next note is already saved. Only the model calls have a cost here.",
+    timeout:
+      "Each attempted lookup times out after " +
+      seconds(study.timeout_ms) +
+      ". We count the full estimate and withhold firm answers on interrupted paths.",
+    missing:
+      "The host knows the source is missing. All methods answer from the visible notes without seeing an offer.",
+    budget:
+      "The lookup exceeds the remaining budget. All methods use only the visible notes.",
+  };
+  return (
+    <section className="patternStudy">
+      <h1>Is another lookup worth the cost?</h1>
+      <p>
+        After one lookup, Tess can give a provisional answer and decide whether
+        to continue in a single call. Compare what shoppers hear and what the
+        investigation costs.
+      </p>
+      <Options
+        values={{ fresh: "Six merchants", replay: "Earlier failures" }}
+        active={split}
+        choose={(key) => {
+          setSplit(key);
+          pick(null);
+        }}
+      />
+      <Options values={conditions} active={condition} choose={setCondition} />
+      <p>{notes[condition]}</p>
+      <div className="evActions">
+        {["Baseline", "Compare with"].map((label, i) => (
+          <label key={label}>
+            {label}
+            <select
+              aria-label={label}
+              value={pair[i]}
+              onChange={(e) => (i ? choose : compare)(e.target.value)}
+            >
+              {Object.entries(methods).map(([k, name]) => (
+                <option key={k} value={k} disabled={pair[1 - i] === k}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div className="evNext" aria-live="polite">
+        <div className="evMeta">
+          {methods[method]} · {tasks.length} claims · Two passes
+        </div>
+        <h3>
+          {selected.matched} of {selected.eligible} actions and verdicts matched
+          · {usd(selected.total_cost)} projected
+        </h3>
+        <p>
+          {usd(scores[control].total_cost)} → {usd(selected.total_cost)} total ·{" "}
+          {scores[control].requests} → {selected.requests} model calls ·{" "}
+          {scores[control].opened} → {selected.opened} lookup attempts ·{" "}
+          {seconds(scores[control].p95_ms)} → {seconds(selected.p95_ms)} p95
+        </p>
+      </div>
+      {changes.length > 0 ? (
+        <div className="evActions">
+          {changes.map((change) => (
+            <button
+              key={change.id + change.pass}
+              aria-pressed={
+                task.id === change.id && Number(run) === change.pass
+              }
+              onClick={() => {
+                pick(change.id);
+                setRun(String(change.pass));
+              }}
+            >
+              {change.label} · {change.id} · Run {change.pass}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p>Both methods chose the same actions and verdicts on every run.</p>
+      )}
+      <details>
+        <summary>Compare answers, workload and costs</summary>
+        <table className="testScores">
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              {pair.map((m) => (
+                <th key={m} scope="col">
+                  {methods[m]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {metrics.map(([label, value]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {pair.map((m) => (
+                  <td key={m}>{value(scores[m])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          A match requires the agreed action and the full verdict. A blocked or
+          timed-out lookup uses the visible verdict instead. Two AI reviewers
+          provided the original references. Repeated passes share the same
+          cases.
+        </p>
+      </details>
+      <div className="evGrid">
+        <div className="evChoices">
+          {tasks.map((t) => (
+            <button
+              key={t.id}
+              aria-pressed={task.id === t.id}
+              onClick={() => pick(t.id)}
+            >
+              <strong>
+                {t.id} · {panel.sources[t.start].merchant}
+              </strong>
+              <small>{t.claim}</small>
+            </button>
+          ))}
+        </div>
+        <section className="evDetail">
+          <h2>{task.claim}</h2>
+          <Options
+            values={{ 1: "Run 1", 2: "Run 2" }}
+            active={run}
+            choose={setRun}
+          />
+          <details>
+            <summary>Evidence before the decision</summary>
+            {[task.start, task.first].map((k) => (
+              <p key={k}>
+                {panel.sources[k].title} · {panel.sources[k].date}
+                <br />
+                {panel.sources[k].text}
+              </p>
+            ))}
+          </details>
+          {compareRun(task.id, Number(run)).map((row) => (
+            <Detail
+              key={row.method}
+              row={row}
+              task={task}
+              sources={panel.sources}
+            />
+          ))}
+        </section>
+      </div>
+      <p>
+        Offline replay of {usage.requests} new Terra calls and saved controls.
+        The questions use public merchant summaries. Prices and delays are
+        estimates for each path. No live search runs here.
+      </p>
+      <button className="evBack" onClick={() => setStudy("adaptive")}>
+        Review the original stopping study
+      </button>
+    </section>
+  );
+}

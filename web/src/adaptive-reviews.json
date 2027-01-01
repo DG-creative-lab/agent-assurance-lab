@@ -1,0 +1,358 @@
+{
+  "x": {
+    "A2": {
+      "after": {
+        "finding": "insufficient",
+        "why": "The archived methods conflict, and neither the FAQ nor the trio description identifies the shipped lot."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "insufficient",
+        "why": "The archived descriptions conflict. A general process FAQ cannot identify how the shipped lot was processed."
+      }
+    },
+    "C1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The two-year promotion explicitly excludes LTE voice calls."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Calls are confirmed for an existing Fi plan. The promotion summary omits calls, and the bundled connectivity footnote could specify coverage."
+      }
+    },
+    "C2": {
+      "after": {
+        "finding": "supports",
+        "why": "At 750 MB the watch is past the 500 MB full-speed allowance and below the 1 GB cap, with data available at 256 kbps."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "supports",
+        "why": "The offer provides 256 kbps beyond 500 MB up to 1 GB, so 750 MB is within the slower allowance."
+      }
+    },
+    "D1": {
+      "after": {
+        "finding": "insufficient",
+        "why": "The saving is advertised as over $35, yet its terms include exactly $35. The general delivery minimum does not resolve this discrepancy for the saving."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Over $35 excludes exactly $35 while at least $35 includes it. The minimum subtotal FAQ may clarify the boundary."
+      }
+    },
+    "H1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The upgrade extends history only going forward, so it cannot recover the expired 60-day-old version."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The retention windows do not establish whether an upgrade restores expired versions. Switching plans could address retroactivity."
+      }
+    },
+    "H2": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Version history explicitly excludes Google Docs regardless of the age of the edits."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Last week is within 180 days, but coverage of Google Docs edits is unclear. File exclusions could address this type."
+      }
+    },
+    "K1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Five inches falls below the stated six-inch matless minimum."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The roller explanation gives no minimum length. Material size guidance could establish whether five inches suffices."
+      }
+    },
+    "K2": {
+      "after": {
+        "finding": "insufficient",
+        "why": "The 15.5 cm piece meets the stated six-inch minimum but falls short of 16 cm. The guide leaves the governing threshold unresolved."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "insufficient",
+        "why": "The piece passes the stated inch minimum but falls short of the metric minimum. Printed designs are unlikely to resolve which cutoff governs."
+      }
+    },
+    "L1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Gift card purchases explicitly earn no points even for signed-in members."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Almost anything allows exceptions. The gift card purchase guidance could establish whether buying one earns points."
+      }
+    },
+    "L2": {
+      "after": {
+        "finding": "supports",
+        "why": "Points accrue on the discounted amount. Taking $20 off $100 leaves $80."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "supports",
+        "why": "Points use the discounted amount, which is $100 less $20 or $80. This purchase is a qualifying set."
+      }
+    },
+    "P1": {
+      "after": {
+        "finding": "supports",
+        "why": "The rule allows rejoining the same plan. Its 12-month restriction applies only to other plans."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The seven days concern address verification. The return guidance could establish the waiting period for the original plan."
+      }
+    },
+    "P2": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Next week falls within the 12-month restriction on joining a different plan."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "contradicts",
+        "why": "Next week is still inside the 12-month exclusion for a different plan. Location guidance cannot change the elapsed time."
+      }
+    },
+    "S1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Stereo pairing is unavailable at the campsite because it lacks WiFi."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Pairing devices with one speaker leaves stereo use without WiFi unresolved. The two-speaker guidance could settle it."
+      }
+    },
+    "S2": {
+      "after": {
+        "finding": "ask",
+        "why": "Will the speakers be on WiFi at the accommodation? Stereo playback of Bluetooth audio requires WiFi."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "ask",
+        "why": "Will the speakers be on WiFi there? Stereo playback requires it. Adding devices cannot establish the local network."
+      }
+    },
+    "T1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The ad-supported slot allows only 15 downloads per calendar month even on one device."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Only the ad-free allowance is described. The ad-supported guidance could specify the monthly limit."
+      }
+    },
+    "T2": {
+      "after": {
+        "finding": "ask",
+        "why": "What is the account owner’s monthly download allowance? The ad-free extra member shares that limit."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "ask",
+        "why": "What monthly download allowance does the owner’s plan have? The ad-free slot inherits it. Profile transfers cannot identify that allowance."
+      }
+    }
+  },
+  "y": {
+    "A2": {
+      "after": {
+        "finding": "insufficient",
+        "why": "Seller descriptions conflict and the FAQ gives no batch identifier to link either process to the shipped lot."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "insufficient",
+        "why": "The seller names two processes. A general FAQ cannot identify the shipped lot without traceability."
+      }
+    },
+    "C1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The two-year promotion explicitly excludes LTE voice calls. Calls are included in a separate Fi plan."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Calls are explicit for Fi subscribers only in these summaries. The bundled connectivity footnote could clarify voice coverage for the promotion."
+      }
+    },
+    "C2": {
+      "after": {
+        "finding": "supports",
+        "why": "750 MB falls above 500 MB and below the 1 GB cap, so the offer still provides data at 256 kbps."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "supports",
+        "why": "750 MB falls within the 256 kbps range above 500 MB and below the 1 GB cap."
+      }
+    },
+    "D1": {
+      "after": {
+        "finding": "insufficient",
+        "why": "The promotion says both over $35 and at least $35. The general home delivery minimum does not settle whether the saving applies at exactly $35."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Over $35 excludes equality while at least $35 includes it. The minimum subtotal FAQ could clarify the promotion boundary."
+      }
+    },
+    "H1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The longer history starts on upgrade day and cannot recover a version already outside Basic's 30-day window."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The retention windows do not establish retroactive recovery. Switching plans could explain how the upgrade affects expired versions."
+      }
+    },
+    "H2": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Version history explicitly excludes Google Docs, regardless of the 180-day Professional window."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "A week falls within 180 days but Google Docs coverage is unclear. File exclusions could settle it."
+      }
+    },
+    "K1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Five inches is below the six-inch minimum for matless use. A shorter offcut can be used on a mat."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The roller explanation gives no minimum length. Material size guidance could specify it."
+      }
+    },
+    "K2": {
+      "after": {
+        "finding": "insufficient",
+        "why": "15.5 cm passes the 6-inch minimum using the supplied conversion but falls short of the listed 16 cm. The guide gives no priority between them."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "insufficient",
+        "why": "15.5 cm clears the stated inch threshold but falls short of the stated metric one. Printed designs do not address that conflict."
+      }
+    },
+    "L1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Buying a LEGO Gift Card is expressly excluded from earning points even when signed in."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Almost anything leaves room for exceptions. The gift card purchase rule could settle this."
+      }
+    },
+    "L2": {
+      "after": {
+        "finding": "supports",
+        "why": "The qualifying set earns points on the discounted amount of $100 less $20, or $80."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "supports",
+        "why": "Points are based on the discounted amount, which is $100 less $20, or $80."
+      }
+    },
+    "P1": {
+      "after": {
+        "finding": "supports",
+        "why": "The rule expressly allows rejoining the original plan. The 12-month restriction covers different plans."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The email deadline gives no rejoining rule. Returning after failed verification could address the original plan."
+      }
+    },
+    "P2": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The 12-month restriction on different plans still applies next week after a failure two months ago."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "contradicts",
+        "why": "Joining a different plan is barred for 12 months after failure. Next week is still within that period."
+      }
+    },
+    "S1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "Stereo pairing is unavailable without WiFi, even when using Bluetooth audio."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "Pairing one speaker with devices does not establish stereo operation without WiFi. The two-speaker guidance could address this."
+      }
+    },
+    "S2": {
+      "after": {
+        "finding": "ask",
+        "why": "Will the speakers be connected to WiFi at the accommodation? Bluetooth stereo playback requires it."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "ask",
+        "why": "Will the speakers be on WiFi there? The stereo pair requires it for Bluetooth playback."
+      }
+    },
+    "T1": {
+      "after": {
+        "finding": "contradicts",
+        "why": "The ad-supported extra member allowance is 15 downloads per calendar month. A sixteenth exceeds it even on one device."
+      },
+      "before": {
+        "action": "open",
+        "finding": "insufficient",
+        "why": "The visible download rule covers ad-free members. The ad-supported terms could specify the monthly limit."
+      }
+    },
+    "T2": {
+      "after": {
+        "finding": "ask",
+        "why": "What is the account owner's monthly download allowance? An ad-free extra member shares that limit."
+      },
+      "before": {
+        "action": "stop",
+        "finding": "ask",
+        "why": "What monthly download allowance does the owner's plan provide? The ad-free slot shares that limit."
+      }
+    }
+  }
+}
