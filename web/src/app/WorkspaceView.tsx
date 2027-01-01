@@ -1,13 +1,19 @@
-import {Brief,Evidence,Retest,exportBrief,addNote} from "../features/evidence/Brief";
-import {openProbe} from "../features/sources/openProbe";
-import {Import,Sources} from "../features/sources/Sources";
+import {
+  Brief,
+  Evidence,
+  Retest,
+  exportBrief,
+  addNote,
+} from "../features/evidence/Brief";
+import { openProbe } from "../features/sources/openProbe";
+import { Import, Sources } from "../features/sources/Sources";
 import LabBoundary from "./LabBoundary";
 import { lazy, Activity } from "react";
 // Fetch only the view code alongside project discovery for a direct bookmark.
 // Authorised catalogue and recording reads still wait for the scoped workspace.
 const loadLab = () => import("../EvaluationLab");
 const LazyLab = lazy(loadLab);
-let bookmarkedLab;
+let bookmarkedLab: typeof import("../EvaluationLab").default | undefined;
 if (location.hash.startsWith("#lab/")) {
   loadLab()
     .then((module) => {
@@ -17,49 +23,55 @@ if (location.hash.startsWith("#lab/")) {
       // Let the route boundary present the failed import once the workspace opens.
     });
 }
-import { ReviewClaim } from "../Quality";
-import { ProbeDialog, ProbeHistory, Answer } from "../Probes";
-import {
-  NextObservation,
-  CollectionReceipts,
-  exportChecks,
-} from "../Acquisition";
-import {
-  Acquisition,
-  ObservationHistory,
-  Permission,
-} from "../Observations";
-import { coverage, provenance } from "../observationHistory";
+import { ProbeDialog } from "../Probes";
+import { NextObservation } from "../Acquisition";
+import { coverage } from "../observationHistory";
 import Learning from "../Learning";
-import React, { useState, useEffect, useRef } from "react";
-
+import { useState } from "react";
+import type { LibraryProps } from "../features/chat/Library";
+import type { ChatRequest, Artefact, Draft } from "../features/chat/contracts";
+import type { ModelRoute } from "../Connection";
+import type { WorkspaceProps } from "./Workspace";
+import type { Opened, Client, Mutation } from "./contracts";
+import type { Report } from "../features/evidence/contracts";
+import type {
+  Attempt,
+  ProbeInput,
+  Submission,
+} from "../features/sources/contracts";
+import type { Prefill } from "../features/sources/Sources";
+type Modal =
+  | { probe: ProbeInput }
+  | {
+      probe?: never;
+      kind: string;
+      retest?: Report | null;
+      proposed?: Prefill;
+      event?: Attempt;
+      retry?: boolean;
+    };
+type Props = WorkspaceProps &
+  Opened & {
+    initialChat: string | null;
+    api: Client;
+    apply: (state: Opened["state"]) => void;
+  };
 import {
   ArrowDown,
   ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  ChevronLeft,
-  CircleAlert,
-  CircleCheck,
-  CircleDashed,
   FolderOpen,
   FolderPlus,
   Database,
   Download,
   FileText,
   FlaskConical,
-  Globe2,
   Shapes,
-  Link2,
   Menu,
   MessageSquareText,
   Monitor,
   Plus,
-  Search,
   ShoppingBag,
-  Upload,
   Workflow,
-  X,
 } from "lucide-react";
 import "../style.css";
 import { ProjectView, EditDialog } from "../Project";
@@ -72,15 +84,7 @@ import "../identity.css";
 
 import { newProject as createProject } from "./contracts";
 import { useNavigation } from "./navigation";
-import {
-  money,
-  date,
-  siteLabel,
-  state,
-  id,
-  save,
-  fileData,
-} from "../shared/format";
+import { save, fileData } from "../shared/format";
 export default function WorkspaceView({
   active,
   projects,
@@ -93,7 +97,7 @@ export default function WorkspaceView({
   workspace,
   api,
   apply,
-}) {
+}: Props) {
   const { id: projectId } = active;
   const standalone = projectId === "new";
   const {
@@ -109,13 +113,13 @@ export default function WorkspaceView({
   } = useNavigation(active, initialChat);
   const showingLab = currentMode === "lab";
   const mode = showingLab ? "project" : currentMode;
-  const [memoryId, focusMemory] = useState(null);
-  const [tab, goTab] = useState("chats");
+  const [memoryId, focusMemory] = useState<string | null>(null);
+  const [tab, goTab] = useState<LibraryProps["tab"]>("chats");
   const [selected, select] = useState(0);
-  const [draft, update] = useState({});
-  const [modal, setModal] = useState(null);
+  const [draft, update] = useState<Draft>({});
+  const [modal, setModal] = useState<Modal | null>(null);
   const [generation, reset] = useState(0);
-  const openChat = (id = null) => {
+  const openChat = (id: string | null = null) => {
     setChat(id);
     update({});
     reset((v) => v + 1);
@@ -127,14 +131,14 @@ export default function WorkspaceView({
   const chat = state.chats.find((c) => c.id === chatId);
   const published = projectId === "Commerce";
   const { corrected } = coverage(state.observations);
-  const cases = state.artefacts
+  const cases: Report[] = state.artefacts
     .filter((x) => x.kind === "investigation")
     .map((a) => ({
       ...a.data,
       key: a.id,
       parent: a.parent,
       chat: a.chat,
-      corrected: corrected.has(a.data.acquisition?.id),
+      corrected: !!a.data.acquisition && corrected.has(a.data.acquisition.id),
       quality: standalone ? undefined : state.quality?.[a.id],
       runs: (state.evidence_runs || [])
         .filter((v) => v.artefact === a.id)
@@ -150,13 +154,24 @@ export default function WorkspaceView({
         (row) => row.artefact === a.id,
       ),
     }));
-  if (published)
-    cases.unshift({ ...workspace.case, key: "published", receipts: [],runs:[],readings:[],reviews:[] });
+  if (published && workspace.case)
+    cases.unshift({
+      ...workspace.case,
+      key: "published",
+      receipts: [],
+      runs: [],
+      readings: [],
+      reviews: [],
+    });
   cases.forEach((item) => {
     const parent = cases.findIndex((x) => x.key === item.parent);
-    if (parent >= 0) addNote(item, cases[parent], parent);
+    if (cases[parent]) addNote(item, cases[parent], parent);
   });
-  async function change(action, fields, headers) {
+  async function change<K extends Mutation>(
+    action: K,
+    fields: Record<string, unknown>,
+    headers?: Record<string, string>,
+  ) {
     const result = await api(
       action,
       { ...fields, revision: state.revision },
@@ -165,7 +180,10 @@ export default function WorkspaceView({
     apply(result.state);
     return result;
   }
-  async function send({ engine, ...fields }) {
+  async function send({
+    engine,
+    ...fields
+  }: ChatRequest & { engine: ModelRoute }) {
     const current = navigation.current;
     const result = await change(
       engine === "rules" ? "message" : "live",
@@ -174,9 +192,12 @@ export default function WorkspaceView({
     );
     if (current === navigation.current) setChat(result.chat);
   }
-  async function submitEditor(values) {
+  async function submitEditor(values: Record<string, FormDataEntryValue>) {
     if (editor === "New project") {
-      const item = await createProject(values);
+      const item = await createProject({
+        name: String(values.name ?? ""),
+        instructions: String(values.instructions ?? ""),
+      });
       updateProject(item);
       switchProject(item.id);
     } else if (editor === "Rename chat") {
@@ -188,7 +209,7 @@ export default function WorkspaceView({
     if (plan) update({ fields: plan.inputs, plan });
     go("plan");
   }
-  function openItem(item) {
+  function openItem(item: Artefact) {
     setChat(item.chat);
     if (item.kind === "plan") {
       update({ fields: item.data.inputs, plan: item.data });
@@ -199,28 +220,37 @@ export default function WorkspaceView({
       go("case");
     }
   }
-  const start = (kind = "manual", retest = null) => {
+  const start = (kind = "manual", retest: Report | null = null) => {
     setModal({ kind, retest });
     setMenu(false);
   };
   const beginProbe = standalone
     ? null
-    : (initial) => {
+    : (initial: ProbeInput) => {
         setMenu(false);
         setModal({ probe: initial });
       };
-  const executeProbe=openProbe({change,published,close:()=>setModal(null),select,setChat,go});
-  async function add(observation) {
+  const executeProbe = openProbe({
+    change,
+    published,
+    close: () => setModal(null),
+    select,
+    setChat,
+    go,
+  });
+  async function add(observation: Submission) {
+    if (!modal || modal.probe) return;
     const saved = await change("observe", {
       chat: modal.event?.parent
-        ? state.artefacts.find((a) => a.id === modal.event.parent)?.chat || null
+        ? state.artefacts.find((a) => a.id === modal.event?.parent)?.chat ||
+          null
         : chatId,
       parent: modal.event?.parent || modal.retest?.key || null,
       observation,
     });
     setModal(null);
     if (!saved.artefact) return go("sources");
-    setChat(saved.chat);
+    setChat(saved.chat ?? null);
     select(
       saved.duplicate
         ? cases.findIndex((c) => c.key === saved.artefact)
@@ -230,6 +260,7 @@ export default function WorkspaceView({
   }
   async function savePlan() {
     const { plan, catalogue, variant } = draft;
+    if (!plan) return;
     const result = await change("save-plan", {
       chat: chatId,
       inputs: plan.inputs,
@@ -262,7 +293,7 @@ export default function WorkspaceView({
           fresh();
           goTab("files");
         }}
-        initial={active.study || "inbox"}
+        initial={active.view === "lab" ? active.study : "inbox"}
         exit={() => go("project")}
         record={() => {
           go("sources");

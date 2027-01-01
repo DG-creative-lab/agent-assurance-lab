@@ -3,7 +3,8 @@ import type { useIdentity } from "../Identity";
 import type { useConnection } from "../Connection";
 import { ApiError, validate } from "../shared/api";
 import {
-  legacyAction,
+  request,
+  type Action,
   openWorkspace,
   stateSchema,
   type Opened,
@@ -12,7 +13,7 @@ import {
 import type { Target } from "./navigation";
 import WorkspaceView from "./WorkspaceView";
 
-type Props = {
+export type WorkspaceProps = {
   active: Target;
   projects: Project[];
   updateProject: (p: Project) => void;
@@ -36,7 +37,7 @@ export function checkRevision(current: Opened["state"], value: unknown) {
   return next;
 }
 
-export default function Workspace(props: Props) {
+export default function Workspace(props: WorkspaceProps) {
   const { active } = props;
   const project = active.id === "new" ? null : active.id;
   const [load, set] = useState<Load>({ status: "loading" });
@@ -68,13 +69,13 @@ export default function Workspace(props: Props) {
   }, [project]);
 
   const api = useCallback(
-    async (
-      action: string,
+    async <K extends Action>(
+      action: K,
       body?: unknown,
       headers?: Record<string, string>,
     ) => {
       try {
-        const result = await legacyAction({ project }, action, body, headers);
+        const result = await request({ project }, action, body, headers);
         if (!mounted.current)
           throw new ApiError("cancelled", "Project closed.");
         return result;

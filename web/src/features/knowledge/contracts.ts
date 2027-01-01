@@ -1,3 +1,4 @@
+import type { Artefact } from "../chat/contracts";
 import type { ledgers } from "../evidence/contracts";
 import * as z from "zod/mini";
 const s = z.string(),
@@ -182,30 +183,7 @@ export type Ledgers = {
 } & {
   [K in keyof typeof evidenceHistory]?: z.infer<(typeof evidenceHistory)[K]>;
 };
-export type Case = {
-  id: string;
-  kind: "investigation";
-  data: {
-    capture: {
-      question: string;
-      answer: string;
-      market: string;
-      captured: string;
-      surface: string;
-    };
-    comparison: {
-      target: string;
-      seller?: string;
-      expected_sku?: string;
-      selected_sku?: string;
-      quoted?: string;
-      landed?: string;
-      currency?: string;
-      landing_date?: string;
-    };
-    acquisition?: { origin: string };
-  };
-};
+export type Case = Extract<Artefact, { kind: "investigation" }>;
 export type ReviewState = Ledgers & {
   id: string;
   revision: number;

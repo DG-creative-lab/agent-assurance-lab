@@ -1,6 +1,11 @@
 import type { Attempt } from "./features/sources/contracts";
-export function coverage(events: Attempt[] = []) {
-  const latest = new Map<string, Attempt>();
+export function coverage<
+  T extends Pick<
+    Attempt,
+    "id" | "assignment" | "origin" | "status" | "correction_of"
+  >,
+>(events: T[] = []) {
+  const latest = new Map<string, T>();
   const corrected = new Set<string>();
   for (const row of events) {
     latest.set(row.assignment, row);

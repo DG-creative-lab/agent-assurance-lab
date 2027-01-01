@@ -1,6 +1,6 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { firstChange, linkedClaim, reviewPercent } from "../src/sourceChange.ts";
+import { firstChange, linkedClaim, reviewPercent } from "../src/sourceChange";
 
 test("compare page text independently of headers and whitespace", () => {
   const before = { text: "Captured: Monday\r\n\r\nDecaf  in stock" };
@@ -18,9 +18,9 @@ test("keep added and removed final words visible in long passages", () => {
   const prefix = "Header\n\n" + "stock ".repeat(90);
   const a = { text: prefix },
     b = { text: prefix + "unavailable" };
-  assert.match(firstChange(a, b).latest, /unavailable$/);
-  assert.match(firstChange(b, a).earlier, /unavailable$/);
-  assert.ok(firstChange(a, b).earlier.length < 100);
+  assert.match(firstChange(a, b)?.latest ?? "", /unavailable$/);
+  assert.match(firstChange(b, a)?.earlier ?? "", /unavailable$/);
+  assert.ok((firstChange(a, b)?.earlier.length ?? Infinity) < 100);
 });
 
 test("show only the claim tied to the event, even after later reviews", () => {
@@ -30,12 +30,15 @@ test("show only the claim tied to the event, even after later reviews", () => {
     claim: "Original claim",
     quote: "Original passage",
     verdict: "supports",
-  };
+  } as const;
   const state = {
-    citation_reviews: [review, { ...review, verdict: "contradicts" }],
+    citation_reviews: [review, { ...review, verdict: "contradicts" as const }],
   };
-  const link = { ref: ["citation_reviews", 0], file: "original" };
-  assert.equal(linkedClaim(state, "case", link).verdict, "supports");
+  const link: Parameters<typeof linkedClaim>[2] = {
+    ref: ["citation_reviews", 0],
+    file: "original",
+  };
+  assert.equal(linkedClaim(state, "case", link)?.verdict, "supports");
   assert.equal(linkedClaim(state, "other", link), null);
   assert.equal(linkedClaim(state, "case", { ...link, file: "revision" }), null);
   assert.equal(
@@ -51,8 +54,8 @@ test("display the recorded investigation step, not the first passage", () => {
         artefact: "case",
         plan: { claim: "A", sources: [{ file: "first" }, { file: "second" }] },
         steps: [
-          { assessment: { quote: "First" } },
-          { assessment: { quote: "Second" } },
+          { assessment: { quote: "First", verdict: "supports" } },
+          { assessment: { quote: "Second", verdict: "contradicts" } },
         ],
       },
     ],
@@ -61,6 +64,7 @@ test("display the recorded investigation step, not the first passage", () => {
     ref: ["evidence_runs", 0, 1],
     file: "second",
   });
+  assert.ok(row);
   assert.equal(row.quote, "Second");
   assert.equal(row.origin, "Investigation");
 });

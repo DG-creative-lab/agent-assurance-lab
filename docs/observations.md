@@ -76,6 +76,6 @@ The persisted schema is **`observation/v1`**. Scope comes from the enclosing ten
 
 ## Qualification
 
-Run the Python suite with `make check` and the counting tests with `node --test web/tests/observations.test.mjs`. The disposable decaf case checks one machine option and a budget. It cannot verify composition, a hidden shortlist, a successful handoff or satisfaction. A competing explanation for an omission is a different catalogue or session. The next useful observation is a permitted, contemporaneous capture of the exact seller variant and destination under the same conditions.
+Run the Python suite with `make check` and the counting tests with `npm --prefix web test -- tests/observations.test.ts`. The disposable decaf case checks one machine option and a budget. It cannot verify composition, a hidden shortlist, a successful handoff or satisfaction. A competing explanation for an omission is a different catalogue or session. The next useful observation is a permitted, contemporaneous capture of the exact seller variant and destination under the same conditions.
 
 **Open gate.** No live matched merchant case or independent adjudication is included. Ask a reviewer to identify the last supported step, a plausible alternative, the next observation and the missing coverage before expanding automation. No collection or model spend is triggered by recording an attempt.

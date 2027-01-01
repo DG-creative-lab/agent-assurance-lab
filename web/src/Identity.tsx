@@ -206,16 +206,18 @@ export function BrandStudio({
         <Tess phase={phase} size="study" preview paused={paused} />
       </div>
       <div className="poses" role="group" aria-label="Preview activity">
-        {(Object.keys(states) as Phase[]).map((key) => (
-          <button
-            type="button"
-            key={key}
-            aria-pressed={phase === key}
-            onClick={() => setPhase(key)}
-          >
-            {states[key]}
-          </button>
-        ))}
+        {Object.keys(states)
+          .filter((key): key is Phase => Object.hasOwn(period, key))
+          .map((key) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={phase === key}
+              onClick={() => setPhase(key)}
+            >
+              {states[key]}
+            </button>
+          ))}
       </div>
     </dialog>
   );

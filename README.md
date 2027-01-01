@@ -79,7 +79,7 @@ Run `make preview-evidence` to see Avery import a fictional decaf recommendation
 
 Run `make preview-experiment` to score that recorded shortlist. The target appears second, so it earns 1/1 for an exact mention and 0/1 for first position. A reviewer replays the original finding from the pinned revision. See the [experiment guide](assurance_lab/experiments/README.md) for retries, scoring and replay.
 
-With Node.js installed, run `node --test web/tests/*.test.mjs` for browser-side logic. Run `python3 -B -m tests.merchant_study` for the saved merchant comparison. Both checks run offline.
+With Node.js installed, run `npm --prefix web test` for browser-side logic. Run `python3 -B -m tests.merchant_study` for the saved merchant comparison. Both checks run offline.
 
 ## Check PostgreSQL isolation
 

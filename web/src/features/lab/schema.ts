@@ -24,8 +24,4 @@ export function sameMembers<T>(left: T[], right: T[]) {
     right.every((id) => expected.has(id))
   );
 }
-export function entries<T extends object>(labels: T) {
-  return Object.keys(labels)
-    .filter((k): k is keyof T & string => Object.hasOwn(labels, k))
-    .map((k) => [k, labels[k]] as const);
-}
+export { entries } from "../../shared/entries";

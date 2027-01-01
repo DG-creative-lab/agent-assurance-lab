@@ -1,18 +1,26 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
-import { defaults, meets, replay, score, select } from "../src/validation.ts";
-const { rows } = JSON.parse(
-  readFileSync(new URL("../src/validation-run.json", import.meta.url)),
-);
+import { test } from "vitest";
+import { defaults, meets, replay, score, select } from "../src/validation";
+import { validation } from "../src/features/lab/validation";
+const {
+  run: { rows },
+} = validation.parse({
+  run: JSON.parse(readFileSync("src/validation-run.json", "utf8")),
+});
 const held = rows.filter((r) => r.split === "holdout");
-const call = (choice, ms) => ({
+const call = (choice: string, ms: number) => ({
   choice,
+  requests: 1,
   ms,
   input_tokens: 100,
   output_tokens: 10,
 });
-const sample = (expected, actor, validator) => ({
+const sample = (expected: string, actor: string, validator = actor) => ({
+  question: "Example",
+  split: "development",
+  passages: {},
+  remaining_lookup: null,
   expected,
   context: "",
   actor: call(actor, 50),
@@ -28,7 +36,7 @@ test("A blind check can veto a citation but cannot replace the evidence", () => 
     calls: 2,
   });
   assert.deepEqual(
-    replay({ ...row, expected: "hold" }, "selective"),
+    replay(Object.assign({}, row, { expected: "hold" }), "selective"),
     replay(row, "selective"),
   );
   const ask = sample("ask_need", "ask_need", "search");
@@ -63,6 +71,7 @@ test("Policy selection excludes holdout labels and fails closed for unattainable
     winner,
   );
   assert.equal(select(rows, { ...defaults, p95: 100 }).candidate, null);
+  // @ts-expect-error -- Exercise a cleared form field at runtime.
   assert.equal(select(rows, { ...defaults, precision: "" }).candidate, null);
   assert.equal(meets(score(held, winner), defaults), false);
 });
@@ -71,6 +80,11 @@ test("Measured holdout latency uses nearest rank and serial checks only where in
     selective = score(held, "selective"),
     dual = score(held, "dual");
   assert.equal(held.length, 20);
+  assert.ok(
+    selective.p95 !== null &&
+      selective.perThousand !== null &&
+      dual.perThousand !== null,
+  );
   assert.deepEqual(
     [actor.correct, actor.calls, actor.p95, actor.wrongCites],
     [19, 20, 1431.13, 1],

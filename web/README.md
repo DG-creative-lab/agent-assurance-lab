@@ -112,11 +112,11 @@ python3 -B -m assurance_lab.commerce.adapters.shopify mock.shop slides 436957103
 
 For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evaluations → Where did a single journey break down?** and change the headphone budget from £80 to £45. No network access is needed for that experiment.
 
-## Converting a feature
+## Adding a feature
 
-Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then migrate the component and its callers. Remove each converted source or test from `web/scripts/legacy.txt`. This temporary inventory keeps the remaining JavaScript visible. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md).
+Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then type the component and its callers. The source check rejects new untyped application and test files. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md).
 
-Run `npm --prefix web test` for the existing Node tests and Vitest component tests. The six helper suites and the Python-backed skill replay suite retain their original assertions. Vitest renders the actual mixed JSX and TSX tree. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.
+Run `npm --prefix web test` for the Vitest helper, contract and component suites. The six helper suites and the Python-backed skill replay suite retain their original assertions. Vitest renders the actual TSX components. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.
 
 For production browser checks run `npm exec -- playwright install --only-shell chromium` from web once, then `npm run build` and `npm run e2e`. Run `npm run measure` for five comparison samples. The fixture starts both Python modes on loopback ports 18765 and 18767, with disposable storage, no personal configuration and outbound connections blocked. Synthetic failure traces stay in the ignored .local/browser-results directory.
 
@@ -134,12 +134,15 @@ Use [post](src/shared/api.ts) with a feature-owned Zod Mini schema. Parse unknow
 | --- | --- |
 | projects, new-project, open and catalogue | [Shell projections](src/app/contracts.ts), including scope consistency on open |
 | connect/begin, finish and forget | [Ephemeral connection](src/features/connection/api.ts) |
-| Message, planning, upload, project knowledge and review | Feature conversion under #51 and #52 |
+| Message, planning, upload, project knowledge and review | [Chat](src/features/chat/contracts.ts) and [knowledge](src/features/knowledge/contracts.ts) projections |
 | Observation, acquisition, probe and traffic | Source attempts, plans, approvals, usage, receipts and state |
 | Evidence, reader and validation | Claim, passage, ordered steps, review, feedback and replay contracts |
-| Lab history, release, recording and simulations | History, release, Reader and skill replay validated. Remaining viewer boundaries under #56–58 |
+| Lab history, release, recording and simulations | [Viewer contracts](src/features/lab/viewer.tsx) and [simulation responses](src/features/lab/simulations.ts) |
 
-The temporary legacyAction adapter returns unknown to TypeScript. A successful HTTP response alone does not establish its feature-specific shape. Remove each legacy call as the corresponding feature contract lands.
+[Workspace actions](src/app/contracts.ts) map allowed endpoints to response schemas. The Lab validates recordings inside the deferred viewer so ordinary chat does not load the study schemas. The paired simulation preserves the host JSON for replay, including integral floats.
+
+The sole standalone script is [the independent review template](challenge-review.html). The evaluation team maintains its inline JavaScript for direct offline use and the Python template consumer. Keep the blind packet placeholder and content policy intact. The browser suite downloads the form and saves a draft without network access. The Python suite covers generation and review import. The ESLint configuration remains a Node module. Vite emits browser JavaScript in the ignored dist directory.
+
 
 ### Reading the historical studies
 

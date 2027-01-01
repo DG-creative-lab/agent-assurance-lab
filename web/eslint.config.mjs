@@ -15,6 +15,15 @@ export default [
     files: ["src/features/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: ["**/app/**"] }] },
   },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" },
+      ],
+    },
+  },
   ...ts.configs.recommended.map((config) => ({
     ...config,
     files: ["**/*.{ts,tsx}"],

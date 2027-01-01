@@ -1,3 +1,4 @@
+import { entries } from "./shared/entries";
 import type {
   ReviewProps,
   Knowledge,
@@ -54,7 +55,7 @@ function OfferFields({ source, today }: { source?: Prior; today: string }) {
         market can replace earlier terms.
       </p>
       <div className="pair">
-        {Object.entries({
+        {entries({
           brand: "Brand",
           product: "Product",
           variant: "Variant ID or SKU",
@@ -75,9 +76,7 @@ function OfferFields({ source, today }: { source?: Prior; today: string }) {
               defaultValue={
                 k === "captured"
                   ? today
-                  : (source?.[
-                      k as "brand" | "product" | "variant" | "seller" | "market"
-                    ] ?? (k === "market" ? "GB" : ""))
+                  : (source?.[k] ?? (k === "market" ? "GB" : ""))
               }
             />
           </label>

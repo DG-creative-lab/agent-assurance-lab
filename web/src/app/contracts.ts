@@ -109,115 +109,88 @@ export const catalogue = (scope: Scope, signal?: AbortSignal) =>
     signal,
   });
 
-// Retire as each feature moves its actions to its own schema. Never export an unchecked typed result.
-export function legacyAction(
+const changed = z.looseObject({ state: stateSchema });
+const updated = z.looseObject({ state: stateSchema, chat: z.nullable(text) });
+const writes = {
+  "remember-check": z.object({ state: stateSchema, case: text }),
+  "approve-reader": changed,
+  "approve-evidence": changed,
+  "validation-feedback": changed,
+  "cite-probe": changed,
+  "close-reader": changed,
+  "close-evidence": changed,
+  "approve-acquisition": z.object({ state: stateSchema, receipt: collection }),
+  "approve-probe": z.object({ state: stateSchema, receipt: probeReceipt }),
+  observe: z.looseObject({
+    state: stateSchema,
+    chat: z.nullish(text),
+    artefact: z.nullish(text),
+    duplicate: z.optional(z.boolean()),
+  }),
+  "close-probe": changed,
+  "resolve-probe": changed,
+  "close-acquisition": changed,
+  "review-match": z.object({ state: stateSchema, preview: suggestionSchema }),
+  "review-draft": changed,
+  "save-belief": changed,
+  "save-offer": changed,
+  "propose-pattern": changed,
+  "acknowledge-source": changed,
+  message: updated,
+  live: updated,
+  "save-plan": updated,
+  rename: updated,
+  upload: updated,
+  settings: updated,
+};
+export type Mutation = keyof typeof writes;
+// Study-specific validation belongs to the lazy viewer. Keep raw protocol text for exact Python replay.
+const payload = z.looseObject({});
+const responses = {
+  ...writes,
+  catalogue: catalogueSchema,
+  "plan-reader": readerPreview,
+  "plan-evidence": evidencePreview,
+  "validation-memory": memory,
+  validate: validation,
+  "plan-probe": proposal,
+  traffic,
+  "plan-acquisition": lookup,
+  plan: planSchema,
+  product: productSchema,
+  suggest: suggestionSchema,
+  "lab-release": payload,
+  "lab-history": payload,
+  "lab-recording": payload,
+  lab: z.array(payload),
+  routes: payload,
+  study: text,
+  replay: payload,
+  memory: payload,
+};
+export type Action = keyof typeof responses;
+type Results = { [K in Action]: z.infer<(typeof responses)[K]> };
+const schemas: { [K in Action]: z.ZodMiniType<Results[K]> } = responses;
+export type ResponseFor<K extends Action> = Results[K];
+export type Client = <K extends Action>(
+  action: K,
+  body?: unknown,
+  headers?: Record<string, string>,
+) => Promise<ResponseFor<K>>;
+export function request<K extends Action>(
   scope: Scope,
-  action: string,
+  action: K,
   body: unknown = {},
   headers?: Record<string, string>,
-) {
-  if (!/^[a-z-]+$/.test(action))
+): Promise<ResponseFor<K>> {
+  if (!Object.hasOwn(responses, action))
     throw new ApiError("invalid", "Unknown workspace action");
-  if (action === "catalogue") return catalogue(scope);
-  const path = prefix(scope) + action;
-  const read = { readOnly: true };
-  switch (action) {
-    // Replay compares Python JSON numerically and lexically, including integral floats.
-    case "study":
-      return post(path, body, text, { readOnly: true, preserveText: true });
-    case "replay":
-      return post(path, body, z.looseObject({}), {
-        readOnly: true,
-        encoded: true,
-      });
-    case "plan-reader":
-      return post(path, body, readerPreview, read);
-    case "plan-evidence":
-      return post(path, body, evidencePreview, read);
-    case "validation-memory":
-      return post(path, body, memory, read);
-    case "validate":
-      return post(path, body, validation, read);
-    case "remember-check":
-      return post(path, body, z.object({ state: stateSchema, case: text }));
-    case "approve-reader":
-    case "approve-evidence":
-      return post(
-        path,
-        validate(approval, body),
-        z.looseObject({ state: stateSchema }),
-        { headers },
-      );
-    case "validation-feedback":
-    case "cite-probe":
-    case "close-reader":
-    case "close-evidence":
-      return post(path, body, z.looseObject({ state: stateSchema }));
-    case "plan-probe":
-      return post(path, body, proposal, read);
-    case "traffic":
-      return post(path, body, traffic, read);
-    case "plan-acquisition":
-      return post(path, body, lookup, read);
-    case "approve-acquisition":
-      return post(
-        path,
-        validate(approval, body),
-        z.object({ state: stateSchema, receipt: collection }),
-      );
-    case "approve-probe":
-      return post(
-        path,
-        validate(approval, body),
-        z.object({ state: stateSchema, receipt: probeReceipt }),
-        { headers },
-      );
-    case "observe":
-      return post(
-        path,
-        body,
-        z.looseObject({
-          state: stateSchema,
-          chat: z.nullish(text),
-          artefact: z.nullish(text),
-          duplicate: z.optional(z.boolean()),
-        }),
-      );
-    case "close-probe":
-    case "resolve-probe":
-    case "close-acquisition":
-      return post(path, body, z.object({ state: stateSchema }));
-    case "plan":
-      return post(path, body, planSchema, read);
-    case "product":
-      return post(path, body, productSchema, read);
-    case "suggest":
-      return post(path, body, suggestionSchema, read);
-    case "review-match":
-      return post(
-        path,
-        body,
-        z.object({ state: stateSchema, preview: suggestionSchema }),
-      );
-    case "review-draft":
-    case "save-belief":
-    case "save-offer":
-    case "propose-pattern":
-    case "acknowledge-source":
-      return post(path, body, z.looseObject({ state: stateSchema }));
-    case "message":
-    case "live":
-    case "save-plan":
-    case "rename":
-    case "upload":
-    case "settings":
-      return post(
-        path,
-        body,
-        z.looseObject({ state: stateSchema, chat: z.nullable(text) }),
-        { headers },
-      );
-    default:
-      return post(path, body, z.unknown(), { headers });
-  }
+  const schema: z.ZodMiniType<ResponseFor<K>> = schemas[action];
+  const data = action.startsWith("approve-") ? validate(approval, body) : body;
+  return post(prefix(scope) + action, data, schema, {
+    headers,
+    readOnly: !Object.hasOwn(writes, action) && action !== "memory",
+    preserveText: action === "study",
+    encoded: action === "replay",
+  });
 }

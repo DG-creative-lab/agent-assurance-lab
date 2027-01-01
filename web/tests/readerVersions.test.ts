@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import {
   readerGroups,
   readerVersion,
   readerHealth,
-} from "../src/readerVersions.ts";
+} from "../src/readerVersions";
 
 test("Agreement keeps legacy, policy, tool and full procedure revisions separate", () => {
   const legacy = { engine: "terra", model: "terra", policy: "reader/v1" };

@@ -33,7 +33,7 @@ export default function ClaimCheck({
   state: LibraryState;
   inputs?: Partial<Claim>;
   validate: (claim: Claim) => Promise<Validation>;
-  remember: (body: unknown) => Promise<void>;
+  remember: (body: Record<string, unknown>) => Promise<void>;
 }) {
   const [baseline, link] = useState("");
   const [prediction, predict] = useState("");

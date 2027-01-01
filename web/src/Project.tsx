@@ -49,7 +49,7 @@ type ProjectProps = LibraryProps & {
     data: Review,
   ) => Promise<{ preview: SuggestionsData; state: LibraryState }>;
   validate: (claim: Claim) => Promise<Validation>;
-  remember: (data: unknown) => Promise<void>;
+  remember: (data: Record<string, unknown>) => Promise<void>;
   openPlanner: () => void;
 };
 type Activity = "idle" | "thinking" | "searching" | "reviewing";

@@ -1,7 +1,19 @@
 import { Component, type ComponentType, type ReactNode } from "react";
 import * as z from "zod/mini";
 import type { save } from "../../shared/format";
-export type LabApi = (action: string, body?: unknown) => Promise<unknown>;
+export type LabApi = (
+  action:
+    | "catalogue"
+    | "lab-history"
+    | "lab-release"
+    | "lab-recording"
+    | "study"
+    | "replay"
+    | "routes"
+    | "lab"
+    | "memory",
+  body?: unknown,
+) => Promise<unknown>;
 export type Controls = {
   api: LabApi;
   save: typeof save;

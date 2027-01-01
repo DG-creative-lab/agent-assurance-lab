@@ -77,7 +77,7 @@ Each row reuses the same observations. Counts and costs are estimates of running
 ```sh
 make check PYTHON=.venv/bin/python
 .venv/bin/python -B -m tests.validation_local
-node --test web/tests/*.test.mjs
+npm --prefix web test
 npm --prefix web run build
 ```
 

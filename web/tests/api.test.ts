@@ -5,7 +5,7 @@ import {
   openWorkspace,
   newProject,
   projects,
-  legacyAction,
+  request,
 } from "../src/app/contracts";
 import { beginConnection } from "../src/features/connection/api";
 import { execFileSync } from "node:child_process";
@@ -103,7 +103,7 @@ test("a timeout never retries a mutation or discloses its credential", async () 
   const mock = vi.fn().mockRejectedValue(new Error("test-key"));
   vi.stubGlobal("fetch", mock);
   const headers = { "X-Model-Route": "test", Authorization: "Bearer test-key" };
-  const pending = legacyAction(
+  const pending = request(
     { project: "Commerce" },
     "live",
     { text: "hello", revision: 2 },

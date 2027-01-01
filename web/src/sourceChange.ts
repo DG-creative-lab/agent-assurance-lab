@@ -45,7 +45,21 @@ export const impactReasons: Record<string, string> = {
 
 // Resolve the exact historical receipt. Never substitute a later assessment.
 export function linkedClaim(
-  state: Ledgers,
+  state: {
+    citation_checks?: Ledgers["citation_checks"];
+    citation_reviews?: Pick<
+      NonNullable<Ledgers["citation_reviews"]>[number],
+      "artefact" | "claim" | "file" | "quote" | "verdict"
+    >[];
+    evidence_runs?: {
+      artefact: string;
+      plan: { claim: string; sources: { file: string }[] };
+      steps?: {
+        file?: string;
+        assessment?: { quote: string; verdict: string } | null;
+      }[];
+    }[];
+  },
   caseId: string,
   entry: Pick<Reference, "ref" | "file">,
 ) {

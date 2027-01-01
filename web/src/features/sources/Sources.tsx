@@ -17,7 +17,7 @@ import {
 } from "../../Observations";
 import { X, Database, ArrowRight, Plus, Upload } from "lucide-react";
 import { fileData } from "../../shared/format";
-type Prefill = {
+export type Prefill = {
   capture?: Partial<Record<"surface" | "question" | "market", string>>;
   comparison?: Partial<
     Record<

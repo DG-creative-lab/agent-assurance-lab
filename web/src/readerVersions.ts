@@ -1,5 +1,8 @@
 // Keep historical checks in a separate group when the procedure is unknown.
 export function readerVersion(plan: {
+  engine?: string;
+  policy?: string;
+  model?: string | null;
   tool?: string;
   skill?: string;
   skill_sha256?: string;

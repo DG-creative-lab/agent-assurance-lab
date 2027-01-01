@@ -1,7 +1,0 @@
-src/app/WorkspaceView.jsx
-tests/beliefEvidence.test.mjs
-tests/observations.test.mjs
-tests/readerVersions.test.mjs
-tests/sourceChange.test.mjs
-tests/tess.test.mjs
-tests/validation.test.mjs
