@@ -1,6 +1,8 @@
 // Four contours in the original 48-unit publication mark, outside first.
 // Each pose is [half side, corner radius, angle, vertical scale, x, y].
-export const rest = [9, 7, 5, 3].map((radius, i) => [
+export type Layer = [number, number, number, number, number, number];
+export type Phase = keyof typeof period;
+export const rest: Layer[] = [9, 7, 5, 3].map((radius, i) => [
   20 - i * 5,
   radius,
   8 * i,
@@ -15,19 +17,32 @@ export const period = {
   reply: 1600,
 };
 
-const mix = (a, b, t) => a + (b - a) * t;
-const wave = (t) => (1 - Math.cos(2 * Math.PI * t)) / 2;
-const pulse = (t) => wave(Math.min(1, Math.max(0, t)));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const wave = (t: number) => (1 - Math.cos(2 * Math.PI * t)) / 2;
+const pulse = (t: number) => wave(Math.min(1, Math.max(0, t)));
 
-export function between(a, b, t) {
-  return a.map((layer, i) => layer.map((n, j) => mix(n, b[i][j], t)));
+export function between(a: Layer[], b: Layer[], t: number): Layer[] {
+  return a.map((layer, i) => {
+    const target = b[i];
+    if (!target) throw new Error("Missing animation layer");
+    const [r, c, angle, h, x, y] = layer;
+    return [
+      mix(r, target[0], t),
+      mix(c, target[1], t),
+      mix(angle, target[2], t),
+      mix(h, target[3], t),
+      mix(x, target[4], t),
+      mix(y, target[5], t),
+    ];
+  });
 }
 
-const ease = (t) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2;
+const ease = (t: number) =>
+  (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2;
 
 // Keep the same contours. The inside opens first. On the way back the
 // outside recovers its corners first, closing around the smaller rings.
-export function searchPose(ms, finishedAt = Infinity) {
+export function searchPose(ms: number, finishedAt = Infinity): Layer[] {
   const exit = Math.max(1450, finishedAt);
   if (ms <= 0 || ms >= exit + 1100) return rest;
   const scan = ease((ms - 650) / 550) * (1 - ease((ms - exit) / 550));
@@ -47,7 +62,7 @@ export function searchPose(ms, finishedAt = Infinity) {
   });
 }
 
-export function pose(phase, elapsed) {
+export function pose(phase: Phase, elapsed: number): Layer[] {
   if (phase === "searching")
     return searchPose((elapsed % period.searching) - 300, 4000);
   const t = (elapsed % period[phase]) / period[phase];
@@ -81,7 +96,7 @@ export function pose(phase, elapsed) {
   });
 }
 
-export function rectangle([r, corner, angle, height, x, y]) {
+export function rectangle([r, corner, angle, height, x, y]: Layer) {
   return {
     x: -r,
     y: -r,

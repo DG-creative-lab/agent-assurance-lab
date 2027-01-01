@@ -5,7 +5,6 @@ src/CalibrationLab.jsx
 src/ChallengeLab.jsx
 src/ClaimCheck.jsx
 src/CompletenessLab.jsx
-src/Connection.jsx
 src/Consideration.jsx
 src/CostLab.jsx
 src/CycleLab.jsx
@@ -16,7 +15,6 @@ src/FalsificationLab.jsx
 src/FormationLab.jsx
 src/GeneralisationLab.jsx
 src/HybridLab.jsx
-src/Identity.jsx
 src/Investigation.jsx
 src/KnowledgeDrafts.jsx
 src/Learning.jsx
@@ -24,9 +22,7 @@ src/LessonLab.jsx
 src/MemoryLab.jsx
 src/MerchantLab.jsx
 src/Observations.jsx
-src/Planner.jsx
 src/Probes.jsx
-src/Project.jsx
 src/ProjectKnowledge.jsx
 src/ProjectReview.jsx
 src/Quality.jsx
@@ -48,7 +44,6 @@ src/observations.mjs
 src/readerVersions.mjs
 src/skillStudy.mjs
 src/sourceChange.mjs
-src/tess.mjs
 src/validation.mjs
 tests/beliefEvidence.test.mjs
 tests/observations.test.mjs

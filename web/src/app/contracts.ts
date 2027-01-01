@@ -1,3 +1,9 @@
+import {
+  library,
+  planSchema,
+  productSchema,
+  suggestionSchema,
+} from "../features/chat/contracts";
 import * as z from "zod/mini";
 import { ApiError, post, validate } from "../shared/api";
 
@@ -13,28 +19,14 @@ export const newProject = (values: z.infer<typeof create>) =>
   post("new-project", validate(create, values), project);
 
 const fields = z.record(z.string(), text);
-const entity = z.looseObject({ id: text });
+
 export const stateSchema = z.looseObject({
   id: projectId,
   tenant: text,
   name: text,
   instructions: z.string(),
   revision: z.int().check(z.nonnegative()),
-  chats: z.array(
-    z.looseObject({
-      id: text,
-      name: text,
-      messages: z.array(z.looseObject({ role: text, text: z.string() })),
-    }),
-  ),
-  artefacts: z.array(
-    z.looseObject({
-      id: text,
-      kind: text,
-      data: z.record(z.string(), z.unknown()),
-    }),
-  ),
-  files: z.array(entity),
+  ...library,
 });
 const opened = z.object({
   state: stateSchema,
@@ -105,5 +97,34 @@ export function legacyAction(
   if (!/^[a-z-]+$/.test(action))
     throw new ApiError("invalid", "Unknown workspace action");
   if (action === "catalogue") return catalogue(scope);
-  return post(prefix(scope) + action, body, z.unknown(), { headers });
+  const path = prefix(scope) + action;
+  const read = { readOnly: true };
+  switch (action) {
+    case "plan":
+      return post(path, body, planSchema, read);
+    case "product":
+      return post(path, body, productSchema, read);
+    case "suggest":
+      return post(path, body, suggestionSchema, read);
+    case "review-match":
+      return post(
+        path,
+        body,
+        z.object({ state: stateSchema, preview: suggestionSchema }),
+      );
+    case "message":
+    case "live":
+    case "save-plan":
+    case "rename":
+    case "upload":
+    case "settings":
+      return post(
+        path,
+        body,
+        z.looseObject({ state: stateSchema, chat: z.nullable(text) }),
+        { headers },
+      );
+    default:
+      return post(path, body, z.unknown(), { headers });
+  }
 }

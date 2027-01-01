@@ -1,3 +1,27 @@
+import type { Plan, Draft } from "./features/chat/contracts";
+import type { save as download, fileData as readFile } from "./shared/format";
+type Props = {
+  workspace: { options: Record<string, string> };
+  draft: Draft;
+  update: (draft: Draft) => void;
+  api: {
+    (
+      key: "plan",
+      body: Pick<Draft, "fields" | "catalogue" | "variant">,
+    ): Promise<Plan>;
+    (
+      key: "product",
+      body: Draft["catalogue"],
+    ): Promise<NonNullable<Draft["product"]>>;
+  };
+  fileData: typeof readFile;
+  save: typeof download;
+  savePlan: () => Promise<void>;
+  capture: (plan: Plan, scenario: Plan["scenarios"][number]) => void;
+  probe:
+    | ((data: { question: string; target: string; market: string }) => void)
+    | null;
+};
 import React, { useState } from "react";
 import { ArrowRight, Download, FileText } from "lucide-react";
 const empty = {
@@ -25,16 +49,25 @@ export default function Planner({
   savePlan,
   capture,
   probe,
-}) {
+}: Props) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const { fields, plan, product, catalogue, variant } = draft;
-  const f = { ...empty, method: Object.keys(workspace.options)[0], ...fields };
-  const change = (patch) => {
+  const f = {
+    ...empty,
+    method: Object.keys(workspace.options)[0] ?? "",
+    ...fields,
+  };
+  const change = (patch: Draft["fields"]) => {
     setError("");
     update({ ...draft, fields: { ...f, ...patch }, plan: null });
   };
-  const input = (name, label, placeholder = "", type = "text") => (
+  const input = (
+    name: keyof typeof empty,
+    label: string,
+    placeholder = "",
+    type = "text",
+  ) => (
     <label>
       {label}
       <input
@@ -46,7 +79,7 @@ export default function Planner({
       />
     </label>
   );
-  async function submit(e) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setBusy(true);
@@ -59,32 +92,36 @@ export default function Planner({
           ?.scrollIntoView({ block: "start" }),
       );
     } catch (e) {
-      setError(e.message);
+      setError(e instanceof Error ? e.message : "Request failed.");
     } finally {
       setBusy(false);
     }
   }
-  async function attach(form) {
+  async function attach(form: FormData | null) {
     setError("");
     setBusy(true);
     try {
-      const catalogue = form
-        ? {
-            product: await fileData(form.get("productFile")),
-            url: form.get("url"),
-            observed: form.get("observed"),
-          }
-        : { example: "roastworks" };
+      const file = form?.get("productFile");
+      if (form && !(file instanceof File))
+        throw Error("Choose a product file.");
+      const catalogue =
+        form && file instanceof File
+          ? {
+              product: await fileData(file),
+              url: form.get("url"),
+              observed: form.get("observed"),
+            }
+          : { example: "roastworks" };
       const product = await api("product", catalogue);
       update({
         catalogue,
         product,
-        variant: product.variants.length === 1 ? product.variants[0].id : "",
+        variant: product.variants.length === 1 ? product.variants[0]?.id : "",
         plan: null,
         fields: { ...f, product: f.product || product.title },
       });
     } catch (e) {
-      setError(e.message);
+      setError(e instanceof Error ? e.message : "Request failed.");
     } finally {
       setBusy(false);
     }
@@ -234,7 +271,7 @@ export default function Planner({
                 </a>{" "}
                 · {product.observed}
               </p>
-              {catalogue.example === "roastworks" && (
+              {catalogue?.example === "roastworks" && (
                 <p>
                   The merchant describes a mixed pack with one decaf blend.
                   Check the full contents before calling it all-decaf. This is a
@@ -325,7 +362,9 @@ export default function Planner({
                 try {
                   await savePlan();
                 } catch (err) {
-                  setError(err.message);
+                  setError(
+                    err instanceof Error ? err.message : "Request failed.",
+                  );
                   setBusy(false);
                 }
               }}

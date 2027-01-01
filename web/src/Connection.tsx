@@ -1,15 +1,26 @@
-import { beginConnection, finishConnection, forgetConnection } from "./features/connection/api";
+import {
+  beginConnection,
+  finishConnection,
+  forgetConnection,
+} from "./features/connection/api";
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, KeyRound, X, ArrowUpRight, Check } from "lucide-react";
 
+export type ModelRoute = "personal" | "rules" | "openai" | "openrouter";
+type Credential = { key?: string; handle?: string };
+export type ConnectionConfig = {
+  demo: boolean;
+  personal: boolean;
+  label: string;
+};
 export function useConnection() {
-  const [route, setRoute] = useState(null);
-  const credentials = useRef({});
-  function select(route, credential = {}) {
+  const [route, setRoute] = useState<ModelRoute | null>(null);
+  const credentials = useRef<Credential>({});
+  function select(route: ModelRoute, credential: Credential = {}) {
     credentials.current = credential;
     setRoute(route);
   }
-  function headers(source) {
+  function headers(source: ModelRoute) {
     const { key, handle } = credentials.current;
     return {
       "X-Model-Route": source,
@@ -28,15 +39,25 @@ export function useConnection() {
   return { route, select, headers, credentials };
 }
 
-function forget(token) {
+function forget(token?: string) {
   if (token) forgetConnection(token).catch(() => {});
 }
 
-export function ModelPicker({ connection, config, source, disabled }) {
-  const modal = useRef(null),
-    input = useRef(null),
-    cleanup = useRef(null);
-  const [provider, choose] = useState("openai"),
+export function ModelPicker({
+  connection,
+  config,
+  source,
+  disabled,
+}: {
+  connection: ReturnType<typeof useConnection>;
+  config: ConnectionConfig;
+  source: ModelRoute;
+  disabled: boolean;
+}) {
+  const modal = useRef<HTMLDialogElement>(null),
+    input = useRef<HTMLInputElement>(null),
+    cleanup = useRef<(() => void) | null>(null);
+  const [provider, choose] = useState<"openai" | "openrouter">("openai"),
     [waiting, wait] = useState(false),
     [error, fail] = useState("");
   const labels = {
@@ -53,16 +74,16 @@ export function ModelPicker({ connection, config, source, disabled }) {
     wait(false);
     if (input.current) input.current.value = "";
     fail("");
-    modal.current.close();
+    modal.current?.close();
   }
-  function select(mode, credential) {
+  function select(mode: ModelRoute, credential?: Credential) {
     forget(connection.credentials.current.handle);
     connection.select(mode, credential);
     close();
   }
-  function submit(e) {
+  function submit(e: React.SyntheticEvent) {
     e.preventDefault();
-    const key = input.current.value.trim();
+    const key = input.current?.value.trim() ?? "";
     if (
       !/^sk-[a-zA-Z0-9_-]{30,512}$/.test(key) ||
       key.startsWith("sk-or-") !== (provider === "openrouter")
@@ -74,9 +95,9 @@ export function ModelPicker({ connection, config, source, disabled }) {
   }
   async function begin() {
     let cancelled = false,
-      channel,
-      ticket,
-      timer;
+      channel: BroadcastChannel | undefined,
+      ticket: string | undefined,
+      timer: ReturnType<typeof setTimeout> | undefined;
     cleanup.current = () => {
       cancelled = true;
       channel?.close();
@@ -85,7 +106,7 @@ export function ModelPicker({ connection, config, source, disabled }) {
     };
     wait(true);
     fail("");
-    function reject(message) {
+    function reject(message: string) {
       if (cancelled) return;
       cleanup.current?.();
       cleanup.current = null;
@@ -105,9 +126,15 @@ export function ModelPicker({ connection, config, source, disabled }) {
         300000,
       );
       channel.onmessage = async (event) => {
-        channel.close();
+        channel?.close();
         const { code, state } = event.data || {};
-        if (!code || !state) {
+        if (
+          !ticket ||
+          typeof code !== "string" ||
+          typeof state !== "string" ||
+          !code ||
+          !state
+        ) {
           reject("Connection cancelled.");
           return;
         }
@@ -117,17 +144,19 @@ export function ModelPicker({ connection, config, source, disabled }) {
             forget(result.handle);
             return;
           }
-          ticket = null;
+          ticket = undefined;
           select("openrouter", { handle: result.handle });
         } catch (err) {
-          reject(err.message);
+          reject(
+            err instanceof Error ? err.message : "Connection unavailable.",
+          );
         }
       };
       const popup = window.open(link.url, "_blank");
       if (popup) popup.opener = null;
       else reject("Allow pop-ups to connect OpenRouter.");
     } catch (err) {
-      reject(err.message);
+      reject(err instanceof Error ? err.message : "Connection unavailable.");
     }
   }
   return (
@@ -136,7 +165,7 @@ export function ModelPicker({ connection, config, source, disabled }) {
         className="modelChoice"
         type="button"
         disabled={disabled}
-        onClick={() => modal.current.showModal()}
+        onClick={() => modal.current?.showModal()}
         aria-label={"Choose model · " + labels[source]}
       >
         {config.demo && !paid ? "Choose model" : labels[source]} <ChevronDown />
@@ -205,14 +234,14 @@ export function ModelPicker({ connection, config, source, disabled }) {
                     turns. Disconnect or reload to clear them.
                   </p>
                   <div className="states">
-                    {["openai", "openrouter"].map((p) => (
+                    {(["openai", "openrouter"] as const).map((p) => (
                       <button
                         type="button"
                         key={p}
                         disabled={waiting}
                         aria-pressed={p === provider}
                         onClick={() => {
-                          input.current.value = "";
+                          if (input.current) input.current.value = "";
                           fail("");
                           choose(p);
                         }}

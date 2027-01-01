@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rest, pose, period, rectangle, searchPose } from "../src/tess.mjs";
+import { rest, pose, period, rectangle, searchPose } from "../src/tess.ts";
 
 test("The resting silhouette retains the four publication contours", () => {
   assert.deepEqual(rest, [

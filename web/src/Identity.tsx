@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play, X } from "lucide-react";
-import { between, period, pose, rectangle, rest, searchPose } from "./tess.mjs";
+import {
+  between,
+  period,
+  pose,
+  rectangle,
+  rest,
+  searchPose,
+  type Layer,
+  type Phase,
+} from "./tess";
 
 export function useIdentity() {
   const [studio, open] = useState(
@@ -24,12 +33,25 @@ export function Tess({
   preview = false,
   paused = false,
   searchId = 0,
+}: {
+  phase?: Phase;
+  size?: string;
+  preview?: boolean;
+  paused?: boolean;
+  searchId?: number;
 }) {
-  const svg = useRef(null);
+  const svg = useRef<SVGSVGElement>(null);
   const last = useRef(rest);
-  const clock = useRef({ phase, searchId: 0, elapsed: 0, from: rest });
+  const clock = useRef<{
+    phase: Phase;
+    searchId: number;
+    elapsed: number;
+    from: Layer[];
+    finishedAt?: number;
+  }>({ phase, searchId: 0, elapsed: 0, from: rest });
   useEffect(() => {
     const node = svg.current;
+    if (!node) return;
     const changed =
       phase !== clock.current.phase || searchId !== clock.current.searchId;
     // Keep elapsed time when the request ends. Even a batched, instant
@@ -53,14 +75,14 @@ export function Tess({
       }
     }
     const time = clock.current;
-    function draw(layers) {
+    const draw = (layers: Layer[]) => {
       last.current = layers;
       layers.forEach((layer, i) => {
         const rect = node.children[i];
         for (const [attr, value] of Object.entries(rectangle(layer)))
-          rect.setAttribute(attr, value);
+          rect?.setAttribute(attr, String(value));
       });
-    }
+    };
     if (!preview && !searchId && size === "small" && phase === "ready") {
       draw(rest);
       return;
@@ -81,10 +103,10 @@ export function Tess({
       }
       return;
     }
-    let frame,
-      previous,
+    let frame = 0,
+      previous: number | null = null,
       visible = true;
-    function tick(now) {
+    function tick(now: number) {
       if (previous != null)
         time.elapsed += Math.min(now - previous, 64) * (searchId ? 1.6 : 1);
       previous = now;
@@ -112,7 +134,7 @@ export function Tess({
       else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = !!entry?.isIntersecting;
       sync();
     });
     observer.observe(node);
@@ -148,12 +170,16 @@ const states = {
   reply: "Reply",
 };
 
-export function BrandStudio({ brand }) {
-  const modal = useRef(null);
-  const [phase, setPhase] = useState("searching");
+export function BrandStudio({
+  brand,
+}: {
+  brand: ReturnType<typeof useIdentity>;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [phase, setPhase] = useState<Phase>("searching");
   const [paused, pause] = useState(false);
   useEffect(() => {
-    modal.current.showModal();
+    modal.current?.showModal();
   }, []);
   return (
     <dialog
@@ -180,14 +206,14 @@ export function BrandStudio({ brand }) {
         <Tess phase={phase} size="study" preview paused={paused} />
       </div>
       <div className="poses" role="group" aria-label="Preview activity">
-        {Object.entries(states).map(([key, title]) => (
+        {(Object.keys(states) as Phase[]).map((key) => (
           <button
             type="button"
             key={key}
             aria-pressed={phase === key}
             onClick={() => setPhase(key)}
           >
-            {title}
+            {states[key]}
           </button>
         ))}
       </div>

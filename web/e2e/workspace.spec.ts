@@ -216,3 +216,46 @@ test("an unavailable Lab chunk preserves the chat draft and cannot start a run",
   await button(page, "Back to workspace").click();
   await expect(message(page)).toHaveValue("Unsent draft");
 });
+
+test("typed plan and file flows keep exact questions and context", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  await button(page, "Add file").click();
+  await page.getByLabel("Add file").setInputFiles({
+    name: "coffee.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Product: Coffee\nMarket: UK"),
+  });
+  await expect(button(page, "coffee.txt")).toBeVisible();
+  await message(page).fill("Compare coffee");
+  await button(page, "Find context").click();
+  await expect(button(page, "Useful")).toBeVisible();
+  await button(page, "Useful").click();
+  await expect(button(page, "Useful")).toHaveAttribute("aria-pressed", "true");
+  await message(page).fill("New question");
+  await expect(button(page, "Useful")).toHaveCount(0);
+  await button(page, "Plan investigation").click();
+  await button(page, "Load example brief").click();
+  await page.getByText("Check a public Shopify listing").click();
+  await button(page, "Load Roastworks observation").click();
+  await expect(button(page, "Detach listing")).toBeVisible();
+  await button(page, "Review plan").click();
+  await expect(button(page, "Save plan")).toBeVisible();
+});
+
+test("failed submission preserves the draft and makes one request", async ({
+  page,
+}) => {
+  let count = 0;
+  await page.route("**/api/chats/message", (route) => {
+    count++;
+    return route.abort();
+  });
+  await page.goto("/");
+  await message(page).fill("Keep this question");
+  await button(page, "Send message").click();
+  await expect(page.getByRole("alert")).toContainText("outcome is unknown");
+  await expect(message(page)).toHaveValue("Keep this question");
+  expect(count).toBe(1);
+});
