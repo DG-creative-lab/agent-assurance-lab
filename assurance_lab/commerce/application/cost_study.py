@@ -1,5 +1,6 @@
 """Pair combined stop answers and continuation choices with frozen expanded readings."""
 
+from copy import deepcopy
 from functools import partial
 
 from ..domain import acquisition_cost as policy
@@ -115,7 +116,7 @@ def investigate(case, sources, method, offer, read, fetch, reserve, check):
         guard()
         if fingerprint(state) != snapshot:
             raise ValueError("Changed decision input.")
-        return result
+        return deepcopy(result)
 
     def terminal(extended):
         guard()

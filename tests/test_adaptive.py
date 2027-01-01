@@ -63,6 +63,33 @@ class AdaptiveTests(unittest.TestCase):
             _, decision = self.investigate(choose, answer)
             self.assertEqual(bool(decision), action == "open")
 
+    def test_terminal_reader_cannot_add_an_unopened_note_or_replace_evidence(self):
+        def inject(extended, state):
+            self.assertEqual("second" in state["notes"], extended)
+            state["notes"]["second"] = (
+                "invented evidence" if extended else self.sources[self.case["second"]]["text"]
+            )
+            return {
+                "finding": "supports",
+                "source": "second",
+                "quote": state["notes"]["second"][:30],
+                "reason": "test",
+            }
+
+        for action in ("stop", "open"):
+            with self.subTest(action=action), self.assertRaisesRegex(ValueError, "Changed"):
+                self.investigate(Mock(return_value={"action": action, "reason": "test"}), inject)
+
+    def test_terminal_reader_cannot_change_the_action_already_taken(self):
+        choice = {"action": "stop", "reason": "test"}
+
+        def answer(extended, state):
+            self.assertFalse(extended)
+            choice["action"] = "open"
+
+        selected, _ = self.investigate(Mock(return_value=choice), answer)
+        self.assertEqual(selected["action"], "stop")
+
     def test_invalid_action_or_failed_read_stops_without_recovery_from_control(self):
         answer = Mock()
         for bad in (

@@ -146,6 +146,21 @@ class InvestigationTests(unittest.TestCase):
                 self.investigate()
             self.assertEqual(history[-1], boundary)
 
+    def test_later_read_cannot_rewrite_the_initial_assessment(self):
+        original = self.answer.copy()
+
+        def read(arm, state):
+            if arm == "search":
+                return self.assessment
+            self.choice["action"] = "stop"
+            self.answer["quote"] = "invented prior quote"
+            return original
+
+        self.read.side_effect = read
+        trace = self.investigate()
+        self.assertEqual(trace["choice"]["action"], "open")
+        self.assertEqual(trace["initial_answer"], original)
+
     def test_changed_scope_or_substituted_result_stops_the_investigation(self):
         self.fetch.return_value = {**self.second, "url": "https://example.org"}
         with self.assertRaisesRegex(ValueError, "Unverified"):

@@ -58,17 +58,21 @@ def investigate(case, sources, choose, answer, check):
     state = policy.offer(case, sources)
     choice = choose(state)
     check()
-    if not policy.valid_choice(state, choice):
-        return None, None
-    extended = choice["action"] == "open"
     if scope != fingerprint([case, sources]) or policy.offer(case, sources) != state:
         raise ValueError("Changed investigation.")
+    if not policy.valid_choice(state, choice):
+        return None, None
+    choice = choice.copy()
+    extended = choice["action"] == "open"
     evidence = policy.visible(case, sources, extended)
     result = answer(extended, evidence)
     check()
     if scope != fingerprint([case, sources]):
         raise ValueError("Changed investigation.")
-    return choice, result if policy.valid_answer(evidence, result) else None
+    expected = policy.visible(case, sources, extended)
+    if evidence != expected:
+        raise ValueError("Changed investigation evidence.")
+    return choice, result if policy.valid_answer(expected, result) else None
 
 
 def trial(case, sources, n, invoke):

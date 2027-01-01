@@ -42,10 +42,14 @@ def valid_plan(state, result):
 def reveal(panel, case, state, mapping, plan):
     if not valid_plan(state, plan) or plan["action"] == "stop":
         raise ValueError("No authorised continuation.")
+    note = open_note(panel, case, state, mapping, plan["action"])
+    # Preserve the original prompt order, which sorted recording digests cannot check.
     return {
-        **open_note(panel, case, state, mapping, plan["action"]),
+        **{key: note[key] for key in ("market", "claim", "initial", "candidate")},
         "prediction": plan["prediction"],
         "falsifier": plan["falsifier"],
+        "selected": note["selected"],
+        "additional": note["additional"],
     }
 
 

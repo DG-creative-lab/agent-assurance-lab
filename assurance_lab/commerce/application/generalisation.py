@@ -1,5 +1,7 @@
 """Blind pattern discovery, removal on held-out merchants and repeat handoff readings."""
 
+import json
+from copy import deepcopy
 from datetime import UTC, datetime
 from functools import partial
 
@@ -116,11 +118,14 @@ def reserve(i, stage, key, arm, prompt, state, schema, tokens, *, limit=LIMIT):
     }
 
 
-def read(model, prompt, state, schema, valid, tokens):
+def read(model, request, validate):
     try:
+        prompt, state, schema, tokens = json.loads(request)
         result = model.complete(prompt, state, schema, tokens)
-        if valid(state, result):
-            return result
+        if json.dumps([prompt, state, schema, tokens], allow_nan=False) != request:
+            return None
+        if validate(result):
+            return deepcopy(result)
     except (ValueError, TypeError, KeyError, RecursionError, OSError):
         pass
     return None
@@ -153,8 +158,10 @@ def record_study(protocol, expected, schedule, limit, model, measure, record):
         if len(calls) >= limit:
             raise ValueError("Exceeded study allowance.")
         item = reserve(len(calls), stage, key, arm, prompt, state, schema, tokens, limit=limit)
+        # Keep presentation order and isolate shared inputs and schemas from the reader.
+        request = json.dumps([prompt, state, schema, tokens], allow_nan=False)
         record("reserved", item)
-        result, usage = measure(partial(read, model, prompt, state, schema, valid, tokens))
+        result, usage = measure(partial(read, model, request, partial(valid, state)))
         call = {**item, **usage, "result": result}
         record("measured", call)
         calls.append(call)

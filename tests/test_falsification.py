@@ -1,5 +1,6 @@
 """Exercise the closed evidence loop and its passive operator replay."""
 
+import json
 import unittest
 from copy import deepcopy
 from unittest.mock import Mock
@@ -57,6 +58,27 @@ class FalsificationTests(unittest.TestCase):
         for mapping in (dict(self.mapping, B="tbox"), dict(self.mapping, A="nmodels")):
             with self.assertRaises(ValueError):
                 policy.reveal(self.panel, self.case, self.state, mapping, self.plan)
+
+    def test_serialized_follow_up_keeps_the_original_falsification_order(self):
+        args = self.panel, self.case, self.state, self.mapping
+        note = policy.open_note(*args, self.plan["action"])
+        self.assertEqual(
+            list(note), ["market", "claim", "initial", "candidate", "selected", "additional"]
+        )
+        expected = {
+            "market": self.state["market"],
+            "claim": self.state["claim"],
+            "initial": self.state["initial"],
+            "candidate": self.state["candidate"],
+            "prediction": self.plan["prediction"],
+            "falsifier": self.plan["falsifier"],
+            "selected": note["selected"],
+            "additional": note["additional"],
+        }
+        follow = policy.reveal(*args, self.plan)
+        self.assertEqual(
+            json.dumps(follow, ensure_ascii=False), json.dumps(expected, ensure_ascii=False)
+        )
 
     def test_stop_invalid_and_duplicated_sources(self):
         for changes in (
