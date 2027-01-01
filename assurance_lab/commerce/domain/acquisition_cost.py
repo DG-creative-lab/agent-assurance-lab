@@ -82,6 +82,14 @@ def evaluate(trace, target, evaluator):
     }
 
 
+def _avoidable(row):
+    # A failed or forbidden lookup leaves only the visible evidence. Voluntarily
+    # stopping short of an available note can still miss a resolvable answer.
+    unavailable = row["status"] in ("missing", "budget", "timeout")
+    match = row["visible_match"] if unavailable else row["full_match"]
+    return row["finding"] == "insufficient" and match is False
+
+
 def summarize(rows):
     from math import ceil
 
@@ -109,10 +117,7 @@ def summarize(rows):
         "failures": sum(r["finding"] == "failed" for r in rows),
         "timeouts": sum(r["status"] == "timeout" for r in rows),
         "questions": sum(r["finding"] == "ask" for r in rows),
-        "avoidable": sum(
-            r["finding"] == "insufficient" and r["expected"] not in ("insufficient", None)
-            for r in rows
-        ),
+        "avoidable": sum(_avoidable(r) for r in rows),
         "uncertain": sum(r["finding"] == "insufficient" for r in rows),
         "flips": sorted(k for k, p in paths.items() if len(p) > 1),
         "p95_ms": sorted(r["ms"] for r in rows)[ceil(0.95 * len(rows)) - 1],

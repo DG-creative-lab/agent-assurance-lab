@@ -103,6 +103,7 @@ class Simulation:
 class CostDefinition:
     protocol: str
     recording: str
+    ordered_requests: str
     result: str
     limit: int
     evaluator: str

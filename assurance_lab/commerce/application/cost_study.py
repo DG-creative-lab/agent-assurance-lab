@@ -1,8 +1,8 @@
 """Pair combined stop answers and continuation choices with frozen expanded readings."""
 
+import json
 from copy import deepcopy
 from dataclasses import asdict
-from functools import partial
 
 from ..domain import acquisition_cost as policy
 from ..domain import adaptive
@@ -73,12 +73,43 @@ def request(panel, c, n, arm, protocol, invoke):
     )
 
 
+def _verified_schedule(panel, protocol, control, definition):
+    """Bind the exact reader arguments to the historical schedules before use."""
+    requests = {}
+    scheduled = []
+    answers = {(c["case"], c["stage"], c["arm"]): c["result"] for c in control["calls"]}
+
+    def capture(stage, case, arm, prompt, state, schema, valid, tokens):
+        key = case, stage, arm
+        if key in requests:
+            raise ValueError("Duplicate cost study request.")
+        # The legacy per-call digest sorts keys. Preserve the actual reader argument order.
+        requests[key] = json.dumps([prompt, state, schema, tokens], allow_nan=False)
+        if key in answers:
+            return answers[key]
+        scheduled.append((key, valid))
+
+    prior.execute(panel, capture)
+    execute(panel, protocol, capture)
+    if fingerprint(list(requests.items())) != definition.ordered_requests:
+        raise ValueError("Changed cost study request order or content.")
+
+    def schedule(invoke):
+        for key, valid in scheduled:
+            case, stage, arm = key
+            prompt, state, schema, tokens = json.loads(requests[key])
+            invoke(stage, case, arm, prompt, state, schema, valid, tokens)
+
+    return schedule, requests
+
+
 def run(panel, reviews, control, searches, definition, model: StudyReader, measure, record):
     protocol = binding(panel, reviews, control, searches, definition)
+    schedule, _ = _verified_schedule(panel, protocol, control, definition)
     return study.record_study(
         protocol,
         definition.protocol,
-        partial(execute, panel, protocol),
+        schedule,
         definition.limit,
         model,
         measure,
@@ -187,7 +218,10 @@ def path(case, sources, n, method, condition, protocol, index):
             spec = [prior.ANSWER, state, prior.schema(state), 500]
         else:
             spec = [PROMPT if arm == "combined" else PROMPT + COST, state, schema(state), 650]
-        if fingerprint(spec) != call["input"]:
+        if (
+            fingerprint(spec) != call["input"]
+            or json.dumps(spec, allow_nan=False) != call["ordered_input"]
+        ):
             raise ValueError("No matching measurement for this state.")
         used.append(call)
         return call["result"]
@@ -285,14 +319,18 @@ def replay(
         timeout_ms=timeout_ms, rates=rates, overhead_ms_per_request=overhead_ms_per_request
     )
     protocol = binding(panel, reviews, control, searches, definition)
+    schedule, requests = _verified_schedule(panel, protocol, control, definition)
     study.verify(
         report,
         protocol,
         definition.protocol,
         definition.recording,
-        partial(execute, panel, protocol),
+        schedule,
     )
-    index = {(c["case"], c["stage"], c["arm"]): c for c in control["calls"] + report["calls"]}
+    index = {}
+    for call in control["calls"] + report["calls"]:
+        key = call["case"], call["stage"], call["arm"]
+        index[key] = {**call, "ordered_input": requests[key]}
     paths = _paths(panel, protocol, original, index)
     targets = adaptive.references(panel, reviews)
     usage = study.usage(report["calls"])

@@ -194,6 +194,60 @@ class CostReplayTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 study.replay(**inputs)
 
+    def test_ordered_request_pin_covers_offers_control_reads_and_nested_schemas(self):
+        offer = study.adaptive.offer
+        visible = study.adaptive.visible
+        schema = study.schema
+
+        def reordered_schema(state):
+            form = schema(state)
+            form["properties"] = dict(reversed(form["properties"].items()))
+            return form
+
+        def reordered_control(case, sources, extended=False):
+            state = visible(case, sources, extended)
+            return dict(reversed(state.items())) if extended else state
+
+        for owner, name, replacement in (
+            (study.adaptive, "offer", lambda *args: dict(reversed(offer(*args).items()))),
+            (study.adaptive, "visible", reordered_control),
+            (study, "schema", reordered_schema),
+        ):
+            with (
+                self.subTest(name=name),
+                patch.object(owner, name, replacement),
+                self.assertRaisesRegex(ValueError, "request order"),
+            ):
+                cost_report(timeout_ms=30000)
+
+    def test_projection_cannot_reorder_an_individual_verified_read(self):
+        investigate = study.investigate
+
+        def reordered(case, sources, method, offer, read, *args):
+            def changed(arm, state):
+                return read(arm, dict(reversed(state.items())))
+
+            return investigate(case, sources, method, offer, changed, *args)
+
+        with (
+            patch.object(study, "investigate", reordered),
+            self.assertRaisesRegex(ValueError, "No matching measurement"),
+        ):
+            cost_report()
+
+    def test_order_mismatch_stops_recording_before_reservation_or_dispatch(self):
+        from dataclasses import replace
+
+        inputs = cost_inputs()
+        inputs["definition"] = replace(inputs["definition"], ordered_requests="wrong")
+        reader, measure, record = Mock(), Mock(), Mock()
+        reader.name = study.MODEL
+        with self.assertRaisesRegex(ValueError, "request order"):
+            study.run(**inputs, model=reader, measure=measure, record=record)
+        record.assert_not_called()
+        measure.assert_not_called()
+        reader.complete.assert_not_called()
+
     def test_google_stops_on_speed_and_needs_the_footnote_for_voice(self):
         for condition in policy.SCENARIOS:
             for r in self.data["scenarios"][condition]["replay"]["rows"]:
@@ -351,6 +405,33 @@ class CostReplayTests(unittest.TestCase):
         self.assertEqual(self.combined(other)["matched"], 10)
         self.assertEqual(other["release"], "hold")
         self.assertEqual(cost_report(), self.data)
+
+    def test_full_evidence_scoring_does_not_blame_the_reader_for_unavailable_notes(self):
+        other = cost_report(evaluator="full-evidence/v1")
+        for condition, matched in (("timeout", 10), ("missing", 9), ("budget", 9)):
+            with self.subTest(condition=condition):
+                fresh = other["scenarios"][condition]["fresh"]
+                combined = fresh["scores"]["combined"]
+                self.assertEqual(combined["matched"], matched)
+                self.assertEqual(combined["avoidable"], 0)
+                unresolved = [
+                    row
+                    for row in fresh["rows"]
+                    if row["method"] == "combined"
+                    and row["finding"] == "insufficient"
+                    and row["full_match"] is False
+                ]
+                self.assertEqual(len(unresolved), 14)
+                self.assertTrue(all(row["visible_match"] for row in unresolved))
+
+        # The diagnosis still catches premature stops and missed visible answers.
+        self.assertEqual(other["scenarios"]["web"]["fresh"]["scores"]["stop"]["avoidable"], 14)
+        self.assertEqual(other["scenarios"]["timeout"]["fresh"]["scores"]["always"]["avoidable"], 4)
+        for condition, splits in other["scenarios"].items():
+            for split, results in splits.items():
+                baseline = self.data["scenarios"][condition][split]["scores"]
+                for method, scores in results["scores"].items():
+                    self.assertEqual(scores["avoidable"], baseline[method]["avoidable"])
 
     def test_publication_pin_is_checked_independently_of_the_recording(self):
         with (
