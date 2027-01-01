@@ -334,12 +334,20 @@ class IndependentReaderTests(unittest.TestCase):
             self.app(BASE + "approve-reader", request)
         self.post.assert_not_called()
 
+        file.write_text(SOURCE)
+
         def changed(*a, **kwargs):
-            file.write_text(SOURCE)
+            file.write_text(SOURCE + " Added condition.")
             return self.post.return_value
 
         self.post.side_effect = changed
-        receipt = self.run_check()["receipt"]
+        request = self.plan()
+        with self.assertRaisesRegex(ValueError, "content changed"):
+            self.app(BASE + "approve-reader", request)
+        file.write_text(SOURCE)
+        receipt = self.app(BASE + "approve-reader", request)["receipt"]
+        self.post.assert_called_once()
+        self.assertEqual(receipt["usage"]["requests"], 1)
         self.assertEqual(receipt["status"], "discarded")
         self.assertNotIn("assessment", receipt)
 
@@ -371,9 +379,11 @@ class IndependentReaderTests(unittest.TestCase):
     def test_stale_sources_leave_agreement_counts(self):
         self.review("contradicts")
         row = self.run_check()["receipt"]
-        path = self.root / "local/Commerce/files" / (self.selection["file"] + ".txt")
-        path.write_text(SOURCE.replace("2099", "2020"))
-        self.assertEqual(self.state()["reader_comparisons"][row["id"]], "historical")
+        from datetime import UTC, datetime
+
+        with patch("assurance_lab.bootstrap.datetime") as clock:
+            clock.now.return_value = datetime(2100, 1, 1, tzinfo=UTC)
+            self.assertEqual(self.state()["reader_comparisons"][row["id"]], "historical")
 
 
 class PackagedSkillTests(unittest.TestCase):

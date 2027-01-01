@@ -797,3 +797,16 @@ aside .projectList .current svg {
     white-space: normal;
   }
 }
+
+.settingsHistory summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.settingsHistory section {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.settingsHistory pre {
+  white-space: pre-wrap;
+  font: inherit;
+}

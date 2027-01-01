@@ -183,7 +183,7 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.view()
         path = Directory(self.root).folder(self.project) / "files" / f"{incoming}.txt"
         path.write_text(path.read_text().replace("regular", "decaf"))
-        with self.assertRaisesRegex(ValueError, "Draft source changed"):
+        with self.assertRaisesRegex(ValueError, "Project content changed"):
             self.view()
 
     def test_expiry_narrows_then_expires_without_writing_or_resurrecting_old_terms(self):

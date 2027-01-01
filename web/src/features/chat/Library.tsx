@@ -8,7 +8,7 @@ import {
   Plus,
 } from "lucide-react";
 import type { LibraryState, Artefact, PlanItem } from "./contracts";
-import type { save as download } from "../../shared/format";
+import { readUpload } from "./projectFiles";
 export type LibraryProps = {
   state: LibraryState;
   tab: "chats" | "files" | "artefacts";
@@ -16,7 +16,7 @@ export type LibraryProps = {
   openChat: (id: string) => void;
   openItem: (item: Artefact) => void;
   upload: (file: { name: string; text: string }) => Promise<unknown>;
-  save: typeof download;
+  downloadFile: (file: string) => Promise<void>;
   example: (() => void) | null;
 };
 export const stamp = (value: string) =>
@@ -42,7 +42,7 @@ export function Library({
   pin,
   reuse,
   upload,
-  save,
+  downloadFile,
   example,
 }: LibraryProps & {
   pin: (id: string) => void;
@@ -58,11 +58,7 @@ export function Library({
     setBusy(true);
     setError("");
     try {
-      if (file.size > 250000) throw Error("Use a file under 250 KB.");
-      const text = new TextDecoder("utf-8", { fatal: true }).decode(
-        await file.arrayBuffer(),
-      );
-      await upload({ name: file.name, text });
+      await upload(await readUpload(file));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed.");
     } finally {
@@ -140,9 +136,19 @@ export function Library({
                 >
                   {f.name}
                 </button>
-                <small>{stamp(f.created)}</small>
+                <small>
+                  {stamp(f.created)}
+                  {f.content.origin === "legacy" && " · Legacy baseline"}
+                </small>
                 <button
-                  onClick={() => save(f.name, "text/plain", f.text)}
+                  onClick={() => {
+                    setError("");
+                    downloadFile(f.id).catch((err: unknown) =>
+                      setError(
+                        err instanceof Error ? err.message : "Download failed.",
+                      ),
+                    );
+                  }}
                   aria-label={"Download " + f.name}
                 >
                   <Download />

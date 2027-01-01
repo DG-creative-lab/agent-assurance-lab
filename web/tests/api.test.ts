@@ -43,6 +43,7 @@ with TemporaryDirectory() as d:
   const mock = respond(JSON.parse(raw));
   const scope = { project: "Commerce" };
   const result = await openWorkspace(scope);
+  if ("legacy" in result) throw Error("Expected a verified project");
   expect(result.workspace.connection.personal).toBe(false);
   await expect(
     openWorkspace({ ...scope, tenant: "South" }),

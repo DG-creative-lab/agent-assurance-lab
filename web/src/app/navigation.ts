@@ -11,7 +11,7 @@ export type Editor = "New project" | "Project settings" | "Rename chat" | "";
 export function bookmark(hash: string, projects: Project[]): Target {
   const [id, key, project] = hash.slice(1).split("/");
   const available = (value?: string) =>
-    projects.find((p) => p.id === value)?.id;
+    projects.find((p) => p.id === value && !p.unavailable)?.id;
   if (id === "lab")
     return {
       id: available(project) ?? "new",

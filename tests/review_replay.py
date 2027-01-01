@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from assurance_lab.bootstrap import local_dispatch
+from assurance_lab.projects.domain.history import ContentError
 from tests.retrieval_cases import PANELS
 
 
@@ -16,9 +17,8 @@ def replay():
             "rated",
             "restart",
             "unrelated",
-            "replaced",
-            "stale",
-            "fresh_candidates",
+            "blocked",
+            "restored",
         )
     }
     for docs, cases in PANELS.values():
@@ -68,20 +68,17 @@ def replay_panel(docs, cases, counts):
         call("upload", name="unrelated.txt", text="Unrelated memo")
         counts["unrelated"] += len(rated())
 
-        def check_visible():
-            for q, _ in cases:
-                for hit in search(q):
-                    if not hit["review"]:
-                        counts["fresh_candidates"] += 1
-                    if hit["review"] and hit["id"] == sources[0]:
-                        counts["stale"] += 1
-
-        # Simulate changing exactly one record in each disposable project.
         path = Path(root) / "local" / "Commerce" / "files" / (sources[0] + ".txt")
-        path.write_text(docs[0] + " Revised.")
-        remaining = rated()
-        counts["replaced"] += len(remaining)
-        check_visible()
+        original = path.read_bytes()
+        path.write_bytes(original + b" Revised.")
+        try:
+            rated()
+        except ContentError:
+            counts["blocked"] += 1
+        else:
+            raise AssertionError("Replaced content reached retrieval.")
+        path.write_bytes(original)
+        counts["restored"] += len(rated())
 
 
 if __name__ == "__main__":

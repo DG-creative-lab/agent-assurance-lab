@@ -382,6 +382,7 @@ def local_dispatch(
         create,
         knowledge_view,
         preview,
+        project_snapshot,
         review_evidence,
         review_match,
         validation_action,
@@ -584,6 +585,8 @@ def local_dispatch(
             p = inbox
             if action in {
                 "settings",
+                "settings-history",
+                "download",
                 "upload",
                 "acknowledge-source",
                 "save-offer",
@@ -804,13 +807,30 @@ def local_dispatch(
                 return study_recording(study, challenger=challenger)
 
             return platform(action, payload, permissions, recording, release, execute_study)
-        if action == "open":
-            authorize(p, Operation.VIEW_EVIDENCE)
-            info = run("start", {})
-            info["connection"] = {"demo": demo, "personal": bool(connections.owner), "label": LABEL}
-            if standalone:
-                info.pop("case")
-            return {"state": records.read(p), "workspace": info}
+        if action in {"open", "settings-history", "upgrade-project", "download", "export"}:
+
+            def snapshot_authority():
+                scope = authorize(p, Operation.VIEW_EVIDENCE)
+                if action != "open" and not scope.membership.allows(Operation.PREPARE_STUDY):
+                    raise PermissionError
+                if action == "upgrade-project" and not scope.membership.allows(
+                    Operation.IMPORT_EVIDENCE
+                ):
+                    raise PermissionError
+                return scope.membership.person_id
+
+            result = project_snapshot(p, records, snapshot_authority, action, payload)
+            if action in {"open", "upgrade-project"} and "state" in result:
+                info = run("start", {})
+                info["connection"] = {
+                    "demo": demo,
+                    "personal": bool(connections.owner),
+                    "label": LABEL,
+                }
+                if standalone:
+                    info.pop("case")
+                result["workspace"] = info
+            return result
         if action in ACTIONS:
             if action in ("upload", "acknowledge-source", "observe"):
                 scope = authorize(p, Operation.VIEW_EVIDENCE)

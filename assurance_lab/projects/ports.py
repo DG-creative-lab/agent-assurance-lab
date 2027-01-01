@@ -9,10 +9,22 @@ from assurance_lab.contracts import Project
 
 class ProjectStore(Protocol):
     def read(self, project: Project) -> dict: ...
-    def commit(self, project: Project, state: dict, previous: int) -> None: ...
+    def commit(self, project: Project, state: dict, previous: int) -> None:
+        """Check full capacity and receipt headroom before publishing against previous.
+
+        Return generated revisions in state.
+        """
+        ...
 
 
-class EvidenceReadStore(ProjectStore, Protocol):
+class HistoryStore(ProjectStore, Protocol):
+    def settings_history(self, project: Project) -> tuple[int, list[dict]]: ...
+    def download(self, project: Project, revision: int, identity: str) -> dict: ...
+    def legacy_preview(self, project: Project) -> dict: ...
+    def upgrade(self, project: Project, baseline: str, authorize: Callable[[], None]) -> None: ...
+
+
+class ApprovedReadStore(ProjectStore, Protocol):
     def discard_pending_read(
         self, project: Project, ledger: str, reservation: dict, usage: dict, elapsed_ms: int
     ) -> None:

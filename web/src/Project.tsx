@@ -80,7 +80,7 @@ export function ProjectView({
   openChat,
   openItem,
   upload,
-  save,
+  downloadFile,
   example,
   openPlanner,
 }: ProjectProps) {
@@ -395,7 +395,7 @@ export function ProjectView({
                 openChat,
                 openItem,
                 upload,
-                save,
+                downloadFile,
                 example,
               }}
               reuse={(item) => {

@@ -25,6 +25,18 @@ test("bookmarks only select projects in the current directory", () => {
     view: "lab",
     study: "reader",
   });
+  const unavailable = [
+    { id: "same", name: "Unavailable project", unavailable: true },
+  ];
+  expect(bookmark("#same/thread", unavailable)).toEqual({
+    id: "new",
+    view: "project",
+  });
+  expect(bookmark("#lab/reader/same", unavailable)).toEqual({
+    id: "new",
+    view: "lab",
+    study: "reader",
+  });
   expect(bookmark("#same/thread", [])).toEqual({ id: "new", view: "project" });
   expect(bookmark("#lab/reader/same", [])).toEqual({
     id: "new",

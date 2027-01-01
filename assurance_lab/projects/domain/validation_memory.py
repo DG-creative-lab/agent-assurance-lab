@@ -82,6 +82,7 @@ def remember(state, actor, payload, result, signature):
     case = {
         "id": key(),
         "actor": actor,
+        "settings_revision": state["settings_revision"],
         "created": now(),
         "revision": state["revision"],
         "claim": claim,
@@ -123,6 +124,7 @@ def annotate(state, actor, payload, choices):
         {
             "id": key(),
             "actor": actor,
+            "settings_revision": state["settings_revision"],
             "created": now(),
             "case": case["id"],
             "expected": expected,
