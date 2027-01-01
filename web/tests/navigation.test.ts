@@ -1,4 +1,5 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
+import { request } from "../src/app/contracts";
 import { bookmark } from "../src/app/navigation";
 import { checkRevision } from "../src/app/Workspace";
 
@@ -48,4 +49,55 @@ test("a newer response for the same project in another brand cannot replace stat
   expect(() => checkRevision(state, { ...state, id: "other" })).toThrow(
     /unavailable/,
   );
+});
+
+test("a delayed Admin response cannot cross brands or authorise a later write", async () => {
+  // Fixture only. The pilot has no hosted session or assignment switch.
+  const person = { North: "Admin", South: "User" };
+  const project = "same";
+  let session: keyof typeof person = "North";
+  const state = {
+    id: project,
+    name: "Coffee",
+    instructions: "",
+    revision: 3,
+    tenant: "South",
+    chats: [],
+    files: [],
+    artefacts: [],
+  };
+  let deliver!: () => void;
+  const delivered = new Promise<void>((resolve) => {
+    deliver = resolve;
+  });
+  const writes: string[] = [];
+  const host = vi.fn(async (path: string) => {
+    expect(path).toBe("/api/p/same/settings");
+    const tenant = session;
+    if (person[tenant] !== "Admin") return new Response(null, { status: 403 });
+    writes.push(tenant);
+    await delivered;
+    return Response.json({
+      state: { ...state, tenant, revision: 4 },
+      chat: null,
+    });
+  });
+  vi.stubGlobal("fetch", host);
+  const save = () =>
+    request({ project, tenant: session }, "settings", { revision: 3 });
+  const late = save();
+  session = "South";
+  await expect(save()).rejects.toMatchObject({ kind: "denied" });
+  deliver();
+  const previous = await late;
+  expect(() => checkRevision(state, previous.state)).toThrow(/unavailable/);
+  session = "North";
+  person.North = "User";
+  await expect(
+    request({ project, tenant: session }, "settings", {
+      revision: previous.state.revision,
+    }),
+  ).rejects.toMatchObject({ kind: "denied" });
+  expect(writes).toEqual(["North"]);
+  expect(host).toHaveBeenCalledTimes(3);
 });
