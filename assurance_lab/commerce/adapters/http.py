@@ -5,6 +5,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from ...contracts import InvalidProviderCredentials
 from .web_assets import load_assets
 
 WEB = Path(__file__).resolve().parents[3] / "web"
@@ -69,6 +70,9 @@ def serve(dispatch, port=8765):
                     self.send(200, dispatch(self.path, payload, credentials=credentials))
                 else:
                     self.send(200, dispatch(self.path, payload))
+            except InvalidProviderCredentials:
+                # A rejected one-use key is a form error. Access denials stay fail-closed.
+                self.send(400, {"error": "Check the provider key and preview again."})
             except PermissionError:
                 self.send(403, {"error": "This project or method is unavailable"})
             except (

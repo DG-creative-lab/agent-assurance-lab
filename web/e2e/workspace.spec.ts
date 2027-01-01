@@ -521,3 +521,37 @@ test("a delayed Rules reply cannot reopen a chat over a new draft", async ({
   await expect(page).toHaveURL(/#Commerce$/);
   expect(attempts).toBe(1);
 });
+
+test("a rejected one-use key keeps the workspace and probe draft open", async ({
+  page,
+  baseURL,
+}) => {
+  const question = "Which decaf pods fit an Original machine?";
+  const path = "/api/p/Commerce/approve-probe";
+  let attempts = 0;
+  // Only the deliberately malformed key may reach the isolated local host.
+  await page.route("**" + path, async (route) => {
+    const req = route.request();
+    expect(req.url()).toBe(baseURL + path);
+    expect(await req.headerValue("authorization")).toBe("Bearer invalid");
+    attempts++;
+    await route.continue();
+  });
+  await page.goto("/#Commerce");
+  await button(page, "Sources").click();
+  await button(page, "New probe").click();
+  await page.getByLabel("Question to send").fill(question);
+  await page.getByLabel("Local mention target").fill("Harbour");
+  await page.getByLabel("Country").fill("GB");
+  await button(page, "Preview probe").click();
+  await page.getByLabel("Your OpenAI API key").fill("invalid");
+  const response = page.waitForResponse("**" + path);
+  await button(page, "Approve one probe").click();
+  expect((await response).status()).toBe(400);
+  await expect(page.getByRole("alert")).toContainText("Check the provider key");
+  await expect(page.getByLabel("Question to send")).toHaveValue(question);
+  await expect(page.getByLabel("Local mention target")).toHaveValue("Harbour");
+  await button(page, "Preview probe").click();
+  await expect(page.getByLabel("Your OpenAI API key")).toHaveValue("");
+  expect(attempts).toBe(1);
+});

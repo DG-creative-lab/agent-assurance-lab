@@ -7,6 +7,8 @@ import stat
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 
+from ...contracts import InvalidProviderCredentials
+
 # Shared by planning, OpenAI evaluations and the research probes wired in bootstrap.
 MODEL = "gpt-6.1-terra"
 LABEL = "GPT-6.1 Terra"
@@ -194,10 +196,10 @@ def probe_key(provider, configured, credentials):
         return configured
     route, auth, handle = credentials or (None, None, None)
     if route != provider or handle or not auth or not auth.startswith("Bearer "):
-        raise PermissionError
+        raise InvalidProviderCredentials
     key = auth[7:]
     if (provider == "openai" and valid(key, "openai")) or (
         provider == "serpapi" and re.fullmatch("[a-fA-F0-9]{64}", key)
     ):
         return key
-    raise PermissionError
+    raise InvalidProviderCredentials

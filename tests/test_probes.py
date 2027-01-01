@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from assurance_lab.bootstrap import local_dispatch
 from assurance_lab.commerce.adapters import probes, serpapi
+from assurance_lab.contracts import InvalidProviderCredentials
 from assurance_lab.harness.adapters.live import MODEL, serpapi_key
 from assurance_lab.workspace.domain import VerifiedIdentity
 from tests.test_commerce import overview as google_example
@@ -305,6 +306,20 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(self.plan("overview")["funding"], "own_key")
         self.approve(self.plan("overview"), credentials=("serpapi", "Bearer " + SEARCH, None))
         self.assertNotIn(SEARCH, json.dumps(self.state()))
+
+    def test_malformed_one_use_key_never_reserves_or_dispatches(self):
+        self.app = local_dispatch(self.root, demo=True)
+        before = self.state()
+        for channel, route in (("responses", "openai"), ("overview", "serpapi")):
+            with self.subTest(channel=channel):
+                plan = self.plan(channel)
+                with self.assertRaises(InvalidProviderCredentials):
+                    self.approve(plan, credentials=(route, "Bearer invalid", None))
+                self.assertEqual(self.state(), before)
+                with self.assertRaisesRegex(ValueError, "Preview expired"):
+                    self.approve(plan, credentials=(route, "Bearer invalid", None))
+        self.openai.assert_not_called()
+        self.google.assert_not_called()
 
     def test_scope_permission_preview_expiry_and_fields_fail_closed(self):
         for fields in (

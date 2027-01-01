@@ -4,6 +4,10 @@ import re
 from dataclasses import dataclass
 
 
+class InvalidProviderCredentials(PermissionError):
+    """A one-use key failed local validation before reservation or provider dispatch."""
+
+
 @dataclass(frozen=True, slots=True)
 class PluginManifest:
     plugin_id: str
