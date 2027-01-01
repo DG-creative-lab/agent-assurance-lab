@@ -288,3 +288,53 @@ test("a dated offer stays in project history and is available on reopen", async 
   await button(page, "Activity").click();
   await expect(page.getByText("Activity record")).toBeVisible();
 });
+
+test("preview is cancellable and an interrupted approval never retries", async ({
+  page,
+}) => {
+  const sequence: string[] = [];
+  await page.route("**/plan-probe", (route) => {
+    sequence.push("plan");
+    return route.fulfill({
+      json: {
+        id: "approved-once",
+        channel: "responses",
+        surface: "OpenAI Responses API",
+        provider: "openai",
+        question: "Which decaf pods?",
+        market: "GB",
+        target: "Harbour",
+        target_in_prompt: false,
+        conditions: "Fresh response",
+        cost: "One request",
+        funding: "personal",
+        repetition: 1,
+      },
+    });
+  });
+  await page.route("**/approve-probe", (route) => {
+    expect(route.request().postDataJSON()).toMatchObject({
+      approve: true,
+      id: "approved-once",
+    });
+    sequence.push("approve");
+    return route.abort();
+  });
+  await page.goto("/#Commerce");
+  await button(page, "Sources").click();
+  await button(page, "New probe").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel("Question to send").fill("Which decaf pods?");
+  await page.getByLabel("Local mention target").fill("Harbour");
+  await page.getByLabel("Country").fill("GB");
+  await button(page, "Preview probe").press("Enter");
+  await expect(page.getByText(/One request/)).toBeVisible();
+  await button(page, "Edit").click();
+  expect(sequence).toEqual(["plan"]);
+  await button(page, "Preview probe").click();
+  await button(page, "Approve one probe").click();
+  await expect(page.getByRole("alert")).toContainText("Check Sources");
+  await page.reload();
+  await expect(message(page)).toBeEditable();
+  expect(sequence).toEqual(["plan", "plan", "approve"]);
+});

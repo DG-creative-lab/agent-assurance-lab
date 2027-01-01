@@ -1,5 +1,5 @@
-import React from "react";
-import { coverage, origins, provenance } from "./observations.mjs";
+import type { Attempt, HistoryProps, Link } from "./features/sources/contracts";
+import { coverage, origins, provenance } from "./observationHistory";
 
 const statuses = {
   observed: "Answer captured",
@@ -9,7 +9,13 @@ const statuses = {
   failed: "Failed",
 };
 
-export function Permission({ merchant = false, initial }) {
+export function Permission({
+  merchant = false,
+  initial,
+}: {
+  merchant?: boolean;
+  initial?: string;
+}) {
   return (
     <label>
       {merchant ? "Merchant file use" : "Use in this project"}
@@ -34,6 +40,15 @@ export function Acquisition({
   origin,
   classify,
   attempt,
+}: {
+  event?: Attempt;
+  retry?: boolean;
+  manual: boolean;
+  status: string;
+  result: (s: string) => void;
+  origin: string;
+  classify: (s: string) => void;
+  attempt: string;
 }) {
   return (
     <>
@@ -128,7 +143,7 @@ export function Acquisition({
                 <input
                   name={name}
                   maxLength={300}
-                  defaultValue={event?.[name]}
+                  defaultValue={String(event?.[name] ?? "")}
                 />
               </label>
             ))}
@@ -139,7 +154,11 @@ export function Acquisition({
   );
 }
 
-export function ObservationHistory({ state, openItem, link }) {
+export function ObservationHistory({
+  state,
+  openItem,
+  link,
+}: HistoryProps & { link: Link }) {
   const events = state.observations || [];
   const { latest, corrected, shoppers, probes, missing, unknown, attempts } =
     coverage(events);
@@ -168,7 +187,7 @@ export function ObservationHistory({ state, openItem, link }) {
       <details open>
         <summary>All records ({events.length})</summary>
         {[...events].reverse().map((row) => {
-          const item = artefacts.get(row.artefact);
+          const item = row.artefact && artefacts.get(row.artefact);
           return (
             <article key={row.id} className="source">
               <div>

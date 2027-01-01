@@ -1,4 +1,3 @@
-src/Acquisition.jsx
 src/AdaptiveLab.jsx
 src/AuthorityLab.jsx
 src/CalibrationLab.jsx
@@ -20,8 +19,6 @@ src/Learning.jsx
 src/LessonLab.jsx
 src/MemoryLab.jsx
 src/MerchantLab.jsx
-src/Observations.jsx
-src/Probes.jsx
 src/Quality.jsx
 src/Reader.jsx
 src/ReaderLab.jsx
@@ -36,7 +33,6 @@ src/SystemMap.jsx
 src/TransferLab.jsx
 src/ValidationLab.jsx
 src/app/WorkspaceView.jsx
-src/observations.mjs
 src/readerVersions.mjs
 src/skillStudy.mjs
 src/validation.mjs

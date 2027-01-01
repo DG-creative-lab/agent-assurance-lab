@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coverage, provenance } from "../src/observations.mjs";
+import { coverage, provenance } from "../src/observationHistory.ts";
 
 test("Corrections replace the finding and retries keep the assignment", () => {
   const initial = {

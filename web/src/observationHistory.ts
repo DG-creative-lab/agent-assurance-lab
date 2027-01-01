@@ -1,6 +1,7 @@
-export function coverage(events = []) {
-  const latest = new Map();
-  const corrected = new Set();
+import type { Attempt } from "./features/sources/contracts";
+export function coverage(events: Attempt[] = []) {
+  const latest = new Map<string, Attempt>();
+  const corrected = new Set<string>();
   for (const row of events) {
     latest.set(row.assignment, row);
     if (row.correction_of) corrected.add(row.correction_of);
@@ -29,7 +30,16 @@ export const origins = {
   research_probe: "Research probe",
 };
 
-export function provenance(event, corrected) {
+export function provenance(
+  event:
+    | Pick<
+        Attempt,
+        "origin" | "permission" | "merchant" | "correction_of" | "retry_of"
+      >
+    | null
+    | undefined,
+  corrected = false,
+) {
   if (!event) return origins.unknown;
   const merchant = event.merchant;
   return [

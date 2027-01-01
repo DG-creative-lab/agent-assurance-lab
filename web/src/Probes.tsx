@@ -1,3 +1,10 @@
+import type {
+  Probe,
+  ProbeInput,
+  ProbeProps,
+  Read,
+  Execute,
+} from "./features/sources/contracts";
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Search, X, ArrowUpRight } from "lucide-react";
 import { Tess } from "./Identity";
@@ -10,7 +17,7 @@ const surfaces = {
   ai_mode: "Google AI Mode",
 };
 
-function sourceName(url) {
+function sourceName(url: string) {
   try {
     return new URL(url).hostname;
   } catch {
@@ -18,7 +25,15 @@ function sourceName(url) {
   }
 }
 
-export function Answer({ report }) {
+export function Answer({
+  report,
+}: {
+  report: {
+    capture: { answer: string; citations: string[] };
+    quality?: { clean?: string | null };
+    inline_citations?: { start: number; end: number; url: string }[];
+  };
+}) {
   const { capture, inline_citations: links = [] } = report;
   if (!links.length)
     return <p className="answer">{report.quality?.clean ?? capture.answer}</p>;
@@ -51,30 +66,50 @@ export function Answer({ report }) {
   );
 }
 
-export function ProbeDialog({ initial, close, api, revision, chat, execute }) {
-  const dialog = useRef(),
-    secret = useRef();
+export function ProbeDialog({
+  initial,
+  close,
+  api,
+  revision,
+  chat,
+  execute,
+}: {
+  initial: ProbeInput;
+  close: () => void;
+  api: Read;
+  revision: number;
+  chat: string | null;
+  execute: Execute;
+}) {
+  const inFlight = useRef(false),
+    dialog = useRef<HTMLDialogElement>(null),
+    secret = useRef<HTMLInputElement>(null);
   const [draft, edit] = useState({
     channel: initial.channel || "responses",
     question: initial.question || "",
     market: initial.market || "",
     target: initial.target || "",
   });
-  const [plan, preview] = useState(null),
+  const [plan, preview] = useState<Probe | null>(null),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
   useEffect(() => {
-    dialog.current.showModal();
+    dialog.current?.showModal();
   }, []);
-  function field(name) {
+  function field(name: keyof typeof draft) {
     return {
       value: draft[name],
-      onChange: (e) => edit({ ...draft, [name]: e.target.value }),
+      onChange: (
+        e: React.ChangeEvent<
+          HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+        >,
+      ) => edit({ ...draft, [name]: e.target.value }),
     };
   }
-  async function submit(e) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     wait(true);
     fail("");
     try {
@@ -83,6 +118,7 @@ export function ProbeDialog({ initial, close, api, revision, chat, execute }) {
       else {
         let headers;
         if (plan.funding === "own_key") {
+          if (!secret.current) return;
           const value = secret.current.value.trim();
           secret.current.value = "";
           headers = {
@@ -93,9 +129,13 @@ export function ProbeDialog({ initial, close, api, revision, chat, execute }) {
         await execute(plan.id, headers);
       }
     } catch (err) {
-      fail(err.message + (plan ? " Check Sources before trying again." : ""));
+      fail(
+        (err instanceof Error ? err.message : "Unavailable") +
+          (plan ? " Check Sources before trying again." : ""),
+      );
       preview(null);
     } finally {
+      inFlight.current = false;
       wait(false);
     }
   }
@@ -257,6 +297,8 @@ export function ProbeDialog({ initial, close, api, revision, chat, execute }) {
 }
 
 const status = {
+  observed: "Observed",
+  quarantined: "Needs review",
   pending: "Pending",
   failed: "Failed",
   unknown: "Outcome unknown",
@@ -265,25 +307,27 @@ const status = {
   unavailable: "No AI answer",
 };
 
-export function ProbeHistory({ state, openItem, start, change }) {
+export function ProbeHistory({ state, openItem, start, change }: ProbeProps) {
   const [error, fail] = useState("");
   const items = new Map(state.artefacts.map((a) => [a.id, a]));
-  async function close(id) {
+  async function close(id: string) {
     try {
       await change("close-probe", { id });
       fail("");
     } catch (e) {
-      fail(e.message);
+      fail(e instanceof Error ? e.message : "Unavailable");
     }
   }
   const rows = (state.probes || []).slice().reverse();
-  const [filter, show] = useState("all");
-  const views = rows.map((r) => state.quality?.[r.artefact]).filter(Boolean);
-  const filtered = (v) =>
+  const [filter, show] = useState<keyof typeof labels>("all");
+  const quality = (id?: string | null) =>
+    id ? state.quality?.[id] : undefined;
+  const views = rows.map((r) => quality(r.artefact)).filter((v) => v != null);
+  const filtered = (v: ReturnType<typeof quality>) =>
     v?.sources.filter((s) => s.kind !== "candidate").length || 0;
   const groups = {
     all: rows,
-    flagged: rows.filter((r) => filtered(state.quality?.[r.artefact]) > 0),
+    flagged: rows.filter((r) => filtered(quality(r.artefact)) > 0),
     review: rows.filter((r) => r.quarantine && !r.resolution),
     retest: rows.filter((r) => r.resolution?.decision === "retest"),
   };
@@ -317,9 +361,9 @@ export function ProbeHistory({ state, openItem, start, change }) {
       )}
       {!!rows.length && (
         <div className="quality-tabs">
-          {Object.entries(labels).map(([k, label]) => (
+          {(["all", "flagged", "review", "retest"] as const).map((k) => (
             <button key={k} aria-pressed={filter === k} onClick={() => show(k)}>
-              {label} · {groups[k].length}
+              {labels[k]} · {groups[k].length}
             </button>
           ))}
         </div>
@@ -329,7 +373,7 @@ export function ProbeHistory({ state, openItem, start, change }) {
       )}
       {groups[filter].map((row) => {
         const { plan, usage } = row,
-          item = items.get(row.artefact);
+          item = row.artefact && items.get(row.artefact);
         return (
           <article key={row.id}>
             <div className="kicker">
@@ -351,8 +395,8 @@ export function ProbeHistory({ state, openItem, start, change }) {
                   : status[row.status]}
               {plan.target_in_prompt ? " · Named in question" : ""}
             </p>
-            {filtered(state.quality?.[row.artefact]) > 0 && (
-              <p>Links set aside · {filtered(state.quality[row.artefact])}</p>
+            {filtered(quality(row.artefact)) > 0 && (
+              <p>Links set aside · {filtered(quality(row.artefact))}</p>
             )}
             {row.reason && <p>{row.reason}</p>}
             {row.quarantine && <HeldAnswer row={row} change={change} />}

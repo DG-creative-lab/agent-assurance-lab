@@ -1,4 +1,10 @@
-import React, { useState } from "react";
+import type {
+  Collection,
+  HistoryProps,
+  Read,
+  lookup,
+} from "./features/sources/contracts";
+import { useState, useRef } from "react";
 import { ArrowRight, Check, Clock, Database } from "lucide-react";
 import { Tess } from "./Identity";
 import "./acquisition.css";
@@ -28,7 +34,7 @@ const statuses = {
   unavailable: "Listing unavailable",
 };
 
-function scope(target) {
+function scope(target: Collection["plan"]["target"]) {
   return [
     target.store,
     target.handle,
@@ -39,9 +45,9 @@ function scope(target) {
   ].join(" · ");
 }
 
-function finding(row) {
+function finding(row: Collection) {
   const { offer, check } = row;
-  if (!offer)
+  if (!offer || !check)
     return [
       row.reason ||
         "Wait for the request to finish. Reload to see an updated receipt.",
@@ -68,7 +74,7 @@ function finding(row) {
   ].filter(Boolean);
 }
 
-export function exportChecks(rows) {
+export function exportChecks(rows: Collection[]) {
   return rows.flatMap((row) => [
     "",
     "Merchant check · " + statuses[row.status],
@@ -79,7 +85,15 @@ export function exportChecks(rows) {
   ]);
 }
 
-function Receipt({ row, close, busy }) {
+function Receipt({
+  row,
+  close,
+  busy,
+}: {
+  row: Collection;
+  close: () => void;
+  busy: boolean;
+}) {
   return (
     <article className="merchant-receipt">
       <strong>
@@ -111,12 +125,30 @@ function Receipt({ row, close, busy }) {
   );
 }
 
-export function NextObservation({ report, revision, api, change, rows }) {
-  const [plan, setPlan] = useState(null),
+export function NextObservation({
+  report,
+  revision,
+  api,
+  change,
+  rows,
+}: {
+  report: { key: string; corrected?: boolean };
+  revision: number;
+  api: Read;
+  change: (
+    action: "approve-acquisition" | "close-acquisition",
+    fields: Record<string, unknown>,
+  ) => Promise<unknown>;
+  rows: Collection[];
+}) {
+  const inFlight = useRef(false);
+  const [plan, setPlan] = useState<Awaited<
+      ReturnType<typeof lookup.parse>
+    > | null>(null),
     [goal, setGoal] = useState("original"),
-    [busy, setBusy] = useState(""),
+    [busy, setBusy] = useState<"" | "thinking" | "searching">(""),
     [error, setError] = useState("");
-  async function review(next, details = {}) {
+  async function review(next: string, details = {}) {
     setError("");
     setBusy("thinking");
     setGoal(next);
@@ -130,12 +162,18 @@ export function NextObservation({ report, revision, api, change, rows }) {
         }),
       );
     } catch (e) {
-      setError(e.message);
+      setError(e instanceof Error ? e.message : "Unavailable");
     } finally {
       setBusy("");
+      inFlight.current = false;
     }
   }
-  async function execute(action, fields) {
+  async function execute(
+    action: "approve-acquisition" | "close-acquisition",
+    fields: Record<string, unknown>,
+  ) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setError("");
     setBusy("searching");
     try {
@@ -143,12 +181,13 @@ export function NextObservation({ report, revision, api, change, rows }) {
       setPlan(null);
     } catch (e) {
       setError(
-        e.message +
+        (e instanceof Error ? e.message : "Unavailable") +
           " Reload the project to check the receipt before trying again.",
       );
       setPlan(null);
     } finally {
       setBusy("");
+      inFlight.current = false;
     }
   }
   const pending = rows.some((row) => row.status === "pending");
@@ -281,7 +320,7 @@ export function NextObservation({ report, revision, api, change, rows }) {
   );
 }
 
-export function CollectionReceipts({ state, openItem }) {
+export function CollectionReceipts({ state, openItem }: HistoryProps) {
   if (!state.collections?.length) return null;
   const items = new Map(state.artefacts.map((a) => [a.id, a]));
   return (
@@ -300,7 +339,12 @@ export function CollectionReceipts({ state, openItem }) {
               <p>{scope(row.plan.target)}</p>
               <p>{row.approved}</p>
             </div>
-            <button onClick={() => openItem(items.get(row.artefact))}>
+            <button
+              onClick={() => {
+                const item = items.get(row.artefact);
+                if (item) openItem(item);
+              }}
+            >
               View receipt
             </button>
           </div>

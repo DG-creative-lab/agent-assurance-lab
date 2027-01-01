@@ -1,3 +1,12 @@
+import {
+  approval,
+  lookup,
+  proposal,
+  traffic,
+  sources,
+  probeReceipt,
+  collection,
+} from "../features/sources/contracts";
 import { evidenceHistory } from "../features/knowledge/contracts";
 import {
   library,
@@ -29,6 +38,7 @@ export const stateSchema = z.looseObject({
   revision: z.int().check(z.nonnegative()),
   ...library,
   ...evidenceHistory,
+  ...sources,
 });
 const opened = z.object({
   state: stateSchema,
@@ -102,6 +112,40 @@ export function legacyAction(
   const path = prefix(scope) + action;
   const read = { readOnly: true };
   switch (action) {
+    case "plan-probe":
+      return post(path, body, proposal, read);
+    case "traffic":
+      return post(path, body, traffic, read);
+    case "plan-acquisition":
+      return post(path, body, lookup, read);
+    case "approve-acquisition":
+      return post(
+        path,
+        validate(approval, body),
+        z.object({ state: stateSchema, receipt: collection }),
+      );
+    case "approve-probe":
+      return post(
+        path,
+        validate(approval, body),
+        z.object({ state: stateSchema, receipt: probeReceipt }),
+        { headers },
+      );
+    case "observe":
+      return post(
+        path,
+        body,
+        z.looseObject({
+          state: stateSchema,
+          chat: z.nullish(text),
+          artefact: z.nullish(text),
+          duplicate: z.optional(z.boolean()),
+        }),
+      );
+    case "close-probe":
+    case "resolve-probe":
+    case "close-acquisition":
+      return post(path, body, z.object({ state: stateSchema }));
     case "plan":
       return post(path, body, planSchema, read);
     case "product":
