@@ -43,3 +43,15 @@ Use `npm --prefix web run measure` after the production build. This pre-switch c
 | Reader | 64 (57–65) | 56 (56–58) | 6 |
 
 Opening a bookmark starts a new document. Directly editing the hash while the workspace is mounted did not navigate in this control. Do not count an already visible chat as a newly opened project.
+
+## First split build
+
+On the same local protocol after #50, chat requested 383,156 JS bytes and 35,734 CSS bytes. Asset transfer was 419,490 bytes. The Reader bookmark loaded 571,236 JS bytes and 44,621 CSS bytes in total, with two extra resource requests. The first attempt to defer the entire route took 838 ms to display Reader in a smoke test. For direct Lab links the app now fetches the viewer code alongside project discovery. Permission checks still precede access to recordings.
+
+| Document | First median and range (ms) | Repeat median and range (ms) |
+| --- | --- | --- |
+| Chat | 97 (92–282) | 60 (59–74) |
+| Commerce project | 65 (50–102) | 63 (59–67) |
+| Reader | 84 (80–259) | 73 (69–78) |
+
+The first sample was noisy. The Lab pays a median 20 ms on the first open and 17 ms on repeat compared with the pre-switch control. Retain one Lab chunk for now. Splitting each viewer separately would introduce further loading steps. Recheck after converting the viewers.

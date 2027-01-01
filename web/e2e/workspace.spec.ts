@@ -198,3 +198,21 @@ test("revoking a project hides the view even when IDs still match", async ({
   await expect(page.getByRole("alert")).toContainText("unavailable");
   await expect(message(page)).toHaveCount(0);
 });
+
+test("an unavailable Lab chunk preserves the chat draft and cannot start a run", async ({
+  page,
+}) => {
+  let loads = 0;
+  await page.route("**/assets/EvaluationLab-*.js", (route) => {
+    loads++;
+    return route.abort();
+  });
+  await page.goto("/");
+  await message(page).fill("Unsent draft");
+  expect(loads).toBe(0);
+  await button(page, "Evaluation lab").click();
+  await expect(page.getByRole("alert")).toContainText("Lab is unavailable");
+  expect(loads).toBe(1);
+  await button(page, "Back to workspace").click();
+  await expect(message(page)).toHaveValue("Unsent draft");
+});

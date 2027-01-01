@@ -1,4 +1,19 @@
-import EvaluationLab from "../EvaluationLab";
+import LabBoundary from "./LabBoundary";
+import { lazy, Activity } from "react";
+// Fetch only the view code alongside project discovery for a direct bookmark.
+// Authorised catalogue and recording reads still wait for the scoped workspace.
+const loadLab = () => import("../EvaluationLab");
+const LazyLab = lazy(loadLab);
+let bookmarkedLab;
+if (location.hash.startsWith("#lab/")) {
+  loadLab()
+    .then((module) => {
+      bookmarkedLab = module.default;
+    })
+    .catch(() => {
+      // Let the route boundary present the failed import once the workspace opens.
+    });
+}
 import { ReviewClaim } from "../Quality";
 import { ProbeDialog, ProbeHistory, Answer } from "../Probes";
 import {
@@ -1078,8 +1093,19 @@ export default function WorkspaceView({
 }) {
   const { id: projectId } = active;
   const standalone = projectId === "new";
-  const { mode, menu, setMenu, editor, edit, chatId, setChat, navigation, go } =
-    useNavigation(active, initialChat);
+  const {
+    mode: currentMode,
+    menu,
+    setMenu,
+    editor,
+    edit,
+    chatId,
+    setChat,
+    navigation,
+    go,
+  } = useNavigation(active, initialChat);
+  const showingLab = currentMode === "lab";
+  const mode = showingLab ? "project" : currentMode;
   const [memoryId, focusMemory] = useState(null);
   const [tab, goTab] = useState("chats");
   const [selected, select] = useState(0);
@@ -1227,8 +1253,9 @@ export default function WorkspaceView({
   }
   const r = cases[selected],
     show = mode === "case" || mode === "retest";
-  if (mode === "lab")
-    return (
+  const EvaluationLab = bookmarkedLab ?? LazyLab;
+  const lab = showingLab && (
+    <LabBoundary exit={() => go("project")}>
       <EvaluationLab
         {...{
           api,
@@ -1254,7 +1281,8 @@ export default function WorkspaceView({
           start();
         }}
       />
-    );
+    </LabBoundary>
+  );
   const names = {
     case: "Investigation",
     retest: "Retest",
@@ -1264,324 +1292,331 @@ export default function WorkspaceView({
     project: chat ? "Chat" : standalone ? "New chat" : "Project",
   };
   return (
-    <div className="shell">
-      {menu && (
-        <button
-          className="veil"
-          aria-label="Close navigation"
-          onClick={() => setMenu(false)}
-        />
-      )}
-      <aside className={menu ? "shown" : ""}>
-        <div className="brand">
-          <Tess /> Tess
-        </div>
-        <button className="new" onClick={newChat}>
-          <Plus /> New chat
-        </button>
-        <nav>
-          <button
-            className={mode === "plan" ? "current" : ""}
-            onClick={openPlanner}
-          >
-            <FileText /> Plan investigation
-          </button>
-          <button onClick={() => start()}>
-            <ShoppingBag /> Record observation
-          </button>
-          <button
-            className={mode === "sources" ? "current" : ""}
-            onClick={() => go("sources")}
-          >
-            <Database /> Sources
-          </button>
-        </nav>
-        <div className="label">Projects</div>
-        <button
-          onClick={() => {
-            edit("New project");
-            setMenu(false);
-          }}
-        >
-          <FolderPlus /> New project
-        </button>
-        <div className="projectList">
-          {projects.map((p) => (
+    <>
+      <Activity mode={showingLab ? "hidden" : "visible"}>
+        <div className="shell">
+          {menu && (
             <button
-              key={p.id}
-              className={p.id === projectId ? "current" : ""}
-              title={p.name}
-              onClick={() =>
-                p.id === projectId ? fresh() : switchProject(p.id)
-              }
-            >
-              <FolderOpen />
-              <span>{p.name}</span>
-            </button>
-          ))}
-        </div>
-        <div className="label">
-          {standalone ? "Standalone chats" : "Project chats"}
-        </div>
-        {!standalone && (
-          <button onClick={fresh}>
-            <Plus /> New chat in project
-          </button>
-        )}
-        <div className="recent">
-          {state.chats.map((c) => (
-            <button
-              key={c.id}
-              className={chatId === c.id ? "current" : ""}
-              title={c.name}
-              onClick={() => openChat(c.id)}
-            >
-              <MessageSquareText />
-              <span>{c.name}</span>
-            </button>
-          ))}
-        </div>
-        <div className="bottom">
-          <button
-            className={mode === "learning" ? "current" : ""}
-            onClick={() => go("learning")}
-          >
-            <Workflow />
-            {standalone ? "How Tess learns" : "Validation memory"}
-          </button>
-          <button onClick={() => go("lab")}>
-            <FlaskConical /> Evaluation lab
-          </button>
-          <div className="local">
-            <Monitor />{" "}
-            {workspace.connection.demo
-              ? "Demo · Your own key"
-              : "Personal workspace"}
-          </div>
-        </div>
-      </aside>
-      <main key={mode + generation}>
-        <header className="top">
-          <button
-            aria-label="Menu"
-            className="hamburger"
-            onClick={() => setMenu(true)}
-          >
-            <Menu />
-          </button>
-          <button className="breadcrumb" onClick={fresh}>
-            {state.name}
-          </button>
-          <span className="slash">/</span>
-          {names[mode]}
-          {mode === "project" && !workspace.connection.demo && (
-            <button
-              className="identityButton"
-              aria-label="Tess in motion"
-              onClick={() => brand.open(true)}
-            >
-              <Shapes />
-              <span>Tess in motion</span>
-            </button>
+              className="veil"
+              aria-label="Close navigation"
+              onClick={() => setMenu(false)}
+            />
           )}
-          {mode !== "project" && chat && (
-            <button className="backChat" onClick={() => openChat(chatId)}>
-              View chat
+          <aside className={menu ? "shown" : ""}>
+            <div className="brand">
+              <Tess /> Tess
+            </div>
+            <button className="new" onClick={newChat}>
+              <Plus /> New chat
             </button>
-          )}
-          {show && (
+            <nav>
+              <button
+                className={mode === "plan" ? "current" : ""}
+                onClick={openPlanner}
+              >
+                <FileText /> Plan investigation
+              </button>
+              <button onClick={() => start()}>
+                <ShoppingBag /> Record observation
+              </button>
+              <button
+                className={mode === "sources" ? "current" : ""}
+                onClick={() => go("sources")}
+              >
+                <Database /> Sources
+              </button>
+            </nav>
+            <div className="label">Projects</div>
             <button
-              className="jump"
-              onClick={() => document.getElementById("brief")?.scrollIntoView()}
+              onClick={() => {
+                edit("New project");
+                setMenu(false);
+              }}
             >
-              Brief <ArrowDown />
+              <FolderPlus /> New project
             </button>
-          )}
-        </header>
-        {mode === "project" && (
-          <ProjectView
-            {...{
-              state,
-              chat,
-              workspace,
-              edit,
-              send,
-              tab,
-              goTab,
-              openChat,
-              openItem,
-              save,
-              openPlanner,
-            }}
-            remember={async (fields) => {
-              const result = await change("remember-check", fields);
-              focusMemory(result.case);
-              go("learning");
-            }}
-            validate={(claim) =>
-              api("validate", { claim, revision: state.revision })
-            }
-            reviewMatch={(fields) => change("review-match", fields)}
-            suggest={(fields) =>
-              api("suggest", { ...fields, revision: state.revision })
-            }
-            newChat={newChat}
-            connection={connection}
-            standalone={standalone}
-            fresh={fresh}
-            upload={(data) => change("upload", data)}
-            example={
-              published
-                ? () => {
-                    select(0);
-                    setChat(null);
-                    go("case");
+            <div className="projectList">
+              {projects.map((p) => (
+                <button
+                  key={p.id}
+                  className={p.id === projectId ? "current" : ""}
+                  title={p.name}
+                  onClick={() =>
+                    p.id === projectId ? fresh() : switchProject(p.id)
                   }
-                : null
-            }
-          />
-        )}
-        {r && show && (
-          <div className="columns">
-            <div className="story" key={mode}>
-              {mode === "case" ? (
-                <Evidence
-                  r={r}
-                  files={state.files}
-                  change={change}
-                  api={api}
-                  revision={state.revision}
                 >
-                  {!standalone &&
-                    r.key !== "published" &&
-                    (!r.corrected || r.receipts.length > 0) && (
-                      <NextObservation
-                        key={r.key + state.revision}
-                        report={r}
-                        revision={state.revision}
-                        rows={r.receipts}
-                        {...{ api, change }}
-                      />
-                    )}
-                  {beginProbe && r.key !== "published" && !r.corrected && (
-                    <button
-                      className="primary"
-                      onClick={() =>
-                        beginProbe({
-                          question: r.capture.question,
-                          market: r.capture.market,
-                          target: r.comparison.target,
-                        })
-                      }
-                    >
-                      Probe this question <ArrowRight />
-                    </button>
-                  )}
-                </Evidence>
-              ) : (
-                <Retest
-                  r={r}
-                  back={() => go("case")}
-                  start={() =>
-                    start(
-                      {
-                        "Model API export": "responses",
-                        "SerpApi export": "serpapi",
-                        "Profound export": "profound",
-                      }[r.capture.source] || "manual",
-                      r,
-                    )
-                  }
-                />
-              )}
-            </div>
-            <div className="inspector" id="brief">
-              <header>
-                <FileText />
-                Investigation brief
-                <button onClick={() => exportBrief(r)}>
-                  <Download /> Export
+                  <FolderOpen />
+                  <span>{p.name}</span>
                 </button>
-              </header>
-              <Brief
-                r={r}
-                planning={mode === "retest"}
-                retest={() => go(mode === "case" ? "retest" : "case")}
-              />
+              ))}
             </div>
-          </div>
-        )}
-        {mode === "plan" && (
-          <Planner
-            {...{ draft, update, workspace, api, fileData, save, savePlan }}
-            probe={beginProbe}
-            capture={(plan, q) =>
-              setModal({
-                kind: "manual",
-                proposed: {
-                  method: plan.method,
-                  capture: { question: q.text, market: plan.inputs.market },
-                  comparison: {
-                    target: plan.inputs.product,
-                    expected_sku: plan.inputs.sku,
-                  },
-                },
-              })
-            }
-          />
-        )}
-        {mode === "learning" && (
-          <Learning
-            {...{ standalone, state, api, openItem, fresh }}
-            focus={memoryId}
-            feedback={(fields) => change("validation-feedback", fields)}
-          />
-        )}
-        {mode === "sources" && (
-          <Sources
-            {...{ start, api, state, openItem, change }}
-            probe={beginProbe}
-            link={(event, retry) =>
-              setModal({ kind: event.kind, event, retry })
-            }
-          />
-        )}
-      </main>
-      {modal?.probe && (
-        <ProbeDialog
-          initial={modal.probe}
-          close={() => setModal(null)}
-          api={api}
-          revision={state.revision}
-          chat={chatId}
-          execute={executeProbe}
-        />
-      )}
-      {modal && !modal.probe && (
-        <Import
-          close={() => setModal(null)}
-          add={add}
-          initial={modal.kind}
-          retest={modal.retest}
-          event={modal.event}
-          retry={modal.retry}
-          proposed={modal.proposed}
-        />
-      )}
-      {editor && (
-        <EditDialog
-          type={editor}
-          initial={
-            editor === "Rename chat"
-              ? chat
-              : editor === "Project settings"
-                ? state
-                : null
-          }
-          close={() => edit("")}
-          submit={submitEditor}
-        />
-      )}
-    </div>
+            <div className="label">
+              {standalone ? "Standalone chats" : "Project chats"}
+            </div>
+            {!standalone && (
+              <button onClick={fresh}>
+                <Plus /> New chat in project
+              </button>
+            )}
+            <div className="recent">
+              {state.chats.map((c) => (
+                <button
+                  key={c.id}
+                  className={chatId === c.id ? "current" : ""}
+                  title={c.name}
+                  onClick={() => openChat(c.id)}
+                >
+                  <MessageSquareText />
+                  <span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="bottom">
+              <button
+                className={mode === "learning" ? "current" : ""}
+                onClick={() => go("learning")}
+              >
+                <Workflow />
+                {standalone ? "How Tess learns" : "Validation memory"}
+              </button>
+              <button onClick={() => go("lab")}>
+                <FlaskConical /> Evaluation lab
+              </button>
+              <div className="local">
+                <Monitor />{" "}
+                {workspace.connection.demo
+                  ? "Demo · Your own key"
+                  : "Personal workspace"}
+              </div>
+            </div>
+          </aside>
+          <main key={mode + generation}>
+            <header className="top">
+              <button
+                aria-label="Menu"
+                className="hamburger"
+                onClick={() => setMenu(true)}
+              >
+                <Menu />
+              </button>
+              <button className="breadcrumb" onClick={fresh}>
+                {state.name}
+              </button>
+              <span className="slash">/</span>
+              {names[mode]}
+              {mode === "project" && !workspace.connection.demo && (
+                <button
+                  className="identityButton"
+                  aria-label="Tess in motion"
+                  onClick={() => brand.open(true)}
+                >
+                  <Shapes />
+                  <span>Tess in motion</span>
+                </button>
+              )}
+              {mode !== "project" && chat && (
+                <button className="backChat" onClick={() => openChat(chatId)}>
+                  View chat
+                </button>
+              )}
+              {show && (
+                <button
+                  className="jump"
+                  onClick={() =>
+                    document.getElementById("brief")?.scrollIntoView()
+                  }
+                >
+                  Brief <ArrowDown />
+                </button>
+              )}
+            </header>
+            {mode === "project" && (
+              <ProjectView
+                {...{
+                  state,
+                  chat,
+                  workspace,
+                  edit,
+                  send,
+                  tab,
+                  goTab,
+                  openChat,
+                  openItem,
+                  save,
+                  openPlanner,
+                }}
+                remember={async (fields) => {
+                  const result = await change("remember-check", fields);
+                  focusMemory(result.case);
+                  go("learning");
+                }}
+                validate={(claim) =>
+                  api("validate", { claim, revision: state.revision })
+                }
+                reviewMatch={(fields) => change("review-match", fields)}
+                suggest={(fields) =>
+                  api("suggest", { ...fields, revision: state.revision })
+                }
+                newChat={newChat}
+                connection={connection}
+                standalone={standalone}
+                fresh={fresh}
+                upload={(data) => change("upload", data)}
+                example={
+                  published
+                    ? () => {
+                        select(0);
+                        setChat(null);
+                        go("case");
+                      }
+                    : null
+                }
+              />
+            )}
+            {r && show && (
+              <div className="columns">
+                <div className="story" key={mode}>
+                  {mode === "case" ? (
+                    <Evidence
+                      r={r}
+                      files={state.files}
+                      change={change}
+                      api={api}
+                      revision={state.revision}
+                    >
+                      {!standalone &&
+                        r.key !== "published" &&
+                        (!r.corrected || r.receipts.length > 0) && (
+                          <NextObservation
+                            key={r.key + state.revision}
+                            report={r}
+                            revision={state.revision}
+                            rows={r.receipts}
+                            {...{ api, change }}
+                          />
+                        )}
+                      {beginProbe && r.key !== "published" && !r.corrected && (
+                        <button
+                          className="primary"
+                          onClick={() =>
+                            beginProbe({
+                              question: r.capture.question,
+                              market: r.capture.market,
+                              target: r.comparison.target,
+                            })
+                          }
+                        >
+                          Probe this question <ArrowRight />
+                        </button>
+                      )}
+                    </Evidence>
+                  ) : (
+                    <Retest
+                      r={r}
+                      back={() => go("case")}
+                      start={() =>
+                        start(
+                          {
+                            "Model API export": "responses",
+                            "SerpApi export": "serpapi",
+                            "Profound export": "profound",
+                          }[r.capture.source] || "manual",
+                          r,
+                        )
+                      }
+                    />
+                  )}
+                </div>
+                <div className="inspector" id="brief">
+                  <header>
+                    <FileText />
+                    Investigation brief
+                    <button onClick={() => exportBrief(r)}>
+                      <Download /> Export
+                    </button>
+                  </header>
+                  <Brief
+                    r={r}
+                    planning={mode === "retest"}
+                    retest={() => go(mode === "case" ? "retest" : "case")}
+                  />
+                </div>
+              </div>
+            )}
+            {mode === "plan" && (
+              <Planner
+                {...{ draft, update, workspace, api, fileData, save, savePlan }}
+                probe={beginProbe}
+                capture={(plan, q) =>
+                  setModal({
+                    kind: "manual",
+                    proposed: {
+                      method: plan.method,
+                      capture: { question: q.text, market: plan.inputs.market },
+                      comparison: {
+                        target: plan.inputs.product,
+                        expected_sku: plan.inputs.sku,
+                      },
+                    },
+                  })
+                }
+              />
+            )}
+            {mode === "learning" && (
+              <Learning
+                {...{ standalone, state, api, openItem, fresh }}
+                focus={memoryId}
+                feedback={(fields) => change("validation-feedback", fields)}
+              />
+            )}
+            {mode === "sources" && (
+              <Sources
+                {...{ start, api, state, openItem, change }}
+                probe={beginProbe}
+                link={(event, retry) =>
+                  setModal({ kind: event.kind, event, retry })
+                }
+              />
+            )}
+          </main>
+          {modal?.probe && (
+            <ProbeDialog
+              initial={modal.probe}
+              close={() => setModal(null)}
+              api={api}
+              revision={state.revision}
+              chat={chatId}
+              execute={executeProbe}
+            />
+          )}
+          {modal && !modal.probe && (
+            <Import
+              close={() => setModal(null)}
+              add={add}
+              initial={modal.kind}
+              retest={modal.retest}
+              event={modal.event}
+              retry={modal.retry}
+              proposed={modal.proposed}
+            />
+          )}
+          {editor && (
+            <EditDialog
+              type={editor}
+              initial={
+                editor === "Rename chat"
+                  ? chat
+                  : editor === "Project settings"
+                    ? state
+                    : null
+              }
+              close={() => edit("")}
+              submit={submitEditor}
+            />
+          )}
+        </div>
+      </Activity>
+      {lab}
+    </>
   );
 }
