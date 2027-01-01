@@ -1,3 +1,17 @@
+import { release, type ReleaseInfo, type LabApi } from "./features/lab/viewer";
+import { catalogueSchema, type Catalogue, type Project } from "./app/contracts";
+import type { History, ReviewProps } from "./features/knowledge/contracts";
+type Visit = (id: string) => void;
+type Props = Omit<ReviewProps, "page" | "log" | "actions" | "visit"> & {
+  state: { name: string };
+} & Omit<React.ComponentProps<typeof Study>, "item" | "setStudy"> & {
+    projects: Project[];
+    projectId: string;
+    standalone: boolean;
+    switchProject: (id: string, page: string) => void;
+    initial: string;
+    exit: () => void;
+  };
 import { historySchema } from "./features/knowledge/contracts";
 import { validate } from "./shared/api";
 import { PatternReview } from "./AuthorityLab";
@@ -18,7 +32,7 @@ import Study from "./Study";
 import ProjectReview from "./ProjectReview";
 import "./evaluation.css";
 
-const icons = {
+const icons: Record<string, typeof Inbox> = {
   inbox: Inbox,
   cases: Folder,
   knowledge: BookOpen,
@@ -27,7 +41,7 @@ const icons = {
   evaluations: FlaskConical,
   releases: Tag,
 };
-const descriptions = {
+const descriptions: Record<string, string> = {
   inbox: "Review new evidence before changing a decision.",
   cases: "Trace a shopper question back to the answer, sources and checks.",
   knowledge:
@@ -38,14 +52,14 @@ const descriptions = {
   releases: "Check the active reader and the evidence for changing it.",
 };
 
-function Release({ api, visit }) {
-  const [active, set] = useState(null),
+function Release({ api, visit }: { api: LabApi; visit: Visit }) {
+  const [active, set] = useState<ReleaseInfo | null>(null),
     [error, fail] = useState("");
   useEffect(() => {
     let mounted = true;
     api("lab-release")
       .then((result) => {
-        if (mounted) set(result);
+        if (mounted) set(validate(release, result));
       })
       .catch((e) => {
         if (mounted) fail(e.message);
@@ -79,7 +93,13 @@ function Release({ api, visit }) {
   );
 }
 
-function Evaluations({ studies, visit }) {
+function Evaluations({
+  studies,
+  visit,
+}: {
+  studies: Catalogue["studies"];
+  visit: Visit;
+}) {
   const [id, select] = useState(studies[0]?.id);
   const selected = studies.find((s) => s.id === id);
   if (!selected) return <p>No studies available.</p>;
@@ -116,7 +136,7 @@ function Evaluations({ studies, visit }) {
             </p>
           </div>
         </div>
-        <button className="evPrimary" onClick={() => visit(id)}>
+        <button className="evPrimary" onClick={() => visit(selected.id)}>
           {id === "cycle"
             ? "Open guide"
             : selected.mode === "Local simulation"
@@ -128,7 +148,7 @@ function Evaluations({ studies, visit }) {
   );
 }
 
-export default function EvaluationLab(props) {
+export default function EvaluationLab(props: Props) {
   const {
     api,
     state,
@@ -141,18 +161,19 @@ export default function EvaluationLab(props) {
     save,
     Simulation,
   } = props;
-  const [catalogue, set] = useState(null),
+  const [catalogue, set] = useState<Catalogue | null>(null),
     [error, fail] = useState(""),
     [page, show] = useState(initial),
     [menu, toggle] = useState(false),
-    [log, update] = useState(null);
+    [log, update] = useState<History | null>(null);
   useEffect(() => {
     let active = true;
     set(null);
     update(null);
     fail("");
     api("catalogue")
-      .then(async (cat) => {
+      .then(async (raw) => {
+        const cat = validate(catalogueSchema, raw);
         if (!active) return;
         set(cat);
         if (!standalone && cat.project.activity) {
@@ -180,7 +201,7 @@ export default function EvaluationLab(props) {
     );
     window.scrollTo(0, 0);
   }, [page, projectId, standalone]);
-  const visit = (id) => {
+  const visit = (id: string) => {
     show(id);
     toggle(false);
   };
@@ -188,9 +209,9 @@ export default function EvaluationLab(props) {
   const selected = study ? "evaluations" : page;
   const project = Object.hasOwn(catalogue?.project || {}, page);
   const platform = Object.hasOwn(catalogue?.platform || {}, selected);
-  function links(items) {
+  function links(items: Record<string, string>) {
     return Object.entries(items).map(([id, name]) => {
-      const Icon = icons[id];
+      const Icon = icons[id] ?? BookOpen;
       return (
         <button
           key={id}

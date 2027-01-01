@@ -11,3 +11,8 @@ declare const selected: { count: number } | null;
 <Summary count={1} />;
 // @ts-expect-error -- No result is selected during initial load.
 <Summary count={selected.count} label="Cases" />;
+
+import { register, reader } from "../src/features/lab/viewer";
+import SkillLab from "../src/SkillLab";
+// @ts-expect-error -- A reader payload cannot satisfy the skill comparison.
+register(reader, SkillLab);

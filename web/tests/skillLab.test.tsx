@@ -1,57 +1,52 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import test from "node:test";
-import { transformSync } from "esbuild";
-import React, { createElement } from "react";
+import { test, vi } from "vitest";
+import { Blob } from "node:buffer";
+import { render as mount, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
-
-// Render the actual component with the same JSX transform as the workspace.
-const jsx = registerHooks({
-  load(url, context, next) {
-    if (!url.endsWith(".jsx")) return next(url, context);
-    const { code } = transformSync(readFileSync(new URL(url)), {
-      loader: "jsx",
-    });
-    return { format: "module", source: code, shortCircuit: true };
-  },
-});
-const { default: SkillLab } = await import("../src/SkillLab.jsx");
-jsx.deregister();
-
-const recording = () =>
-  JSON.parse(readFileSync(new URL("../src/skill-run.json", import.meta.url)));
-const render = (study, studyId = "verified-test-run") =>
+import SkillLab from "../src/SkillLab";
+import { skills } from "../src/features/lab/viewer";
+import { parseSkillStudy } from "../src/skillStudy";
+const recording = () => {
+  const study = parseSkillStudy(readFileSync("src/skill-run.json", "utf8"));
+  assert.ok(study);
+  return study;
+};
+const render = (study: unknown, studyId: string | null = "verified-test-run") =>
   renderToStaticMarkup(
-    createElement(SkillLab, { studyJson: JSON.stringify(study), studyId }),
+    <SkillLab
+      studyJson={JSON.stringify(study)}
+      studyId={studyId}
+      save={vi.fn()}
+    />,
   );
-
-test("The export button downloads the exact snapshot accepted by published replay", async (t) => {
-  const python = (source, input) =>
+test("The export button downloads the exact snapshot accepted by published replay", async () => {
+  const python = (source: string, input?: string) =>
     execFileSync("python3", ["-B", "-c", source], {
-      cwd: new URL("../../", import.meta.url),
+      cwd: "..",
       encoding: "utf8",
       input,
     });
-  const response = JSON.parse(
-    python(`
+  const response = skills.parse(
+    JSON.parse(
+      python(`
 import json
 from assurance_lab.bootstrap import study_recording
 print(json.dumps(study_recording("skills")))
 `),
+    ),
   );
-  let click;
-  t.mock.method(React, "createElement", (type, props, ...children) => {
-    if (type === "button" && children[0] === "Export study")
-      click = props.onClick;
-    return createElement(type, props, ...children);
-  });
-  const save = t.mock.fn();
-  renderToStaticMarkup(createElement(SkillLab, { ...response, save }));
-  click();
-  assert.equal(save.mock.callCount(), 1);
-  const [filename, type, content] = save.mock.calls[0].arguments;
+  const save = vi.fn<(name: string, type: string, content: string) => void>();
+  mount(<SkillLab {...response} save={save} />);
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "Export study" }));
+  assert.equal(save.mock.calls.length, 1);
+  const first = save.mock.calls[0];
+  assert.ok(first);
+  const [filename, type, content] = first;
   const download = await new Blob([content], { type }).text();
   assert.equal(type, "application/json");
   const id = python(
@@ -96,7 +91,7 @@ test("Only explicit eligibility without blockers can recommend review", () => {
     { ...gate, candidate: null },
     { ...gate, candidate: {}, status: "eligible for review", blockers: [] },
   ]) {
-    study.report.gate = invalid;
+    Reflect.set(study.report, "gate", invalid);
     const html = render(study);
     assert.match(html, /unavailable/);
     assert.doesNotMatch(html, /review|Keep version|Export study/);
@@ -129,14 +124,24 @@ test("Incomplete comparison data hides the recommendation and export", () => {
     const study = recording();
     const keys = path.split(".");
     const field = keys.pop();
-    delete keys.reduce((object, key) => object[key], study)[field];
+    let object: unknown = study;
+    for (const key of keys) {
+      assert.ok(object && typeof object === "object");
+      object = Reflect.get(object, key);
+    }
+    assert.ok(field && object && typeof object === "object");
+    Reflect.deleteProperty(object, field);
     const html = render(study);
     assert.match(html, /unavailable/, path);
     assert.doesNotMatch(html, /review|Keep version|Export study|NaN/, path);
   }
   for (const studyJson of [undefined, "{", "null", "{}"]) {
     const html = renderToStaticMarkup(
-      createElement(SkillLab, { studyJson, studyId: "verified-test-run" }),
+      <SkillLab
+        studyJson={studyJson}
+        studyId="verified-test-run"
+        save={vi.fn()}
+      />,
     );
     assert.match(html, /unavailable/);
   }

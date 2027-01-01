@@ -1,10 +1,19 @@
-import React, { useState } from "react";
-import { parseSkillStudy } from "./skillStudy.mjs";
+import type { Score, SkillStudy } from "./skillStudy";
+import type { save as download } from "./shared/format";
+import { useState } from "react";
+import { parseSkillStudy } from "./skillStudy";
 
-const seconds = (ms) => (ms / 1000).toFixed(2) + " s";
-const percent = (n) => (n == null ? "Unknown" : Math.round(100 * n) + "%");
+const seconds = (ms: number) => (ms / 1000).toFixed(2) + " s";
+const percent = (n: number) =>
+  n == null ? "Unknown" : Math.round(100 * n) + "%";
 
-function Scores({ labels, scores }) {
+function Scores({
+  labels,
+  scores,
+}: {
+  labels: Record<string, string>;
+  scores: Record<string, Score>;
+}) {
   return (
     <div className="tableWrap skillScores">
       <table>
@@ -40,9 +49,22 @@ function Scores({ labels, scores }) {
   );
 }
 
-export default function SkillLab({ studyJson, studyId, save }) {
+export default function SkillLab({
+  studyJson,
+  studyId,
+  save,
+}: {
+  studyJson: unknown;
+  studyId: unknown;
+  save: typeof download;
+}) {
   const study = parseSkillStudy(studyJson);
-  if (!study || typeof studyId !== "string" || !studyId.trim()) {
+  if (
+    !study ||
+    typeof studyJson !== "string" ||
+    typeof studyId !== "string" ||
+    !studyId.trim()
+  ) {
     return <p role="alert">Skill comparison unavailable.</p>;
   }
   const onExport = () =>
@@ -50,7 +72,15 @@ export default function SkillLab({ studyJson, studyId, save }) {
   return <Comparison key={studyId} {...{ study, studyId, onExport }} />;
 }
 
-function Comparison({ study, studyId, onExport }) {
+function Comparison({
+  study,
+  studyId,
+  onExport,
+}: {
+  study: SkillStudy;
+  studyId: string;
+  onExport: () => void;
+}) {
   const { report, cases } = study;
   const { gate, winner, limits, instructions, binding } = report;
   const hold = gate.status === "hold";
@@ -84,7 +114,8 @@ function Comparison({ study, studyId, onExport }) {
         </h3>
         <p>
           {labels[winner]} matched {candidate.correct} of {candidate.n} held-out
-          labels. The packaged reader matched {baseline.correct} of {baseline.n}.{" "}
+          labels. The packaged reader matched {baseline.correct} of {baseline.n}
+          .{" "}
           {change === 0
             ? "Both used the same mean number of tokens per passage."
             : `The challenger used ${Math.abs(change).toFixed(1)}% ${change > 0 ? "more" : "fewer"} tokens per passage.`}
@@ -99,7 +130,7 @@ function Comparison({ study, studyId, onExport }) {
             {percent(limits.recall)} recall separately for support and
             contradiction.
           </p>
-          {["supports", "contradicts"].map((label) => (
+          {(["supports", "contradicts"] as const).map((label) => (
             <p key={label}>
               {label === "supports" ? "Support" : "Contradiction"} precision and
               recall · Packaged {percent(baseline[label].precision)} and{" "}
@@ -155,12 +186,12 @@ function Comparison({ study, studyId, onExport }) {
           {arm === "baseline"
             ? "Original instructions"
             : "Added to the original"}{" "}
-          · {report.digests[arm].slice(0, 12)}
+          · {report.digests[arm]?.slice(0, 12)}
         </small>
         <blockquote>
           {arm === "baseline"
             ? instructions[arm]
-            : instructions[arm].slice(instructions.baseline.length)}
+            : instructions[arm]?.slice(instructions.baseline?.length)}
         </blockquote>
       </div>
       <div className="resultTop">
@@ -174,7 +205,9 @@ function Comparison({ study, studyId, onExport }) {
             aria-pressed={key === filter}
             onClick={() => setFilter(key)}
           >
-            {key === "all" ? "All cases" : key[0].toUpperCase() + key.slice(1)}
+            {key === "all"
+              ? "All cases"
+              : key.charAt(0).toUpperCase() + key.slice(1)}
           </button>
         ))}
       </div>

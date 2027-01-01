@@ -137,6 +137,6 @@ Use [post](src/shared/api.ts) with a feature-owned Zod Mini schema. Parse unknow
 | Message, planning, upload, project knowledge and review | Feature conversion under #51 and #52 |
 | Observation, acquisition, probe and traffic | Source attempts, plans, approvals, usage, receipts and state |
 | Evidence, reader and validation | Claim, passage, ordered steps, review, feedback and replay contracts |
-| Lab history, release, recording and simulations | Viewer conversion under #55–58 |
+| Lab history, release, recording and simulations | History, release, Reader and skill replay validated. Remaining viewer boundaries under #56–58 |
 
 The temporary legacyAction adapter returns unknown to TypeScript. A successful HTTP response alone does not establish its feature-specific shape. Remove each legacy call as the corresponding feature contract lands.

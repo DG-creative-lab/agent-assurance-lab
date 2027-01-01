@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import type { ReaderRecording } from "./features/lab/viewer";
+import { useState } from "react";
 
-export default function ReaderLab({ run }) {
+export default function ReaderLab({ run }: ReaderRecording) {
   const [misses, filter] = useState(false);
   const correct = run.filter((r) => r.assessment.verdict === r.expected).length;
   const offline = run.filter((r) => r.literal === r.expected).length;
@@ -11,9 +12,9 @@ export default function ReaderLab({ run }) {
     <section className="reader-lab">
       <h2>Does the cited passage support the claim?</h2>
       <p>
-        Recorded trial · GPT-6.1 Terra · 12 fictional UK cases. Exploring this
-        page makes no model calls. The reader received a claim and a source
-        without the expected label.
+        Recorded trial · GPT-6.1 Terra · {run.length} fictional UK cases.
+        Exploring this page makes no model calls. The reader received a claim
+        and a source without the expected label.
       </p>
       <div className="quality">
         <h3>

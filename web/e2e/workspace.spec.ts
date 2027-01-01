@@ -364,3 +364,17 @@ test("published brief, retest navigation, project memory and system map", async 
     page.getByRole("heading", { name: "How Tess learns" }),
   ).toBeVisible();
 });
+
+test("unavailable reader data recovers to the catalogue without a verdict", async ({
+  page,
+}) => {
+  await page.route("**/lab-recording", (route) =>
+    route.fulfill({ json: { rows: [] } }),
+  );
+  await page.goto("/#lab/reader");
+  await expect(page.getByRole("alert")).toContainText("unavailable");
+  await button(page, "← Evaluations").click();
+  await expect(
+    page.getByRole("heading", { name: "Evaluations", exact: true }),
+  ).toBeVisible();
+});
