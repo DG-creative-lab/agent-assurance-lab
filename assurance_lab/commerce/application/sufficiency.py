@@ -2,6 +2,7 @@
 
 from ..domain.sufficiency import decide
 from ..ports import Passage, ReadPassage
+from .validator import checked_read
 
 
 def investigate_sources(plan, read: ReadPassage, check_access):
@@ -25,4 +26,6 @@ def investigate_sources(plan, read: ReadPassage, check_access):
             passage=source["passage"],
         )
         check_access()
-        steps.append({"file": source["file"], "action": decision["action"], **read(case)})
+        steps.append(
+            {"file": source["file"], "action": decision["action"], **checked_read(read, case)}
+        )

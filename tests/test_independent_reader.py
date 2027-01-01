@@ -2,12 +2,16 @@
 
 import json
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from assurance_lab.bootstrap import local_dispatch, passage_skill
+from assurance_lab.bootstrap import challenge_cases, local_dispatch, passage_skill
+from assurance_lab.commerce.application.validator import SCHEMA, model_reader
 from assurance_lab.commerce.domain.validator import judge
+from assurance_lab.evaluation.adapters.archive import read_recording
+from assurance_lab.harness.adapters.live import LiveModel
 from assurance_lab.harness.adapters.skills import Skill, packaged_skill
 from assurance_lab.projects import application
 from assurance_lab.projects.domain.reader import comparisons
@@ -143,6 +147,74 @@ class IndependentReaderTests(unittest.TestCase):
         self.assertEqual(
             result["state"]["reader_comparisons"][check["receipt"]["id"]], "later_review"
         )
+        self.post.assert_called_once()
+
+    def test_modified_reader_requests_fail_once_and_preserve_usage(self):
+        original = json.dumps(SCHEMA)
+
+        def complete(model, instructions, evidence, schema, tokens):
+            self.assertEqual(json.dumps(schema), original)
+            self.assertEqual(evidence["passage"], BODY)
+            model.usage.update(requests=1, input_tokens=30, output_tokens=8)
+            mutate(evidence, schema)
+            return {"reason": "direct", "quote": evidence["passage"]}
+
+        for mutate in (
+            lambda evidence, schema: evidence.update(passage="Invented"),
+            lambda evidence, schema: evidence.update(extra="Not in the preview"),
+            lambda evidence, schema: evidence.update(product=evidence.pop("product")),
+            lambda evidence, schema: schema["properties"]["reason"]["enum"].clear(),
+            lambda evidence, schema: schema["required"].reverse(),
+        ):
+            request = self.plan()
+            with patch.object(LiveModel, "complete", autospec=True, side_effect=complete) as call:
+                result = self.app(BASE + "approve-reader", request)
+                receipt = result["receipt"]
+                self.assertEqual(receipt["status"], "failed")
+                self.assertNotIn("assessment", receipt)
+                self.assertEqual(
+                    receipt["usage"], {"requests": 1, "input_tokens": 30, "output_tokens": 8}
+                )
+                self.assertNotIn("Invented", json.dumps(result))
+                again = self.app(BASE + "approve-reader", request)
+                self.assertTrue(again["duplicate"])
+                self.assertEqual(again["receipt"], receipt)
+                call.assert_called_once()
+            self.assertEqual(json.dumps(SCHEMA), original)
+        self.assertEqual(self.run_check()["receipt"]["assessment"]["quote"], BODY)
+        self.post.assert_called_once()
+
+    def test_later_model_call_cannot_rewrite_a_saved_citation(self):
+        answer = {"reason": "opposite", "quote": BODY}
+        with patch.object(LiveModel, "complete", return_value=answer) as call:
+            request = self.plan()
+            first = self.app(BASE + "approve-reader", request)["receipt"]
+            answer.update(reason="direct", quote="invented")
+            self.assertEqual(self.run_check()["receipt"]["status"], "failed")
+            saved = self.app(BASE + "approve-reader", request)["receipt"]
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(first, saved)
+        self.assertEqual(saved["assessment"]["quote"], BODY)
+        self.assertEqual(saved["assessment"]["verdict"], "contradicts")
+
+    def test_access_lost_during_final_commit_withholds_result_without_retry(self):
+        request = self.plan()
+        commit = application._commit
+
+        def revoke(project, store, state, revision):
+            commit(project, store, state, revision)
+            if state["citation_checks"][-1]["status"] == "assessed":
+                stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+
+        with (
+            ExitStack() as stack,
+            patch.object(application, "_commit", revoke),
+            self.assertRaises(PermissionError),
+        ):
+            self.app(BASE + "approve-reader", request)
+        saved = self.app(BASE + "approve-reader", request)
+        self.assertTrue(saved["duplicate"])
+        self.assertEqual(saved["receipt"]["status"], "assessed")
         self.post.assert_called_once()
 
     def test_release_or_rollback_invalidates_previews_and_demo_pins_packaged_reader(self):
@@ -320,6 +392,26 @@ class PackagedSkillTests(unittest.TestCase):
 
 
 class RecordedTrialTests(unittest.TestCase):
+    def test_recorded_challenges_keep_the_exact_reader_request_and_assessment(self):
+        instructions = passage_skill().instructions
+        cases = {c["id"]: c["input"] for c in challenge_cases()}
+        rows = read_recording("challenges")["recorded"]["report"]["rows"]
+        reader = Mock()
+        read = model_reader(reader, instructions)
+        for row in rows:
+            case = cases[row["id"]]
+            answer = row["result"]["assessment"]
+            reader.complete.return_value = {k: answer[k] for k in ("reason", "quote")}
+            result = read(case | {"expected": "hidden", "url": "private"})
+            self.assertEqual(result, row["result"])
+            # Source records vary in field order. The original reader always projected this order.
+            expected = {k: case[k] for k in ("product", "market", "captured", "claim", "passage")}
+            self.assertEqual(
+                json.dumps(reader.complete.call_args.args),
+                json.dumps([instructions, expected, SCHEMA, 600]),
+            )
+        self.assertEqual(reader.complete.call_count, len(rows))
+
     def test_frozen_trial_matches_inputs_labels_and_quotes(self):
         from assurance_lab.commerce.domain.validator import literal
         from tests.reader_cases import CASES

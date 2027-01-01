@@ -9,6 +9,8 @@ from uuid import uuid4
 
 from assurance_lab.contracts import Project
 
+from ..domain import find, now
+
 LOCK = RLock()
 
 
@@ -95,6 +97,33 @@ class Directory:
                 else:
                     item["data"] = json.loads(content)
         return state
+
+    def discard_pending_read(self, project, ledger, reservation, usage, elapsed_ms):
+        """Close only this reservation, without loading files or artefacts after revocation."""
+        if ledger not in ("citation_checks", "evidence_runs"):
+            raise PermissionError
+        with LOCK:
+            index = self._index(project)
+            row = find(index.get(ledger, []), reservation["id"])
+            if row["status"] != "pending" or row != reservation:
+                return
+            finished = now()
+            row.update(
+                status="discarded",
+                reason="Access changed during the check. No result was delivered.",
+                usage={
+                    k: usage[k]
+                    for k in ("requests", "input_tokens", "output_tokens")
+                    if type(usage.get(k)) is int and usage[k] >= 0
+                },
+                elapsed_ms=elapsed_ms,
+                finished=finished,
+            )
+            index.update(revision=index["revision"] + 1, updated=finished)
+            _save(
+                self.folder(project) / "project.json",
+                json.dumps(index, ensure_ascii=False, indent=2),
+            )
 
     def commit(self, project, state, previous):
         folder = self.folder(project)

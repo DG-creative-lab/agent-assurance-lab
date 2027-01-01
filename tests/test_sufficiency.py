@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -10,6 +11,11 @@ from assurance_lab.bootstrap import local_dispatch, passage_skill
 from assurance_lab.commerce.application.sufficiency import investigate_sources
 from assurance_lab.commerce.application.validator import literal_reader, model_reader
 from assurance_lab.commerce.domain.sufficiency import prepare
+from assurance_lab.commerce.domain.validator import judge
+from assurance_lab.contracts import Project
+from assurance_lab.harness.adapters.live import LiveModel
+from assurance_lab.projects import application
+from assurance_lab.projects.adapters.directory import Directory
 from tests.merchant_study import CASES, coverage, replay
 from tests.shopping_comparison import read_study
 from tests.test_evidence_quality import BODY, CAPTURE, CHECK, CLAIM, LINK, PAGE, SOURCE, TODAY
@@ -17,6 +23,7 @@ from tests.test_probes import BASE, GUEST, OWNER, overview
 
 SELECTION = {"claim": CLAIM, "product": "Harbour mixed pack"}
 OTHER = SOURCE.replace(PAGE, "https://example.org/terms").replace(BODY, CLAIM)
+USAGE = {"requests": 1, "input_tokens": 45, "output_tokens": 10}
 
 
 def plan(*texts):
@@ -89,6 +96,48 @@ class SufficiencyTests(unittest.TestCase):
                 self.assertEqual(result["steps"][1]["action"], "challenge")
             if isinstance(replies[-1], OSError):
                 self.assertEqual(result["status"], "failed")
+
+    def test_passage_callback_cannot_change_case_or_supply_step_metadata(self):
+        def replace(case):
+            case["passage"] = case["claim"]
+            return literal_reader(case)
+
+        def inject(case):
+            return {**literal_reader(case), "file": "unseen", "action": "challenge"}
+
+        def invent(case):
+            return literal_reader({**case, "passage": case["claim"]})
+
+        for callback in (replace, inject, invent):
+            with self.subTest(callback=callback.__name__):
+                read = Mock(side_effect=callback)
+                evidence = plan(SOURCE, OTHER)
+                result = investigate_sources(evidence, read, lambda: None)
+                read.assert_called_once()
+                self.assertEqual(evidence, plan(SOURCE, OTHER))
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["decision"]["action"], "review")
+                (step,) = result["steps"]
+                self.assertEqual((step["action"], step["file"]), ("read", "0"))
+                self.assertNotIn("assessment", step)
+
+    def test_subsequent_read_cannot_change_an_earlier_assessment(self):
+        first = {
+            "status": "assessed",
+            "assessment": judge({"passage": BODY}, {"reason": "opposite", "quote": BODY}),
+        }
+
+        def read(case):
+            if case["passage"] == BODY:
+                return first
+            first["assessment"].update(verdict="supports", quote="invented")
+            return literal_reader(case)
+
+        result = investigate_sources(plan(SOURCE, OTHER), read, lambda: None)
+        self.assertEqual([step["action"] for step in result["steps"]], ["read", "challenge"])
+        self.assertEqual(result["decision"]["action"], "review")
+        self.assertEqual(result["steps"][0]["assessment"]["quote"], BODY)
+        self.assertEqual(result["steps"][0]["assessment"]["verdict"], "contradicts")
 
     def test_no_guessing_or_silent_truncation(self):
         read = Mock()
@@ -194,6 +243,30 @@ class ProjectInvestigationTests(unittest.TestCase):
                 SELECTION | {"passage": passage, "market": "GB", "captured": "2026-01-01"},
             )
 
+    def test_reader_cannot_insert_next_passage_or_trigger_an_extra_read(self):
+        def insert(model, instructions, evidence, schema, tokens):
+            self.assertEqual(evidence["passage"], BODY)
+            evidence["passage"] = CLAIM
+            model.usage.update(requests=1, input_tokens=45, output_tokens=10)
+            return {"reason": "direct", "quote": CLAIM}
+
+        preview = self.preview()
+        with patch.object(LiveModel, "complete", autospec=True, side_effect=insert) as call:
+            receipt = self.approve(preview)["receipt"]
+            self.assertEqual(receipt["status"], "failed")
+            self.assertEqual(receipt["decision"]["action"], "review")
+            self.assertEqual(
+                receipt["usage"], {"requests": 1, "input_tokens": 45, "output_tokens": 10}
+            )
+            (step,) = receipt["steps"]
+            self.assertEqual((step["action"], step["status"]), ("read", "failed"))
+            self.assertNotIn("assessment", step)
+            replayed = self.approve(preview)
+            self.assertTrue(replayed["duplicate"])
+            self.assertEqual(replayed["receipt"], receipt)
+            call.assert_called_once()
+        self.post.assert_not_called()
+
     def test_demo_funding_and_local_clarification(self):
         self.app = local_dispatch(self.root, owner=OWNER, demo=True)
         with self.assertRaises(PermissionError):
@@ -212,13 +285,178 @@ class ProjectInvestigationTests(unittest.TestCase):
         def change(*args, **kwargs):
             path = self.root / "local/Commerce/files" / (self.files[1]["id"] + ".txt")
             path.write_text(OTHER + " New conditions.")
-            return response("missing", "")
+            return response("missing", "") | {"usage": USAGE}
 
         self.post.side_effect = change
         row = self.approve(self.preview())["receipt"]
         self.post.assert_called_once()
         self.assertEqual(row["status"], "discarded")
+        self.assertEqual(row["usage"], USAGE)
         self.assertNotIn("decision", row)
+        self.assertNotIn("steps", row)
+
+    def reading_request(self, kind, revision=4):
+        selection = (
+            SELECTION
+            if kind == "evidence"
+            else {"claim": CLAIM, "citation": LINK, "file": self.files[0]["id"]}
+        )
+        preview = self.app(
+            BASE + "plan-" + kind,
+            {
+                "revision": revision,
+                "artefact": self.aid,
+                "engine": "terra",
+                "selection": selection,
+            },
+        )
+        return {"revision": revision, "id": preview["id"], "approve": True}
+
+    def check_revoked_read(self, kind):
+        request = self.reading_request(kind)
+
+        def revoke(*args, **kwargs):
+            stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+            # Only receipt metadata should be needed once access is gone.
+            stack.enter_context(patch.object(Directory, "read", side_effect=AssertionError))
+            return response("opposite", BODY) | {"usage": USAGE}
+
+        self.post.side_effect = revoke
+        with ExitStack() as stack, self.assertRaises(PermissionError):
+            self.app(BASE + "approve-" + kind, request)
+        self.app = local_dispatch(self.root, owner=OWNER)
+        saved = self.app(BASE + "approve-" + kind, request)
+        self.assertTrue(saved["duplicate"])
+        row = saved["receipt"]
+        self.assertEqual(row["status"], "discarded")
+        self.assertEqual(row["usage"], USAGE)
+        self.assertIn("finished", row)
+        self.assertFalse({"assessment", "steps", "decision", "served_models"} & row.keys())
+        self.assertNotIn(BODY, json.dumps(row))
+        self.reading_request(kind, saved["state"]["revision"])
+        self.post.assert_called_once()
+
+    def test_revoked_citation_preserves_only_usage(self):
+        self.check_revoked_read("reader")
+
+    def test_revocation_after_first_read_blocks_challenge_and_delivery(self):
+        self.check_revoked_read("evidence")
+
+    def check_revoked_conflict(self, kind, revoke_on):
+        request = self.reading_request(kind)
+        self.post.side_effect = [response("unclear", "") | {"usage": USAGE}]
+        commit = application._commit
+        conflicts = 0
+
+        def competing_write(project, store, state, revision):
+            nonlocal conflicts
+            # Let the reservation succeed, then make each result write stale.
+            if self.post.called:
+                conflicts += 1
+                other = store.read(project)
+                other["name"] = f"Concurrent edit {conflicts}"
+                commit(project, store, other, revision)
+                if conflicts == revoke_on:
+                    stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+                    stack.enter_context(patch.object(Directory, "read", side_effect=AssertionError))
+            commit(project, store, state, revision)
+
+        with (
+            ExitStack() as stack,
+            patch.object(application, "_commit", competing_write),
+            self.assertRaises(PermissionError),
+        ):
+            self.app(BASE + "approve-" + kind, request)
+
+        self.assertEqual(conflicts, revoke_on)
+        saved = self.app(BASE + "approve-" + kind, request)
+        self.assertTrue(saved["duplicate"])
+        self.assertEqual(saved["state"]["name"], f"Concurrent edit {revoke_on}")
+        row = saved["receipt"]
+        self.assertEqual(row["status"], "discarded")
+        self.assertEqual(row["usage"], USAGE)
+        self.assertFalse({"assessment", "steps", "decision", "served_models"} & row.keys())
+        self.post.assert_called_once()
+
+    def test_citation_revoked_during_first_write_conflict(self):
+        self.check_revoked_conflict("reader", 1)
+
+    def test_citation_revoked_during_final_write_conflict(self):
+        self.check_revoked_conflict("reader", 3)
+
+    def test_investigation_revoked_during_first_write_conflict(self):
+        self.check_revoked_conflict("evidence", 1)
+
+    def test_investigation_revoked_during_final_write_conflict(self):
+        self.check_revoked_conflict("evidence", 3)
+
+    def test_revoked_final_read_retains_both_calls_and_concurrent_edit(self):
+        request = self.reading_request("evidence")
+
+        def complete(*args, **kwargs):
+            if self.post.call_count == 1:
+                return response("missing", "") | {"usage": USAGE}
+            self.app(BASE + "settings", {"revision": 5, "name": "Updated", "instructions": ""})
+            stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+            return response("direct", CLAIM) | {"usage": USAGE}
+
+        self.post.side_effect = complete
+        with ExitStack() as stack, self.assertRaises(PermissionError):
+            self.app(BASE + "approve-evidence", request)
+        saved = self.app(BASE + "approve-evidence", request)
+        self.assertEqual(saved["state"]["name"], "Updated")
+        self.assertEqual(saved["state"]["revision"], 7)
+        self.assertEqual(saved["receipt"]["usage"], {k: v * 2 for k, v in USAGE.items()})
+        self.assertEqual(saved["receipt"]["status"], "discarded")
+        self.assertNotIn("steps", saved["receipt"])
+        self.assertEqual(self.post.call_count, 2)
+
+    def test_revocation_before_dispatch_records_no_request(self):
+        request = self.reading_request("reader")
+        commit = application._commit
+
+        def revoke(*args):
+            commit(*args)
+            stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+
+        with (
+            ExitStack() as stack,
+            patch.object(application, "_commit", revoke),
+            self.assertRaises(PermissionError),
+        ):
+            self.app(BASE + "approve-reader", request)
+        saved = self.app(BASE + "approve-reader", request)["receipt"]
+        self.assertEqual(saved["status"], "discarded")
+        self.assertEqual(saved["usage"]["requests"], 0)
+        self.post.assert_not_called()
+
+    def check_revoked_closure(self, kind):
+        request = self.reading_request(kind)
+        self.post.side_effect = RuntimeError("interrupted")
+        with self.assertRaisesRegex(RuntimeError, "interrupted"):
+            self.app(BASE + "approve-" + kind, request)
+        commit = application._commit
+
+        def revoke(*args):
+            commit(*args)
+            stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
+
+        with (
+            ExitStack() as stack,
+            patch.object(application, "_commit", revoke),
+            self.assertRaises(PermissionError),
+        ):
+            self.app(BASE + "close-" + kind, {"id": request["id"], "revision": 5})
+        saved = self.app(BASE + "approve-" + kind, request)
+        self.assertEqual(saved["receipt"]["status"], "unknown")
+        self.assertTrue(saved["duplicate"])
+        self.post.assert_called_once()
+
+    def test_close_reader_rechecks_access_after_commit(self):
+        self.check_revoked_closure("reader")
+
+    def test_close_evidence_rechecks_access_after_commit(self):
+        self.check_revoked_closure("evidence")
 
     def test_investigation_before_review_prevents_blind_comparison(self):
         result = self.approve(self.preview("literal"))
@@ -241,6 +479,33 @@ class ProjectInvestigationTests(unittest.TestCase):
         )
         self.assertEqual(result["state"]["reader_comparisons"][p["id"]], "later_review")
         self.post.assert_not_called()
+
+
+class RestrictedReceiptTests(unittest.TestCase):
+    def test_only_the_original_pending_read_can_be_discarded_once(self):
+        store = Directory(Path(self.enterContext(TemporaryDirectory())))
+        north, south = Project("north", "pilot"), Project("south", "pilot")
+        pending = {"id": "same", "status": "pending", "actor": "avery", "basis": "original"}
+        for project in (north, south):
+            application.create(store, project, "Pilot", "")
+            state = store.read(project)
+            state["citation_checks"] = [pending]
+            application._commit(project, store, state, 1)
+
+        with self.assertRaises(PermissionError):
+            store.discard_pending_read(north, "probes", pending, USAGE, 1)
+        for change in ({"actor": "other"}, {"basis": "different"}):
+            store.discard_pending_read(north, "citation_checks", pending | change, USAGE, 1)
+        self.assertEqual(store.read(north)["revision"], 2)
+        store.discard_pending_read(north, "citation_checks", pending, USAGE | {"quote": BODY}, 42)
+        saved = store.read(north)
+        row = saved["citation_checks"][0]
+        self.assertEqual(row["usage"], USAGE)
+        self.assertEqual(row["elapsed_ms"], 42)
+        self.assertEqual(row["status"], "discarded")
+        store.discard_pending_read(north, "citation_checks", pending, {"requests": 0}, 0)
+        self.assertEqual(store.read(north), saved)
+        self.assertEqual(store.read(south)["citation_checks"], [pending])
 
 
 class MerchantStudyTests(unittest.TestCase):

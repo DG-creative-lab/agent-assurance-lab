@@ -38,6 +38,7 @@ from .ports import (
     Collect,
     CommercialIndex,
     Decide,
+    EvidenceReadStore,
     FileSource,
     FormKnowledge,
     PlanCollection,
@@ -499,6 +500,16 @@ class _ApprovedReads:
         ):
             raise ValueError("Unexpected acquisition fields.")
         actor = authorize()
+
+        def check_access():
+            if authorize() != actor:
+                raise PermissionError
+
+        def deliver(result):
+            # Approval and closure both commit before returning project data.
+            check_access()
+            return result
+
         state = self.store.read(project)
         revision = payload["revision"]
         if action == "approve":
@@ -511,16 +522,11 @@ class _ApprovedReads:
                     and row["actor"] == actor
                     and row["revision"] == revision
                 ):
-                    if authorize() != actor:
-                        raise PermissionError
-                    return {"state": state, "receipt": row, "duplicate": True}
+                    return deliver({"state": state, "receipt": row, "duplicate": True})
         if revision != state["revision"]:
             raise ValueError("Project changed. Reload and review the request again.")
         if action == "plan":
-            plan = self._preview(project, actor, state, payload)
-            if authorize() != actor:
-                raise PermissionError
-            return plan
+            return deliver(self._preview(project, actor, state, payload))
         identity = observations.identifier(payload["id"])
         if action == "close":
             with self.lock:
@@ -532,10 +538,9 @@ class _ApprovedReads:
                     finished=now(),
                     reason="Closed without a verified outcome. No request was repeated.",
                 )
-                if authorize() != actor:
-                    raise PermissionError
+                check_access()
                 _commit(project, self.store, state, revision)
-                return {"state": state, "receipt": row}
+                return deliver({"state": state, "receipt": row})
         with self.lock:
             preview = self.previews.get(identity)
             if (
@@ -568,24 +573,20 @@ class _ApprovedReads:
             state.setdefault(self.ledger, []).append(receipt)
             if len(json.dumps(state, ensure_ascii=False).encode()) > 15_750_000:
                 raise ValueError("Insufficient project space for a collection receipt.")
-            if authorize() != actor:
-                raise PermissionError
+            check_access()
             _commit(project, self.store, state, revision)
             self.running.add(identity)
         try:
-
-            def check_access():
-                if authorize() != actor:
-                    raise PermissionError
-
-            check_access()
-            started = monotonic()
-            result = run(check_access)
-            elapsed = round((monotonic() - started) * 1000)
-            return self._finish(project, authorize, actor, identity, elapsed, result)
+            return deliver(self._execute(project, check_access, receipt, run, monotonic()))
         finally:
             with self.lock:
                 self.running.discard(identity)
+
+    def _execute(self, project, check_access, receipt, run, started):
+        check_access()
+        result = run(check_access)
+        elapsed = round((monotonic() - started) * 1000)
+        return self._finish(project, check_access, receipt["id"], elapsed, result)
 
     def _issue(self, project, actor, state, item_id, basis, plan):
         identity = key()
@@ -605,21 +606,20 @@ class _ApprovedReads:
             )
         return {**plan, "id": identity, "expires_seconds": 300}
 
-    def _finish(self, project, authorize, actor, identity, elapsed, result):
+    def _finish(self, project, check_access, identity, elapsed, result):
         # Merge into the latest manifest after I/O. Only retry the local write.
         for attempt in range(3):
-            if authorize() != actor:
-                raise PermissionError
+            check_access()
             state = self.store.read(project)
             row = find(state[self.ledger], identity)
             self._apply(state, row, result)
             row.update(elapsed_ms=elapsed, finished=now())
-            if authorize() != actor:
-                raise PermissionError
+            check_access()
             revision = state["revision"]
             try:
                 _commit(project, self.store, state, revision)
             except ValueError:
+                check_access()
                 if attempt == 2 or self.store.read(project)["revision"] == revision:
                     raise
             else:
@@ -809,6 +809,17 @@ def review_evidence(project, store, authorize, action, payload, check):
 class _EvidenceReads(_ApprovedReads):
     fields = frozenset({"revision", "artefact", "selection", "engine"})
 
+    def _execute(self, project, check_access, receipt, binding, started):
+        run, usage = binding
+        try:
+            return super()._execute(project, check_access, receipt, run, started)
+        except PermissionError:
+            # The reservation permits accounting only, even if the actor has gone away.
+            self.store.discard_pending_read(
+                project, self.ledger, receipt, usage(), round((monotonic() - started) * 1000)
+            )
+            raise
+
     def _item(self, state, identity):
         item = find(state["artefacts"], identity)
         if item["kind"] != "investigation" or observations.superseded(state, identity):
@@ -847,7 +858,7 @@ class CitationChecks(_EvidenceReads):
     origin = "independent_reader"
     permission = "check_approved"
 
-    def __init__(self, store: ProjectStore, plan: PrepareReading, collect: BindReading):
+    def __init__(self, store: EvidenceReadStore, plan: PrepareReading, collect: BindReading):
         super().__init__(store, plan, collect)
 
     def _prepare(self, state, identity, selection, engine):
@@ -881,7 +892,7 @@ class CitationChecks(_EvidenceReads):
 
     def _bind(self, state, preview, credentials):
         case = self._verify(state, preview.artefact, preview.plan, preview.basis)
-        run = self.collect(preview.plan, case, credentials)
+        run, usage = self.collect(preview.plan, case, credentials)
 
         def execute(check):
             check()
@@ -897,7 +908,7 @@ class CitationChecks(_EvidenceReads):
                 }
             return run()
 
-        return execute
+        return execute, usage
 
 
 class EvidenceInvestigations(_EvidenceReads):
@@ -908,7 +919,7 @@ class EvidenceInvestigations(_EvidenceReads):
     origin = "evidence_investigator"
     permission = "investigation_approved"
 
-    def __init__(self, store: ProjectStore, plan: PrepareReading, collect: BindInvestigation):
+    def __init__(self, store: EvidenceReadStore, plan: PrepareReading, collect: BindInvestigation):
         super().__init__(store, plan, collect)
 
     def _prepare(self, state, identity, selection, engine):
@@ -940,7 +951,7 @@ class EvidenceInvestigations(_EvidenceReads):
 
     def _bind(self, state, preview, credentials):
         evidence = self._verify(state, preview.artefact, preview.plan, preview.basis)
-        run = self.collect(preview.plan, evidence, credentials)
+        run, usage = self.collect(preview.plan, evidence, credentials)
 
         def execute(check):
             def check_step():
@@ -954,6 +965,7 @@ class EvidenceInvestigations(_EvidenceReads):
                 return {
                     "status": "discarded",
                     "reason": "Evidence changed. Check provider usage before restarting.",
+                    "usage": usage(),
                 }
 
-        return execute
+        return execute, usage
