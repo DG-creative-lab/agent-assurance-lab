@@ -140,8 +140,9 @@ class EvaluationLabTests(unittest.TestCase):
             release.assert_not_called()
         self.assertEqual(snapshot(), before)
         self.assertEqual(result["studyId"], summary["study_id"])
-        self.assertEqual(result["study"], read_recording("skills")["study"])
-        report = result["study"]["report"]
+        study = json.loads(result["studyJson"])
+        self.assertEqual(study, read_recording("skills")["study"])
+        report = study["report"]
         self.assertEqual(report["gate"], summary["gate"])
         self.assertEqual(report["gate"]["status"], "hold")
         self.assertEqual(report["winner"], summary["candidate"])

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { parseSkillStudy } from "./skillStudy.mjs";
 
 const seconds = (ms) => (ms / 1000).toFixed(2) + " s";
 const percent = (n) => (n == null ? "Unknown" : Math.round(100 * n) + "%");
@@ -39,42 +40,28 @@ function Scores({ labels, scores }) {
   );
 }
 
-export default function SkillLab({ study, studyId, save }) {
-  const gate = study?.report?.gate;
-  const blockers = gate?.blockers;
-  const hold = gate?.status === "hold" && blockers?.length > 0;
-  const eligible =
-    gate?.status === "eligible for review" && blockers?.length === 0;
-  if (
-    typeof studyId !== "string" ||
-    !studyId.trim() ||
-    !Array.isArray(blockers) ||
-    (!hold && !eligible) ||
-    ![gate.baseline, gate.candidate].every(
-      (score) =>
-        score?.n > 0 &&
-        score.n === study.cases?.holdout?.length &&
-        Number.isInteger(score.correct) &&
-        Number.isFinite(score.mean_tokens) &&
-        score.mean_tokens > 0 &&
-        score.supports &&
-        score.contradicts,
-    )
-  ) {
+export default function SkillLab({ studyJson, studyId, save }) {
+  const study = parseSkillStudy(studyJson);
+  if (!study || typeof studyId !== "string" || !studyId.trim()) {
     return <p role="alert">Skill comparison unavailable.</p>;
   }
-  return <Comparison key={studyId} {...{ study, studyId, save, hold }} />;
+  const onExport = () =>
+    save(`passage-study-${studyId}.json`, "application/json", studyJson);
+  return <Comparison key={studyId} {...{ study, studyId, onExport }} />;
 }
 
-function Comparison({ study, studyId, save, hold }) {
+function Comparison({ study, studyId, onExport }) {
   const { report, cases } = study;
   const { gate, winner, limits, instructions, binding } = report;
-  const labels = {
-    baseline: "Packaged " + binding.version,
-    manual: "Hand-written",
-    "gepa-1": "GEPA 1",
-    "gepa-2": "GEPA 2",
-  };
+  const hold = gate.status === "hold";
+  const labels = Object.fromEntries(
+    Object.keys(instructions).map((arm) => [
+      arm,
+      arm.replace(/^gepa-/, "GEPA "),
+    ]),
+  );
+  labels.baseline = "Packaged " + binding.version;
+  labels.manual = "Hand-written";
 
   const [arm, select] = useState(winner);
   const [filter, setFilter] = useState("all");
@@ -92,7 +79,9 @@ function Comparison({ study, studyId, save, hold }) {
         Verified offline replay · {studyId.slice(0, 12)}
       </p>
       <div className="quality">
-        <h3>{hold ? "Keep version " + binding.version : "Eligible for review"}</h3>
+        <h3>
+          {hold ? "Keep version " + binding.version : "Eligible for review"}
+        </h3>
         <p>
           {labels[winner]} matched {candidate.correct} of {candidate.n} held-out
           labels. The packaged reader matched {baseline.correct} of {baseline.n}.{" "}
@@ -112,8 +101,8 @@ function Comparison({ study, studyId, save, hold }) {
           </p>
           {["supports", "contradicts"].map((label) => (
             <p key={label}>
-              {label === "supports" ? "Support" : "Contradiction"} precision
-              and recall · Packaged {percent(baseline[label].precision)} and{" "}
+              {label === "supports" ? "Support" : "Contradiction"} precision and
+              recall · Packaged {percent(baseline[label].precision)} and{" "}
               {percent(baseline[label].recall)} · {labels[winner]}{" "}
               {percent(candidate[label].precision)} and{" "}
               {percent(candidate[label].recall)}
@@ -176,17 +165,7 @@ function Comparison({ study, studyId, save, hold }) {
       </div>
       <div className="resultTop">
         <h3>Inspect the paired cases</h3>
-        <button
-          onClick={() =>
-            save(
-              `passage-study-${studyId}.json`,
-              "application/json",
-              JSON.stringify(study, null, 2),
-            )
-          }
-        >
-          Export study
-        </button>
+        <button onClick={onExport}>Export study</button>
       </div>
       <div className="quality-tabs" role="group" aria-label="Expected outcome">
         {["all", "supports", "contradicts", "insufficient"].map((key) => (

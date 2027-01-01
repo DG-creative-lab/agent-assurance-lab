@@ -54,7 +54,9 @@ python3 -B -m assurance_lab --skill-release status
 
 Replay and the [operator comparison](../web/src/SkillLab.jsx) check the same public recording. [Governance](../assurance_lab/governance/application.py) compares the ordered panel, reconstructs the selection, scores and gate, and checks the report ID against the [published study IDs](../assurance_lab/evaluation/adapters/published-studies.json). This offline metadata comes from the reviewed control. Never refresh it from a failed replay. A change to training telemetry can preserve the gate while identifying a different run.
 
-The operator can inspect and export the same verified snapshot without contacting a provider. A missing or inconsistent recording makes the comparison unavailable. Unknown or incomplete decisions offer no recommendation or export. See the [CLI and access tests](../tests/test_evaluation_lab.py), [rendering tests](../web/tests/skillLab.test.mjs) and [archive inventory](evaluation-lab-design.md#what-each-recording-verifies).
+For `skills`, the operator endpoint returns the verified report ID in `studyId` and one server-serialised snapshot in `studyJson`. The [view](../web/src/skillStudy.mjs) parses that text for display and the export button saves it unchanged. Re-encoding it in JavaScript can turn `1.0` into `1` and change the report ID. Neither action contacts a provider.
+
+A missing or inconsistent recording makes the comparison unavailable. Unknown or incomplete decisions offer no recommendation or export. See the [CLI and access tests](../tests/test_evaluation_lab.py), [rendering and export replay tests](../web/tests/skillLab.test.mjs) and [archive inventory](evaluation-lab-design.md#what-each-recording-verifies).
 
 Status inspects the private operator journal at `.local/passage-study-v1.sqlite`. A fresh checkout has no local trial. Downloading the recording cannot make it eligible for activation.
 

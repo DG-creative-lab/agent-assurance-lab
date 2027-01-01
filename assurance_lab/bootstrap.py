@@ -1279,8 +1279,15 @@ def study_recording(study, *, challenger=None):
     from .evaluation.adapters.archive import read_recording
 
     if study == "skills":
+        import json
+
         run, summary = _verified_passage_study()
-        return {"study": run, "studyId": summary["study_id"]}
+        # Send one snapshot for display and download. JS would re-encode 1.0 as 1,
+        # which changes the identity of the published report.
+        return {
+            "studyJson": json.dumps(run, indent=2, allow_nan=False),
+            "studyId": summary["study_id"],
+        }
     if study == "cost":
         from .commerce.application.cost_study import replay as replay_cost
 
