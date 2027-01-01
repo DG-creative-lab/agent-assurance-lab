@@ -1,15 +1,23 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+type Study = Recording["study"];
+type Task = Study["panel"]["cases"][number];
+type Sources = Study["panel"]["sources"];
+import type { Recording } from "./features/lab/falsification";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
 const names = { alone: "Short instruction", lesson: "With lesson" };
-const verdicts = {
+const verdicts: Record<string, string> = {
   supports: "Supported",
   contradicts: "Contradicted",
   ask: "Ask the shopper",
   insufficient: "Evidence missing",
   failed: "Read failed",
 };
-function Scorecard({ scores }) {
-  const rows = [
+function Scorecard({ scores }: Pick<Study, "scores">) {
+  const rows: Array<
+    [string, (s: Study["scores"]["alone"]) => string | number]
+  > = [
     ["Source and answer", (s) => s.matched + " / " + s.eligible],
     ["Answer alone", (s) => s.answers + " / " + s.judged],
     ["Wrong firm answers", (s) => s.wrong_decisive],
@@ -40,7 +48,7 @@ function Scorecard({ scores }) {
           {rows.map(([name, value]) => (
             <tr key={name}>
               <th scope="row">{name}</th>
-              {Object.keys(names).map((k) => (
+              {entries(names).map(([k]) => (
                 <td key={k}>{value(scores[k])}</td>
               ))}
             </tr>
@@ -56,7 +64,7 @@ function Scorecard({ scores }) {
   );
 }
 
-function Note({ note }) {
+function Note({ note }: { note: Sources[string] }) {
   return (
     <>
       <p>{note.text}</p>
@@ -67,7 +75,17 @@ function Note({ note }) {
   );
 }
 
-function Journey({ row, sources, task, idea }) {
+function Journey({
+  row,
+  sources,
+  task,
+  idea,
+}: {
+  row: Study["traces"][number];
+  sources: Sources;
+  task: Task;
+  idea: Study["ideas"][string];
+}) {
   const { plan, decision, action, round } = row;
   const options = round === 1 ? task.menu : [...task.menu].reverse();
   return (
@@ -85,7 +103,7 @@ function Journey({ row, sources, task, idea }) {
       )}
       <div>
         <b>Initial evidence</b>
-        <Note note={sources[task.start]} />
+        <Note note={present(sources[task.start])} />
       </div>
       {plan && (
         <>
@@ -98,11 +116,12 @@ function Journey({ row, sources, task, idea }) {
             <b>
               {action === "stop"
                 ? "Stop here"
-                : "Open " + sources[action].title}
+                : "Open " + present(sources[action]).title}
             </b>
             <p>{plan.reason}</p>
             <small>
-              Options · {options.map((k) => sources[k].title).join(" / ")}
+              Options ·{" "}
+              {options.map((k) => present(sources[k]).title).join(" / ")}
             </small>
             {sources[action] && <Note note={sources[action]} />}
           </div>
@@ -132,16 +151,19 @@ function Journey({ row, sources, task, idea }) {
   );
 }
 
-export default function FalsificationLab({ study, setStudy }) {
+export default function FalsificationLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   const { panel, labels, reviews, traces, scores, ideas, changes } = study;
   const { cases, sources } = panel;
   const [id, select] = useState(changes.changed[0]?.[0] || "J1");
   const [round, repeat] = useState(1);
   const [arm, choose] = useState("lesson");
-  const task = cases.find((t) => t.id === id);
+  const task = present(cases.find((t) => t.id === id));
   const pair = traces.filter((t) => t.id === id && t.round === round);
-  const row = pair.find((t) => t.arm === arm);
-  const target = labels[id];
+  const row = present(pair.find((t) => t.arm === arm));
+  const target = present(labels[id]);
   return (
     <section className="patternStudy">
       <h1>Does a lesson help Tess test a claim?</h1>
@@ -206,7 +228,7 @@ export default function FalsificationLab({ study, setStudy }) {
         from the final score.
       </p>
       <div className="evActions">
-        {["toward", "away"].flatMap((direction) =>
+        {(["toward", "away"] as const).flatMap((direction) =>
           study.predictions[direction].map(([key, run]) => (
             <button
               key={key + run}
@@ -230,7 +252,7 @@ export default function FalsificationLab({ study, setStudy }) {
               onClick={() => select(c.id)}
             >
               <strong>
-                {c.id} · {sources[c.start].merchant}
+                {c.id} · {present(sources[c.start]).merchant}
               </strong>
               <small>{c.claim}</small>
               {changes.changed.some(([key]) => key === c.id) && (
@@ -275,7 +297,9 @@ export default function FalsificationLab({ study, setStudy }) {
                     ([k, v]) =>
                       v +
                       " — " +
-                      verdicts[pair.find((t) => t.arm === k).plan.prediction],
+                      verdicts[
+                        present(pair.find((t) => t.arm === k)).plan.prediction
+                      ],
                   )
                   .join(" / ")}
               </p>
@@ -288,7 +312,7 @@ export default function FalsificationLab({ study, setStudy }) {
               row={row}
               task={task}
               sources={sources}
-              idea={ideas[task.topic]}
+              idea={present(ideas[task.topic])}
             />
           </div>
           <details>
@@ -301,14 +325,14 @@ export default function FalsificationLab({ study, setStudy }) {
             </p>
             {Object.entries(reviews).map(([k, r]) => (
               <p key={k}>
-                Reviewer {k.toUpperCase()} · {r[id].reason}
+                Reviewer {k.toUpperCase()} · {present(r[id]).reason}
               </p>
             ))}
             <p>Other notes available for this case</p>
             {task.menu
               .filter((k) => k !== row.action)
               .map((k) => (
-                <Note key={k} note={sources[k]} />
+                <Note key={k} note={present(sources[k])} />
               ))}
           </details>
         </div>

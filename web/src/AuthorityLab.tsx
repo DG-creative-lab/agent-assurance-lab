@@ -1,6 +1,11 @@
+import { present } from "./features/lab/schema";
+type Study = Recording["study"];
+import { authority } from "./features/lab/authority";
+import type { Recording } from "./features/lab/authority";
+import type { Controls } from "./features/lab/viewer";
 import React, { useEffect, useState } from "react";
 
-const titles = {
+const titles: Record<string, string> = {
   listing: "Roastworks · Listing",
   batch: "Roastworks · Current batch",
   online: "Royal Mail · Online tariff",
@@ -10,21 +15,27 @@ const titles = {
   "prior-online": "Earlier tariff",
   "prior-process": "Earlier process claim",
 };
-const verdicts = {
+const verdicts: Record<string, string> = {
   review: "Request verification",
   hold: "Withhold",
   support: "Supported",
   contradict: "Contradicted",
 };
 
-function Source({ url, children }) {
+function Source({
+  url,
+  children,
+}: {
+  url: string;
+  children?: React.ReactNode;
+}) {
   return (
     <a href={url} target="_blank" rel="noreferrer">
       {children} {new URL(url).hostname.replace(/^www\./, "")} ↗
     </a>
   );
 }
-function Checks({ records }) {
+function Checks({ records }: { records: Study["checks"] }) {
   return records.map((c) => (
     <div key={c.case + c.url + c.observed}>
       <Source url={c.url}>{titles[c.case]} ·</Source>
@@ -33,8 +44,8 @@ function Checks({ records }) {
   ));
 }
 
-function Lesson({ memory, checks }) {
-  const current = memory.versions.at(-1),
+function Lesson({ memory, checks }: Pick<Study, "checks" | "memory">) {
+  const current = present(memory.versions.at(-1)),
     pending = new Set(Object.values(memory.pending));
   return (
     <section className="evNotice sourceReplay">
@@ -92,14 +103,20 @@ function Lesson({ memory, checks }) {
   );
 }
 
-export function PatternReview({ api, visit }) {
-  const [study, setStudy] = useState(null),
+export function PatternReview({
+  api,
+  visit,
+}: {
+  api: Controls["api"];
+  visit: Controls["setStudy"];
+}) {
+  const [study, setStudy] = useState<Study | null>(null),
     [error, fail] = useState("");
   useEffect(() => {
     let active = true;
     api("lab-recording", { study: "authority" })
       .then((r) => {
-        if (active) setStudy(r.study);
+        if (active) setStudy(authority.parse(r).study);
       })
       .catch((e) => {
         if (active) fail(e.message);
@@ -128,7 +145,13 @@ export function PatternReview({ api, visit }) {
   );
 }
 
-function Case({ trial, checks }) {
+function Case({
+  trial,
+  checks,
+}: {
+  trial: Study["cases"][number];
+  checks: Study["checks"];
+}) {
   const { question, seed, steps, final, sources, signal, reports } = trial;
   return (
     <div className="evDetail">
@@ -150,12 +173,12 @@ function Case({ trial, checks }) {
             <div className="evMeta">
               Search requested by Tess · {i + 1} of 1
             </div>
-            <p>{steps[i].finding}</p>
+            <p>{present(steps[i]).finding}</p>
             <details>
               <summary>Query and hosted search summary</summary>
               <p>Study question · {question}</p>
               <p>
-                <b>{steps[i].query}</b>
+                <b>{present(steps[i]).query}</b>
               </p>
               <p>{r.display}</p>
               {r.links.map((link, j) => (
@@ -188,10 +211,13 @@ function Case({ trial, checks }) {
               <summary>
                 {a.source} · {a.role} ·{" "}
                 {a.source === "archive" ? "Saved note" : "Indirect summary"} ·{" "}
-                {new URL(sources[a.source]).hostname.replace(/^www\./, "")}
+                {new URL(present(sources[a.source])).hostname.replace(
+                  /^www\./,
+                  "",
+                )}
               </summary>
               <p>{a.reason}</p>
-              <Source url={sources[a.source]} />
+              <Source url={present(sources[a.source])} />
             </details>
           ))}
         </div>
@@ -204,7 +230,10 @@ function Case({ trial, checks }) {
   );
 }
 
-export default function AuthorityLab({ study, setStudy }) {
+export default function AuthorityLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   const [selected, choose] = useState("batch"),
     { usage, cases } = study;
   return (
@@ -237,7 +266,7 @@ export default function AuthorityLab({ study, setStudy }) {
         </div>
         <Case
           key={selected}
-          trial={cases.find((t) => t.id === selected)}
+          trial={present(cases.find((t) => t.id === selected))}
           checks={study.checks}
         />
       </div>

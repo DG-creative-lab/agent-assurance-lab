@@ -1,20 +1,28 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+type Study = Recording["study"];
+type Task = Study["panel"]["cases"][number];
+type Split = Study["splits"][string];
+import type { Recording } from "./features/lab/adaptive";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
-const verdict = {
+const verdict: Record<string, string> = {
   supports: "Supported",
   contradicts: "Contradicted",
   insufficient: "Evidence missing",
   ask: "Ask the shopper",
   failed: "Read failed",
 };
-const routes = {
+const routes: Record<string, string> = {
   stop: "Stop now",
   adaptive: "Let Tess choose",
   always: "Always open",
   uncertain: "Open if unresolved",
 };
-const total = (n, d) => n + " / " + d;
-const measures = [
+const total = (n: number, d: number) => n + " / " + d;
+const measures: Array<
+  [string, (s: Split["scores"][string]) => string | number]
+> = [
   ["Action and verdict", (s) => total(s.matched, s.eligible)],
   ["Verdict against all notes", (s) => total(s.answers, s.judged)],
   [
@@ -34,7 +42,7 @@ const measures = [
   ["Journey p95", (s) => (s.journey_p95_ms / 1000).toFixed(2) + " s"],
 ];
 
-function Comparison({ summary }) {
+function Comparison({ summary }: { summary: Split }) {
   const [control, select] = useState("stop");
   const { scores } = summary;
   return (
@@ -62,8 +70,8 @@ function Comparison({ summary }) {
           {measures.map(([label, get]) => (
             <tr key={label}>
               <th scope="row">{label}</th>
-              <td>{get(scores[control])}</td>
-              <td>{get(scores.adaptive)}</td>
+              <td>{get(present(scores[control]))}</td>
+              <td>{get(present(scores.adaptive))}</td>
             </tr>
           ))}
         </tbody>
@@ -78,7 +86,15 @@ function Comparison({ summary }) {
   );
 }
 
-function Endpoint({ value, label, active }) {
+function Endpoint({
+  value,
+  label,
+  active,
+}: {
+  value: Study["rows"][number]["before"];
+  label: string;
+  active: boolean;
+}) {
   return (
     <div>
       <div className="evMeta">
@@ -97,16 +113,18 @@ function Endpoint({ value, label, active }) {
   );
 }
 
-function Journey({ task, study }) {
+function Journey({ task, study }: { task: Task; study: Study }) {
   const [run, select] = useState(1);
-  const row = study.rows.find((r) => r.id === task.id && r.round === run);
+  const row = present(
+    study.rows.find((r) => r.id === task.id && r.round === run),
+  );
   const { sources } = study.panel;
   const path = row.paths.adaptive;
-  const second = sources[task.second];
+  const second = present(sources[task.second]);
   return (
     <div className="evDetail">
       <div className="evMeta">
-        {task.id} · {sources[task.first].merchant} · {task.market}
+        {task.id} · {present(sources[task.first]).merchant} · {task.market}
       </div>
       <h2>{task.claim}</h2>
       <div className="evActions">
@@ -118,8 +136,8 @@ function Journey({ task, study }) {
       </div>
       <details>
         <summary>What could Tess see?</summary>
-        <p>Initial note · {sources[task.start].text}</p>
-        <p>First lookup · {sources[task.first].text}</p>
+        <p>Initial note · {present(sources[task.start]).text}</p>
+        <p>First lookup · {present(sources[task.first]).text}</p>
         <p>Next title · {second.title}</p>
       </details>
       <div aria-live="polite">
@@ -181,7 +199,7 @@ function Journey({ task, study }) {
       <details>
         <summary>Independent decisions and source links</summary>
         {Object.entries(study.reviews).map(([key, review]) => {
-          const { before, after } = review[task.id];
+          const { before, after } = present(review[task.id]);
           return (
             <div key={key}>
               <p>
@@ -200,10 +218,14 @@ function Journey({ task, study }) {
         <div className="evSteps">
           {[task.start, task.first, task.second].map((id) => (
             <div key={id}>
-              <a href={sources[id].url} target="_blank" rel="noreferrer">
-                {sources[id].title} ↗
+              <a
+                href={present(sources[id]).url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {present(sources[id]).title} ↗
               </a>{" "}
-              · {sources[id].date}
+              · {present(sources[id]).date}
             </div>
           ))}
         </div>
@@ -212,13 +234,14 @@ function Journey({ task, study }) {
   );
 }
 
-export default function AdaptiveLab({ study, setStudy }) {
+export default function AdaptiveLab({ study, setStudy }: Recording & Controls) {
   const [split, setSplit] = useState("replay");
-  const [id, pick] = useState("C1");
-  const summary = study.splits[split];
-  const { adaptive, stop } = summary.scores;
+  const [id, pick] = useState<string | null>("C1");
+  const summary = present(study.splits[split]);
+  const adaptive = present(summary.scores.adaptive),
+    stop = present(summary.scores.stop);
   const tasks = study.panel.cases.filter((c) => c.split === split);
-  const task = tasks.find((c) => c.id === id) || tasks[0];
+  const task = present(tasks.find((c) => c.id === id) || tasks[0]);
   return (
     <section className="patternStudy">
       <h1>When should Tess open another source?</h1>
@@ -276,7 +299,7 @@ export default function AdaptiveLab({ study, setStudy }) {
               onClick={() => pick(t.id)}
             >
               <strong>
-                {t.id} · {study.panel.sources[t.start].merchant}
+                {t.id} · {present(study.panel.sources[t.start]).merchant}
               </strong>
               <small>{t.claim}</small>
             </button>

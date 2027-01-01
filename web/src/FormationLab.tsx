@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+type Study = Recording["study"];
+import type { Recording } from "./features/lab/formation";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
 const arms = {
   offline: "Offline checks",
   simple: "Terra · short prompt",
   skill: "Terra · review skill",
 };
-const labels = {
+const labels: Record<string, string> = {
   "01": "Different SKU",
   "02": "Duplicate report",
   "03": "Second handoff",
@@ -19,14 +23,20 @@ const labels = {
   11: "Missing corrected SKU",
   12: "Repeated question",
 };
-const routes = {
+const routes: Record<string, string> = {
   skip: "Skip",
   case: "Single incident",
   pattern: "Possible pattern",
   challenge: "Challenge earlier finding",
 };
 
-function Observation({ name, row }) {
+function Observation({
+  name,
+  row,
+}: {
+  name: string;
+  row?: Study["cases"][number]["snapshot"]["event"] | null;
+}) {
   if (!row) return null;
   return (
     <div>
@@ -47,12 +57,15 @@ function Observation({ name, row }) {
   );
 }
 
-export default function FormationLab({ study, setStudy }) {
+export default function FormationLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   const [selected, pick] = useState("05");
-  const item = study.cases.find((row) => row.id === selected);
+  const item = present(study.cases.find((row) => row.id === selected));
   const { event, earlier, replaces } = item.snapshot;
-  const disagrees = (id) =>
-    Object.keys(arms).some((arm) => study.routes[arm][id] !== study.labels[id]);
+  const disagrees = (id: string) =>
+    entries(arms).some(([arm]) => study.routes[arm][id] !== study.labels[id]);
   return (
     <>
       <h1>When does an incident become a pattern?</h1>
@@ -62,7 +75,7 @@ export default function FormationLab({ study, setStudy }) {
         review skill raised one extra alert for a copy.
       </p>
       <div className="evSteps">
-        {Object.entries(arms).map(([key, name]) => {
+        {entries(arms).map(([key, name]) => {
           const score = study.scores[key];
           return (
             <div key={key}>
@@ -79,7 +92,7 @@ export default function FormationLab({ study, setStudy }) {
                     " calls · " +
                     score.tokens.toLocaleString("en-GB") +
                     " tokens · p95 " +
-                    (score.p95_ms / 1000).toFixed(2) +
+                    (present(score.p95_ms) / 1000).toFixed(2) +
                     " s"
                   : "No provider calls"}
               </p>
@@ -116,14 +129,14 @@ export default function FormationLab({ study, setStudy }) {
         </div>
         <div className="evDetail" key={selected}>
           <div className="evMeta">
-            Reference · {routes[study.labels[selected]]}
+            Reference · {routes[present(study.labels[selected])]}
           </div>
           <h2>{labels[selected]}</h2>
           <div className="evSteps">
             <Observation name="Earlier" row={earlier.a} />
             <Observation name="Replaced" row={replaces} />
             <Observation name="New" row={event} />
-            {Object.entries(arms).map(([key, name]) => {
+            {entries(arms).map(([key, name]) => {
               const result = item[key];
               return (
                 <div key={key}>

@@ -1,7 +1,14 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+type Study = Recording["study"];
+type Task = Study["panel"]["cases"][number];
+type Sources = Study["panel"]["sources"];
+type Split = Study["splits"][string];
+import type { Recording } from "./features/lab/failures";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
 const arms = { ordinary: "Ordinary", falsify: "Explicit falsification" };
-const verdict = {
+const verdict: Record<string, string> = {
   supports: "Supported",
   contradicts: "Contradicted",
   ask: "Ask the shopper",
@@ -9,8 +16,10 @@ const verdict = {
   failed: "Invalid read",
 };
 const menu = { fresh: "Fresh merchants", familiar: "Familiar failures" };
-const count = (a, b) => a + " / " + b;
-const measures = [
+const count = (a: number, b: number) => a + " / " + b;
+const measures: Array<
+  [string, (s: Split["scores"]["ordinary"]) => string | number]
+> = [
   ["Right action and answer", (s) => count(s.matched, s.eligible)],
   ["Right answer", (s) => count(s.answers, s.judged)],
   ["Wrong firm answers", (s) => s.wrong_decisive],
@@ -30,7 +39,7 @@ const measures = [
   ["Call p95", (s) => (s.p95_ms / 1000).toFixed(2) + " s"],
 ];
 
-function Summary({ scores, changes }) {
+function Summary({ scores, changes }: Pick<Split, "scores" | "changes">) {
   const left = scores.ordinary,
     right = scores.falsify;
   return (
@@ -66,7 +75,7 @@ function Summary({ scores, changes }) {
             {measures.map(([name, value]) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
-                {Object.keys(arms).map((a) => (
+                {entries(arms).map(([a]) => (
                   <td key={a}>{value(scores[a])}</td>
                 ))}
               </tr>
@@ -83,11 +92,19 @@ function Summary({ scores, changes }) {
   );
 }
 
-function Attempt({ row, sources }) {
+function Attempt({
+  row,
+  sources,
+}: {
+  row: Study["rows"][number];
+  sources: Sources;
+}) {
   const source = sources[row.action];
   return (
     <div>
-      <div className="evMeta">{arms[row.arm]}</div>
+      <div className="evMeta">
+        {entries(arms).find(([arm]) => arm === row.arm)?.[1]}
+      </div>
       <h3>
         {verdict[row.finding]} ·{" "}
         {row.issues.join(" · ") || (row.passed ? "Matched" : "Disputed")}
@@ -128,41 +145,43 @@ function Attempt({ row, sources }) {
   );
 }
 
-function Group({ study, split }) {
+function Group({ study, split }: { study: Study; split: string }) {
   const { panel, rows, reviews, targets } = study;
   const cases = panel.cases.filter((c) => c.split === split);
   const { sources } = panel;
-  const attempts = (id) => rows.filter((r) => r.id === id);
-  const hasIssue = (c) => attempts(c.id).some((r) => r.issues.length);
+  const attempts = (id: string) => rows.filter((r) => r.id === id);
+  const hasIssue = (c: Task) => attempts(c.id).some((r) => r.issues.length);
   const first = cases.find(hasIssue) || cases[0];
-  const [task, pick] = useState(first);
+  const [task, pick] = useState(present(first));
   const [run, repeat] = useState(1);
-  const target = targets[task.id];
-  const start = sources[task.start];
+  const target = present(targets[task.id]);
+  const start = present(sources[task.start]);
   const options = run === 1 ? task.menu : [...task.menu].reverse();
   return (
     <>
-      <Summary {...study.splits[split]} />
+      <Summary {...present(study.splits[split])} />
       <h2>Failures to investigate</h2>
       <p>
         Each entry groups one issue across both runs. A persistent issue
         occurred in both runs with both methods.
       </p>
       <div className="evActions">
-        {study.splits[split].queue.map(({ id, issue, rounds, persistent }) => (
-          <button
-            key={id + issue}
-            onClick={() => {
-              pick(cases.find((c) => c.id === id));
-              repeat(rounds.ordinary[0] || rounds.falsify[0]);
-            }}
-          >
-            {id} · {issue} ·{" "}
-            {persistent
-              ? "Persistent"
-              : rounds.ordinary.length + rounds.falsify.length + " of 4"}
-          </button>
-        ))}
+        {present(study.splits[split]).queue.map(
+          ({ id, issue, rounds, persistent }) => (
+            <button
+              key={id + issue}
+              onClick={() => {
+                pick(present(cases.find((c) => c.id === id)));
+                repeat(present(rounds.ordinary[0] || rounds.falsify[0]));
+              }}
+            >
+              {id} · {issue} ·{" "}
+              {persistent
+                ? "Persistent"
+                : rounds.ordinary.length + rounds.falsify.length + " of 4"}
+            </button>
+          ),
+        )}
       </div>
       <div className="evGrid">
         <div className="evChoices">
@@ -173,7 +192,7 @@ function Group({ study, split }) {
               onClick={() => pick(c)}
             >
               <strong>
-                {c.id} · {sources[c.start].merchant}
+                {c.id} · {present(sources[c.start]).merchant}
               </strong>
               <small>{c.seed}</small>
               <small>
@@ -202,14 +221,17 @@ function Group({ study, split }) {
             ))}
           </div>
           <p>
-            Offered notes · {options.map((k) => sources[k].title).join(" / ")}
+            Offered notes ·{" "}
+            {options.map((k) => present(sources[k]).title).join(" / ")}
           </p>
           <div className="evSteps" aria-live="polite">
             {Object.keys(arms).map((arm) => (
               <Attempt
                 key={arm + task.id + run}
-                row={attempts(task.id).find(
-                  (r) => r.round === run && r.arm === arm,
+                row={present(
+                  attempts(task.id).find(
+                    (r) => r.round === run && r.arm === arm,
+                  ),
                 )}
                 sources={sources}
               />
@@ -225,8 +247,8 @@ function Group({ study, split }) {
             </p>
             {Object.entries(reviews).map(([name, r]) => (
               <p key={name}>
-                Reviewer {name.toUpperCase()} · {r[task.id].why}{" "}
-                {r[task.id].reason}
+                Reviewer {name.toUpperCase()} · {present(r[task.id]).why}{" "}
+                {present(r[task.id]).reason}
               </p>
             ))}
             <p>
@@ -236,11 +258,15 @@ function Group({ study, split }) {
             <div className="evSteps">
               {[task.start, ...options].map((k) => (
                 <div key={k}>
-                  <a href={sources[k].url} target="_blank" rel="noreferrer">
-                    {sources[k].title} ↗
+                  <a
+                    href={present(sources[k]).url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {present(sources[k]).title} ↗
                   </a>
                   <p>
-                    {sources[k].date} · {sources[k].text}
+                    {present(sources[k]).date} · {present(sources[k]).text}
                   </p>
                 </div>
               ))}
@@ -252,7 +278,7 @@ function Group({ study, split }) {
   );
 }
 
-export default function FailureLab({ study, setStudy }) {
+export default function FailureLab({ study, setStudy }: Recording & Controls) {
   const [split, choose] = useState("fresh");
   return (
     <section className="patternStudy">

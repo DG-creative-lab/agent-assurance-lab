@@ -1,3 +1,12 @@
+import { cost } from "./features/lab/cost";
+import { adaptive } from "./features/lab/adaptive";
+import { failures } from "./features/lab/failures";
+import { falsification } from "./features/lab/falsification";
+import { generalisation } from "./features/lab/generalisation";
+import { formation } from "./features/lab/formation";
+import { lessons } from "./features/lab/lessons";
+import { discovery } from "./features/lab/discovery";
+import { authority } from "./features/lab/authority";
 import { completeness } from "./features/lab/completeness";
 import { challenges } from "./features/lab/challenges";
 import { repeats } from "./features/lab/repeats";
@@ -49,21 +58,15 @@ export const recordings = new Map<string, Viewer>([
   ["reader", register(reader, ReaderLab)],
   ["skills", register(skills, SkillLab)],
   ["sources", register(sources, SourceLab)],
-  ["lessons", register(z.object({ study: z.unknown() }), LessonLab)],
-  ["formation", register(z.object({ study: z.unknown() }), FormationLab)],
-  [
-    "generalisation",
-    register(z.object({ study: z.unknown() }), GeneralisationLab),
-  ],
-  [
-    "falsification",
-    register(z.object({ study: z.unknown() }), FalsificationLab),
-  ],
-  ["failures", register(z.object({ study: z.unknown() }), FailureLab)],
-  ["cost", register(z.object({ study: z.unknown() }), CostLab)],
-  ["adaptive", register(z.object({ study: z.unknown() }), AdaptiveLab)],
-  ["authority", register(z.object({ study: z.unknown() }), AuthorityLab)],
-  ["discovery", register(z.object({ study: z.unknown() }), DiscoveryLab)],
+  ["lessons", register(lessons, LessonLab)],
+  ["formation", register(formation, FormationLab)],
+  ["generalisation", register(generalisation, GeneralisationLab)],
+  ["falsification", register(falsification, FalsificationLab)],
+  ["failures", register(failures, FailureLab)],
+  ["cost", register(cost, CostLab)],
+  ["adaptive", register(adaptive, AdaptiveLab)],
+  ["authority", register(authority, AuthorityLab)],
+  ["discovery", register(discovery, DiscoveryLab)],
   ["calibration", register(z.object({ study: z.unknown() }), CalibrationLab)],
   ["transfer", register(transfer, TransferLab)],
   [

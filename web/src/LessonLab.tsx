@@ -1,20 +1,25 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+type Study = Recording["study"];
+import type { Recording } from "./features/lab/lessons";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
-const routes = {
+const routes: Record<string, string> = {
   skip: "No new memory",
   case: "Case record",
   merchant: "Merchant knowledge",
   pattern: "Proposed pattern",
   harness: "System review",
 };
-const nameOf = (value) => routes[value?.choice?.route] || "Read failed";
+const nameOf = (value: Study["triage"][number]["before"]) =>
+  routes[value?.choice?.route] || "Read failed";
 const arms = {
   minimal: "Basic instructions",
   lesson: "Basic + lesson",
   skill: "Investigation skill",
   both: "Skill + lesson",
 };
-const eventNames = {
+const eventNames: Record<string, string> = {
   a: "Wrong variant",
   b: "Return policy",
   c: "Address change",
@@ -25,9 +30,9 @@ const eventNames = {
   h: "Repeated policy",
 };
 
-function Review({ events }) {
+function Review({ events }: { events: Study["triage"] }) {
   const [selected, pick] = useState("a"),
-    event = events.find((item) => item.id === selected);
+    event = present(events.find((item) => item.id === selected));
   return (
     <>
       <h2>Which observations deserve a memory?</h2>
@@ -61,7 +66,7 @@ function Review({ events }) {
           <h2>{eventNames[selected]}</h2>
           <p>{event.event}</p>
           <div className="evSteps">
-            {["before", "after"].map((stage, i) => {
+            {(["before", "after"] as const).map((stage, i) => {
               const result = event[stage];
               return (
                 <div key={stage}>
@@ -99,11 +104,11 @@ function Review({ events }) {
     </>
   );
 }
-function Cases({ cases }) {
+function Cases({ cases }: Pick<Study, "cases">) {
   const [index, pick] = useState(() =>
       cases.findIndex((c) => c.id === "revision"),
     ),
-    row = cases[index];
+    row = present(cases[index]);
   return (
     <div className="evGrid">
       <div className="evChoices">
@@ -150,7 +155,7 @@ function Cases({ cases }) {
             </p>
           ))}
         </details>
-        {Object.entries(arms).map(([key, label]) => {
+        {entries(arms).map(([key, label]) => {
           const run = row.runs[key];
           return (
             <details key={key}>
@@ -189,7 +194,7 @@ function Cases({ cases }) {
   );
 }
 
-export default function LessonLab({ study, setStudy }) {
+export default function LessonLab({ study, setStudy }: Recording & Controls) {
   const { triage, totals, comparisons, usage } = study;
   return (
     <section className="sourceReplay">
@@ -230,7 +235,7 @@ export default function LessonLab({ study, setStudy }) {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(arms).map(([key, label]) => {
+            {entries(arms).map(([key, label]) => {
               const s = totals[key];
               return (
                 <tr key={key}>
@@ -251,8 +256,8 @@ export default function LessonLab({ study, setStudy }) {
         <b>Adding the lesson · No release</b>
         {comparisons.slice(0, 2).map((c) => (
           <p key={c.base}>
-            {arms[c.base]} · {c.corrected.length} paths improved ·{" "}
-            {c.regressed.length} regressed
+            {entries(arms).find(([name]) => name === c.base)?.[1]} ·{" "}
+            {c.corrected.length} paths improved · {c.regressed.length} regressed
             {c.new_failure ? " · New failure" : ""}
           </p>
         ))}

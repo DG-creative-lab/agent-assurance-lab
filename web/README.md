@@ -140,3 +140,9 @@ Use [post](src/shared/api.ts) with a feature-owned Zod Mini schema. Parse unknow
 | Lab history, release, recording and simulations | History, release, Reader and skill replay validated. Remaining viewer boundaries under #56–58 |
 
 The temporary legacyAction adapter returns unknown to TypeScript. A successful HTTP response alone does not establish its feature-specific shape. Remove each legacy call as the corresponding feature contract lands.
+
+### Reading the historical studies
+
+The Lab maps catalogue IDs to reviewed components. Python still decides which studies a visitor may read. The viewers validate the fields they display and reject incomplete joins. They do not establish publication approval or authenticate an archive. The original skill JSON and its verified identifier come from the server.
+
+Some historical viewers retain authored explanations, case names, initial selections and comparisons for a particular panel. Check those against the saved panel before replacing a recording. Cost views show the supplied scenario estimates in microdollars converted to USD. They do not fetch current prices or approve a run. Server annotations, archive relocation and the cost model remain separate work in #34, #33, #20 and #32.

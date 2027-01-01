@@ -1,15 +1,6 @@
-src/AdaptiveLab.jsx
-src/AuthorityLab.jsx
 src/CalibrationLab.jsx
 src/Consideration.jsx
-src/CostLab.jsx
 src/CycleLab.jsx
-src/DiscoveryLab.jsx
-src/FailureLab.jsx
-src/FalsificationLab.jsx
-src/FormationLab.jsx
-src/GeneralisationLab.jsx
-src/LessonLab.jsx
 src/MemoryLab.jsx
 src/RetrievalLab.jsx
 src/Routing.jsx

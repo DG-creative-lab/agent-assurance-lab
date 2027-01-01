@@ -1,6 +1,13 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+type Study = Recording["study"];
+type Task = Study["panel"]["cases"][number];
+type Sources = Study["panel"]["sources"];
+type Scenario = Study["scenarios"][string][string];
+import type { Recording } from "./features/lab/cost";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
-const methods = {
+const methods: Record<string, string> = {
   separate: "Separate calls",
   combined: "Combined",
   priced: "Combined with price and delay",
@@ -8,14 +15,14 @@ const methods = {
   always: "Always open",
   stop: "Always stop",
 };
-const conditions = {
+const conditions: Record<string, string> = {
   web: "Web estimate",
   saved: "Saved note",
   timeout: "Timeout",
   missing: "Missing source",
   budget: "Over budget",
 };
-const status = {
+const status: Record<string, string> = {
   stopped: "Stopped",
   opened: "Opened the note",
   timeout: "Timed out",
@@ -23,17 +30,19 @@ const status = {
   budget: "Budget blocked the lookup",
   invalid: "Invalid reading",
 };
-const outcome = {
+const outcome: Record<string, string> = {
   insufficient: "Unresolved",
   ask: "Ask the shopper",
   contradicts: "Contradicted",
   supports: "Supported",
   failed: "Read failed",
 };
-const usd = (n) => "$" + (n / 1e6).toFixed(4);
-const seconds = (n) => (n / 1000).toFixed(2) + " s";
-const fraction = (n, d) => (d ? n + " / " + d : "—");
-const metrics = [
+const usd = (n: number) => "$" + (n / 1e6).toFixed(4);
+const seconds = (n: number) => (n / 1000).toFixed(2) + " s";
+const fraction = (n: number, d: number) => (d ? n + " / " + d : "—");
+const metrics: Array<
+  [string, (s: Scenario["scores"][string]) => string | number]
+> = [
   ["Action and verdict", (s) => fraction(s.matched, s.eligible)],
   ["Verdict on visible evidence", (s) => fraction(s.visible_answers, s.trials)],
   [
@@ -57,7 +66,15 @@ const metrics = [
   ["Total estimate", (s) => usd(s.total_cost)],
   ["Journey p95", (s) => seconds(s.p95_ms)],
 ];
-function Options({ values, active, choose }) {
+function Options({
+  values,
+  active,
+  choose,
+}: {
+  values: Record<string, string>;
+  active: string;
+  choose: (s: string) => void;
+}) {
   return (
     <div className="evActions">
       {Object.entries(values).map(([k, label]) => (
@@ -69,8 +86,16 @@ function Options({ values, active, choose }) {
   );
 }
 
-function Detail({ row, task, sources }) {
-  const note = sources[task.second];
+function Detail({
+  row,
+  task,
+  sources,
+}: {
+  row: Scenario["rows"][number];
+  task: Task;
+  sources: Sources;
+}) {
+  const note = present(sources[task.second]);
   return (
     <div className="evSteps">
       <div>
@@ -125,26 +150,29 @@ function Detail({ row, task, sources }) {
     </div>
   );
 }
-export default function CostLab({ study, setStudy }) {
+export default function CostLab({ study, setStudy }: Recording & Controls) {
   const [split, setSplit] = useState("fresh"),
     [condition, setCondition] = useState("web"),
-    [id, pick] = useState(null),
+    [id, pick] = useState<string | null>(null),
     [run, setRun] = useState("1"),
     [method, choose] = useState("combined"),
     [control, compare] = useState("separate");
   const { panel, scenarios, quote, usage } = study;
-  const { rows, scores } = scenarios[condition][split];
+  const { rows, scores } = present(present(scenarios[condition])[split]);
   const tasks = panel.cases.filter((t) => t.split === split);
-  const task = tasks.find((t) => t.id === id) || tasks[0];
-  const selected = scores[method];
+  const task = present(tasks.find((t) => t.id === id) || tasks[0]);
+  const selected = present(scores[method]);
   const pair = [control, method];
-  const compareRun = (caseId, pass) =>
+  const compareRun = (caseId: string, pass: number) =>
     pair.map((m) =>
-      rows.find((r) => r.id === caseId && r.round === pass && r.method === m),
+      present(
+        rows.find((r) => r.id === caseId && r.round === pass && r.method === m),
+      ),
     );
   const changes = tasks.flatMap((t) =>
     [1, 2].flatMap((pass) => {
       const [before, after] = compareRun(t.id, pass);
+      if (!before || !after) return [];
       if (before.action === after.action && before.finding === after.finding)
         return [];
       return [
@@ -161,7 +189,7 @@ export default function CostLab({ study, setStudy }) {
       ];
     }),
   );
-  const notes = {
+  const notes: Record<string, string> = {
     web:
       "Each optional search adds an estimated " +
       usd(quote.micro_usd) +
@@ -224,10 +252,12 @@ export default function CostLab({ study, setStudy }) {
           · {usd(selected.total_cost)} projected
         </h3>
         <p>
-          {usd(scores[control].total_cost)} → {usd(selected.total_cost)} total ·{" "}
-          {scores[control].requests} → {selected.requests} model calls ·{" "}
-          {scores[control].opened} → {selected.opened} lookup attempts ·{" "}
-          {seconds(scores[control].p95_ms)} → {seconds(selected.p95_ms)} p95
+          {usd(present(scores[control]).total_cost)} →{" "}
+          {usd(selected.total_cost)} total · {present(scores[control]).requests}{" "}
+          → {selected.requests} model calls · {present(scores[control]).opened}{" "}
+          → {selected.opened} lookup attempts ·{" "}
+          {seconds(present(scores[control]).p95_ms)} →{" "}
+          {seconds(selected.p95_ms)} p95
         </p>
       </div>
       {changes.length > 0 ? (
@@ -268,7 +298,7 @@ export default function CostLab({ study, setStudy }) {
               <tr key={label}>
                 <th scope="row">{label}</th>
                 {pair.map((m) => (
-                  <td key={m}>{value(scores[m])}</td>
+                  <td key={m}>{value(present(scores[m]))}</td>
                 ))}
               </tr>
             ))}
@@ -290,7 +320,7 @@ export default function CostLab({ study, setStudy }) {
               onClick={() => pick(t.id)}
             >
               <strong>
-                {t.id} · {panel.sources[t.start].merchant}
+                {t.id} · {present(panel.sources[t.start]).merchant}
               </strong>
               <small>{t.claim}</small>
             </button>
@@ -307,9 +337,10 @@ export default function CostLab({ study, setStudy }) {
             <summary>Evidence before the decision</summary>
             {[task.start, task.first].map((k) => (
               <p key={k}>
-                {panel.sources[k].title} · {panel.sources[k].date}
+                {present(panel.sources[k]).title} ·{" "}
+                {present(panel.sources[k]).date}
                 <br />
-                {panel.sources[k].text}
+                {present(panel.sources[k]).text}
               </p>
             ))}
           </details>

@@ -61,3 +61,19 @@ test("mismatched assignments, missing reads and invalid nested results are unava
   Reflect.set(run, "calls", null);
   expect(merchant.safeParse(incomplete).success).toBe(false);
 });
+
+import { cost } from "../src/features/lab/cost";
+import { discovery } from "../src/features/lab/discovery";
+
+test("a lost cost row or an unavailable saved source invalidates the comparison", () => {
+  const snapshot = cost.parse(fixture("cost"));
+  const group = Object.values(snapshot.study.scenarios)[0];
+  if (!group) throw Error("No cost scenarios");
+  const first = Object.values(group)[0];
+  if (!first) throw Error("No cost rows");
+  first.rows.pop();
+  expect(cost.safeParse(snapshot).success).toBe(false);
+  const archive = discovery.parse(fixture("discovery"));
+  archive.study.documents = {};
+  expect(discovery.safeParse(archive).success).toBe(false);
+});

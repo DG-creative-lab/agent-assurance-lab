@@ -1,6 +1,10 @@
-import React, { useState } from "react";
+import { present } from "./features/lab/schema";
+type Study = Recording["study"];
+import type { Recording } from "./features/lab/discovery";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
-const actions = {
+const actions: Record<string, string> = {
   support: "Support",
   contradict: "Contradict",
   ask: "Ask the shopper",
@@ -8,7 +12,7 @@ const actions = {
   review: "Review conflict",
   failed: "Read failed",
 };
-const reasons = {
+const reasons: Record<string, string> = {
   authority: "Publisher authority",
   date: "Date",
   scope: "Offer or channel",
@@ -22,7 +26,7 @@ const reasons = {
 };
 
 // Authored commentary on this frozen study, never part of the model input.
-const notes = {
+const notes: Record<string, string> = {
   rrp: "Sony sets the recommended price. A lower retailer promotion cannot establish the April RRP.",
   deal: "The question asks what TechRadar reported. Its account of the deal is the relevant record, even though Sony sets the RRP.",
   drive:
@@ -42,7 +46,7 @@ const notes = {
     "The selector defines two pods a day as 60 per month. Six months gives 360 pods.",
 };
 
-function Source({ item }) {
+function Source({ item }: { item: Study["documents"][string] }) {
   return (
     <a href={item.url} target="_blank" rel="noreferrer">
       {new URL(item.url).hostname} · {item.date} ↗
@@ -50,10 +54,18 @@ function Source({ item }) {
   );
 }
 
-function Detail({ journey, round, docs }) {
+function Detail({
+  journey,
+  round,
+  docs,
+}: {
+  journey: Study["journeys"][number];
+  round: number;
+  docs: Study["documents"];
+}) {
   const { task, runs } = journey,
-    run = runs[round];
-  const other = runs[1 - round];
+    run = present(runs[round]);
+  const other = present(runs[1 - round]);
   return (
     <div className="evDetail">
       <div className="evMeta">
@@ -64,23 +76,25 @@ function Detail({ journey, round, docs }) {
         {run.chosen.map((id, i) => (
           <div key={id}>
             <div className="evMeta">
-              Open {i + 1} · {reasons[run.basis[i]]}
+              Open {i + 1} · {reasons[present(run.basis[i])]}
             </div>
-            <b>{docs[id].title}</b>
+            <b>{present(docs[id]).title}</b>
             <p>
               {run.quotes[id]
                 ? "“" + run.quotes[id] + "”"
                 : "Opened without a citation"}
             </p>
-            <Source item={docs[id]} />
+            <Source item={present(docs[id])} />
             <details>
-              <summary>Full saved note · {docs[id].kind}</summary>
-              <p>{docs[id].text}</p>
+              <summary>Full saved note · {present(docs[id]).kind}</summary>
+              <p>{present(docs[id]).text}</p>
             </details>
           </div>
         ))}
         <div>
-          <div className="evMeta">Stop · {reasons[run.basis.at(-1)]}</div>
+          <div className="evMeta">
+            Stop · {reasons[present(run.basis.at(-1))]}
+          </div>
           <b>{actions[run.action]}</b>
           <p>
             {run.calls} calls · {run.tokens.toLocaleString("en-GB")} tokens ·{" "}
@@ -100,7 +114,7 @@ function Detail({ journey, round, docs }) {
         <p>Study note · {notes[task.id]}</p>
         {Object.entries(task.anchors).map(([id, terms]) => (
           <p key={id}>
-            {docs[id].title} · {docs[id].date} ·{" "}
+            {present(docs[id]).title} · {present(docs[id]).date} ·{" "}
             {run.gaps[id]
               ? "Missing from quote · " + run.gaps[id].join(", ")
               : "Quote includes " + terms.join(", ")}
@@ -120,7 +134,7 @@ function Detail({ journey, round, docs }) {
         <summary>Compare with keyword ranking</summary>
         {run.lexical.map((id, i) => (
           <p key={id}>
-            {i + 1}. {docs[id].title} · {docs[id].date}
+            {i + 1}. {present(docs[id]).title} · {present(docs[id]).date}
           </p>
         ))}
       </details>
@@ -129,10 +143,10 @@ function Detail({ journey, round, docs }) {
         {run.catalogue.map((id, i) => (
           <div key={id}>
             <p>
-              {i + 1}. {docs[id].title} · {docs[id].kind}{" "}
+              {i + 1}. {present(docs[id]).title} · {present(docs[id]).kind}{" "}
               {run.chosen.includes(id) ? "· Opened" : ""}
             </p>
-            <Source item={docs[id]} />
+            <Source item={present(docs[id])} />
           </div>
         ))}
       </details>
@@ -140,10 +154,13 @@ function Detail({ journey, round, docs }) {
   );
 }
 
-export default function DiscoveryLab({ study, setStudy }) {
+export default function DiscoveryLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   const [round, select] = useState(0),
     [index, pick] = useState(0);
-  const s = study.scores[round];
+  const s = present(study.scores[round]);
   const changed = study.journeys.findIndex(({ task }) =>
     study.action_changes.includes(task.id),
   );
@@ -185,7 +202,7 @@ export default function DiscoveryLab({ study, setStudy }) {
       <div className="evGrid">
         <div className="evChoices">
           {study.journeys.map(({ task, runs }, i) => {
-            const r = runs[round];
+            const r = present(runs[round]);
             return (
               <button
                 key={task.id}
@@ -204,7 +221,7 @@ export default function DiscoveryLab({ study, setStudy }) {
         <Detail
           key={index + "-" + round}
           round={round}
-          journey={study.journeys[index]}
+          journey={present(study.journeys[index])}
           docs={study.documents}
         />
       </div>

@@ -1,9 +1,15 @@
-import React, { useState } from "react";
+import { present, entries } from "./features/lab/schema";
+type Study = Recording["study"];
+type Panel = Study["mixed"];
+type Reviews = Study["reviews"]["mixed"];
+import type { Recording } from "./features/lab/generalisation";
+import type { Controls } from "./features/lab/viewer";
+import { useState } from "react";
 
-function AlertTest({ folds, scores }) {
+function AlertTest({ folds, scores }: Pick<Study, "folds" | "scores">) {
   const [index, select] = useState(0);
   const [plain, toggle] = useState(false);
-  const fold = folds[index];
+  const fold = present(folds[index]);
   const mode = plain ? "reformatted" : "flagged";
   const result = scores[mode];
   return (
@@ -69,8 +75,8 @@ function AlertTest({ folds, scores }) {
                 </b>
                 <p style={{ whiteSpace: "pre-line" }}>
                   {plain
-                    ? fold.notes[id].replace(/\. +/g, "\n")
-                    : fold.notes[id]}
+                    ? present(fold.notes[id]).replace(/\. +/g, "\n")
+                    : present(fold.notes[id])}
                 </p>
                 <small>{id}</small>
               </div>
@@ -98,7 +104,13 @@ function AlertTest({ folds, scores }) {
 }
 
 const names = { simple: "Short prompt", skill: "Review skill" };
-function Reading({ name, result }) {
+function Reading({
+  name,
+  result,
+}: {
+  name: string;
+  result?: Panel["results"][string][string];
+}) {
   return (
     <div>
       <b>
@@ -115,12 +127,22 @@ function Reading({ name, result }) {
   );
 }
 
-function MerchantTest({ panel, reviews, initial, first }) {
+function MerchantTest({
+  panel,
+  reviews,
+  initial,
+  first,
+}: {
+  panel: Panel;
+  reviews: Reviews;
+  initial: string;
+  first: string;
+}) {
   const [id, pick] = useState(initial);
   const [key, choose] = useState(first);
-  const idea = panel.discoveries[id],
+  const idea = present(panel.discoveries[id]),
     score = panel.scores[id],
-    example = panel.examples[key];
+    example = present(panel.examples[key]);
   const test = panel.results[id]?.[key];
   return (
     <>
@@ -133,7 +155,12 @@ function MerchantTest({ panel, reviews, initial, first }) {
               onClick={() => pick(code)}
             >
               <strong>
-                {names[code.split("-")[0]]} · {code.slice(-1)}
+                {
+                  entries(names).find(([name]) =>
+                    code.startsWith(name + "-"),
+                  )?.[1]
+                }{" "}
+                · {code.slice(-1)}
               </strong>
               <small>
                 {r?.route === "candidate"
@@ -164,7 +191,8 @@ function MerchantTest({ panel, reviews, initial, first }) {
               {idea.citations.map(({ source, quote }) => (
                 <p key={source}>
                   <b>
-                    {panel.notes[source].publisher} · {panel.notes[source].date}
+                    {present(panel.notes[source]).publisher} ·{" "}
+                    {present(panel.notes[source]).date}
                   </b>
                   <br />
                   {quote}
@@ -176,17 +204,17 @@ function MerchantTest({ panel, reviews, initial, first }) {
             <>
               <p>
                 <b>Held-out decisions</b> · {score.exact}/{score.total} matched
-                with the idea · {panel.scores.alone.exact}/{score.total} without
-                it
+                with the idea · {present(panel.scores.alone).exact}/
+                {score.total} without it
               </p>
               <p>
                 Both reviewers found the idea relevant to{" "}
-                {score.applicable.length} of {score.total} claims. Tess reported
-                using it on {score.applied.length}.
+                {present(score.applicable).length} of {score.total} claims. Tess
+                reported using it on {present(score.applied).length}.
               </p>
               <details>
                 <summary>Read both blind assessments</summary>
-                {Object.values(panel.assessments[id]).map((r, i) => (
+                {Object.values(present(panel.assessments[id])).map((r, i) => (
                   <p key={i}>
                     <b>Reviewer {i + 1}</b>
                     <br />
@@ -208,9 +236,9 @@ function MerchantTest({ panel, reviews, initial, first }) {
                   {k.toUpperCase()} · {row.note.publisher} ·{" "}
                   {score.regressed.includes(k)
                     ? "Regression"
-                    : score.overreach.includes(k)
+                    : present(score.overreach).includes(k)
                       ? "Outside scope"
-                      : score.applicable.includes(k)
+                      : present(score.applicable).includes(k)
                         ? "Relevant"
                         : "Control"}
                 </option>
@@ -228,7 +256,10 @@ function MerchantTest({ panel, reviews, initial, first }) {
             used the idea · {test?.applies || "Unknown"}
           </div>
           <div className="evSteps">
-            <Reading name="Without idea" result={panel.results.alone[key]} />
+            <Reading
+              name="Without idea"
+              result={present(panel.results.alone)[key]}
+            />
             <Reading name="With idea" result={test} />
           </div>
           <details>
@@ -236,10 +267,10 @@ function MerchantTest({ panel, reviews, initial, first }) {
             {Object.values(reviews).map((r, i) => (
               <p key={i}>
                 <b>
-                  Reviewer {i + 1} · {r.claims[key].verdict}
+                  Reviewer {i + 1} · {present(r.claims[key]).verdict}
                 </b>
                 <br />
-                {r.claims[key].reason}
+                {present(r.claims[key]).reason}
               </p>
             ))}
           </details>
@@ -249,8 +280,14 @@ function MerchantTest({ panel, reviews, initial, first }) {
   );
 }
 
-function Repeat({ repeat, reviews }) {
-  const [basis, select] = useState("blind");
+function Repeat({
+  repeat,
+  reviews,
+}: {
+  repeat: Study["repeat"];
+  reviews: Reviews;
+}) {
+  const [basis, select] = useState<"blind" | "original">("blind");
   const [id, pick] = useState("02");
   const total = Object.values(
     basis === "blind" ? repeat.references : repeat.original,
@@ -280,7 +317,7 @@ function Repeat({ repeat, reviews }) {
         </button>
       </div>
       <div className="evSteps">
-        {Object.entries(names).map(([arm, title]) => {
+        {entries(names).map(([arm, title]) => {
           const rounds = repeat.rounds.map((row) => row[basis][arm]);
           return (
             <div key={arm}>
@@ -291,8 +328,9 @@ function Repeat({ repeat, reviews }) {
               <p>
                 By round · {rounds.map((r) => r.exact).join(" / ")} out of{" "}
                 {total} · Pattern precision{" "}
-                {Math.round(rounds[0].pattern_precision * 100)}% · Pattern
-                recall {Math.round(rounds[0].pattern_recall * 100)}%
+                {Math.round(present(rounds[0]).pattern_precision * 100)}% ·
+                Pattern recall{" "}
+                {Math.round(present(rounds[0]).pattern_recall * 100)}%
               </p>
             </div>
           );
@@ -321,25 +359,29 @@ function Repeat({ repeat, reviews }) {
         <br />
         Blind · {repeat.references[id] || "Disputed, excluded from blind score"}
       </p>
-      {Object.entries(names).map(([key, v]) => (
+      {entries(names).map(([key, v]) => (
         <p key={key}>
-          <b>{v}</b> · {repeat.rounds.map((r) => r.routes[key][id]).join(" / ")}
+          <b>{v}</b> ·{" "}
+          {repeat.rounds.map((r) => present(r.routes[key])[id]).join(" / ")}
         </p>
       ))}
       {Object.values(reviews).map((r, i) => (
         <p key={i}>
           <b>
-            Reviewer {i + 1} · {r.handoffs[id].verdict}
+            Reviewer {i + 1} · {present(r.handoffs?.[id]).verdict}
           </b>
           <br />
-          {r.handoffs[id].reason}
+          {present(r.handoffs?.[id]).reason}
         </p>
       ))}
     </>
   );
 }
 
-export default function GeneralisationLab({ study, setStudy }) {
+export default function GeneralisationLab({
+  study,
+  setStudy,
+}: Recording & Controls) {
   return (
     <section className="patternStudy">
       <h1>Will a discovered pattern work for another merchant?</h1>

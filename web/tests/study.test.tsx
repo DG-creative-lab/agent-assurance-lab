@@ -125,3 +125,14 @@ test("viewer errors leave navigation available", async () => {
   await userEvent.setup().click(screen.getByRole("button"));
   expect(back).toHaveBeenCalledOnce();
 });
+
+import { PatternReview } from "../src/AuthorityLab";
+test("a denied pattern review cannot display or activate a draft", async () => {
+  const api = vi.fn(async () => {
+    throw Error("Unavailable");
+  });
+  render(<PatternReview api={api} visit={vi.fn()} />);
+  expect((await screen.findByRole("alert")).textContent).toBe("Unavailable");
+  expect(api.mock.calls).toEqual([["lab-recording", { study: "authority" }]]);
+  expect(screen.queryByRole("button")).toBeNull();
+});
