@@ -88,3 +88,15 @@ Startup JS fell 32.9%. It is 15,192 bytes above the exploratory split. The produ
 1. Use separate clean directories. Install from each lockfile and build each revision as above. In the candidate run `npm --prefix web run check:assets` and `npm --prefix web run measure`. The CI gate follows static imports and HTML references, checks the two raw byte ceilings and requires a deferred Lab entry.
 2. For the original app, copy only the candidate's `web/e2e/host.py` into the same path under the control. In a disposable copy of the candidate Playwright config change the workspace server's working directory to the control root. Keep the candidate test and browser. Run the same measure command. Compare the resource logs and each manifest with the output files. Keep ports free and start fresh hosts.
 3. Time production build commands as above and candidate `./node_modules/.bin/tsc --noEmit` separately. To reproduce the edit comparison use disposable sources, an open standalone chat and the same Chromium. Change the visible “Standalone chats” label five times. Time from file write to the new text in the page on an animation frame. Rebuild and reload the original each time. Use the [development proxy](../web/README.md) and React refresh for the candidate. Restore sources and rebuild before further tests.
+
+## Integration check after the cost projection update
+
+[PR 62](https://github.com/DG-creative-lab/agent-assurance-lab/pull/62) reached main during migration. Repeated the same five-run browser protocol against `dfb3e07` and the integrated `aacacfd` build. All 33 control tests passed. The additional cost details and checks live in the deferred Lab. The earlier build and edit timings above predate this integration.
+
+| Journey | Main first (ms) | Candidate first (ms) | Main repeat (ms) | Candidate repeat (ms) |
+| --- | --- | --- | --- | --- |
+| Chat | 158 (151–287) | 117 (110–145) | 66 (60–69) | 69 (67–70) |
+| Commerce | 68 (63–70) | 70 (62–72) | 62 (59–66) | 65 (62–77) |
+| Reader | 70 (67–84) | 92 (89–105) | 62 (60–64) | 73 (68–82) |
+
+Main loads 591,153 JS bytes (591,453 transferred) on every route. Initial JS remains 395,735 bytes (396,035 transferred), a 33.1% reduction. Reader loads another 228,850 JS bytes for 624,585 total (625,185 transferred). CSS sizes and request counts match the previous table. The app keeps the smaller initial load at a median 22 ms first Reader cost on loopback. The samples do not predict internet or provider latency.

@@ -114,7 +114,7 @@ For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evalu
 
 ## Adding a feature
 
-Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then type the component and its callers. The source check rejects new untyped application and test files. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md).
+Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then type the component and its callers. The source check rejects new untyped application and test files. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md). See the [migration evidence and rollback rehearsal](../docs/frontend-readiness.md).
 
 Run `npm --prefix web test` for the Vitest helper, contract and component suites. The six helper suites and the Python-backed skill replay and cost projection suites retain their original assertions. Vitest renders the actual TSX components. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.
 
