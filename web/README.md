@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Source options and limits](../docs/market-and-integrations.md) · [Evaluation protocol](../docs/commerce-pilot.md)
 
-Run from the repository root with Python 3.12+, Node.js and npm. The install needs registry access or a populated npm cache. After installation the build and Rules mode run offline. A configured personal workspace starts in billable OpenAI mode.
+Run from the repository root with Python 3.12+, Node.js 22.18+ (22.x or 24+) and npm. The install needs registry access or a populated npm cache. After installation the build and Rules mode run offline. A configured personal workspace starts in billable OpenAI mode.
 
 ```sh
 npm --prefix web ci
@@ -111,3 +111,41 @@ python3 -B -m assurance_lab.commerce.adapters.shopify mock.shop slides 436957103
 ```
 
 For the separate [routing experiment](../docs/shopper-outcomes.md), open **Evaluations → Where did a single journey break down?** and change the headphone budget from £80 to £45. No network access is needed for that experiment.
+
+## Adding a feature
+
+Use `npm --prefix web run check` for type checking, lint and formatting. Write new application code in strict TS or TSX. Start with the response contract, exercise success and failure with fixtures, then type the component and its callers. The source check rejects new untyped application and test files. Run the [CI checks](../docs/ci.md) and compare the [offline baseline](../docs/frontend-baseline.md). See the [migration evidence and rollback rehearsal](../docs/frontend-readiness.md).
+
+Run `npm --prefix web test` for the Vitest helper, contract and component suites. The six helper suites and the Python-backed skill replay and cost projection suites retain their original assertions. Vitest renders the actual TSX components. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.
+
+For production browser checks run `npm exec -- playwright install --only-shell chromium` from web once, then `npm run build` and `npm run e2e`. Run `npm run measure` for five comparison samples. The fixture starts both Python modes on loopback ports 18765 and 18767, with disposable storage, no personal configuration and outbound connections blocked. Synthetic failure traces stay in the ignored .local/browser-results directory.
+
+## Frontend development
+
+For optional React hot updates, first build once with `npm run build` in web. Run `npm run dev:host` and `npm run dev` there in separate terminals. Open http://127.0.0.1:5173. This development proxy accepts same-origin JSON calls to the disposable Rules host on 18766. Its temporary projects disappear on shutdown. Keep credentials out of this mode. Test callbacks and access using the production browser checks.
+
+The normal make targets need no Vite process. Python takes a snapshot of the Vite manifest, entry HTML, icon and reachable JS and CSS at startup. Restart after rebuilding. On an incomplete build, run `npm ci` and `npm run build` in web before restarting the matching Python revision. See [rollback](../docs/decisions/0008-frontend.md#sequence-and-recovery).
+
+### API coverage
+
+Use [post](src/shared/api.ts) with a feature-owned Zod Mini schema. Parse unknown input once and derive component types from the output. Keep server-provided export text intact. Set readOnly only for a side-effect-free request. Never automatically retry a write or log credentials.
+
+| Boundary | Contract |
+| --- | --- |
+| projects, new-project, open and catalogue | [Shell projections](src/app/contracts.ts), including scope consistency on open |
+| connect/begin, finish and forget | [Ephemeral connection](src/features/connection/api.ts) |
+| Message, planning, upload, project knowledge and review | [Chat](src/features/chat/contracts.ts) and [knowledge](src/features/knowledge/contracts.ts) projections |
+| Observation, acquisition, probe and traffic | Source attempts, plans, approvals, usage, receipts and state |
+| Evidence, reader and validation | Claim, passage, ordered steps, review, feedback and replay contracts |
+| Lab history, release, recording and simulations | [Viewer contracts](src/features/lab/viewer.tsx) and [simulation responses](src/features/lab/simulations.ts) |
+
+[Workspace actions](src/app/contracts.ts) map allowed endpoints to response schemas. The Lab validates recordings inside the deferred viewer so ordinary chat does not load the study schemas. The paired simulation preserves the host JSON for replay, including integral floats.
+
+The sole standalone script is [the independent review template](challenge-review.html). The evaluation team maintains its inline JavaScript for direct offline use and the Python template consumer. Keep the blind packet placeholder and content policy intact. The browser suite downloads the form and saves a draft without network access. The Python suite covers generation and review import. The ESLint configuration remains a Node module. Vite emits browser JavaScript in the ignored dist directory.
+
+
+### Reading the historical studies
+
+The Lab maps catalogue IDs to reviewed components. Python still decides which studies a visitor may read. The viewers validate the fields they display and reject incomplete joins. They do not establish publication approval or authenticate an archive. The original skill JSON and its verified identifier come from the server.
+
+Some historical viewers retain authored explanations, case names, initial selections and comparisons for a particular panel. Check those against the saved panel before replacing a recording. Cost views show the supplied scenario estimates in microdollars converted to USD. They do not fetch current prices or approve a run. See [versioned projections](../docs/cost-study.md) for measured usage, simulated estimates and separate assessments. Server annotations and archive relocation remain separate work in #34 and #33.

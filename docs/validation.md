@@ -2,7 +2,7 @@
 
 The [calibration replay](calibration.md) separates necessary questions, useful lookups and avoidable uncertainty. [Open the operator study](http://127.0.0.1:8765/#lab/calibration).
 
-[Open the recorded lab](http://127.0.0.1:8765/#lab/validation) · [Fictional cases](../tests/validation_cases.py) · [Recorded decisions](../web/src/validation-run.json) · [Replay policy](../web/src/validation.mjs)
+[Open the recorded lab](http://127.0.0.1:8765/#lab/validation) · [Fictional cases](../tests/validation_cases.py) · [Recorded decisions](../web/src/validation-run.json) · [Replay policy](../web/src/validation.ts)
 
 **Ask for a decision the user owns. Look for a fact an authorised source can settle. Withhold a claim when evidence runs out or conflicts.** An explicit negative can be a useful answer. In the [retrieval study](retrieval-study.md), a source about servicing looked relevant to repair time. A high retrieval score could not settle whether those are the same service.
 
@@ -77,7 +77,7 @@ Each row reuses the same observations. Counts and costs are estimates of running
 ```sh
 make check PYTHON=.venv/bin/python
 .venv/bin/python -B -m tests.validation_local
-node --test web/tests/*.test.mjs
+npm --prefix web test
 npm --prefix web run build
 ```
 

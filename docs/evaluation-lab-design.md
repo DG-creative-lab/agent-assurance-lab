@@ -66,17 +66,17 @@ The [catalogue](../assurance_lab/evaluation/domain.py) and [application gate](..
 
 ### What each recording verifies
 
-The [study dispatcher](../assurance_lab/bootstrap.py) and [web views](../web/src/Study.jsx) handle the catalogue as follows. A successful access check permits a read. It says nothing about the quality of a study or permission to release a change.
+The [study dispatcher](../assurance_lab/bootstrap.py) and [web views](../web/src/Study.tsx) handle the catalogue as follows. A successful access check permits a read. It says nothing about the quality of a study or permission to release a change.
 
 | Catalogue IDs | What happens on open |
 | --- | --- |
-| [`skills`](../web/src/SkillLab.jsx) | The server runs the [same verification as the CLI](skill-lifecycle.md#reproduce-review-and-roll-back). Operators can inspect and export that historical decision. [Releases](../web/src/EvaluationLab.jsx) reads the active version separately. |
+| [`skills`](../web/src/SkillLab.tsx) | The server runs the [same verification as the CLI](skill-lifecycle.md#reproduce-review-and-roll-back). Operators can inspect and export that historical decision. [Releases](../web/src/EvaluationLab.tsx) reads the active version separately. |
 | `transfer`, `calibration`, `discovery`, `authority`, `lessons`, `formation`, `generalisation`, `falsification`, `failures`, `adaptive` | Study-specific server replays check saved inputs and recordings and recalculate results. Pattern review also checks later evidence against the lesson version. |
 | [`cost`](cost-study.md#reproduce-offline) | The server verifies the versioned simulation definition, ordered model requests and original result. The view separates measured usage from projected costs. The offline CLI can compare alternative prices or timing and reassess the same projection with a different evaluator. |
 | `sources`, `substitutions` | The server verifies the hybrid reference and recomputes its analysis. Substitutions also replays the comparison profiles. The other source benchmark, claim and holdout summaries are saved measurements. |
-| [`validation`](../web/src/validation.mjs), [`merchant`](../web/src/MerchantLab.jsx), [`reader`](../web/src/ReaderLab.jsx) | The browser rescores saved decisions under selected limits or recounts matches and usage. These views rely on the supplied rows. |
+| [`validation`](../web/src/validation.ts), [`merchant`](../web/src/MerchantLab.tsx), [`reader`](../web/src/ReaderLab.tsx) | The browser rescores saved decisions under selected limits or recounts matches and usage. These views rely on the supplied rows. |
 | `challenges`, `repeats`, `completeness`, `memory`, `retrieval` | Display saved measurements and analysis with local filtering or counts. The web read does not run a qualification check. A separately requested memory run is a new calculation. |
-| `single`, `paired`, [`cycle`](../web/src/CycleLab.jsx) | No archive read. The simulations require an explicit start. The guide links to the comparison without asserting a release outcome. |
+| `single`, `paired`, [`cycle`](../web/src/CycleLab.tsx) | No archive read. The simulations require an explicit start. The guide links to the comparison without asserting a release outcome. |
 
 ## Target design
 
@@ -110,7 +110,7 @@ Project actions remain reachable from chat and Sources. A client should see thei
 
 ### Mapping earlier views to the new Lab
 
-The earlier Lab requested a synthetic baseline on mount and bundled every recording. The [new interface](../web/src/EvaluationLab.jsx) first loads the permitted catalogue. The following map records the migration from the earlier views.
+The earlier Lab requested a synthetic baseline on mount and bundled every recording. The [new interface](../web/src/EvaluationLab.tsx) first loads the permitted catalogue. The following map records the migration from the earlier views.
 
 | Earlier surface | Earlier behaviour | Destination |
 | --- | --- | --- |

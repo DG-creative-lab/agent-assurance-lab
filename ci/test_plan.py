@@ -10,7 +10,15 @@ class SelectionTests(unittest.TestCase):
     def test_impact(self):
         for paths, expected in [
             (["README.md", "docs/workspace.md"], []),
-            (["web/src/Reader.jsx"], ["web"]),
+            (["web/src/Reader.tsx"], ["web"]),
+            (["web/tests/reader.test.ts"], ["web"]),
+            (["web/tsconfig.json"], ["web"]),
+            (["web/eslint.config.mjs"], ["web"]),
+            (["web/vite.config.ts"], ["web"]),
+            (["assurance_lab/commerce/adapters/http.py"], ["python", "web"]),
+            (["web/e2e/host.py"], ["python", "web"]),
+            (["web/src/Reader.tsx"], ["web"]),
+            (["web/scripts/check-source.ts"], ["web"]),
             (["web/package-lock.json"], ["web"]),
             (["docs/uk-shopping-quality.csv"], ["python"]),
             (["web/challenge-review.html"], ["python", "web"]),
@@ -24,7 +32,7 @@ class SelectionTests(unittest.TestCase):
             (["assurance_lab/plugins/ai_visibility/domain.py"], ["postgres", "python"]),
             (["assurance_lab/contracts.py"], ["postgres", "python"]),
             (["assurance_lab/workspace/domain.py"], ["postgres", "python"]),
-            (["web/icon.svg", "migrations/002_catalogue.sql"], ["postgres", "web"]),
+            (["web/public/icon.svg", "migrations/002_catalogue.sql"], ["postgres", "web"]),
         ]:
             with self.subTest(paths=paths):
                 self.assertEqual(select(paths), expected)
