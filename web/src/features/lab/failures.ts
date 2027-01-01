@@ -30,10 +30,14 @@ const reviewsSchema = obj({
   x: dict(obj({ action: s, reason: s, verdict: s, why: s })),
   y: dict(obj({ action: s, reason: s, verdict: s, why: s })),
 });
+// The failure study pairs both methods on each pass, reversing order on pass two.
+const arms = ["ordinary", "falsify"] as const;
+export const failureRounds = [1, 2] as const;
+const round = z.literal(failureRounds);
 const rowsSchema = obj({
   id: s,
-  round: n,
-  arm: s,
+  round,
+  arm: z.enum(arms),
   action: s,
   plan: obj({ action: s, finding: s, quote: s, reason: s }),
   decision: obj({ finding: s, quote: s, reason: s, action: optional(s) }),
@@ -84,7 +88,7 @@ const splitsSchema = obj({
     obj({
       id: s,
       issue: s,
-      rounds: obj({ ordinary: list(n), falsify: list(n) }),
+      rounds: obj({ ordinary: list(round), falsify: list(round) }),
       persistent: b,
     }),
   ),
@@ -104,22 +108,27 @@ const studySchema = obj({
   release: s,
 });
 export const failures = obj({ study: studySchema }).check(
-  z.refine(
-    ({ study }) =>
-      study.panel.cases.every((c) =>
-        [c.start, ...c.menu].every((id) =>
-          Object.hasOwn(study.panel.sources, id),
-        ),
-      ) &&
-      sameMembers(
-        study.panel.cases.map((c) => c.id),
-        Object.keys(study.targets),
-      ) &&
-      study.panel.cases.every(
+  z.refine(({ study }) => {
+    const { panel, rows, targets, splits } = study;
+    const ids = panel.cases.map((c) => c.id);
+    return (
+      sameMembers(ids, Object.keys(targets)) &&
+      panel.cases.every(
         (c) =>
-          Object.hasOwn(study.splits, c.split) &&
-          study.rows.some((r) => r.id === c.id),
-      ),
-  ),
+          Object.hasOwn(splits, c.split) &&
+          [c.start, ...c.menu].every((id) => Object.hasOwn(panel.sources, id)),
+      ) &&
+      arms.every((arm) =>
+        failureRounds.every((pass) =>
+          sameMembers(
+            ids,
+            rows
+              .filter((r) => r.arm === arm && r.round === pass)
+              .map((r) => r.id),
+          ),
+        ),
+      )
+    );
+  }),
 );
 export type Recording = z.infer<typeof failures>;

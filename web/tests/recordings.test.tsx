@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { recordings } from "../src/Study";
+import { failures } from "../src/features/lab/failures";
 import { repeats } from "../src/features/lab/repeats";
 import { merchant } from "../src/features/lab/merchant";
 
@@ -92,4 +93,46 @@ test("incomplete comparison arms and impossible scores are unavailable", () => {
   expect(substitutions.safeParse(comparison).success).toBe(false);
   comparison.study.comparisons = [];
   expect(substitutions.safeParse(comparison).success).toBe(false);
+});
+
+test("failure comparisons require exactly one result per case, method and pass", () => {
+  const data = failures.parse(fixture("failures"));
+  const { rows } = data.study;
+  const index = rows.findIndex(
+    (r) => r.id === "A2" && r.arm === "ordinary" && r.round === 2,
+  );
+  const removed = rows.splice(index, 1)[0];
+  if (index < 0 || !removed) throw Error("Missing A2 control");
+  expect(rows).toHaveLength(47);
+  expect(failures.safeParse(data).success).toBe(false);
+  const View = recordings.get("failures");
+  if (!View) throw Error("Missing failure viewer");
+  const html = renderToStaticMarkup(
+    <View
+      data={data}
+      api={vi.fn()}
+      save={vi.fn()}
+      setStudy={vi.fn()}
+      canRun={false}
+    />,
+  );
+  expect(html).toContain("Recording unavailable");
+  expect(html).not.toContain("Failures to investigate");
+  for (const replacement of [
+    { ...removed, round: 1 },
+    { ...removed, arm: "falsify" },
+    { ...removed, id: "other" },
+    { ...removed, arm: "other" },
+    { ...removed, round: 3 },
+  ]) {
+    expect(
+      failures.safeParse({
+        study: { ...data.study, rows: [...rows, replacement] },
+      }).success,
+    ).toBe(false);
+  }
+  rows.push(removed);
+  expect(failures.safeParse(data).success).toBe(true);
+  rows.push(removed);
+  expect(failures.safeParse(data).success).toBe(false);
 });

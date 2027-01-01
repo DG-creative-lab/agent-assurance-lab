@@ -3,7 +3,7 @@ type Study = Recording["study"];
 type Task = Study["panel"]["cases"][number];
 type Sources = Study["panel"]["sources"];
 type Split = Study["splits"][string];
-import type { Recording } from "./features/lab/failures";
+import { failureRounds, type Recording } from "./features/lab/failures";
 import type { Controls } from "./features/lab/viewer";
 import { useState } from "react";
 
@@ -102,9 +102,7 @@ function Attempt({
   const source = sources[row.action];
   return (
     <div>
-      <div className="evMeta">
-        {entries(arms).find(([arm]) => arm === row.arm)?.[1]}
-      </div>
+      <div className="evMeta">{arms[row.arm]}</div>
       <h3>
         {verdict[row.finding]} ·{" "}
         {row.issues.join(" · ") || (row.passed ? "Matched" : "Disputed")}
@@ -210,7 +208,7 @@ function Group({ study, split }: { study: Study; split: string }) {
           <h2>{task.claim}</h2>
           <p>{start.text}</p>
           <div className="evActions">
-            {[1, 2].map((n) => (
+            {failureRounds.map((n) => (
               <button
                 key={n}
                 aria-pressed={run === n}
@@ -225,7 +223,7 @@ function Group({ study, split }: { study: Study; split: string }) {
             {options.map((k) => present(sources[k]).title).join(" / ")}
           </p>
           <div className="evSteps" aria-live="polite">
-            {Object.keys(arms).map((arm) => (
+            {entries(arms).map(([arm]) => (
               <Attempt
                 key={arm + task.id + run}
                 row={present(
