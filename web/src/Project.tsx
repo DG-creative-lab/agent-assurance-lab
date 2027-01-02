@@ -1,6 +1,12 @@
 import type { Claim, Validation } from "./features/evidence/contracts";
 import ClaimCheck from "./ClaimCheck";
-import React, { useState, useEffect, useRef } from "react";
+import type { MessageDrafts } from "./features/chat/MessageDrafts";
+import React, {
+  useState,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -37,13 +43,15 @@ import { Suggestions, WorkingContext } from "./features/chat/Suggestions";
 export { EditDialog } from "./features/chat/EditDialog";
 type ProjectProps = LibraryProps & {
   chat?: Chat;
+  drafts: MessageDrafts;
+  messageKey: string;
   workspace: { options: Record<string, string>; connection: ConnectionConfig };
   edit: (type: "Project settings" | "Rename chat") => void;
   send: (data: ChatRequest & { engine: ModelRoute }) => Promise<void>;
   newChat: () => void;
   connection: ReturnType<typeof useConnection>;
   standalone: boolean;
-  fresh: () => void;
+  startNewChatHere: () => void;
   suggest: (data: Search) => Promise<SuggestionsData>;
   reviewMatch: (
     data: Review,
@@ -58,6 +66,8 @@ type Preview = { message: string; method: string } & {
   revision: number;
 };
 export function ProjectView({
+  drafts,
+  messageKey,
   state,
   chat,
   workspace,
@@ -66,7 +76,7 @@ export function ProjectView({
   newChat,
   connection,
   standalone,
-  fresh,
+  startNewChatHere,
   suggest,
   reviewMatch,
   validate,
@@ -80,8 +90,13 @@ export function ProjectView({
   example,
   openPlanner,
 }: ProjectProps) {
-  const [message, setMessage] = useState(""),
-    [entry, setEntry] = useState("question"),
+  // Keep apparent credentials local to this composer, never in the draft store.
+  const [privateInput, setPrivateInput] = useState("");
+  const draft = useSyncExternalStore(drafts.subscribe, () =>
+    drafts.read(messageKey),
+  );
+  const message = privateInput || draft;
+  const [entry, setEntry] = useState("question"),
     [basis, setBasis] = useState<PlanItem | null>(null),
     [file, pin] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -101,11 +116,14 @@ export function ProjectView({
     ? state.artefacts.find((a) => a.id === chat.basis)
     : basis;
   const doc = state.files.find((d) => d.id === (chat ? chat.file : file));
-  useEffect(() => {
+  // Finish conversation scrolling before the parent drawer restores focus.
+  // A passive effect would scroll the focused Menu out of view on Lab return.
+  useLayoutEffect(() => {
     if (chat) end.current?.scrollIntoView({ block: "end" });
   }, [chat]);
+  const keyPattern = /\bsk-[a-zA-Z0-9_-]{30,512}\b/;
   function containsKey() {
-    if (!/\bsk-[a-zA-Z0-9_-]{30,512}\b/.test(message)) return false;
+    if (!keyPattern.test(message)) return false;
     setError(
       config.demo
         ? "Keep API keys out of chat. Use Choose model to connect."
@@ -128,7 +146,6 @@ export function ProjectView({
         basis: origin?.id || null,
       });
       markReply(true);
-      setMessage("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed.");
     } finally {
@@ -210,7 +227,12 @@ export function ProjectView({
                 : "What would you like to investigate?"
         }
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={(e) => {
+          const value = e.target.value;
+          const sensitive = keyPattern.test(value);
+          setPrivateInput(sensitive ? value : "");
+          drafts.edit(messageKey, sensitive ? "" : value);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
@@ -511,7 +533,7 @@ export function ProjectView({
                 <Plus /> New chat
               </button>
               {!standalone && (
-                <button onClick={fresh}>New chat in project</button>
+                <button onClick={startNewChatHere}>New chat in project</button>
               )}
             </div>
             {error && <p role="alert">{error}</p>}

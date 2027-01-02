@@ -10,7 +10,7 @@ type LearningProps = {
   feedback: (fields: Record<string, unknown>) => Promise<unknown>;
   openItem: (item: Artefact) => void;
   focus?: string | null;
-  fresh: () => void;
+  openProject: () => void;
 };
 import { ReaderHistory } from "./Reader";
 import React, { useEffect, useState } from "react";
@@ -271,7 +271,7 @@ export default function Learning({
   feedback,
   openItem,
   focus,
-  fresh,
+  openProject,
 }: LearningProps) {
   const cases = [...(state.validation_cases || [])].reverse();
   const [map, toggle] = useState(standalone),
@@ -322,7 +322,7 @@ export default function Learning({
             Open Check a claim in this project. Save the decision and optionally
             link an observation and a prediction.
           </p>
-          <button onClick={fresh}>
+          <button onClick={openProject}>
             Go to project <ArrowRight />
           </button>
         </section>

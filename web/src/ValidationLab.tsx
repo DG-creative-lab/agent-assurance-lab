@@ -1,3 +1,4 @@
+import { ResultsTable } from "./shared/ResultsTable";
 import { present, entries } from "./features/lab/schema";
 import type { Limits, Metrics } from "./validation";
 import type { Recording } from "./features/lab/validation";
@@ -36,51 +37,49 @@ function Grid({
   limits: Limits;
 }) {
   return (
-    <div className="scoreWrap">
-      <table>
-        <thead>
-          <tr>
-            {[
-              "Policy",
-              "Correct",
-              "Precision",
-              "Recall",
-              "Clarify",
-              "Look up",
-              "Extra asks",
-              "p95",
-              "Calls",
-              "$/1k",
-              "Limits",
-            ].map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((s) => (
-            <tr
-              key={s.policy}
-              className={s.policy === candidate ? "selectedPolicy" : ""}
-            >
-              <td>{policies[s.policy]}</td>
-              <td>
-                {s.correct}/{s.total}
-              </td>
-              <td>{percent(s.precision)}</td>
-              <td>{percent(s.recall)}</td>
-              <td>{percent(s.ask)}</td>
-              <td>{percent(s.search)}</td>
-              <td>{s.wrongAsks}</td>
-              <td>{s.p95 === null ? "—" : (s.p95 / 1000).toFixed(2)}s</td>
-              <td>{s.calls}</td>
-              <td>{s.perThousand?.toFixed(3) ?? "—"}</td>
-              <td>{meets(s, limits) ? "Pass" : "Fail"}</td>
-            </tr>
+    <ResultsTable className="scoreWrap" label="Validation policy results">
+      <thead>
+        <tr>
+          {[
+            "Policy",
+            "Correct",
+            "Precision",
+            "Recall",
+            "Clarify",
+            "Look up",
+            "Extra asks",
+            "p95",
+            "Calls",
+            "$/1k",
+            "Limits",
+          ].map((h) => (
+            <th key={h}>{h}</th>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((s) => (
+          <tr
+            key={s.policy}
+            className={s.policy === candidate ? "selectedPolicy" : ""}
+          >
+            <td>{policies[s.policy]}</td>
+            <td>
+              {s.correct}/{s.total}
+            </td>
+            <td>{percent(s.precision)}</td>
+            <td>{percent(s.recall)}</td>
+            <td>{percent(s.ask)}</td>
+            <td>{percent(s.search)}</td>
+            <td>{s.wrongAsks}</td>
+            <td>{s.p95 === null ? "—" : (s.p95 / 1000).toFixed(2)}s</td>
+            <td>{s.calls}</td>
+            <td>{s.perThousand?.toFixed(3) ?? "—"}</td>
+            <td>{meets(s, limits) ? "Pass" : "Fail"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </ResultsTable>
   );
 }
 

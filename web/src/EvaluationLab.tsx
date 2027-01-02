@@ -1,3 +1,4 @@
+import { useDrawer } from "./shared/useDrawer";
 import { release, type ReleaseInfo, type LabApi } from "./features/lab/viewer";
 import { catalogueSchema, type Catalogue, type Project } from "./app/contracts";
 import type { History, ReviewProps } from "./features/knowledge/contracts";
@@ -9,7 +10,8 @@ type Props = Omit<ReviewProps, "page" | "log" | "actions" | "visit"> & {
     projectId: string;
     standalone: boolean;
     switchProject: (id: string, page: string) => void;
-    initial: string;
+    page: string;
+    show: Visit;
     exit: () => void;
   };
 import { historySchema } from "./features/knowledge/contracts";
@@ -23,7 +25,6 @@ import {
   FlaskConical,
   Folder,
   Inbox,
-  Menu,
   Network,
   Tag,
 } from "lucide-react";
@@ -156,13 +157,13 @@ export default function EvaluationLab(props: Props) {
     standalone,
     projects,
     switchProject,
-    initial,
+    page,
+    show,
     exit,
     save,
   } = props;
   const [catalogue, set] = useState<Catalogue | null>(null),
     [error, fail] = useState(""),
-    [page, show] = useState(initial),
     [menu, toggle] = useState(false),
     [log, update] = useState<History | null>(null);
   useEffect(() => {
@@ -193,13 +194,9 @@ export default function EvaluationLab(props: Props) {
     };
   }, [api, standalone, state.revision]);
   useEffect(() => {
-    history.replaceState(
-      null,
-      "",
-      "#lab/" + encodeURIComponent(page) + (standalone ? "" : "/" + projectId),
-    );
     window.scrollTo(0, 0);
-  }, [page, projectId, standalone]);
+  }, [page, projectId]);
+  const drawer = useDrawer("Lab menu", menu, toggle);
   const visit = (id: string) => {
     show(id);
     toggle(false);
@@ -245,17 +242,12 @@ export default function EvaluationLab(props: Props) {
   );
   return (
     <div className="shell evShell">
-      {menu && (
-        <button
-          className="veil"
-          aria-label="Close navigation"
-          onClick={() => toggle(false)}
-        />
-      )}
-      <aside className={menu ? "shown" : ""}>
+      {drawer.backdrop}
+      <aside {...drawer.panel}>
         <div className="brand">
           <Tess />
           Tess <span>/ Lab</span>
+          {drawer.close}
         </div>
         <nav aria-label="Evaluation Lab">
           <div className="label">Client project</div>
@@ -273,15 +265,9 @@ export default function EvaluationLab(props: Props) {
           Back to workspace
         </button>
       </aside>
-      <main>
+      <main inert={menu}>
         <header className="top">
-          <button
-            className="hamburger"
-            aria-label="Lab menu"
-            onClick={() => toggle(true)}
-          >
-            <Menu />
-          </button>
+          {drawer.trigger}
           <button onClick={exit}>Tess</button>
           <span>/</span> Evaluation Lab
           {catalogue && (

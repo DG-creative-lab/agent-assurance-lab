@@ -118,7 +118,26 @@ Use `npm --prefix web run check` for type checking, lint and formatting. Write n
 
 Run `npm --prefix web test` for the Vitest helper, contract and component suites. The six helper suites and the Python-backed skill replay and cost projection suites retain their original assertions. Vitest renders the actual TSX components. Use a small synthetic response with explicit fields in a `.test.tsx` file, pass the API as a prop and assert visible results and request order. The setup rejects unplanned fetch calls. Keep real execution settings and private data out of fixtures.
 
-For production browser checks run `npm exec -- playwright install --only-shell chromium` from web once, then `npm run build` and `npm run e2e`. Run `npm run measure` for five comparison samples. The fixture starts both Python modes on loopback ports 18765 and 18767, with disposable storage, no personal configuration and outbound connections blocked. Synthetic failure traces stay in the ignored .local/browser-results directory.
+### Browser checks
+
+From `web`, install the pinned engines once with `npm exec -- playwright install --only-shell chromium firefox webkit`. Run `npm run build` before these checks.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run e2e` | Full Chromium suite and focused Firefox and WebKit journeys |
+| `npm run e2e -- navigation.spec.ts` | Keyboard and navigation journeys on all three engines |
+| `npm run e2e -- --project=webkit` | WebKit alone. Substitute `firefox` or `chromium` for the other engines. |
+| `npm run measure` | Five Chromium comparison samples |
+
+The fixture serves disposable workspaces and demos on loopback ports 18765 and 18767. The development proxy also uses 5173 and 18766. The Python hosts block outbound connections and omit personal configuration. Playwright saves failure traces and screenshots under `.local/browser-results`. Use the project name in the failing test to repeat the same engine.
+
+The [navigation tests](e2e/navigation.spec.ts) exercise both mobile drawers, direct bookmarks, Back and Forward, draft isolation, revoked access, restricted visitor recordings and narrow results tables. Drafts are held in tab memory by tenant, project and chat. Reloading clears them. History contains only the destination.
+
+The [accessibility milestone](https://github.com/DG-creative-lab/agent-assurance-lab/milestone/1) passed 48 local browser checks against the changes integrated with `main` at `e03a9eb`. Chromium passed 32, Firefox passed 8 and WebKit passed 8. Each engine ran the same eight navigation journeys.
+
+An offline Chromium scan with axe-core 4.10.2 at 390 × 844 flagged `scrollable-region-focusable` on both `#lab/lessons` and `#lab/validation`. The repeat scan after the fix reported zero violations on these two pages using the WCAG 2.0 and 2.1 A and AA tags. This was a targeted local scan. The ongoing browser tests check behaviour directly, including left and right scrolling because WebKit originally accepted focus without scrolling.
+
+Before release, check both menus and the Lessons and Validation tables with a physical keyboard and a screen reader on a real device. Confirm focus, spoken names, column announcements and horizontal navigation. Playwright WebKit covers engine behaviour. Safari and iOS still need device checks.
 
 ## Frontend development
 

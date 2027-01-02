@@ -1,6 +1,12 @@
 import { test, expect, vi } from "vitest";
+import { MessageDrafts } from "../src/features/chat/MessageDrafts";
 import { request } from "../src/app/contracts";
-import { bookmark } from "../src/app/navigation";
+import {
+  bookmark,
+  draftKey,
+  fragment,
+  type Target,
+} from "../src/app/navigation";
 import { checkRevision } from "../src/app/Workspace";
 
 test("bookmarks only select projects in the current directory", () => {
@@ -112,4 +118,43 @@ test("a delayed Admin response cannot cross brands or authorise a later write", 
   ).rejects.toMatchObject({ kind: "denied" });
   expect(writes).toEqual(["North"]);
   expect(host).toHaveBeenCalledTimes(3);
+});
+
+test("addressable views round trip without exposing drafts or mixing brands", () => {
+  const items = [{ id: "same", name: "Coffee" }];
+  const targets: Target[] = [
+    { id: "same", view: "project", chat: "thread" },
+    { id: "same", view: "learning" },
+    { id: "new", view: "learning" },
+    { id: "same", view: "lab", study: "reader" },
+    { id: "new", view: "lab", study: "reader" },
+  ];
+  for (const target of targets)
+    expect(bookmark(fragment(target), items)).toEqual(target);
+  const key = draftKey("North", "same", "thread");
+  expect(key).not.toBe(draftKey("South", "same", "thread"));
+  expect(key).not.toBe(draftKey("North", "same", null));
+  expect(key).not.toBe(draftKey("North", "same", "other"));
+});
+
+test("a delivery can only retire the edit that was sent", () => {
+  const drafts = new MessageDrafts();
+  const key = draftKey("North", "same", "thread");
+  const other = draftKey("South", "same", "thread");
+  drafts.edit(key, "Repeat");
+  drafts.edit(other, "Repeat");
+  const first = drafts.onDelivery(key);
+  drafts.edit(key, "Second version");
+  drafts.edit(key, "Repeat");
+  first();
+  expect(drafts.read(key)).toBe("Repeat");
+  const second = drafts.onDelivery(key);
+  second();
+  expect(drafts.read(key)).toBe("");
+  expect(drafts.read(other)).toBe("Repeat");
+  const pending = drafts.onDelivery(other);
+  drafts.clear();
+  drafts.edit(other, "Repeat");
+  pending();
+  expect(drafts.read(other)).toBe("Repeat");
 });

@@ -1,3 +1,4 @@
+import { ResultsTable } from "./shared/ResultsTable";
 import { present, entries } from "./features/lab/schema";
 type Study = Recording["study"];
 import type { Recording } from "./features/lab/lessons";
@@ -217,41 +218,42 @@ export default function LessonLab({ study, setStudy }: Recording & Controls) {
         The same eight fictional claims were tested four ways. A full path needs
         the right answer, stopping point and a quote from each required record.
       </p>
-      <div className="hybridResults">
-        <table>
-          <thead>
-            <tr>
-              {[
-                "Instructions",
-                "Answers",
-                "Full paths",
-                "Early stops",
-                "Calls",
-                "Tokens",
-                "p95",
-              ].map((t) => (
-                <th key={t}>{t}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {entries(arms).map(([key, label]) => {
-              const s = totals[key];
-              return (
-                <tr key={key}>
-                  <th scope="row">{label}</th>
-                  <td>{s.correct}/8</td>
-                  <td>{s.path}/8</td>
-                  <td>{s.early}</td>
-                  <td>{s.calls}</td>
-                  <td>{s.tokens.toLocaleString("en-GB")}</td>
-                  <td>{(s.p95_ms / 1000).toFixed(1)} s</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ResultsTable
+        className="hybridResults"
+        label="Source authority lesson results"
+      >
+        <thead>
+          <tr>
+            {[
+              "Instructions",
+              "Answers",
+              "Full paths",
+              "Early stops",
+              "Calls",
+              "Tokens",
+              "p95",
+            ].map((t) => (
+              <th key={t}>{t}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {entries(arms).map(([key, label]) => {
+            const s = totals[key];
+            return (
+              <tr key={key}>
+                <th scope="row">{label}</th>
+                <td>{s.correct}/8</td>
+                <td>{s.path}/8</td>
+                <td>{s.early}</td>
+                <td>{s.calls}</td>
+                <td>{s.tokens.toLocaleString("en-GB")}</td>
+                <td>{(s.p95_ms / 1000).toFixed(1)} s</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </ResultsTable>
       <div className="evNext">
         <b>Adding the lesson · No release</b>
         {comparisons.slice(0, 2).map((c) => (

@@ -1,3 +1,4 @@
+import { useDrawer } from "../shared/useDrawer";
 import {
   Brief,
   Evidence,
@@ -54,6 +55,10 @@ type Props = WorkspaceProps &
   Opened & {
     initialChat: string | null;
     api: Client;
+    sendMessage: (
+      chat: string | null,
+      data: ChatRequest & { engine: ModelRoute },
+    ) => Promise<string | null>;
     apply: (state: Opened["state"]) => void;
   };
 import {
@@ -66,7 +71,6 @@ import {
   FileText,
   FlaskConical,
   Shapes,
-  Menu,
   MessageSquareText,
   Monitor,
   Plus,
@@ -83,7 +87,7 @@ import { Tess } from "../Identity";
 import "../identity.css";
 
 import { newProject as createProject } from "./contracts";
-import { useNavigation } from "./navigation";
+import { draftKey, useNavigation } from "./navigation";
 import { save, fileData } from "../shared/format";
 function projectCases(
   state: Opened["state"],
@@ -132,12 +136,14 @@ function projectCases(
 }
 export default function WorkspaceView({
   active,
+  drafts,
   projects,
   updateProject,
   switchProject,
   brand,
   connection,
   initialChat,
+  sendMessage,
   state,
   workspace,
   api,
@@ -147,16 +153,19 @@ export default function WorkspaceView({
   const standalone = projectId === "new";
   const {
     mode: currentMode,
+    study,
+    setStudy,
     menu,
     setMenu,
     editor,
     edit,
     chatId,
     setChat,
-    navigation,
+    captureNavigation,
     go,
   } = useNavigation(active, initialChat);
   const showingLab = currentMode === "lab";
+  const drawer = useDrawer("Menu", menu, setMenu, !showingLab);
   const mode = showingLab ? "project" : currentMode;
   const [memoryId, focusMemory] = useState<string | null>(null);
   const [tab, goTab] = useState<LibraryProps["tab"]>("chats");
@@ -164,6 +173,7 @@ export default function WorkspaceView({
   const [draft, update] = useState<Draft>({});
   const [modal, setModal] = useState<Modal | null>(null);
   const [generation, reset] = useState(0);
+  const messageKey = draftKey(state.tenant, state.id, chatId);
   const openChat = (id: string | null = null) => {
     setChat(id);
     update({});
@@ -171,8 +181,13 @@ export default function WorkspaceView({
     goTab("chats");
     go("project");
   };
-  const fresh = () => openChat(null);
-  const newChat = () => (standalone ? fresh() : switchProject("new"));
+  const openProject = () => openChat();
+  const startNewChatHere = () => {
+    drafts.edit(draftKey(state.tenant, state.id, null), "");
+    openProject();
+  };
+  const newChat = () =>
+    standalone ? startNewChatHere() : switchProject("new");
   const chat = state.chats.find((c) => c.id === chatId);
   const published = projectId === "Commerce";
   const [exportError, setExportError] = useState("");
@@ -228,24 +243,19 @@ export default function WorkspaceView({
     apply(result.state);
     return result;
   }
-  async function send({
-    engine,
-    ...fields
-  }: ChatRequest & { engine: ModelRoute }) {
-    const current = navigation.current;
-    const result = await change(
-      engine === "rules" ? "message" : "live",
-      { ...fields, chat: chatId },
-      engine === "rules" ? undefined : connection.headers(engine),
-    );
-    if (current === navigation.current) setChat(result.chat);
+  async function send(data: ChatRequest & { engine: ModelRoute }) {
+    const stillHere = captureNavigation();
+    const nextChat = await sendMessage(chatId, data);
+    if (stillHere()) setChat(nextChat);
   }
   async function submitEditor(values: Record<string, FormDataEntryValue>) {
     if (editor === "New project") {
+      const stillHere = captureNavigation();
       const item = await createProject({
         name: String(values.name ?? ""),
         instructions: String(values.instructions ?? ""),
       });
+      if (!stillHere()) return;
       updateProject(item);
       switchProject(item.id);
     } else if (editor === "Rename chat") {
@@ -338,10 +348,11 @@ export default function WorkspaceView({
           go,
         }}
         knowledgeFiles={() => {
-          fresh();
+          openProject();
           goTab("files");
         }}
-        initial={active.view === "lab" ? active.study : "inbox"}
+        page={study}
+        show={setStudy}
         exit={() => go("project")}
         record={() => {
           go("sources");
@@ -362,16 +373,11 @@ export default function WorkspaceView({
     <>
       <Activity mode={showingLab ? "hidden" : "visible"}>
         <div className="shell">
-          {menu && (
-            <button
-              className="veil"
-              aria-label="Close navigation"
-              onClick={() => setMenu(false)}
-            />
-          )}
-          <aside className={menu ? "shown" : ""}>
+          {drawer.backdrop}
+          <aside {...drawer.panel}>
             <div className="brand">
               <Tess /> Tess
+              {drawer.close}
             </div>
             <button className="new" onClick={newChat}>
               <Plus /> New chat
@@ -410,7 +416,7 @@ export default function WorkspaceView({
                   disabled={p.unavailable}
                   title={p.name}
                   onClick={() =>
-                    p.id === projectId ? fresh() : switchProject(p.id)
+                    p.id === projectId ? openProject() : switchProject(p.id)
                   }
                 >
                   <FolderOpen />
@@ -422,7 +428,7 @@ export default function WorkspaceView({
               {standalone ? "Standalone chats" : "Project chats"}
             </div>
             {!standalone && (
-              <button onClick={fresh}>
+              <button onClick={startNewChatHere}>
                 <Plus /> New chat in project
               </button>
             )}
@@ -458,16 +464,10 @@ export default function WorkspaceView({
               </div>
             </div>
           </aside>
-          <main key={mode + generation}>
+          <main inert={menu} key={mode + generation}>
             <header className="top">
-              <button
-                aria-label="Menu"
-                className="hamburger"
-                onClick={() => setMenu(true)}
-              >
-                <Menu />
-              </button>
-              <button className="breadcrumb" onClick={fresh}>
+              {drawer.trigger}
+              <button className="breadcrumb" onClick={openProject}>
                 {state.name}
               </button>
               <span className="slash">/</span>
@@ -507,6 +507,8 @@ export default function WorkspaceView({
             {mode === "project" && (
               <ProjectView
                 {...{
+                  drafts,
+                  messageKey,
                   state,
                   chat,
                   workspace,
@@ -534,7 +536,7 @@ export default function WorkspaceView({
                 newChat={newChat}
                 connection={connection}
                 standalone={standalone}
-                fresh={fresh}
+                startNewChatHere={startNewChatHere}
                 upload={(data) => change("upload", data)}
                 example={
                   published
@@ -648,7 +650,7 @@ export default function WorkspaceView({
             )}
             {mode === "learning" && (
               <Learning
-                {...{ standalone, state, api, openItem, fresh }}
+                {...{ standalone, state, api, openItem, openProject }}
                 focus={memoryId}
                 feedback={(fields) => change("validation-feedback", fields)}
               />

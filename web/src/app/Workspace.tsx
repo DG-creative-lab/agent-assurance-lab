@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { useIdentity } from "../Identity";
-import type { useConnection } from "../Connection";
+import { confirmsDelivery } from "../features/chat/delivery";
+import type { MessageDrafts } from "../features/chat/MessageDrafts";
+import type { ChatRequest } from "../features/chat/contracts";
+import type { ModelRoute, useConnection } from "../Connection";
 import { ApiError, validate } from "../shared/api";
 import {
   request,
   type Action,
+  type ResponseFor,
   openWorkspace,
   checkedWorkspace,
   type Legacy,
@@ -12,11 +16,12 @@ import {
   type Opened,
   type Project,
 } from "./contracts";
-import type { Target } from "./navigation";
+import { draftKey, type Target } from "./navigation";
 import WorkspaceView from "./WorkspaceView";
 
 export type WorkspaceProps = {
   active: Target;
+  drafts: MessageDrafts;
   projects: Project[];
   updateProject: (p: Project) => void;
   switchProject: (id: string, study?: string) => void;
@@ -29,7 +34,9 @@ type Load =
   | { status: "legacy"; legacy: Legacy; busy?: boolean; error?: string }
   | { status: "ready"; data: Opened };
 export function checkRevision(current: Opened["state"], value: unknown) {
-  const next = validate(stateSchema, value);
+  return verifyRevision(current, validate(stateSchema, value));
+}
+function verifyRevision(current: Opened["state"], next: Opened["state"]) {
   if (next.id !== current.id || next.tenant !== current.tenant)
     throw new ApiError("denied", "This project is unavailable.");
   if (next.revision < current.revision)
@@ -41,8 +48,9 @@ export function checkRevision(current: Opened["state"], value: unknown) {
 }
 
 export default function Workspace(props: WorkspaceProps) {
-  const { active } = props;
+  const { active, drafts } = props;
   const project = active.id === "new" ? null : active.id;
+  const startFresh = active.view === "project" && active.startFresh;
   const [load, set] = useState<Load>({ status: "loading" });
   const current = useRef<Opened["state"] | null>(null);
   const mounted = useRef(false);
@@ -54,33 +62,37 @@ export default function Workspace(props: WorkspaceProps) {
         if (controller.signal.aborted) return;
         if ("legacy" in data)
           return set({ status: "legacy", legacy: data.legacy });
+        if (startFresh)
+          drafts.edit(draftKey(data.state.tenant, data.state.id, null), "");
         current.current = data.state;
         set({ status: "ready", data });
       })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted)
-          set({
-            status: "failed",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Unable to open project.",
-          });
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.kind === "denied")
+          drafts.clear();
+        set({
+          status: "failed",
+          message:
+            error instanceof Error ? error.message : "Unable to open project.",
+        });
       });
     return () => {
       mounted.current = false;
       controller.abort();
     };
-  }, [project]);
+  }, [project, drafts, startFresh]);
 
   const api = useCallback(
     async <K extends Action>(
       action: K,
       body?: unknown,
       headers?: Record<string, string>,
+      confirm?: (response: ResponseFor<K>) => void,
     ) => {
       try {
         const result = await request({ project }, action, body, headers);
+        confirm?.(result);
         if (!mounted.current)
           throw new ApiError("cancelled", "Project closed.");
         return result;
@@ -90,13 +102,14 @@ export default function Workspace(props: WorkspaceProps) {
           error instanceof ApiError &&
           error.kind === "denied"
         ) {
+          drafts.clear();
           current.current = null;
           set({ status: "failed", message: error.message });
         }
         throw error;
       }
     },
-    [project],
+    [project, drafts],
   );
 
   if (load.status === "loading")
@@ -191,13 +204,37 @@ export default function Workspace(props: WorkspaceProps) {
     set({ status: "ready", data: { workspace, state: next } });
     if (project !== null) props.updateProject(next);
   }
+  async function sendMessage(
+    chat: string | null,
+    { engine, ...fields }: ChatRequest & { engine: ModelRoute },
+  ) {
+    const delivered = drafts.onDelivery(draftKey(state.tenant, state.id, chat));
+    const result = await api(
+      engine === "rules" ? "message" : "live",
+      { ...fields, chat, revision: state.revision },
+      engine === "rules" ? undefined : props.connection.headers(engine),
+      (response) => {
+        // A confirmed send retires its own draft even after a workspace switch.
+        // Only the still-mounted workspace can apply the returned state.
+        verifyRevision(state, response.state);
+        if (!confirmsDelivery(state, chat, fields.text, response))
+          throw new ApiError(
+            "unknown-outcome",
+            "Check the conversation before sending again.",
+          );
+        delivered();
+      },
+    );
+    apply(result.state);
+    return result.chat;
+  }
   const chat = active.view === "project" ? active.chat : null;
   const initialChat =
     chat && state.chats.some((c) => c.id === chat) ? chat : null;
   return (
     <WorkspaceView
       {...props}
-      {...{ workspace, state, initialChat, api, apply }}
+      {...{ workspace, state, initialChat, api, apply, sendMessage }}
     />
   );
 }

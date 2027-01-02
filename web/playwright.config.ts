@@ -3,6 +3,14 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   workers: 1,
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    ...(["firefox", "webkit"] as const).map((browserName) => ({
+      name: browserName,
+      testMatch: "**/navigation.spec.ts",
+      use: { browserName },
+    })),
+  ],
   outputDir: "../.local/browser-results",
   use: {
     baseURL: "http://127.0.0.1:18765",

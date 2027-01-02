@@ -40,9 +40,11 @@ npm --prefix web run check
 npm --prefix web test
 npm --prefix web run build
 npm --prefix web run check:assets
-(cd web && npm exec -- playwright install --only-shell chromium)
+(cd web && npm exec -- playwright install --only-shell chromium firefox webkit)
 npm --prefix web run e2e
 ```
+
+The [browser checks](../web/README.md#browser-checks) run the full suite in Chromium and repeat the navigation journeys in Firefox and WebKit. The same web step fails on any engine failure. Run `npm --prefix web run e2e -- navigation.spec.ts` after building for a focused comparison.
 
 The documentation check considers files tracked in Git. Stage new linked files before running it. The runner uses the PostgreSQL binaries supplied by Ubuntu 24.04. The fixture creates and removes its own cluster. CI uses no application keys, live database or project files.
 

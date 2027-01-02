@@ -78,7 +78,7 @@ jobs:
           npm test
           npm run build
           npm run check:assets
-          npm exec -- playwright install --with-deps --only-shell chromium
+          npm exec -- playwright install --with-deps --only-shell chromium firefox webkit
           npm run e2e
 
       - name: Confirm every selected suite passed
