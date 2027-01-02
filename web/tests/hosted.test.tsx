@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
   fireEvent,
 } from "@testing-library/react";
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
@@ -19,6 +20,10 @@ function responses(): Map<string, unknown> {
 
 const data = responses();
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.open = true;
+  };
+  Element.prototype.scrollIntoView ??= vi.fn();
   vi.stubGlobal("scrollTo", vi.fn());
   vi.stubGlobal("matchMedia", () =>
     Object.assign(new EventTarget(), { matches: true }),
@@ -149,11 +154,14 @@ test("expiry and an access denial clear cached workspace data", async () => {
 
 function navigate(label: string, hash = "#p/pilot") {
   const calls: string[] = [];
-  vi.stubGlobal("fetch", async (path: string) => {
-    calls.push(path);
-    const value = data.get(path.endsWith("/projects") ? label : path);
-    return value ? Response.json(value) : new Response(null, { status: 403 });
-  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string) => {
+      calls.push(path);
+      const value = data.get(path.endsWith("/projects") ? label : path);
+      return value ? Response.json(value) : new Response(null, { status: 403 });
+    }),
+  );
   history.replaceState(null, "", "/t/north" + hash);
   render(<Hosted />);
   return calls;
@@ -268,4 +276,117 @@ test("a hosted platform operator can use Rules and inspect recordings without lo
   expect(screen.queryByText("Compare Gemma")).toBeNull();
   expect(button("Gemma · Original")).toBeTruthy();
   expect(calls.some((p) => p.endsWith("/memory"))).toBe(false);
+});
+
+test("disabling a pinned method preserves chat history and allows an independent fresh chat", async () => {
+  const calls = await openArtefacts("fit");
+  expect(screen.queryByText("Use in new chat")).toBeNull();
+  fireEvent.click(button("Which pods?"));
+  await screen.findByRole("heading", { name: "Which pods?" });
+  expect(screen.getByText(/method is no longer available/)).toBeTruthy();
+  expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
+  expect(calls).toHaveLength(2);
+  fireEvent.click(
+    within(screen.getByRole("main")).getByRole("button", {
+      name: "New chat in project",
+    }),
+  );
+  const methods = screen.getByRole<HTMLSelectElement>("combobox", {
+    name: "Method",
+  });
+  expect(Array.from(methods.options, (option) => option.text)).toEqual([
+    "Auto method",
+    "Recommendation Fit",
+  ]);
+  const message = screen.getByRole("textbox", { name: "Message" });
+  fireEvent.change(message, { target: { value: "Which blend fits?" } });
+  fireEvent.keyDown(message, { key: "Enter" });
+  await screen.findByRole("heading", { name: "Which blend fits?" });
+  expect(calls.filter((p) => p.endsWith("/message"))).toHaveLength(1);
+  const request = vi.mocked(fetch).mock.calls.at(-1)?.[1];
+  expect(JSON.parse(String(request?.body))).toMatchObject({
+    chat: null,
+    basis: null,
+    method: "auto",
+  });
+  expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
+});
+
+test("an enabled plan can still be reused and its original chat accepts replies", async () => {
+  await openArtefacts("visibility");
+  const [reuse] = screen.getAllByText("Use in new chat");
+  if (!reuse) throw Error("Missing reuse action");
+  fireEvent.click(reuse);
+  expect(
+    screen.getByRole<HTMLSelectElement>("combobox", { name: "Method" }).value,
+  ).toBe("ai_visibility");
+  fireEvent.click(button("Which pods?"));
+  expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
+});
+
+test.each(["visibility", "user"])(
+  "%s imports ordinary observations and only offers available Shopify checks",
+  async (label) => {
+    const calls = navigate(label);
+    const enabled = label === "user";
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Record observation" }),
+    );
+    expect(screen.getByLabelText("Visible answer")).toBeTruthy();
+    expect(!!screen.queryByLabelText("Shopify variant JSON")).toBe(enabled);
+    fireEvent.change(screen.getByLabelText("Evidence source"), {
+      target: { value: "responses" },
+    });
+    expect(screen.getByLabelText("Provider JSON export")).toBeTruthy();
+    expect(!!screen.queryByLabelText("Shopify variant JSON")).toBe(enabled);
+    fireEvent.click(button("Close"));
+    fireEvent.click(button("Sources"));
+    expect(!!screen.queryByRole("button", { name: "Compare" })).toBe(enabled);
+    fireEvent.click(button("Record"));
+    expect(!!screen.queryByLabelText("Shopify variant JSON")).toBe(enabled);
+    fireEvent.click(button("Close"));
+    fireEvent.click(button("Plan investigation"));
+    expect(!!screen.queryByText("Check a public Shopify listing")).toBe(
+      enabled,
+    );
+    expect(calls).toHaveLength(2);
+  },
+);
+
+test("the retest dialog also respects the current import methods", async () => {
+  const calls = await openArtefacts("visibility");
+  fireEvent.click(button(/Harbour *Investigation brief/));
+  fireEvent.click(button("Plan a retest"));
+  fireEvent.click(button("Record a new observation"));
+  expect(screen.getByText("Record a retest")).toBeTruthy();
+  expect(screen.queryByLabelText("Shopify variant JSON")).toBeNull();
+  expect(calls).toHaveLength(2);
+});
+
+test("Lab displays the assigned project named new on arrival and after switching", async () => {
+  const calls = navigate("reserved", "#p/new/lab/inbox");
+  const selected = async (id: string, visit: number) => {
+    await waitFor(
+      () => {
+        const histories = calls.filter((path) => path.endsWith("/lab-history"));
+        expect(histories).toHaveLength(visit);
+        expect(histories.at(-1)).toContain("/p/" + id + "/");
+      },
+      { timeout: 5000 },
+    );
+    const select = await screen.findByRole<HTMLSelectElement>(
+      "combobox",
+      { name: "Client project" },
+      { timeout: 5000 },
+    );
+    expect(select.selectedOptions.item(0)?.text).toBe("Team " + id);
+    expect(screen.queryByRole("option", { name: "Select project" })).toBeNull();
+    expect(location.hash).toBe("#p/" + id + "/lab/inbox");
+    return select;
+  };
+  const first = await selected("new", 1);
+  fireEvent.change(first, { target: { value: "system" } });
+  const other = await selected("system", 2);
+  fireEvent.change(other, { target: { value: "new" } });
+  await selected("new", 3);
 });

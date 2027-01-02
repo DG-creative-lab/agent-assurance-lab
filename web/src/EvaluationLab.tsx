@@ -232,9 +232,11 @@ export default function EvaluationLab(props: Props) {
       value={projectId}
       onChange={(e) => switchProject(e.target.value, "inbox")}
     >
-      <option value="new" disabled>
-        Select project
-      </option>
+      {!hosted && (
+        <option value="new" disabled>
+          Select project
+        </option>
+      )}
       {projects.map((p) => (
         <option key={p.id} value={p.id} disabled={p.unavailable}>
           {p.name}

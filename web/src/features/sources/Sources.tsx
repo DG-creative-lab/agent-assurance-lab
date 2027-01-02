@@ -88,6 +88,8 @@ export function Import({
   event?: Attempt;
   retry?: boolean;
 }) {
+  const access = useWorkspaceAccess();
+  const canCompare = !access || (access.upload && access.shopify);
   const [attempt] = useState(() => crypto.randomUUID()),
     [status, result] = useState<string>(
       event && !retry ? event.status : "observed",
@@ -141,7 +143,7 @@ export function Import({
         });
         return;
       }
-      const shop = form.get("shopify"),
+      const shop = canCompare ? form.get("shopify") : null,
         file = form.get("file");
       if (!manual && !(file instanceof File)) throw Error("Choose an export.");
       if (shop instanceof File && shop.size)
@@ -385,40 +387,42 @@ export function Import({
                   label="Store visit date"
                 />
               </div>
-              <details open={!!retest?.offer}>
-                <summary>Check the shopper’s needs against Shopify</summary>
-                <p>
-                  Use the local connector’s variant file. Match the intended
-                  SKU, market and currency. Enter the myshopify.com domain as
-                  seller. Check the option value against the request.
-                </p>
-                <Field
-                  name="shopify"
-                  type="file"
-                  accept=".json,application/json"
-                  label="Shopify variant JSON"
-                />
-                <Field
-                  name="expected_variant"
-                  label="Intended variant ID (if known independently)"
-                  value={m.expected_variant}
-                />
-                <Permission merchant initial={event?.merchant?.permission} />
-                <div className="pair">
+              {canCompare && (
+                <details open={!!retest?.offer}>
+                  <summary>Check the shopper’s needs against Shopify</summary>
+                  <p>
+                    Use the local connector’s variant file. Match the intended
+                    SKU, market and currency. Enter the myshopify.com domain as
+                    seller. Check the option value against the request.
+                  </p>
                   <Field
-                    name="option"
-                    label="Option name"
-                    placeholder="Size"
-                    value={m.option}
+                    name="shopify"
+                    type="file"
+                    accept=".json,application/json"
+                    label="Shopify variant JSON"
                   />
                   <Field
-                    name="ceiling"
-                    label="Item budget in request"
-                    placeholder="80"
-                    value={m.ceiling}
+                    name="expected_variant"
+                    label="Intended variant ID (if known independently)"
+                    value={m.expected_variant}
                   />
-                </div>
-              </details>
+                  <Permission merchant initial={event?.merchant?.permission} />
+                  <div className="pair">
+                    <Field
+                      name="option"
+                      label="Option name"
+                      placeholder="Size"
+                      value={m.option}
+                    />
+                    <Field
+                      name="ceiling"
+                      label="Item budget in request"
+                      placeholder="80"
+                      value={m.ceiling}
+                    />
+                  </div>
+                </details>
+              )}
               {origin === "shopper" && (
                 <label>
                   Shopper feedback
@@ -524,19 +528,21 @@ export function Sources({
               </button>
             </div>
           ))}
-          <div className="source">
-            <div>
-              <h3>Shopify Storefront</h3>
-              <p>
-                Pair a dated variant file with an answer. Expand the Shopify
-                check in the form to compare price, availability and a required
-                option.
-              </p>
+          {access?.shopify !== false && (
+            <div className="source">
+              <div>
+                <h3>Shopify Storefront</h3>
+                <p>
+                  Pair a dated variant file with an answer. Expand the Shopify
+                  check in the form to compare price, availability and a
+                  required option.
+                </p>
+              </div>
+              <button onClick={() => start("manual")}>
+                <Plus /> Compare
+              </button>
             </div>
-            <button onClick={() => start("manual")}>
-              <Plus /> Compare
-            </button>
-          </div>
+          )}
           <div className="source">
             <div>
               <h3>Google Search Console</h3>

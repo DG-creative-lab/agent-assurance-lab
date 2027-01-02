@@ -25,9 +25,11 @@ from assurance_lab.workspace.domain import (
     VerifiedIdentity,
     VerifiedSession,
 )
+from tests.test_commerce import manual
 from tests.test_evidence_quality import CLAIM as CITED
 from tests.test_evidence_quality import LINK, SOURCE
 from tests.test_probes import overview
+from tests.test_shopper_outcomes import observation
 from tests.test_validation import CLAIM, NOTE
 
 NORTH = Project("north", "pilot")
@@ -383,6 +385,75 @@ class HostedTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     self.app(path + action, {})
         self.assertEqual(self.store.read(NORTH)["revision"], 1)
+
+    def test_disabled_chat_method_preserves_history_and_allows_a_fresh_chat(self):
+        self.role(USER, USER)
+        fields = {
+            "chat": None,
+            "basis": None,
+            "file": None,
+            "entry": "question",
+            "text": "Which blend fits?",
+        }
+        original = self.app(
+            self.prefix() + "message", fields | {"revision": 1, "method": VISIBILITY.plugin_id}
+        )
+        self.access.settings[NORTH] = frozenset({FIT.plugin_id})
+        prefix = self.prefix()
+        saved = self.app(prefix + "open", {})
+        self.assertTrue(saved["workspace"]["access"]["prepare"])
+        self.assertEqual(saved["state"]["chats"], original["state"]["chats"])
+        request = fields | {"revision": saved["state"]["revision"], "method": "auto"}
+        with self.assertRaises(PermissionError):
+            self.app(prefix + "message", request | {"chat": original["chat"]})
+        fresh = self.app(prefix + "message", request)
+        current, previous = fresh["state"]["chats"]
+        self.assertEqual(current["plan"]["inputs"]["method"], FIT.plugin_id)
+        self.assertEqual(previous, saved["state"]["chats"][0])
+
+    def test_hosted_shopify_import_requires_fit_and_import_permission(self):
+        self.role(USER, USER)
+        self.access.settings[NORTH] = frozenset({VISIBILITY.plugin_id})
+        prefix = self.prefix()
+        access = self.app(prefix + "open", {})["workspace"]["access"]
+        self.assertTrue(access["upload"])
+        self.assertFalse(access["shopify"])
+        fields = {"revision": 1, "chat": None, "parent": None}
+        catalogue = {"example": "roastworks"}
+        for action, payload in (
+            ("observe", fields | {"observation": observation()}),
+            ("product", catalogue),
+            ("plan", {"fields": {}, "catalogue": catalogue}),
+            (
+                "save-plan",
+                {
+                    "revision": 1,
+                    "chat": None,
+                    "inputs": {},
+                    "queries": [],
+                    "catalogue": catalogue,
+                    "variant": None,
+                },
+            ),
+        ):
+            with self.subTest(action=action), self.assertRaises(PermissionError):
+                self.app(prefix + action, payload)
+        ordinary = self.app(prefix + "observe", fields | {"observation": manual()})
+        self.assertTrue(ordinary["artefact"])
+        self.access.settings[NORTH] = METHODS
+        self.role(REVIEWER, REVIEWER)
+        self.assertFalse(self.app(self.prefix() + "open", {})["workspace"]["access"]["shopify"])
+        with self.assertRaises(PermissionError):
+            self.app(self.prefix() + "product", catalogue)
+        self.role(USER, USER)
+        prefix = self.prefix()
+        self.assertTrue(self.app(prefix + "open", {})["workspace"]["access"]["shopify"])
+        self.assertTrue(self.app(prefix + "product", catalogue)["variants"])
+        saved = self.app(
+            prefix + "observe",
+            fields | {"revision": ordinary["state"]["revision"], "observation": observation()},
+        )
+        self.assertTrue(saved["state"]["artefacts"][-1]["data"]["offer_check"]["meets"])
 
     def reader_data(self):
         document = overview()

@@ -9,6 +9,7 @@ export const rights = z.object({
   prepare: z.boolean(),
   validate: z.boolean(),
   upload: z.boolean(),
+  shopify: z.boolean(),
   download: z.boolean(),
   export: z.boolean(),
 });
@@ -19,4 +20,16 @@ export const WorkspaceAccess = createContext<
 >(undefined);
 export function useWorkspaceAccess() {
   return useContext(WorkspaceAccess);
+}
+
+// New chats can route automatically. Existing plans retain their original method.
+export function canPrepare(
+  access: { prepare: boolean } | undefined,
+  options: Record<string, string>,
+  pinned?: string,
+) {
+  return (
+    !access ||
+    (access.prepare && (pinned === undefined || Object.hasOwn(options, pinned)))
+  );
 }

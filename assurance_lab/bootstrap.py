@@ -577,6 +577,10 @@ class HostedDispatch:
         service = _commerce_dispatch(project, lambda operation: check(operation).scope)
 
         def run(method, data):
+            if method == "product" or (
+                method == "plan" and isinstance(data, dict) and data.get("catalogue") is not None
+            ):
+                check(Operation.IMPORT_EVIDENCE, FIT)
             return service("/api/" + method, data)
 
         if action in {"lab-recording", "lab-release"} or any(
@@ -638,6 +642,7 @@ class HostedDispatch:
                         "validate": scope.allows(Operation.REQUEST_OFFLINE_RUN)
                         and VISIBILITY in enabled,
                         "upload": scope.allows(Operation.IMPORT_EVIDENCE) and VISIBILITY in enabled,
+                        "shopify": scope.allows(Operation.IMPORT_EVIDENCE) and FIT in enabled,
                         "download": scope.can_export(ExportGrant.FILE),
                         "export": scope.can_export(ExportGrant.PROJECT),
                     },

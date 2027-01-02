@@ -1,4 +1,4 @@
-import { useWorkspaceAccess } from "./shared/access";
+import { canPrepare, useWorkspaceAccess } from "./shared/access";
 import type { Plan, Draft } from "./features/chat/contracts";
 import type { save as download, fileData as readFile } from "./shared/format";
 type Props = {
@@ -57,10 +57,7 @@ export default function Planner({
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const { fields, plan, product, catalogue, variant } = draft;
-  const editable =
-    !access ||
-    (access.prepare &&
-      (!plan || Object.hasOwn(workspace.options, plan.inputs.method)));
+  const editable = canPrepare(access, workspace.options, plan?.inputs.method);
   const f = {
     ...empty,
     method: Object.keys(workspace.options)[0] ?? "",
@@ -277,99 +274,105 @@ export default function Planner({
               </button>
             </div>
             {error && <p role="alert">{error}</p>}
-            <details open={!!product}>
-              <summary>Check a public Shopify listing</summary>
-              {product ? (
-                <>
-                  <p>
-                    <a target="_blank" rel="noreferrer" href={product.source}>
-                      {product.title} · {product.seller}
-                    </a>{" "}
-                    · {product.observed}
-                  </p>
-                  {catalogue?.example === "roastworks" && (
+            {access?.shopify !== false && (
+              <details open={!!product}>
+                <summary>Check a public Shopify listing</summary>
+                {product ? (
+                  <>
                     <p>
-                      The merchant describes a mixed pack with one decaf blend.
-                      Check the full contents before calling it all-decaf. This
-                      is a dated public example.
+                      <a target="_blank" rel="noreferrer" href={product.source}>
+                        {product.title} · {product.seller}
+                      </a>{" "}
+                      · {product.observed}
                     </p>
-                  )}
-                  <label>
-                    Returned variant
-                    <select
-                      value={variant}
-                      onChange={(e) =>
-                        update({
-                          ...draft,
-                          plan: null,
-                          variant: e.target.value,
-                        })
-                      }
+                    {catalogue?.example === "roastworks" && (
+                      <p>
+                        The merchant describes a mixed pack with one decaf
+                        blend. Check the full contents before calling it
+                        all-decaf. This is a dated public example.
+                      </p>
+                    )}
+                    <label>
+                      Returned variant
+                      <select
+                        value={variant}
+                        onChange={(e) =>
+                          update({
+                            ...draft,
+                            plan: null,
+                            variant: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="">Choose a variant</option>
+                        {product.variants.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.variant} · {v.id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {selected && (
+                      <p>
+                        {selected.available
+                          ? "Listed available"
+                          : "Listed unavailable"}{" "}
+                        · SKU {selected.sku || "unknown"} · Raw price{" "}
+                        {selected.raw_price}. Currency unconfirmed.
+                      </p>
+                    )}
+                    <button
+                      disabled={busy}
+                      onClick={() => update({ fields: f })}
                     >
-                      <option value="">Choose a variant</option>
-                      {product.variants.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.variant} · {v.id}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {selected && (
-                    <p>
-                      {selected.available
-                        ? "Listed available"
-                        : "Listed unavailable"}{" "}
-                      · SKU {selected.sku || "unknown"} · Raw price{" "}
-                      {selected.raw_price}. Currency unconfirmed.
-                    </p>
-                  )}
-                  <button disabled={busy} onClick={() => update({ fields: f })}>
-                    Detach listing
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p>
-                    Inspect a saved Ajax product file without visiting the
-                    store. A listing cannot prove which item a shopper received.
-                  </p>
-                  <button
-                    disabled={busy}
-                    className="bare"
-                    onClick={() => attach(null)}
-                  >
-                    Load Roastworks observation
-                  </button>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      attach(new FormData(e.currentTarget));
-                    }}
-                  >
-                    <label>
-                      Public product page URL
-                      <input name="url" type="url" required />
-                    </label>
-                    <label>
-                      Observation date
-                      <input required name="observed" type="date" />
-                    </label>
-                    <label>
-                      Product JSON
-                      <input
-                        name="productFile"
-                        type="file"
-                        accept=".json"
-                        required
-                      />
-                    </label>
-                    <button type="submit" disabled={busy}>
-                      Inspect product
+                      Detach listing
                     </button>
-                  </form>
-                </>
-              )}
-            </details>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Inspect a saved Ajax product file without visiting the
+                      store. A listing cannot prove which item a shopper
+                      received.
+                    </p>
+                    <button
+                      disabled={busy}
+                      className="bare"
+                      onClick={() => attach(null)}
+                    >
+                      Load Roastworks observation
+                    </button>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        attach(new FormData(e.currentTarget));
+                      }}
+                    >
+                      <label>
+                        Public product page URL
+                        <input name="url" type="url" required />
+                      </label>
+                      <label>
+                        Observation date
+                        <input required name="observed" type="date" />
+                      </label>
+                      <label>
+                        Product JSON
+                        <input
+                          name="productFile"
+                          type="file"
+                          accept=".json"
+                          required
+                        />
+                      </label>
+                      <button type="submit" disabled={busy}>
+                        Inspect product
+                      </button>
+                    </form>
+                  </>
+                )}
+              </details>
+            )}
           </>
         )}
       </div>

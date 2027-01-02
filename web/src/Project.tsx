@@ -1,3 +1,4 @@
+import { canPrepare } from "./shared/access";
 import type { Claim, Validation } from "./features/evidence/contracts";
 import ClaimCheck from "./ClaimCheck";
 import type { MessageDrafts } from "./features/chat/MessageDrafts";
@@ -120,6 +121,11 @@ export function ProjectView({
   const box = useRef<HTMLTextAreaElement>(null),
     end = useRef<HTMLDivElement>(null);
   const busy = activity !== "idle";
+  const canSend = canPrepare(
+    workspace.access,
+    workspace.options,
+    chat?.plan?.inputs.method ?? basis?.data.inputs.method,
+  );
   const phase =
     activity === "thinking" || activity === "searching" ? activity : "ready";
   const origin = chat
@@ -143,7 +149,7 @@ export function ProjectView({
   }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!message.trim() || busy || containsKey()) return;
+    if (!canSend || !message.trim() || busy || containsKey()) return;
     setActivity("thinking");
     setError("");
     try {
@@ -373,7 +379,7 @@ export function ProjectView({
               {state.instructions.split("\n").join(" · ")}
             </button>
           )}
-          {workspace.access?.prepare !== false && composer}
+          {canSend && composer}
           {current && (
             <Suggestions
               preview={preview.result}
@@ -430,6 +436,13 @@ export function ProjectView({
                 downloadFile,
                 example,
               }}
+              canReuse={(item) =>
+                canPrepare(
+                  workspace.access,
+                  workspace.options,
+                  item.data.inputs.method,
+                )
+              }
               reuse={(item) => {
                 setBasis(item);
                 pin("");
@@ -552,15 +565,24 @@ export function ProjectView({
               >
                 <FileText /> Review plan
               </button>
-              <button onClick={newChat}>
-                <Plus /> New chat
-              </button>
-              {!standalone && (
+              {!workspace.access && (
+                <button onClick={newChat}>
+                  <Plus /> New chat
+                </button>
+              )}
+              {!standalone && workspace.access?.prepare !== false && (
                 <button onClick={startNewChatHere}>New chat in project</button>
               )}
             </div>
             {error && <p role="alert">{error}</p>}
-            {workspace.access?.prepare !== false && composer}
+            {canSend
+              ? composer
+              : workspace.access?.prepare && (
+                  <p role="status">
+                    This chat’s method is no longer available. Start a new chat
+                    to use an enabled method.
+                  </p>
+                )}
           </div>
         </>
       )}

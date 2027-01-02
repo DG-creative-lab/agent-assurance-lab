@@ -42,12 +42,14 @@ export function Library({
   openChat,
   openItem,
   pin,
+  canReuse,
   reuse,
   upload,
   downloadFile,
   example,
 }: LibraryProps & {
   pin: (id: string) => void;
+  canReuse: (item: PlanItem) => boolean;
   reuse: (item: PlanItem) => void;
 }) {
   const [error, setError] = useState(""),
@@ -189,7 +191,7 @@ export function Library({
                 </span>
               </button>
               <div className="itemActions">
-                {access?.prepare !== false && item.kind === "plan" && (
+                {item.kind === "plan" && canReuse(item) && (
                   <button className="useFile" onClick={() => reuse(item)}>
                     Use in new chat
                   </button>

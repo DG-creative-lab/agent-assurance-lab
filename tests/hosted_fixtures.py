@@ -3,6 +3,7 @@
 import json
 from dataclasses import replace
 
+from assurance_lab.bootstrap import FIT, VISIBILITY
 from assurance_lab.projects.application import create
 from assurance_lab.workspace.domain import PlatformGrant, Project
 from tests.test_commerce import manual
@@ -57,6 +58,9 @@ def responses(t):
     revision = result["state"]["revision"]
     prefix = visit("user")
     replies[prefix + "plan-reader"] = t.app(prefix + "plan-reader", data | {"revision": revision})
+    t.access.settings[NORTH] = frozenset({VISIBILITY.plugin_id})
+    visit("visibility")
+    t.access.settings[NORTH] = METHODS
     t.role(REVIEWER, REVIEWER)
     visit("reviewer")
     t.role(ADMIN, ADMIN)
@@ -68,6 +72,23 @@ def responses(t):
     ):
         replies[prefix + action] = t.app(prefix + action, body)
 
+    t.role(USER, USER)
+    t.access.settings[NORTH] = frozenset({FIT.plugin_id})
+    fit = visit("fit")
+    replies[fit + "message"] = t.app(
+        fit + "message",
+        {
+            "revision": revision,
+            "chat": None,
+            "basis": None,
+            "file": None,
+            "method": "auto",
+            "entry": "question",
+            "text": "Which blend fits?",
+        },
+    )
+    t.access.settings[NORTH] = METHODS
+    t.session = replace(t.session, generation="reserved")
     for name in ("new", "lab", "system"):
         project = Project("north", name)
         t.access.projects.add(project)
@@ -78,8 +99,13 @@ def responses(t):
         create(t.store, project, "Team " + name, "")
     replies["reserved"] = t.listing()
     for item in replies["reserved"]["projects"]:
-        path = f"/api/t/north/p/{item['id']}/{item['context']}/open"
-        replies[path] = t.app(path, {})
+        prefix = f"/api/t/north/p/{item['id']}/{item['context']}/"
+        opened = t.app(prefix + "open", {})
+        replies[prefix + "open"] = opened
+        replies[prefix + "catalogue"] = t.app(prefix + "catalogue", {})
+        replies[prefix + "lab-history"] = t.app(
+            prefix + "lab-history", {"revision": opened["state"]["revision"]}
+        )
     return replies
 
 
