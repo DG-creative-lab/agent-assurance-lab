@@ -5,6 +5,8 @@ import {
   bookmark,
   draftKey,
   fragment,
+  hostedBookmark,
+  hostedHash,
   type Target,
 } from "../src/app/navigation";
 import { checkRevision } from "../src/app/Workspace";
@@ -158,3 +160,18 @@ test("a delivery can only retire the edit that was sent", () => {
   pending();
   expect(drafts.read(other)).toBe("Repeat");
 });
+
+test.each(["new", "lab", "system", "p"])(
+  "hosted project %s round-trips every view independently of pilot shortcuts",
+  (id) => {
+    const targets: Target[] = [
+      { id, view: "project" },
+      { id, view: "learning" },
+      { id, view: "project", chat: "memory" },
+      { id, view: "lab", study: "reader" },
+    ];
+    for (const target of targets)
+      expect(hostedBookmark(hostedHash(target))).toEqual(target);
+    expect(hostedBookmark("#p/" + id + "/lab/%")).toBeNull();
+  },
+);

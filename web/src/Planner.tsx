@@ -1,6 +1,8 @@
+import { useWorkspaceAccess } from "./shared/access";
 import type { Plan, Draft } from "./features/chat/contracts";
 import type { save as download, fileData as readFile } from "./shared/format";
 type Props = {
+  editable: boolean;
   workspace: { options: Record<string, string> };
   draft: Draft;
   update: (draft: Draft) => void;
@@ -41,6 +43,7 @@ const empty = {
 const example =
   "Product: Taster Trio\nMarket: UK\nAudience: a shopper avoiding caffeine\nNeed: a pack containing only decaf capsules\nRestriction: Exclude mixed packs containing caffeinated coffee.\nSource: Example buyer requirement";
 export default function Planner({
+  editable,
   workspace,
   draft,
   update,
@@ -52,6 +55,7 @@ export default function Planner({
   capture,
   probe,
 }: Props) {
+  const access = useWorkspaceAccess();
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const { fields, plan, product, catalogue, variant } = draft;
@@ -145,218 +149,244 @@ export default function Planner({
     <div className="columns planner">
       <div className="story">
         <div className="kicker">Investigation planner</div>
-        <h1>Where should we start?</h1>
-        <p>
-          Bring one shopper question or a campaign brief. Use public or
-          sanitised data only. Save a reviewed plan to keep it with the chat.
-        </p>
-        <div className="switcher">
-          {["question", "brief"].map((key) => (
-            <button
-              disabled={busy}
-              key={key}
-              aria-pressed={f.entry === key}
-              onClick={() => change({ entry: key })}
-            >
-              {key === "question" ? "Shopper question" : "Campaign brief"}
-            </button>
-          ))}
-        </div>
-        <form onSubmit={submit}>
-          <fieldset disabled={busy}>
-            <label>
-              {f.entry === "question"
-                ? "Shopper’s exact question"
-                : "Brief or business objective"}
-              <textarea
-                required
-                rows={f.entry === "question" ? 3 : 6}
-                maxLength={4000}
-                placeholder={
-                  f.entry === "question"
-                    ? "Which coffee pods are suitable for my Original machine?"
-                    : example
-                }
-                value={f.request}
-                onChange={(e) => change({ request: e.target.value })}
-              />
-            </label>
-            {f.entry === "brief" && (
-              <small>
-                Label Product, Market, Need and Audience on separate lines to
-                fill empty fields. Explicit fields take priority.
-              </small>
-            )}
-            <div className="pair">
-              <label>
-                Method
-                <select
-                  value={f.method}
-                  onChange={(e) => change({ method: e.target.value })}
-                >
-                  {Object.entries(workspace.options).map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Planning help
-                <select
-                  value={f.involvement}
-                  onChange={(e) => change({ involvement: e.target.value })}
-                >
-                  <option value="guided">Ask one at a time</option>
-                  <option value="draft">Draft a test plan</option>
-                  <option value="review">One query only</option>
-                </select>
-              </label>
-            </div>
-            <div className="pair">
-              {input("product", "Product or brand")}
-              {input("market", "Market", "UK")}
-            </div>
-            {input(
-              "need",
-              "Shopper need",
-              "a pack containing only decaf capsules",
-            )}
-            <details>
-              <summary>Client context and restrictions</summary>
-              <small>
-                Working assumptions only. Saving this plan keeps a copy in the
-                chat without changing any defaults.
-              </small>
-              {input("audience", "Audience", "an Original machine owner")}
-              {input("restriction", "When should this offer be excluded?")}
-              {input("source", "Source or client contact role")}
-              <div className="pair">
-                {input("review_by", "Review by", "", "date")}
-                {input("sku", "Expected SKU")}
-              </div>
-            </details>
-            <button
-              className="accent"
-              disabled={busy || (!!product && !selected)}
-            >
-              Review plan <ArrowRight />
-            </button>
-          </fieldset>
-        </form>
-        <div className="plannerActions">
-          <button
-            className="bare"
-            onClick={() =>
-              update({
-                ...draft,
-                fields: { ...f, request: "", need: "" },
-                plan: null,
-              })
-            }
-            disabled={busy}
-          >
-            Reuse context
-          </button>
-          <button disabled={busy} onClick={() => update({})}>
-            Reset draft
-          </button>
-        </div>
-        {error && <p role="alert">{error}</p>}
-        <details open={!!product}>
-          <summary>Check a public Shopify listing</summary>
-          {product ? (
-            <>
+        {!editable ? (
+          <>
+            <h1>Saved plan</h1>
+            {access?.prepare && (
               <p>
-                <a target="_blank" rel="noreferrer" href={product.source}>
-                  {product.title} · {product.seller}
-                </a>{" "}
-                · {product.observed}
+                This plan or its chat uses an unavailable method. Start a new
+                chat to continue.
               </p>
-              {catalogue?.example === "roastworks" && (
-                <p>
-                  The merchant describes a mixed pack with one decaf blend.
-                  Check the full contents before calling it all-decaf. This is a
-                  dated public example.
-                </p>
-              )}
-              <label>
-                Returned variant
-                <select
-                  value={variant}
-                  onChange={(e) =>
-                    update({ ...draft, plan: null, variant: e.target.value })
-                  }
+            )}
+            <p>{f.request}</p>
+          </>
+        ) : (
+          <>
+            <h1>Where should we start?</h1>
+            <p>
+              Bring one shopper question or a campaign brief. Use public or
+              sanitised data only. Save a reviewed plan to keep it with the
+              chat.
+            </p>
+            <div className="switcher">
+              {["question", "brief"].map((key) => (
+                <button
+                  disabled={busy}
+                  key={key}
+                  aria-pressed={f.entry === key}
+                  onClick={() => change({ entry: key })}
                 >
-                  <option value="">Choose a variant</option>
-                  {product.variants.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.variant} · {v.id}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {selected && (
-                <p>
-                  {selected.available
-                    ? "Listed available"
-                    : "Listed unavailable"}{" "}
-                  · SKU {selected.sku || "unknown"} · Raw price{" "}
-                  {selected.raw_price}. Currency unconfirmed.
-                </p>
-              )}
-              <button disabled={busy} onClick={() => update({ fields: f })}>
-                Detach listing
-              </button>
-            </>
-          ) : (
-            <>
-              <p>
-                Inspect a saved Ajax product file without visiting the store. A
-                listing cannot prove which item a shopper received.
-              </p>
-              <button
-                disabled={busy}
-                className="bare"
-                onClick={() => attach(null)}
-              >
-                Load Roastworks observation
-              </button>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  attach(new FormData(e.currentTarget));
-                }}
-              >
+                  {key === "question" ? "Shopper question" : "Campaign brief"}
+                </button>
+              ))}
+            </div>
+            <form onSubmit={submit}>
+              <fieldset disabled={busy}>
                 <label>
-                  Public product page URL
-                  <input name="url" type="url" required />
-                </label>
-                <label>
-                  Observation date
-                  <input required name="observed" type="date" />
-                </label>
-                <label>
-                  Product JSON
-                  <input
-                    name="productFile"
-                    type="file"
-                    accept=".json"
+                  {f.entry === "question"
+                    ? "Shopper’s exact question"
+                    : "Brief or business objective"}
+                  <textarea
                     required
+                    rows={f.entry === "question" ? 3 : 6}
+                    maxLength={4000}
+                    placeholder={
+                      f.entry === "question"
+                        ? "Which coffee pods are suitable for my Original machine?"
+                        : example
+                    }
+                    value={f.request}
+                    onChange={(e) => change({ request: e.target.value })}
                   />
                 </label>
-                <button type="submit" disabled={busy}>
-                  Inspect product
+                {f.entry === "brief" && (
+                  <small>
+                    Label Product, Market, Need and Audience on separate lines
+                    to fill empty fields. Explicit fields take priority.
+                  </small>
+                )}
+                <div className="pair">
+                  <label>
+                    Method
+                    <select
+                      value={f.method}
+                      onChange={(e) => change({ method: e.target.value })}
+                    >
+                      {Object.entries(workspace.options).map(([id, name]) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Planning help
+                    <select
+                      value={f.involvement}
+                      onChange={(e) => change({ involvement: e.target.value })}
+                    >
+                      <option value="guided">Ask one at a time</option>
+                      <option value="draft">Draft a test plan</option>
+                      <option value="review">One query only</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="pair">
+                  {input("product", "Product or brand")}
+                  {input("market", "Market", "UK")}
+                </div>
+                {input(
+                  "need",
+                  "Shopper need",
+                  "a pack containing only decaf capsules",
+                )}
+                <details>
+                  <summary>Client context and restrictions</summary>
+                  <small>
+                    Working assumptions only. Saving this plan keeps a copy in
+                    the chat without changing any defaults.
+                  </small>
+                  {input("audience", "Audience", "an Original machine owner")}
+                  {input("restriction", "When should this offer be excluded?")}
+                  {input("source", "Source or client contact role")}
+                  <div className="pair">
+                    {input("review_by", "Review by", "", "date")}
+                    {input("sku", "Expected SKU")}
+                  </div>
+                </details>
+                <button
+                  className="accent"
+                  disabled={busy || (!!product && !selected)}
+                >
+                  Review plan <ArrowRight />
                 </button>
-              </form>
-            </>
-          )}
-        </details>
+              </fieldset>
+            </form>
+            <div className="plannerActions">
+              <button
+                className="bare"
+                onClick={() =>
+                  update({
+                    ...draft,
+                    fields: { ...f, request: "", need: "" },
+                    plan: null,
+                  })
+                }
+                disabled={busy}
+              >
+                Reuse context
+              </button>
+              <button disabled={busy} onClick={() => update({})}>
+                Reset draft
+              </button>
+            </div>
+            {error && <p role="alert">{error}</p>}
+            {access?.shopify !== false && (
+              <details open={!!product}>
+                <summary>Check a public Shopify listing</summary>
+                {product ? (
+                  <>
+                    <p>
+                      <a target="_blank" rel="noreferrer" href={product.source}>
+                        {product.title} · {product.seller}
+                      </a>{" "}
+                      · {product.observed}
+                    </p>
+                    {catalogue?.example === "roastworks" && (
+                      <p>
+                        The merchant describes a mixed pack with one decaf
+                        blend. Check the full contents before calling it
+                        all-decaf. This is a dated public example.
+                      </p>
+                    )}
+                    <label>
+                      Returned variant
+                      <select
+                        value={variant}
+                        onChange={(e) =>
+                          update({
+                            ...draft,
+                            plan: null,
+                            variant: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="">Choose a variant</option>
+                        {product.variants.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.variant} · {v.id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {selected && (
+                      <p>
+                        {selected.available
+                          ? "Listed available"
+                          : "Listed unavailable"}{" "}
+                        · SKU {selected.sku || "unknown"} · Raw price{" "}
+                        {selected.raw_price}. Currency unconfirmed.
+                      </p>
+                    )}
+                    <button
+                      disabled={busy}
+                      onClick={() => update({ fields: f })}
+                    >
+                      Detach listing
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Inspect a saved Ajax product file without visiting the
+                      store. A listing cannot prove which item a shopper
+                      received.
+                    </p>
+                    <button
+                      disabled={busy}
+                      className="bare"
+                      onClick={() => attach(null)}
+                    >
+                      Load Roastworks observation
+                    </button>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        attach(new FormData(e.currentTarget));
+                      }}
+                    >
+                      <label>
+                        Public product page URL
+                        <input name="url" type="url" required />
+                      </label>
+                      <label>
+                        Observation date
+                        <input required name="observed" type="date" />
+                      </label>
+                      <label>
+                        Product JSON
+                        <input
+                          name="productFile"
+                          type="file"
+                          accept=".json"
+                          required
+                        />
+                      </label>
+                      <button type="submit" disabled={busy}>
+                        Inspect product
+                      </button>
+                    </form>
+                  </>
+                )}
+              </details>
+            )}
+          </>
+        )}
       </div>
       <div className="inspector">
         <header>
           <FileText /> Plan for review{" "}
-          {plan && (!plan.listing || catalogue) && (
+          {editable && plan && (!plan.listing || catalogue) && (
             <button
               disabled={busy}
               onClick={async () => {
@@ -376,7 +406,7 @@ export default function Planner({
           )}
           {plan && (
             <button
-              disabled={busy}
+              disabled={busy || access?.export === false}
               onClick={async () => {
                 setBusy(true);
                 setError("");
@@ -447,6 +477,7 @@ export default function Planner({
                   <div className="tag">{q.kind} · proposed</div>
                   <textarea
                     aria-label={q.kind + " query"}
+                    readOnly={!editable}
                     value={q.text}
                     maxLength={4000}
                     onChange={(e) =>
@@ -461,7 +492,7 @@ export default function Planner({
                       })
                     }
                   />
-                  {plan.ready && (
+                  {editable && plan.ready && access?.upload !== false && (
                     <button
                       className="primary"
                       disabled={!q.text.trim()}

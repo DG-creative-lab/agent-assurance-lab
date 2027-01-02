@@ -22,7 +22,7 @@ The platform registers manifests in a stable order. The workspace knows only met
 
 ## Provisional permissions
 
-In the current pilot, an active membership covers all projects in its tenant. A tenant administrator has no authority in another client without a separate membership. [Decision 0007](decisions/0007-tenant-access.md) defines the hosted Admin and User roles, explicit project assignments and migration of existing reviewers. Those changes are not yet enforced here.
+In the current pilot, an active membership covers all projects in its tenant. A tenant administrator has no authority in another client without a separate membership. [Decision 0007](decisions/0007-tenant-access.md) defines the hosted Admin and User roles, explicit project assignments and migration of existing reviewers. The [hosted request boundary](#hosted-request-boundary) checks assignments separately. The pilot and its existing PostgreSQL catalogue still use the table below.
 
 | Operation in an active workspace | Administrator | Analyst | Reviewer |
 | --- | --- | --- | --- |
@@ -35,6 +35,29 @@ In the current pilot, an active membership covers all projects in its tenant. A 
 [Domain policy](../assurance_lab/workspace/domain.py) defines and tests the full matrix. The catalogue, evidence and experiment services enforce the relevant operations. Offline preparation, execution and rescoring require an active method. Read-only replay uses historical versions. Import requires an installed, entitled, enabled method. Historical reads require current project access even when the method has been disabled. Every later use case must check its own operation and resource scope. Spend and external actions require separate governance.
 
 A **formal review** uses the record-review permission. A [local validation note](learning-system.md#working-validation-memory) is an analyst’s provisional label using evidence access and study preparation. It does not issue an approval, certify a fact or grant release authority.
+
+## Hosted request boundary
+
+Avery can administer North’s `pilot` and work as a User in South’s `pilot`. Knowing the name of North’s `launch` project gives Avery no access to it. Each tenant can enable different methods. The [request tests](../tests/test_hosted_access.py) exercise these cases against the workspace port and the same dispatcher used by the [browser tests](../web/tests/hosted.test.tsx).
+
+### Host responsibilities
+
+Use [`hosted_dispatch(identity=…, access=…, store=…)`](../assurance_lab/bootstrap.py) with a request-local identity provider, an [assigned access resolver](../assurance_lab/workspace/ports.py) and an explicitly provisioned project store. Keep one dispatcher for the lifetime of in-process reader previews. There are no sample projects, default users, credentials or live providers on this path. Use `local_dispatch` only for the separate development pilot. Pilot services reject hosted sessions.
+
+1. Verify the session upstream on every lookup. Return a `VerifiedSession` with issuer, subject, timezone-aware expiry, active tenant, a non-secret generation and any independent platform grants. Return `None` when revoked or unauthenticated. Change generation at sign-in, brand switch and session replacement. Never pass a bearer token to a job or the browser directory.
+2. Resolve each assignment for the exact person, tenant, membership period and project. Intersect the tenant and assignment roles. Supply current entitlements, enabled methods and separate file and project export grants. The existing Analyst value represents User. Preserve restricted Reviewers. A demotion ends the project administration approval even after later promotion.
+3. Advance the assignment revision or session generation on every relevant authority change, including removal followed by restoration. A rejoin needs a new membership period and fresh assignments. The context digest covers these facts and detects stale requests. Every use still requires a fresh server lookup.
+4. Mount only this dispatcher on the authenticated host. Enforce same-origin requests, protect against forged submissions, disable response caching and map permission failures to a generic 401 or 403. Serve the browser at `/t/<brand>`. After changing the active session or receiving a downgrade notification, dispatch `workspace-session-change` so the page drops stale views immediately. Navigation, expiry and access denials also clear the view. Focus rechecks access.
+
+### Request and worker flow
+
+- Post an empty object to `/api/t/<brand>/projects`. Only authorised summaries and their context digests are returned. Select an assigned project with `#p/<project>`. Append `/chat/<chat>`, `/memory` or `/lab/<study>` for a particular view. The hosted routes treat `new`, `system` and `lab` as ordinary project IDs. The pilot retains its existing shortcuts.
+- Post project actions to `/api/t/<brand>/p/<project>/<context>/<action>`. The server checks scope before reading data, at protected operations and again before delivery. Settings history and edits require project administration. Platform studies require a platform read grant. Running a supported simulation additionally requires a run grant and the enabled methods. Literal evidence checks bind the preview to its original authority.
+- The hosted browser uses the checked workspace capabilities for settings, imports, planning, evidence checks and exports. The current actor can close only their own interrupted checks. A historical plan or receipt remains visible on a permitted read. The chat’s current plan determines whether it can continue. Disabling its method blocks replies and plan saves, including saves from older artefacts. A new chat can reuse an older plan whose own method is still enabled. A plan with a disabled method cannot supply assumptions for a new chat, even with automatic routing. AI Visibility supports ordinary observation imports. Attaching a Shopify snapshot also requires Recommendation Fit. The planner checks Recommendation Fit and import permission before accepting Shopify listings. Live probes, merchant requests, Terra previews, citation judgements and local model comparisons stay in the pilot. A denied request clears the hosted workspace.
+- For mutations, pass the current operation and actor check through the project store. The directory adapter rechecks under the writer lock and immediately before replacing files, including the manifest that publishes settings, reservations and results. A revoked actor cannot publish a result. The separate host-only accounting path may still discard the exact pending receipt and retain known usage. A production database adapter must enforce authority and publication in the same transaction.
+- A trusted scheduler may call `queue_validation(project, context, payload)` with the project revision and claim. It snapshots the actor, scope and inputs. Bind the worker to the original person's current session before calling `execute(job)`. Stale jobs fail without switching to a service account. Neither function accepts queued authority from an HTTP payload.
+
+The [in-memory resolver](../assurance_lab/workspace/adapters/memory.py) and temporary directories are offline test doubles. The application boundary does not deploy a login service, a hosted HTTP server or a persistent queue. Production assignment storage and membership changes remain in [#23](https://github.com/DG-creative-lab/agent-assurance-lab/issues/23) and [#24](https://github.com/DG-creative-lab/agent-assurance-lab/issues/24). Keep the existing local HTTP server on loopback.
 
 ## First use case
 

@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import type {
   Collection,
   HistoryProps,
@@ -91,7 +92,7 @@ function Receipt({
   busy,
 }: {
   row: Collection;
-  close: () => void;
+  close?: () => void;
   busy: boolean;
 }) {
   return (
@@ -115,7 +116,7 @@ function Receipt({
         </p>
         <p>Request {row.id}</p>
         {row.source_revision && <p>Source revision {row.source_revision}</p>}
-        {row.status === "pending" && (
+        {close && row.status === "pending" && (
           <button disabled={busy} type="button" onClick={close}>
             Close interrupted request as unknown
           </button>
@@ -141,6 +142,7 @@ export function NextObservation({
   ) => Promise<unknown>;
   rows: Collection[];
 }) {
+  const hosted = !!useWorkspaceAccess();
   const inFlight = useRef(false);
   const [plan, setPlan] = useState<Awaited<
       ReturnType<typeof lookup.parse>
@@ -205,13 +207,18 @@ export function NextObservation({
               key={row.id}
               row={row}
               busy={!!busy}
-              close={() => execute("close-acquisition", { id: row.id })}
+              close={
+                hosted
+                  ? undefined
+                  : () => execute("close-acquisition", { id: row.id })
+              }
             />
           ))}
         {busy === "searching" && <p>Checking the approved request…</p>}
         {error && <p role="alert">{error}</p>}
       </div>
-      {!pending &&
+      {!hosted &&
+        !pending &&
         !report.corrected &&
         (!plan ? (
           <>

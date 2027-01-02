@@ -83,7 +83,7 @@ flowchart LR
 
 Read the [composition root](../assurance_lab/bootstrap.py), [use case](../assurance_lab/workspace/application.py), [ports](../assurance_lab/workspace/ports.py) and [adapters](../assurance_lab/workspace/adapters/) in that order. Each invocation reads the current verified identity and checks its expiry. The selected tenant and project are the only caller inputs. One lookup resolves the person, membership, project, tenant entitlements and project settings. The domain checks scope and role before filtering the registry. Missing authority denies access. An authorised catalogue may be empty.
 
-The offline preview injects a fictional session. The PostgreSQL composition takes a trusted identity provider and a caller-managed pool. A production session verifier is still required. See [workspace access](workspace.md) for the permission proposal and isolation limits.
+The offline preview injects a fictional session. The PostgreSQL composition takes a trusted identity provider and a caller-managed pool. The separate [hosted dispatcher](workspace.md#hosted-request-boundary) requires a verified brand session and an assignment resolver. It checks the current actor for each project, preview, queued validation and result. A production session verifier and assignment-aware database adapter are still required.
 
 ## Local product boundary
 

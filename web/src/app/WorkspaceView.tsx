@@ -7,6 +7,7 @@ import {
   addNote,
 } from "../features/evidence/Brief";
 import { openProbe } from "../features/sources/openProbe";
+import { canPrepare } from "../shared/access";
 import { Import, Sources } from "../features/sources/Sources";
 import LabBoundary from "./LabBoundary";
 import { lazy, Activity } from "react";
@@ -150,7 +151,7 @@ export default function WorkspaceView({
   apply,
 }: Props) {
   const { id: projectId } = active;
-  const standalone = projectId === "new";
+  const standalone = !workspace.access && projectId === "new";
   const {
     mode: currentMode,
     study,
@@ -163,7 +164,7 @@ export default function WorkspaceView({
     setChat,
     captureNavigation,
     go,
-  } = useNavigation(active, initialChat);
+  } = useNavigation(active, initialChat, !!workspace.access);
   const showingLab = currentMode === "lab";
   const drawer = useDrawer("Menu", menu, setMenu, !showingLab);
   const mode = showingLab ? "project" : currentMode;
@@ -187,9 +188,15 @@ export default function WorkspaceView({
     openProject();
   };
   const newChat = () =>
-    standalone ? startNewChatHere() : switchProject("new");
+    standalone || workspace.access ? startNewChatHere() : switchProject("new");
   const chat = state.chats.find((c) => c.id === chatId);
-  const published = projectId === "Commerce";
+  const editable = canPrepare(
+    workspace.access,
+    workspace.options,
+    chat?.plan?.inputs.method,
+    draft.plan?.inputs.method,
+  );
+  const published = !workspace.access && projectId === "Commerce";
   const [exportError, setExportError] = useState("");
   const cases = projectCases(state, published, standalone, workspace);
   async function verifiedExport() {
@@ -282,12 +289,13 @@ export default function WorkspaceView({
     setModal({ kind, retest });
     setMenu(false);
   };
-  const beginProbe = standalone
-    ? null
-    : (initial: ProbeInput) => {
-        setMenu(false);
-        setModal({ probe: initial });
-      };
+  const beginProbe =
+    standalone || workspace.access
+      ? null
+      : (initial: ProbeInput) => {
+          setMenu(false);
+          setModal({ probe: initial });
+        };
   const executeProbe = openProbe({
     change,
     published,
@@ -318,7 +326,7 @@ export default function WorkspaceView({
   }
   async function savePlan() {
     const { plan, catalogue, variant } = draft;
-    if (!plan) return;
+    if (!plan || !editable) return;
     const result = await change("save-plan", {
       chat: chatId,
       inputs: plan.inputs,
@@ -379,17 +387,25 @@ export default function WorkspaceView({
               <Tess /> Tess
               {drawer.close}
             </div>
-            <button className="new" onClick={newChat}>
+            <button
+              className="new"
+              disabled={workspace.access?.prepare === false}
+              onClick={newChat}
+            >
               <Plus /> New chat
             </button>
             <nav>
               <button
                 className={mode === "plan" ? "current" : ""}
+                disabled={workspace.access?.prepare === false}
                 onClick={openPlanner}
               >
                 <FileText /> Plan investigation
               </button>
-              <button onClick={() => start()}>
+              <button
+                disabled={workspace.access?.upload === false}
+                onClick={() => start()}
+              >
                 <ShoppingBag /> Record observation
               </button>
               <button
@@ -400,14 +416,16 @@ export default function WorkspaceView({
               </button>
             </nav>
             <div className="label">Projects</div>
-            <button
-              onClick={() => {
-                edit("New project");
-                setMenu(false);
-              }}
-            >
-              <FolderPlus /> New project
-            </button>
+            {!workspace.access && (
+              <button
+                onClick={() => {
+                  edit("New project");
+                  setMenu(false);
+                }}
+              >
+                <FolderPlus /> New project
+              </button>
+            )}
             <div className="projectList">
               {projects.map((p) => (
                 <button
@@ -428,7 +446,10 @@ export default function WorkspaceView({
               {standalone ? "Standalone chats" : "Project chats"}
             </div>
             {!standalone && (
-              <button onClick={startNewChatHere}>
+              <button
+                disabled={workspace.access?.prepare === false}
+                onClick={startNewChatHere}
+              >
                 <Plus /> New chat in project
               </button>
             )}
@@ -448,6 +469,7 @@ export default function WorkspaceView({
             <div className="bottom">
               <button
                 className={mode === "learning" ? "current" : ""}
+                disabled={workspace.access?.validate === false}
                 onClick={() => go("learning")}
               >
                 <Workflow />
@@ -458,9 +480,11 @@ export default function WorkspaceView({
               </button>
               <div className="local">
                 <Monitor />{" "}
-                {workspace.connection.demo
-                  ? "Demo · Your own key"
-                  : "Personal workspace"}
+                {workspace.access
+                  ? workspace.tenant
+                  : workspace.connection.demo
+                    ? "Demo · Your own key"
+                    : "Personal workspace"}
               </div>
             </div>
           </aside>
@@ -562,7 +586,8 @@ export default function WorkspaceView({
                     >
                       {!standalone &&
                         r.key !== "published" &&
-                        (!r.corrected || r.receipts.length > 0) && (
+                        ((!workspace.access && !r.corrected) ||
+                          r.receipts.length > 0) && (
                           <NextObservation
                             key={r.key + state.revision}
                             report={r}
@@ -607,7 +632,10 @@ export default function WorkspaceView({
                   <header>
                     <FileText />
                     Investigation brief
-                    <button onClick={() => downloadBrief(r)}>
+                    <button
+                      disabled={workspace.access?.export === false}
+                      onClick={() => downloadBrief(r)}
+                    >
                       <Download /> Export
                     </button>
                   </header>
@@ -615,7 +643,11 @@ export default function WorkspaceView({
                   <Brief
                     r={r}
                     planning={mode === "retest"}
-                    retest={() => go(mode === "case" ? "retest" : "case")}
+                    retest={
+                      workspace.access?.upload === false
+                        ? undefined
+                        : () => go(mode === "case" ? "retest" : "case")
+                    }
                   />
                 </div>
               </div>
@@ -623,6 +655,7 @@ export default function WorkspaceView({
             {mode === "plan" && (
               <Planner
                 {...{
+                  editable,
                   draft,
                   update,
                   workspace,
@@ -648,7 +681,10 @@ export default function WorkspaceView({
                 }
               />
             )}
-            {mode === "learning" && (
+            {mode === "learning" && workspace.access?.validate === false && (
+              <p role="alert">Validation memory unavailable.</p>
+            )}
+            {mode === "learning" && workspace.access?.validate !== false && (
               <Learning
                 {...{ standalone, state, api, openItem, openProject }}
                 focus={memoryId}

@@ -201,8 +201,8 @@ class IndependentReaderTests(unittest.TestCase):
         request = self.plan()
         commit = application._commit
 
-        def revoke(project, store, state, revision):
-            commit(project, store, state, revision)
+        def revoke(project, store, state, revision, check_access):
+            commit(project, store, state, revision, check_access)
             if state["citation_checks"][-1]["status"] == "assessed":
                 stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
 
@@ -247,9 +247,9 @@ class IndependentReaderTests(unittest.TestCase):
         request = self.plan()
         commit = application._commit
 
-        def rollback_after_commit(project, store, state, revision):
+        def rollback_after_commit(project, store, state, revision, check_access):
             nonlocal current
-            commit(project, store, state, revision)
+            commit(project, store, state, revision, check_access)
             if state["citation_checks"][-1]["status"] == "pending":
                 current = base
 

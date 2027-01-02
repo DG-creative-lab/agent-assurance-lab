@@ -43,8 +43,8 @@ export function fragment(target: Target) {
 
 // Only record addressable views. Initial loads may canonicalise an invalid
 // bookmark, but must not add a second entry when traversing browser history.
-export function publish(target: Target, replace = false) {
-  const hash = fragment(target);
+export function publish(target: Target, replace = false, format = fragment) {
+  const hash = format(target);
   if (hash === location.hash) return;
   if (replace) history.replaceState(null, "", hash);
   else history.pushState(null, "", hash);
@@ -54,7 +54,48 @@ export function draftKey(tenant: string, project: string, chat: string | null) {
   return JSON.stringify([tenant, project, chat]);
 }
 
-export function useNavigation(active: Target, initialChat: string | null) {
+export function hostedHash(target: Target) {
+  const base = "#p/" + target.id;
+  if (target.view === "lab")
+    return base + "/lab/" + encodeURIComponent(target.study);
+  if (target.view === "learning") return base + "/memory";
+  return target.chat ? base + "/chat/" + encodeURIComponent(target.chat) : base;
+}
+
+// Hosted routes have no standalone fallback. Preserve earlier project and Lab links.
+export function hostedBookmark(hash: string): Target | null {
+  const parts = hash.slice(1).split("/");
+  if (parts[0] === "p" && parts.length > 1) {
+    const [, id, view, key] = parts;
+    if (!id) return null;
+    if (parts.length === 2) return { id, view: "project" };
+    if (parts.length === 3 && view === "memory")
+      return { id, view: "learning" };
+    if (parts.length !== 4 || !key) return null;
+    try {
+      if (view === "lab") return { id, view, study: decodeURIComponent(key) };
+      if (view === "chat")
+        return { id, view: "project", chat: decodeURIComponent(key) };
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  const [id, key, project] = parts;
+  if (!id) return null;
+  if (id === "lab" && project && parts.length === 3)
+    return { id: project, view: "lab", study: key || "inbox" };
+  if (parts.length > 2) return null;
+  return key === "memory"
+    ? { id, view: "learning" }
+    : { id, view: "project", chat: key };
+}
+
+export function useNavigation(
+  active: Target,
+  initialChat: string | null,
+  hosted = false,
+) {
   const [mode, setMode] = useState<Mode>(active.view);
   const [study, setStudy] = useState(
     active.view === "lab" ? active.study : "inbox",
@@ -85,9 +126,9 @@ export function useNavigation(active: Target, initialChat: string | null) {
         : mode === "learning"
           ? { id, view: "learning" }
           : { id, view: "project", chat: chatId ?? undefined };
-    publish(target, initial.current);
+    publish(target, initial.current, hosted ? hostedHash : fragment);
     initial.current = false;
-  }, [active, mode, study, chatId]);
+  }, [active, mode, study, chatId, hosted]);
   function go(next: Mode) {
     navigation.current++;
     setMode(next);

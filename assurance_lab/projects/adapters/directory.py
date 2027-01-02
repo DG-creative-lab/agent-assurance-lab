@@ -57,7 +57,7 @@ def _json(data):
     return json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode()
 
 
-def _save(path, data):
+def _save(path, data, authorize=None):
     tmp = path.with_name(uuid4().hex + ".tmp")
     try:
         with tmp.open("xb") as f:
@@ -65,19 +65,23 @@ def _save(path, data):
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
+        if authorize is not None:
+            authorize()
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)
 
 
-def _publish(path, data):
+def _publish(path, data, authorize):
     # An interrupted commit may have staged this exact object already.
     if path.is_symlink():
         raise ContentError("Invalid resource location.")
-    if not path.exists():
-        _save(path, data)
+    created = not path.exists()
+    if created:
+        _save(path, data, authorize)
     if not path.is_file() or path.read_bytes() != data:
         raise ContentError("Existing project content cannot be replaced.")
+    return created
 
 
 def _decode(collection, raw):
@@ -267,13 +271,12 @@ class Directory:
             index["settings_history"] = [settings(index, origin="legacy")]
             _check_snapshot(index, bodies)
             authorize()
-            _publish(folder / "project.legacy.json", original)
-            authorize()
-            self._write(project, index)
+            _publish(folder / "project.legacy.json", original, authorize)
+            self._write(project, index, authorize)
 
-    def _write(self, project, index):
+    def _write(self, project, index, authorize=None):
         manifest = {k: v for k, v in index.items() if k not in ("name", "instructions")}
-        _save(self.folder(project) / "project.json", _json(manifest))
+        _save(self.folder(project) / "project.json", _json(manifest), authorize)
 
     def discard_pending_read(self, project, ledger, reservation, usage, elapsed_ms):
         """Close only this reservation without loading inaccessible or damaged bodies."""
@@ -337,7 +340,7 @@ class Directory:
             bodies.append(raw.decode() if collection == "files" else data)
         return records, bodies
 
-    def commit(self, project, state, previous):
+    def commit(self, project, state, previous, *, authorize=None):
         folder = self.folder(project)
         if (state["tenant"], state["id"], state["revision"]) != (
             project.tenant_id,
@@ -348,6 +351,8 @@ class Directory:
         if not previous:
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         with _writer(folder):
+            if authorize is not None:
+                authorize()
             if previous == 0:
                 # Allow retry after interruption while creating empty subdirectories.
                 if any(
@@ -387,9 +392,24 @@ class Directory:
                     project, state, before, collection, pending
                 )
             _check_snapshot(index, bodies)
+            staged = []
+
+            def check_publication():
+                if authorize is None:
+                    return
+                try:
+                    authorize()
+                except PermissionError:
+                    # The writer lock is still held and the old manifest is authoritative.
+                    # Never remove an existing object, including one from a prior attempt.
+                    for body in staged:
+                        body.unlink(missing_ok=True)
+                    raise
+
             for path, raw in pending:
-                _publish(path, raw)
-            self._write(project, index)
+                if _publish(path, raw, check_publication):
+                    staged.append(path)
+            self._write(project, index, check_publication)
             state.update(schema=SCHEMA, settings_revision=index["settings_revision"])
             for collection in BODIES:
                 for item, meta in zip(state[collection], index[collection], strict=True):

@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import {
   previewRead,
   type ReviewProps,
@@ -74,6 +75,7 @@ export function Investigate({
   claim,
   suggested,
 }: PreviewProps & { claim: string; suggested: string }) {
+  const hosted = !!useWorkspaceAccess();
   const [product, setProduct] = useState<string | null>(null);
   const [plan, preview] = useState<
     (Preview["plan-evidence"] & { revision: number }) | null
@@ -161,13 +163,15 @@ export function Investigate({
           >
             Preview local investigation
           </button>
-          <button
-            disabled={busy || !claim.trim()}
-            type="button"
-            onClick={() => check("terra")}
-          >
-            Preview Terra investigation
-          </button>
+          {!hosted && (
+            <button
+              disabled={busy || !claim.trim()}
+              type="button"
+              onClick={() => check("terra")}
+            >
+              Preview Terra investigation
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -242,6 +246,7 @@ export function Investigations({
   report,
   change,
 }: Pick<ReviewProps, "report" | "change">) {
+  const access = useWorkspaceAccess();
   const [error, fail] = useState("");
   if (!report.runs?.length) return null;
   return (
@@ -251,6 +256,7 @@ export function Investigations({
         (
           {
             id,
+            actor,
             plan,
             decision,
             steps,
@@ -280,21 +286,22 @@ export function Investigations({
               Recorded at approval. Check current dates and terms before relying
               on this result.
             </small>
-            {status === "pending" && (
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await change("close-evidence", { id });
-                    fail("");
-                  } catch (e) {
-                    fail(e instanceof Error ? e.message : "Unavailable");
-                  }
-                }}
-              >
-                Close interrupted investigation
-              </button>
-            )}
+            {status === "pending" &&
+              (!access || (access.validate && actor === access.actor)) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await change("close-evidence", { id });
+                      fail("");
+                    } catch (e) {
+                      fail(e instanceof Error ? e.message : "Unavailable");
+                    }
+                  }}
+                >
+                  Close interrupted investigation
+                </button>
+              )}
           </details>
         ),
       )}

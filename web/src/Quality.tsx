@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import type { ReviewProps } from "./features/evidence/contracts";
 import type { ProbeProps, ProbeRow } from "./features/sources/contracts";
 import React, { useState } from "react";
@@ -62,6 +63,7 @@ export function ReviewClaim({
   api,
   revision,
 }: ReviewProps) {
+  const access = useWorkspaceAccess();
   const reviewPanel = React.useRef<HTMLDetailsElement>(null);
   const [source, pick] = useState(""),
     [claim, select] = useState(""),
@@ -117,7 +119,7 @@ export function ReviewClaim({
         if (event.target instanceof HTMLFormElement)
           event.target.closest("details")?.removeAttribute("open");
       } else {
-        if (!doc) return;
+        if (!doc || access) return;
         await change("cite-probe", {
           id: report.key,
           review: {
@@ -163,7 +165,8 @@ export function ReviewClaim({
             {r.verbatim ? "Exact phrase" : "Analyst interpretation"} · {r.actor}{" "}
             · {r.recorded.slice(0, 10)}
           </small>
-          {!report.corrected &&
+          {access?.validate !== false &&
+            !report.corrected &&
             quality.sources.some((s) => s.files.includes(r.file)) && (
               <button
                 type="button"
@@ -189,12 +192,13 @@ export function ReviewClaim({
           </a>
         </div>
       ))}
-      {!report.corrected && (
+      {access?.validate !== false && !report.corrected && (
         <details ref={reviewPanel}>
           <summary>Review a claim</summary>
           <p>
-            Tess checks both excerpts against saved text. You judge whether the
-            source supports the claim for this product and market.
+            {access
+              ? "Select a claim to check against saved evidence."
+              : "Tess checks both excerpts against saved text. You judge whether the source supports the claim for this product and market."}
           </p>
           <Excerpt
             label="Answer"
@@ -243,49 +247,51 @@ export function ReviewClaim({
               <a href={current.url} target="_blank" rel="noreferrer">
                 Inspect original page <ArrowUpRight />
               </a>
-              <details className="capture-page" key={current.url} open={!doc}>
-                <summary>
-                  {doc ? "Add another page capture" : "Add source text"}
-                </summary>
-                <form onSubmit={save}>
-                  <p>
-                    Save an authorised excerpt from this URL as a searchable
-                    project file. Check the product and variant. Tess does not
-                    fetch the page.
-                  </p>
-                  <small>
-                    {current.url} · {capture.market}
-                  </small>
-                  <label>
-                    Product or variant
-                    <input required maxLength={180} name="product" />
-                  </label>
-                  <label>
-                    Page captured
-                    <input
-                      required
-                      type="date"
-                      name="date"
-                      max={today}
-                      defaultValue={today}
-                    />
-                  </label>
-                  <label>
-                    Review by
-                    <input required type="date" name="expires" min={today} />
-                  </label>
-                  <label>
-                    Page text
-                    <textarea
-                      name="passage"
-                      rows={4}
-                      maxLength={20000}
-                      required
-                    />
-                  </label>
-                  <button disabled={busy}>Save to knowledge files</button>
-                </form>
-              </details>
+              {access?.upload !== false && (
+                <details className="capture-page" key={current.url} open={!doc}>
+                  <summary>
+                    {doc ? "Add another page capture" : "Add source text"}
+                  </summary>
+                  <form onSubmit={save}>
+                    <p>
+                      Save an authorised excerpt from this URL as a searchable
+                      project file. Check the product and variant. Tess does not
+                      fetch the page.
+                    </p>
+                    <small>
+                      {current.url} · {capture.market}
+                    </small>
+                    <label>
+                      Product or variant
+                      <input required maxLength={180} name="product" />
+                    </label>
+                    <label>
+                      Page captured
+                      <input
+                        required
+                        type="date"
+                        name="date"
+                        max={today}
+                        defaultValue={today}
+                      />
+                    </label>
+                    <label>
+                      Review by
+                      <input required type="date" name="expires" min={today} />
+                    </label>
+                    <label>
+                      Page text
+                      <textarea
+                        name="passage"
+                        rows={4}
+                        maxLength={20000}
+                        required
+                      />
+                    </label>
+                    <button disabled={busy}>Save to knowledge files</button>
+                  </form>
+                </details>
+              )}
               {doc && (
                 <form onSubmit={save}>
                   <label>
@@ -314,39 +320,43 @@ export function ReviewClaim({
                     change={change}
                     revision={revision}
                   />
-                  <Excerpt
-                    label="Source"
-                    value={quote}
-                    edit={extract}
-                    limit={1500}
-                    text={doc.text
-                      .replaceAll("\r\n", "\n")
-                      .split("\n\n")
-                      .slice(1)
-                      .join("\n\n")}
-                  />
-                  <label>
-                    Your assessment
-                    <select
-                      required
-                      value={outcome}
-                      onChange={(e) => setOutcome(e.target.value)}
-                    >
-                      <option value="">Choose an outcome</option>
-                      {Object.entries(verdicts).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    disabled={
-                      busy || !claim.trim() || !quote.trim() || !outcome
-                    }
-                  >
-                    Save claim review
-                  </button>
+                  {!access && (
+                    <>
+                      <Excerpt
+                        label="Source"
+                        value={quote}
+                        edit={extract}
+                        limit={1500}
+                        text={doc.text
+                          .replaceAll("\r\n", "\n")
+                          .split("\n\n")
+                          .slice(1)
+                          .join("\n\n")}
+                      />
+                      <label>
+                        Your assessment
+                        <select
+                          required
+                          value={outcome}
+                          onChange={(e) => setOutcome(e.target.value)}
+                        >
+                          <option value="">Choose an outcome</option>
+                          {Object.entries(verdicts).map(([k, v]) => (
+                            <option key={k} value={k}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button
+                        disabled={
+                          busy || !claim.trim() || !quote.trim() || !outcome
+                        }
+                      >
+                        Save claim review
+                      </button>
+                    </>
+                  )}
                 </form>
               )}
             </>
@@ -365,6 +375,7 @@ export function HeldAnswer({
   row: ProbeRow;
   change: ProbeProps["change"];
 }) {
+  const hosted = !!useWorkspaceAccess();
   const [busy, wait] = useState(false),
     [error, fail] = useState("");
   async function resolve(review: "exclude" | "retest") {
@@ -401,14 +412,16 @@ export function HeldAnswer({
           · {row.resolution.actor} · {row.resolution.recorded.slice(0, 10)}
         </p>
       ) : (
-        <div className="probe-actions">
-          <button disabled={busy} onClick={() => resolve("exclude")}>
-            Keep excluded
-          </button>
-          <button disabled={busy} onClick={() => resolve("retest")}>
-            Mark for retest
-          </button>
-        </div>
+        !hosted && (
+          <div className="probe-actions">
+            <button disabled={busy} onClick={() => resolve("exclude")}>
+              Keep excluded
+            </button>
+            <button disabled={busy} onClick={() => resolve("retest")}>
+              Mark for retest
+            </button>
+          </div>
+        )
       )}
       {error && <p role="alert">{error}</p>}
     </details>

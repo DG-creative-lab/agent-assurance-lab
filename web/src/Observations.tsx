@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import type { Attempt, HistoryProps, Link } from "./features/sources/contracts";
 import { coverage, origins, provenance } from "./observationHistory";
 
@@ -159,6 +160,7 @@ export function ObservationHistory({
   openItem,
   link,
 }: HistoryProps & { link: Link }) {
+  const access = useWorkspaceAccess();
   const events = state.observations || [];
   const { latest, corrected, shoppers, probes, missing, unknown, attempts } =
     coverage(events);
@@ -233,14 +235,16 @@ export function ObservationHistory({
                 {item && (
                   <button onClick={() => openItem(item)}>Open brief</button>
                 )}
-                {!row.probe && latest.get(row.assignment) === row && (
-                  <>
-                    {!item && (
-                      <button onClick={() => link(row, true)}>Retry</button>
-                    )}
-                    <button onClick={() => link(row, false)}>Correct</button>
-                  </>
-                )}
+                {access?.upload !== false &&
+                  !row.probe &&
+                  latest.get(row.assignment) === row && (
+                    <>
+                      {!item && (
+                        <button onClick={() => link(row, true)}>Retry</button>
+                      )}
+                      <button onClick={() => link(row, false)}>Correct</button>
+                    </>
+                  )}
               </div>
             </article>
           );

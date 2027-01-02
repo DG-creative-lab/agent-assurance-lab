@@ -185,7 +185,7 @@ def validation_action(
         case = memory.annotate(state, actor, payload, choices(saved["claim"]))
     if actor != authorize():
         raise PermissionError
-    _commit(project, store, state, revision)
+    _commit(project, store, state, revision, _same_actor(actor, authorize))
     return {"state": state, "case": case}
 
 
@@ -255,14 +255,22 @@ def review_match(project, store, authorize, payload, decide, search):
     item["review"] = reviews.get(key)
     # Restore the original search order on ties, including when clearing a review.
     result["matches"].sort(key=review_rank)
-    authorize()
-    _commit(project, store, state, query["revision"])
+    actor = authorize()
+    _commit(project, store, state, query["revision"], _same_actor(actor, authorize))
     return {"state": state, "preview": result}
 
 
-def _commit(project, store, state, revision):
+def _same_actor(actor, authorize, *args):
+    def check():
+        if authorize(*args) != actor:
+            raise PermissionError("Project access changed.")
+
+    return check
+
+
+def _commit(project, store, state, revision, check_access):
     state.update(updated=now(), revision=revision + 1)
-    store.commit(project, state, revision)
+    store.commit(project, state, revision, authorize=check_access)
 
 
 def knowledge_view(project, state, build: CommercialIndex, today):
@@ -294,7 +302,7 @@ def write_knowledge(
         identity = beliefs.append(state, projection, actor, action, payload)
     if actor != authorize():
         raise PermissionError("Project access changed.")
-    _commit(project, store, state, revision)
+    _commit(project, store, state, revision, _same_actor(actor, authorize))
     return {"state": state, "entry": identity}
 
 
@@ -313,6 +321,7 @@ def change(
 ):
     permission, keys = ACTIONS[action]
     actor = authorize(permission)
+    check_access = _same_actor(actor, authorize, permission)
     if not isinstance(payload, dict) or set(payload) != keys | {"revision"}:
         raise ValueError("Unexpected project fields")
     state = store.read(project)
@@ -365,6 +374,20 @@ def change(
         else:
             chat = find(chats, payload["chat"])
             chats.remove(chat)
+        previous = chat.get("plan")
+        basis_inputs = None
+        if action in {"message", "investigate", "save-plan"}:
+            # A save targets the current chat even when opened from an older artefact.
+            # Only the first turn imports assumptions from a selected plan.
+            if not previous and payload.get("basis") is not None:
+                basis_plan = find(state["artefacts"], payload["basis"])
+                if basis_plan["kind"] != "plan":
+                    raise ValueError("Only a saved plan can supply assumptions")
+                basis_inputs = basis_plan["data"]["inputs"]
+            pinned = previous["inputs"] if previous else basis_inputs
+            if pinned is not None:
+                check_access = _same_actor(actor, authorize, permission, pinned["method"])
+                check_access()
         if action == "rename":
             chat["name"] = title(payload["name"])
         elif action in {"message", "investigate"}:
@@ -376,7 +399,6 @@ def change(
             if chat["messages"] and (source != chat["file"] or basis != chat.get("basis")):
                 raise ValueError("Start a new chat to change the attached context")
             chat.update(file=source, basis=basis)
-            previous = chat.get("plan")
             decision = decide(
                 message, previous["inputs"]["method"] if previous else payload["method"]
             )
@@ -390,6 +412,7 @@ def change(
                 payload["entry"],
                 decision["method"],
                 decision["limit"],
+                basis_inputs=basis_inputs,
             )
             # Follow-ups inherit the saved plan, even after project defaults change.
             if not previous:
@@ -455,9 +478,8 @@ def change(
             _attach(state, chat, saved, activity=action == "save-plan")
         chat["updated"] = now()
         chats.insert(0, chat)
-    if authorize(permission) != actor:
-        raise PermissionError
-    _commit(project, store, state, revision)
+    check_access()
+    _commit(project, store, state, revision, check_access)
     return {
         "state": state,
         "chat": chat["id"] if chat else None,
@@ -529,7 +551,7 @@ def acquire(project, store, authorize, actor, run, state, payload, form=None):
     if authorize("import") != actor:
         raise PermissionError("Project access changed during collection.")
     if not duplicate:
-        _commit(project, store, state, payload["revision"])
+        _commit(project, store, state, payload["revision"], _same_actor(actor, authorize, "import"))
     return {
         "state": state,
         "chat": chat_id,
@@ -548,6 +570,7 @@ class _Preview:
     artefact: str | None
     basis: str
     plan: dict
+    context: str | None
 
 
 class _ApprovedReads:
@@ -561,7 +584,7 @@ class _ApprovedReads:
         self.running = set()
         self.lock = RLock()
 
-    def dispatch(self, project, authorize, action, payload, credentials=None):
+    def dispatch(self, project, authorize, action, payload, credentials=None, *, context=None):
         fields = {
             "plan": self.fields,
             "approve": {"revision", "id", "approve"},
@@ -575,9 +598,7 @@ class _ApprovedReads:
             raise ValueError("Unexpected acquisition fields.")
         actor = authorize()
 
-        def check_access():
-            if authorize() != actor:
-                raise PermissionError
+        check_access = _same_actor(actor, authorize)
 
         def deliver(result):
             # Approval and closure both commit before returning project data.
@@ -600,7 +621,7 @@ class _ApprovedReads:
         if revision != state["revision"]:
             raise ValueError("Project changed. Reload and review the request again.")
         if action == "plan":
-            return deliver(self._preview(project, actor, state, payload))
+            return deliver(self._preview(project, actor, state, payload, context))
         identity = observations.identifier(payload["id"])
         if action == "close":
             with self.lock:
@@ -613,7 +634,7 @@ class _ApprovedReads:
                     reason="Closed without a verified outcome. No request was repeated.",
                 )
                 check_access()
-                _commit(project, self.store, state, revision)
+                _commit(project, self.store, state, revision, check_access)
                 return deliver({"state": state, "receipt": row})
         with self.lock:
             preview = self.previews.get(identity)
@@ -621,6 +642,7 @@ class _ApprovedReads:
                 not preview
                 or preview.project != project
                 or preview.actor != actor
+                or preview.context != context
                 or preview.revision != revision
                 or preview.expires <= monotonic()
             ):
@@ -647,7 +669,7 @@ class _ApprovedReads:
             }
             state.setdefault(self.ledger, []).append(receipt)
             check_access()
-            _commit(project, self.store, state, revision)
+            _commit(project, self.store, state, revision, check_access)
             self.running.add(identity)
         try:
             return deliver(self._execute(project, check_access, receipt, binding, monotonic()))
@@ -674,7 +696,7 @@ class _ApprovedReads:
             )
             raise
 
-    def _issue(self, project, actor, state, item_id, basis, plan):
+    def _issue(self, project, actor, state, item_id, basis, plan, context):
         identity = key()
         with self.lock:
             clock = monotonic()
@@ -689,6 +711,7 @@ class _ApprovedReads:
                 item_id,
                 basis,
                 deepcopy(plan),
+                context,
             )
         return {**plan, "id": identity, "expires_seconds": 300}
 
@@ -703,7 +726,7 @@ class _ApprovedReads:
             check_access()
             revision = state["revision"]
             try:
-                _commit(project, self.store, state, revision)
+                _commit(project, self.store, state, revision, check_access)
             except ContentError:
                 raise
             except ValueError:
@@ -724,7 +747,7 @@ class Acquisitions(_ApprovedReads):
     def __init__(self, store: ApprovedReadStore, plan: PlanCollection, collect: Collect | None):
         super().__init__(store, plan, collect)
 
-    def _preview(self, project, actor, state, payload):
+    def _preview(self, project, actor, state, payload, context):
         item = memory.observation(state, payload["artefact"])
         history = [r for r in state.get(self.ledger, []) if r["artefact"] == item["id"]]
         plan = self.plan(item["data"], history, payload["details"], payload["goal"], now()[:10])
@@ -737,7 +760,7 @@ class Acquisitions(_ApprovedReads):
                 "reason": "Visitor demo only. The personal workspace can request a public variant.",
             }
         return self._issue(
-            project, actor, state, item["id"], observations.digest(item["data"]), plan
+            project, actor, state, item["id"], observations.digest(item["data"]), plan, context
         )
 
     def _bind(self, state, preview, credentials):
@@ -782,7 +805,7 @@ class ResearchProbes(_ApprovedReads):
     permission = "provider_request_approved"
     fields = frozenset({"revision", "chat", "probe"})
 
-    def _preview(self, project, actor, state, payload):
+    def _preview(self, project, actor, state, payload, context):
         if payload["chat"] is not None:
             find(state["chats"], payload["chat"])
         if any(row["status"] == "pending" for row in state.get(self.ledger, [])):
@@ -791,7 +814,7 @@ class ResearchProbes(_ApprovedReads):
         basis = observations.digest([plan[k] for k in ("channel", "market", "question")])
         repetition = 1 + sum(row["basis"] == basis for row in state.get(self.ledger, []))
         plan.update(chat=payload["chat"], repetition=repetition, day=now()[:10])
-        return self._issue(project, actor, state, None, basis, plan)
+        return self._issue(project, actor, state, None, basis, plan, context)
 
     def _bind(self, state, preview, credentials):
         return self.collect(preview.plan, credentials), None
@@ -894,7 +917,7 @@ def review_evidence(project, store, authorize, action, payload, check):
         raise ValueError("Unknown review operation.")
     if authorize() != actor:
         raise PermissionError
-    _commit(project, store, state, revision)
+    _commit(project, store, state, revision, _same_actor(actor, authorize))
     return {"state": state}
 
 
@@ -907,12 +930,12 @@ class _EvidenceReads(_ApprovedReads):
             raise ValueError("Choose a current investigation.")
         return item
 
-    def _preview(self, project, actor, state, payload):
+    def _preview(self, project, actor, state, payload, context):
         if any(row["status"] == "pending" for row in state.get(self.ledger, [])):
             raise ValueError("Resolve the pending evidence check first.")
         identity = observations.identifier(payload["artefact"])
         case, plan, basis = self._prepare(state, identity, payload["selection"], payload["engine"])
-        preview = self._issue(project, actor, state, identity, basis, plan)
+        preview = self._issue(project, actor, state, identity, basis, plan, context)
         return {**preview, "evidence": case}
 
     def _apply(self, state, row, result):

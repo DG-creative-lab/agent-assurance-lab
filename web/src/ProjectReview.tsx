@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import type {
   ReviewState,
   ReviewProps,
@@ -346,6 +347,7 @@ function Receipt({ entry, state, openItem }: ReviewProps & { entry: Entry }) {
 }
 
 export default function ProjectReview(props: ReviewProps) {
+  const access = useWorkspaceAccess();
   const { state, log, page, go, actions, knowledgeFiles, visit, record } =
     props;
   const [index, select] = useState(0);
@@ -365,7 +367,10 @@ export default function ProjectReview(props: ReviewProps) {
           <button className="evPrimary" onClick={knowledgeFiles}>
             Manage files · {state.files.length}
           </button>
-          <button onClick={() => go("learning")}>
+          <button
+            disabled={access?.validate === false}
+            onClick={() => go("learning")}
+          >
             Validation memory · {state.validation_cases?.length || 0}
           </button>
         </div>

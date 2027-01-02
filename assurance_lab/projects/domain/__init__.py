@@ -124,7 +124,7 @@ def review_rank(item):
     return priority, item["rank"]
 
 
-def prepare_turn(state, chat, message, source, entry, method, limit):
+def prepare_turn(state, chat, message, source, entry, method, limit, *, basis_inputs):
     """Build bounded working memory from structured fields. No transcript replay."""
     previous = chat.get("plan")
     fields = {}
@@ -146,14 +146,10 @@ def prepare_turn(state, chat, message, source, entry, method, limit):
                 origins.setdefault(k, "Saved plan")
     else:
         apply(labels(state["instructions"]), "Project settings")
-        if chat.get("basis") is not None:
-            basis = find(state["artefacts"], chat["basis"])
-            if basis["kind"] != "plan":
-                raise ValueError("Only a saved plan can supply assumptions")
-            inputs = basis["data"]["inputs"]
-            if expired(inputs):
+        if basis_inputs is not None:
+            if expired(basis_inputs):
                 raise ValueError("Review this plan’s date before using it in a new chat.")
-            apply({k: inputs[k] for k in LABELS if inputs.get(k)}, "Selected plan")
+            apply({k: basis_inputs[k] for k in LABELS if basis_inputs.get(k)}, "Selected plan")
         if source:
             doc = find(state["files"], source)
             values = labels(doc["text"])

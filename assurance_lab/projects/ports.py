@@ -9,9 +9,18 @@ from assurance_lab.contracts import Project
 
 class ProjectStore(Protocol):
     def read(self, project: Project) -> dict: ...
-    def commit(self, project: Project, state: dict, previous: int) -> None:
+    def commit(
+        self,
+        project: Project,
+        state: dict,
+        previous: int,
+        *,
+        authorize: Callable[[], None] | None = None,
+    ) -> None:
         """Check full capacity and receipt headroom before publishing against previous.
 
+        Recheck supplied authority after acquiring the writer lock and immediately
+        before publishing each body and the manifest. An exception cancels publication.
         Return generated revisions in state.
         """
         ...
@@ -32,7 +41,12 @@ class ApprovedReadStore(ProjectStore, Protocol):
         ...
 
 
-Authorize = Callable[[str], str]
+class Authorize(Protocol):
+    def __call__(self, permission: str, pinned_method: str | None = None) -> str:
+        """Return the current actor after checking the operation and any stored method."""
+        ...
+
+
 RunMethod = Callable[[str, dict], dict]
 
 Decide = Callable[[str, str], dict]
@@ -74,3 +88,7 @@ CommercialIndex = Callable[[Project, list[dict], list[dict], date], dict]
 
 # One current answer, earlier eligible cases and an optional corrected answer.
 FormKnowledge = Callable[[dict, dict[str, dict], dict | None], dict]
+
+
+class WorkspaceStore(HistoryStore, ValidationStore, ApprovedReadStore, Protocol):
+    def summary(self, project: Project) -> dict: ...

@@ -1,3 +1,4 @@
+import { context, rights } from "../shared/access";
 import {
   investigation,
   ledgers,
@@ -56,10 +57,30 @@ export const stateSchema = z.looseObject({
   ...sources,
   ...ledgers,
 });
+const directory = z.object({
+  tenant: projectId,
+  expires: z.iso.datetime({ offset: true }),
+  projects: z.array(
+    z.object({ id: projectId, name: text, unavailable: z.boolean(), context }),
+  ),
+});
+export type Directory = z.infer<typeof directory>;
+export async function assigned(tenant: string, signal: AbortSignal) {
+  const data = await post(
+    "t/" + validate(projectId, tenant) + "/projects",
+    {},
+    directory,
+    { readOnly: true, signal },
+  );
+  if (data.tenant !== tenant || Date.parse(data.expires) <= Date.now())
+    throw new ApiError("denied", "Workspace unavailable.");
+  return data;
+}
 const opened = z.object({
   state: stateSchema,
   workspace: z.looseObject({
     case: z.nullish(investigation),
+    access: z.optional(rights),
     project: projectId,
     tenant: text,
     methods: z.array(text),
@@ -97,8 +118,23 @@ export const catalogueSchema = z.object({
   ),
 });
 export type Catalogue = z.infer<typeof catalogueSchema>;
-export type Scope = { project: string | null; tenant?: string };
+export type Scope = {
+  project: string | null;
+  tenant?: string;
+  context?: string;
+};
 export function prefix(scope: Scope) {
+  if (scope.context !== undefined)
+    return (
+      "t/" +
+      validate(projectId, scope.tenant) +
+      "/p/" +
+      validate(projectId, scope.project) +
+      "/" +
+      validate(context, scope.context) +
+      "/"
+    );
+
   return scope.project === null
     ? "chats/"
     : "p/" + validate(projectId, scope.project) + "/";
@@ -113,6 +149,8 @@ export async function openWorkspace(scope: Scope, signal?: AbortSignal) {
       signal,
     },
   );
+  if ("legacy" in result && scope.context !== undefined)
+    throw new ApiError("denied", "Project needs migration.");
   return "legacy" in result ? result : checkedWorkspace(scope, result);
 }
 export function checkedWorkspace(scope: Scope, result: Opened) {
@@ -121,6 +159,7 @@ export function checkedWorkspace(scope: Scope, result: Opened) {
     (scope.project !== null && state.id !== scope.project) ||
     state.id !== workspace.project ||
     state.tenant !== workspace.tenant ||
+    workspace.access?.context !== scope.context ||
     (scope.tenant !== undefined && scope.tenant !== state.tenant)
   ) {
     throw new ApiError("denied", "This project is unavailable.");
@@ -210,6 +249,7 @@ export function request<K extends Action>(
   action: K,
   body: unknown = {},
   headers?: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<ResponseFor<K>> {
   if (!Object.hasOwn(responses, action))
     throw new ApiError("invalid", "Unknown workspace action");
@@ -217,6 +257,7 @@ export function request<K extends Action>(
   const data = action.startsWith("approve-") ? validate(approval, body) : body;
   return post(prefix(scope) + action, data, schema, {
     headers,
+    signal,
     readOnly: !Object.hasOwn(writes, action) && action !== "memory",
     preserveText: action === "study",
     encoded: action === "replay",

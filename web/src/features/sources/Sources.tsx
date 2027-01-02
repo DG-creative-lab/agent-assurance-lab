@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "../../shared/access";
 import React, { useState, useEffect, useRef } from "react";
 import type {
   HistoryProps,
@@ -87,6 +88,8 @@ export function Import({
   event?: Attempt;
   retry?: boolean;
 }) {
+  const access = useWorkspaceAccess();
+  const canCompare = !access || (access.upload && access.shopify);
   const [attempt] = useState(() => crypto.randomUUID()),
     [status, result] = useState<string>(
       event && !retry ? event.status : "observed",
@@ -140,7 +143,7 @@ export function Import({
         });
         return;
       }
-      const shop = form.get("shopify"),
+      const shop = canCompare ? form.get("shopify") : null,
         file = form.get("file");
       if (!manual && !(file instanceof File)) throw Error("Choose an export.");
       if (shop instanceof File && shop.size)
@@ -384,40 +387,42 @@ export function Import({
                   label="Store visit date"
                 />
               </div>
-              <details open={!!retest?.offer}>
-                <summary>Check the shopper’s needs against Shopify</summary>
-                <p>
-                  Use the local connector’s variant file. Match the intended
-                  SKU, market and currency. Enter the myshopify.com domain as
-                  seller. Check the option value against the request.
-                </p>
-                <Field
-                  name="shopify"
-                  type="file"
-                  accept=".json,application/json"
-                  label="Shopify variant JSON"
-                />
-                <Field
-                  name="expected_variant"
-                  label="Intended variant ID (if known independently)"
-                  value={m.expected_variant}
-                />
-                <Permission merchant initial={event?.merchant?.permission} />
-                <div className="pair">
+              {canCompare && (
+                <details open={!!retest?.offer}>
+                  <summary>Check the shopper’s needs against Shopify</summary>
+                  <p>
+                    Use the local connector’s variant file. Match the intended
+                    SKU, market and currency. Enter the myshopify.com domain as
+                    seller. Check the option value against the request.
+                  </p>
                   <Field
-                    name="option"
-                    label="Option name"
-                    placeholder="Size"
-                    value={m.option}
+                    name="shopify"
+                    type="file"
+                    accept=".json,application/json"
+                    label="Shopify variant JSON"
                   />
                   <Field
-                    name="ceiling"
-                    label="Item budget in request"
-                    placeholder="80"
-                    value={m.ceiling}
+                    name="expected_variant"
+                    label="Intended variant ID (if known independently)"
+                    value={m.expected_variant}
                   />
-                </div>
-              </details>
+                  <Permission merchant initial={event?.merchant?.permission} />
+                  <div className="pair">
+                    <Field
+                      name="option"
+                      label="Option name"
+                      placeholder="Size"
+                      value={m.option}
+                    />
+                    <Field
+                      name="ceiling"
+                      label="Item budget in request"
+                      placeholder="80"
+                      value={m.ceiling}
+                    />
+                  </div>
+                </details>
+              )}
               {origin === "shopper" && (
                 <label>
                   Shopper feedback
@@ -457,6 +462,7 @@ export function Sources({
   probe: ProbeProps["start"] | null;
   change: ProbeProps["change"];
 }) {
+  const access = useWorkspaceAccess();
   const [data, setData] = useState<ReturnType<typeof traffic.parse> | null>(
       null,
     ),
@@ -482,73 +488,83 @@ export function Sources({
         Review research probes, supplied answers, merchant checks and aggregate
         traffic separately.
       </p>
-      {probe && <ProbeHistory {...{ state, openItem, change }} start={probe} />}
+      {(probe || (access && !!state.probes?.length)) && (
+        <ProbeHistory {...{ state, openItem, change }} start={probe} />
+      )}
       <CollectionReceipts {...{ state, openItem }} />
       <ObservationHistory {...{ state, openItem, link }} />
-      {[
-        [
-          "manual",
-          "ChatGPT, Dots and Muse",
-          "Record an answer you observed. Capture date and market travel with the case.",
-        ],
-        [
-          "profound",
-          "Profound",
-          "Import one tracked answer from a v2 JSON export, including the prompt, region and citations.",
-        ],
-        [
-          "responses",
-          "OpenAI Responses API",
-          "Import a completed JSON response with model, response ID and URL citations. This is a model test.",
-        ],
-        [
-          "serpapi",
-          "Google AI Overview and AI Mode",
-          "Import one SerpApi result with answer text and reference links.",
-        ],
-      ].map(([k, title, help]) => (
-        <div className="source" key={k}>
-          <div>
-            <h3>{title}</h3>
-            <p>{help}</p>
+      {access?.upload !== false && (
+        <>
+          {[
+            [
+              "manual",
+              "ChatGPT, Dots and Muse",
+              "Record an answer you observed. Capture date and market travel with the case.",
+            ],
+            [
+              "profound",
+              "Profound",
+              "Import one tracked answer from a v2 JSON export, including the prompt, region and citations.",
+            ],
+            [
+              "responses",
+              "OpenAI Responses API",
+              "Import a completed JSON response with model, response ID and URL citations. This is a model test.",
+            ],
+            [
+              "serpapi",
+              "Google AI Overview and AI Mode",
+              "Import one SerpApi result with answer text and reference links.",
+            ],
+          ].map(([k, title, help]) => (
+            <div className="source" key={k}>
+              <div>
+                <h3>{title}</h3>
+                <p>{help}</p>
+              </div>
+              <button onClick={() => start(k ?? "manual")}>
+                {k === "manual" ? <Plus /> : <Upload />}
+                {k === "manual" ? "Record" : "Import"}
+              </button>
+            </div>
+          ))}
+          {access?.shopify !== false && (
+            <div className="source">
+              <div>
+                <h3>Shopify Storefront</h3>
+                <p>
+                  Pair a dated variant file with an answer. Expand the Shopify
+                  check in the form to compare price, availability and a
+                  required option.
+                </p>
+              </div>
+              <button onClick={() => start("manual")}>
+                <Plus /> Compare
+              </button>
+            </div>
+          )}
+          <div className="source">
+            <div>
+              <h3>Google Search Console</h3>
+              <p>
+                Import a generative AI page report from the local connector.
+                These aggregate signals cannot identify the answer to a
+                particular query.
+              </p>
+            </div>
+            <label className="upload">
+              <Upload />
+              Import
+              <input
+                aria-label="Search Console file"
+                type="file"
+                accept=".json"
+                onChange={upload}
+              />
+            </label>
           </div>
-          <button onClick={() => start(k ?? "manual")}>
-            {k === "manual" ? <Plus /> : <Upload />}
-            {k === "manual" ? "Record" : "Import"}
-          </button>
-        </div>
-      ))}
-      <div className="source">
-        <div>
-          <h3>Shopify Storefront</h3>
-          <p>
-            Pair a dated variant file with an answer. Expand the Shopify check
-            in the form to compare price, availability and a required option.
-          </p>
-        </div>
-        <button onClick={() => start("manual")}>
-          <Plus /> Compare
-        </button>
-      </div>
-      <div className="source">
-        <div>
-          <h3>Google Search Console</h3>
-          <p>
-            Import a generative AI page report from the local connector. These
-            aggregate signals cannot identify the answer to a particular query.
-          </p>
-        </div>
-        <label className="upload">
-          <Upload />
-          Import
-          <input
-            aria-label="Search Console file"
-            type="file"
-            accept=".json"
-            onChange={upload}
-          />
-        </label>
-      </div>
+        </>
+      )}
       {error && <p role="alert">{error}</p>}
       {data && (
         <section className="traffic">

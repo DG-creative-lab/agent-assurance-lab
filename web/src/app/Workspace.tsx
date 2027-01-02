@@ -1,3 +1,4 @@
+import { WorkspaceAccess } from "../shared/access";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { useIdentity } from "../Identity";
 import { confirmsDelivery } from "../features/chat/delivery";
@@ -22,6 +23,12 @@ import WorkspaceView from "./WorkspaceView";
 export type WorkspaceProps = {
   active: Target;
   drafts: MessageDrafts;
+  hosted?: {
+    tenant: string;
+    context: string;
+    signal: AbortSignal;
+    invalidate: () => void;
+  };
   projects: Project[];
   updateProject: (p: Project) => void;
   switchProject: (id: string, study?: string) => void;
@@ -48,8 +55,8 @@ function verifyRevision(current: Opened["state"], next: Opened["state"]) {
 }
 
 export default function Workspace(props: WorkspaceProps) {
-  const { active, drafts } = props;
-  const project = active.id === "new" ? null : active.id;
+  const { active, drafts, hosted } = props;
+  const project = !hosted && active.id === "new" ? null : active.id;
   const startFresh = active.view === "project" && active.startFresh;
   const [load, set] = useState<Load>({ status: "loading" });
   const current = useRef<Opened["state"] | null>(null);
@@ -57,9 +64,12 @@ export default function Workspace(props: WorkspaceProps) {
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
-    openWorkspace({ project }, controller.signal)
+    openWorkspace(
+      { project, tenant: hosted?.tenant, context: hosted?.context },
+      controller.signal,
+    )
       .then((data) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || hosted?.signal.aborted) return;
         if ("legacy" in data)
           return set({ status: "legacy", legacy: data.legacy });
         if (startFresh)
@@ -68,9 +78,11 @@ export default function Workspace(props: WorkspaceProps) {
         set({ status: "ready", data });
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        if (error instanceof ApiError && error.kind === "denied")
+        if (controller.signal.aborted || hosted?.signal.aborted) return;
+        if (error instanceof ApiError && error.kind === "denied") {
           drafts.clear();
+          if (hosted) return hosted.invalidate();
+        }
         set({
           status: "failed",
           message:
@@ -81,7 +93,7 @@ export default function Workspace(props: WorkspaceProps) {
       mounted.current = false;
       controller.abort();
     };
-  }, [project, drafts, startFresh]);
+  }, [project, drafts, hosted, startFresh]);
 
   const api = useCallback(
     async <K extends Action>(
@@ -91,9 +103,17 @@ export default function Workspace(props: WorkspaceProps) {
       confirm?: (response: ResponseFor<K>) => void,
     ) => {
       try {
-        const result = await request({ project }, action, body, headers);
-        confirm?.(result);
-        if (!mounted.current)
+        if (hosted && (headers || hosted.signal.aborted))
+          throw new ApiError("cancelled", "Hosted work is offline.");
+        const result = await request(
+          { project, tenant: hosted?.tenant, context: hosted?.context },
+          action,
+          body,
+          headers,
+          hosted?.signal,
+        );
+        if (!hosted?.signal.aborted) confirm?.(result);
+        if (!mounted.current || hosted?.signal.aborted)
           throw new ApiError("cancelled", "Project closed.");
         return result;
       } catch (error) {
@@ -103,13 +123,14 @@ export default function Workspace(props: WorkspaceProps) {
           error.kind === "denied"
         ) {
           drafts.clear();
+          if (hosted && !hosted.signal.aborted) hosted.invalidate();
           current.current = null;
           set({ status: "failed", message: error.message });
         }
         throw error;
       }
     },
-    [project, drafts],
+    [project, drafts, hosted],
   );
 
   if (load.status === "loading")
@@ -197,7 +218,7 @@ export default function Workspace(props: WorkspaceProps) {
   }
   const { state, workspace } = load.data;
   function apply(value: unknown) {
-    if (!mounted.current || !current.current)
+    if (!mounted.current || hosted?.signal.aborted || !current.current)
       throw new ApiError("cancelled", "Project closed.");
     const next = checkRevision(current.current, value);
     current.current = next;
@@ -232,9 +253,11 @@ export default function Workspace(props: WorkspaceProps) {
   const initialChat =
     chat && state.chats.some((c) => c.id === chat) ? chat : null;
   return (
-    <WorkspaceView
-      {...props}
-      {...{ workspace, state, initialChat, api, apply, sendMessage }}
-    />
+    <WorkspaceAccess.Provider value={workspace.access}>
+      <WorkspaceView
+        {...props}
+        {...{ workspace, state, initialChat, api, apply, sendMessage }}
+      />
+    </WorkspaceAccess.Provider>
   );
 }

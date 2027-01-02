@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import { present } from "./features/lab/schema";
 import { experiment } from "./features/lab/memory";
 import { validate } from "./shared/api";
@@ -14,6 +15,7 @@ export default function MemoryLab({
   api,
   save,
 }: Recording & Controls) {
+  const hosted = !!useWorkspaceAccess();
   const recordings: Array<[string, Recording["openai"]]> = [
     ["OpenAI · Original", openai],
     ["OpenAI · Follow-up", transfer],
@@ -77,25 +79,31 @@ export default function MemoryLab({
               ["rules", "Rules only"],
               ["model", "Compare Gemma"],
               ["gepa", "Run Gemma + GEPA"],
-            ].map(([key, label]) => (
-              <button
-                key={key}
-                className={key === "gepa" ? "accent" : "primary"}
-                disabled={!!busy}
-                onClick={() => run(present(key))}
-              >
-                {label}
-              </button>
-            ))}
+            ]
+              .filter(([key]) => !hosted || key === "rules")
+              .map(([key, label]) => (
+                <button
+                  key={key}
+                  className={key === "gepa" ? "accent" : "primary"}
+                  disabled={!!busy}
+                  onClick={() => run(present(key))}
+                >
+                  {label}
+                </button>
+              ))}
           </div>
         </details>
       )}
       <p className="quiet" role="status">
         {busy
-          ? "Running " +
-            busy +
-            " locally. Model runs can take a few minutes. The previous results are shown below."
-          : "Synthetic data only · Viewing recorded results makes no model calls · Offline model runs use Ollama"}
+          ? hosted
+            ? "Running the Rules comparison…"
+            : "Running " +
+              busy +
+              " locally. Model runs can take a few minutes. The previous results are shown below."
+          : hosted
+            ? "Synthetic data only · Viewing recorded results makes no model calls"
+            : "Synthetic data only · Viewing recorded results makes no model calls · Offline model runs use Ollama"}
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="resultTop">
