@@ -411,6 +411,72 @@ class HostedTests(unittest.TestCase):
         self.assertEqual(current["plan"]["inputs"]["method"], FIT.plugin_id)
         self.assertEqual(previous, saved["state"]["chats"][0])
 
+    @staticmethod
+    def plan_request(chat, plan, revision):
+        return {
+            "revision": revision,
+            "chat": chat,
+            "inputs": plan["inputs"],
+            "queries": [q["text"] for q in plan["scenarios"]],
+            "catalogue": None,
+            "variant": None,
+        }
+
+    def mixed_method_chat(self):
+        prefix = self.prefix()
+        first = self.app(
+            prefix + "message",
+            {
+                "revision": self.store.read(NORTH)["revision"],
+                "chat": None,
+                "basis": None,
+                "file": None,
+                "entry": "question",
+                "text": "Product: Harbour Select\nMarket: GB",
+                "method": FIT.plugin_id,
+            },
+        )
+        original = first["state"]["artefacts"][-1]
+        fields = original["data"]["inputs"] | {"method": VISIBILITY.plugin_id}
+        plan = self.app(prefix + "plan", {"fields": fields})
+        second = self.app(
+            prefix + "save-plan",
+            self.plan_request(first["chat"], plan, first["state"]["revision"]),
+        )
+        return original, second["state"]["artefacts"][-1]
+
+    def test_disabled_chat_cannot_be_reopened_by_saving_an_older_enabled_plan(self):
+        self.role(USER, USER)
+        older, current = self.mixed_method_chat()
+        self.access.settings[NORTH] = frozenset({FIT.plugin_id})
+        prefix = self.prefix()
+        before = self.store.read(NORTH)
+        self.assertEqual(before["chats"][0]["plan"]["inputs"]["method"], VISIBILITY.plugin_id)
+        save = self.plan_request(older["chat"], older["data"], before["revision"])
+        with self.assertRaises(PermissionError):
+            self.app(prefix + "save-plan", save)
+        self.assertEqual(self.store.read(NORTH), before)
+
+        message = {
+            "revision": before["revision"],
+            "chat": None,
+            "basis": current["id"],
+            "file": None,
+            "entry": "question",
+            "text": "Which blend fits?",
+            "method": "auto",
+        }
+        for method in ("auto", FIT.plugin_id):
+            with self.subTest(method=method), self.assertRaises(PermissionError):
+                self.app(prefix + "message", message | {"method": method})
+        self.assertEqual(self.store.read(NORTH), before)
+        fresh = self.app(prefix + "message", message | {"basis": older["id"]})
+        new_chat, original = fresh["state"]["chats"]
+        self.assertNotEqual(new_chat["id"], original["id"])
+        self.assertEqual(new_chat["plan"]["inputs"]["product"], "Harbour Select")
+        self.assertEqual(new_chat["plan"]["inputs"]["method"], FIT.plugin_id)
+        self.assertEqual(original, before["chats"][0])
+
     def test_hosted_shopify_import_requires_fit_and_import_permission(self):
         self.role(USER, USER)
         self.access.settings[NORTH] = frozenset({VISIBILITY.plugin_id})
@@ -487,7 +553,7 @@ class HostedTests(unittest.TestCase):
         }
         return prefix, data
 
-    def deny_during_lock_wait(self, path, payload):
+    def deny_during_lock_wait(self, path, payload, revoke=None):
         folder = self.store.folder(NORTH)
         before = (folder / "project.json").read_bytes()
         history = self.store.settings_history(NORTH)
@@ -502,11 +568,27 @@ class HostedTests(unittest.TestCase):
             with directory.LOCK:
                 response = pool.submit(self.app, path, payload)
                 self.assertTrue(entered.wait(5))
-                self.role(USER, USER)
+                if revoke:
+                    revoke()
+                else:
+                    self.role(USER, USER)
             with self.assertRaises(PermissionError):
                 response.result(timeout=5)
         self.assertEqual((folder / "project.json").read_bytes(), before)
         self.assertEqual(self.store.settings_history(NORTH), history)
+
+    def test_disabling_target_method_while_waiting_prevents_older_plan_save(self):
+        self.role(USER, USER)
+        older, _ = self.mixed_method_chat()
+
+        def disable_visibility():
+            self.access.settings[NORTH] = frozenset({FIT.plugin_id})
+
+        self.deny_during_lock_wait(
+            self.prefix() + "save-plan",
+            self.plan_request(older["chat"], older["data"], self.store.read(NORTH)["revision"]),
+            disable_visibility,
+        )
 
     def test_settings_downgrade_waiting_for_writer_preserves_manifest_and_history(self):
         self.deny_during_lock_wait(

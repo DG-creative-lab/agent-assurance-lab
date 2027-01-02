@@ -1,7 +1,8 @@
-import { canPrepare, useWorkspaceAccess } from "./shared/access";
+import { useWorkspaceAccess } from "./shared/access";
 import type { Plan, Draft } from "./features/chat/contracts";
 import type { save as download, fileData as readFile } from "./shared/format";
 type Props = {
+  editable: boolean;
   workspace: { options: Record<string, string> };
   draft: Draft;
   update: (draft: Draft) => void;
@@ -42,6 +43,7 @@ const empty = {
 const example =
   "Product: Taster Trio\nMarket: UK\nAudience: a shopper avoiding caffeine\nNeed: a pack containing only decaf capsules\nRestriction: Exclude mixed packs containing caffeinated coffee.\nSource: Example buyer requirement";
 export default function Planner({
+  editable,
   workspace,
   draft,
   update,
@@ -57,7 +59,6 @@ export default function Planner({
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const { fields, plan, product, catalogue, variant } = draft;
-  const editable = canPrepare(access, workspace.options, plan?.inputs.method);
   const f = {
     ...empty,
     method: Object.keys(workspace.options)[0] ?? "",
@@ -151,6 +152,12 @@ export default function Planner({
         {!editable ? (
           <>
             <h1>Saved plan</h1>
+            {access?.prepare && (
+              <p>
+                This plan or its chat uses an unavailable method. Start a new
+                chat to continue.
+              </p>
+            )}
             <p>{f.request}</p>
           </>
         ) : (
@@ -485,7 +492,7 @@ export default function Planner({
                       })
                     }
                   />
-                  {plan.ready && access?.upload !== false && (
+                  {editable && plan.ready && access?.upload !== false && (
                     <button
                       className="primary"
                       disabled={!q.text.trim()}

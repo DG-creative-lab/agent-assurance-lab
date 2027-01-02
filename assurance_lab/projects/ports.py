@@ -41,7 +41,12 @@ class ApprovedReadStore(ProjectStore, Protocol):
         ...
 
 
-Authorize = Callable[[str], str]
+class Authorize(Protocol):
+    def __call__(self, permission: str, pinned_method: str | None = None) -> str:
+        """Return the current actor after checking the operation and any stored method."""
+        ...
+
+
 RunMethod = Callable[[str, dict], dict]
 
 Decide = Callable[[str, str], dict]

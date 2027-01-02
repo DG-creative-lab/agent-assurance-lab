@@ -727,16 +727,24 @@ class HostedDispatch:
             "acknowledge-source",
         }:
 
-            def guard(permission):
+            def guard(permission, pinned_method=None):
                 if action == "settings":
                     check(Operation.MANAGE_PROJECT_SETTINGS)
                 elif permission == "import":
                     check(Operation.IMPORT_EVIDENCE, VISIBILITY)
                 else:
-                    check(
+                    current = check(
                         Operation.PREPARE_STUDY,
                         VISIBILITY if action == "acknowledge-source" else None,
                     )
+                    if pinned_method is not None:
+                        authorise_study(
+                            project,
+                            current.scope,
+                            INSTALLED,
+                            pinned_method,
+                            Operation.PREPARE_STUDY,
+                        )
                 return person
 
             def decide(query, method):
@@ -977,11 +985,13 @@ def local_dispatch(
                 return result
             return run(method, data)
 
-        def guard(permission):
+        def guard(permission, pinned_method=None):
             scope = authorize(
                 p, Operation.PREPARE_STUDY if permission == "prepare" else Operation.IMPORT_EVIDENCE
             )
 
+            if pinned_method is not None:
+                authorise_study(p, scope, INSTALLED, pinned_method, Operation.PREPARE_STUDY)
             if (
                 action in ("upload", "acknowledge-source", "observe")
                 and monitor is not None

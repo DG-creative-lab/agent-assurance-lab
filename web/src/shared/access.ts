@@ -26,10 +26,13 @@ export function useWorkspaceAccess() {
 export function canPrepare(
   access: { prepare: boolean } | undefined,
   options: Record<string, string>,
-  pinned?: string,
+  ...methods: (string | undefined)[]
 ) {
   return (
     !access ||
-    (access.prepare && (pinned === undefined || Object.hasOwn(options, pinned)))
+    (access.prepare &&
+      methods.every(
+        (method) => method === undefined || Object.hasOwn(options, method),
+      ))
   );
 }

@@ -88,6 +88,20 @@ def responses(t):
         },
     )
     t.access.settings[NORTH] = METHODS
+    older, _ = t.mixed_method_chat()
+    t.access.settings[NORTH] = frozenset({FIT.plugin_id})
+    mixed = visit("mixed")
+    replies["mixed-request"] = {
+        "revision": replies[mixed + "open"]["state"]["revision"],
+        "chat": None,
+        "basis": older["id"],
+        "file": None,
+        "method": FIT.plugin_id,
+        "entry": "question",
+        "text": "Compare blends",
+    }
+    replies[mixed + "message"] = t.app(mixed + "message", replies["mixed-request"])
+    t.access.settings[NORTH] = METHODS
     t.session = replace(t.session, generation="reserved")
     for name in ("new", "lab", "system"):
         project = Project("north", name)

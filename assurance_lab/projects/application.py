@@ -321,6 +321,7 @@ def change(
 ):
     permission, keys = ACTIONS[action]
     actor = authorize(permission)
+    check_access = _same_actor(actor, authorize, permission)
     if not isinstance(payload, dict) or set(payload) != keys | {"revision"}:
         raise ValueError("Unexpected project fields")
     state = store.read(project)
@@ -373,6 +374,20 @@ def change(
         else:
             chat = find(chats, payload["chat"])
             chats.remove(chat)
+        previous = chat.get("plan")
+        basis_inputs = None
+        if action in {"message", "investigate", "save-plan"}:
+            # A save targets the current chat even when opened from an older artefact.
+            # Only the first turn imports assumptions from a selected plan.
+            if not previous and payload.get("basis") is not None:
+                basis_plan = find(state["artefacts"], payload["basis"])
+                if basis_plan["kind"] != "plan":
+                    raise ValueError("Only a saved plan can supply assumptions")
+                basis_inputs = basis_plan["data"]["inputs"]
+            pinned = previous["inputs"] if previous else basis_inputs
+            if pinned is not None:
+                check_access = _same_actor(actor, authorize, permission, pinned["method"])
+                check_access()
         if action == "rename":
             chat["name"] = title(payload["name"])
         elif action in {"message", "investigate"}:
@@ -384,7 +399,6 @@ def change(
             if chat["messages"] and (source != chat["file"] or basis != chat.get("basis")):
                 raise ValueError("Start a new chat to change the attached context")
             chat.update(file=source, basis=basis)
-            previous = chat.get("plan")
             decision = decide(
                 message, previous["inputs"]["method"] if previous else payload["method"]
             )
@@ -398,6 +412,7 @@ def change(
                 payload["entry"],
                 decision["method"],
                 decision["limit"],
+                basis_inputs=basis_inputs,
             )
             # Follow-ups inherit the saved plan, even after project defaults change.
             if not previous:
@@ -463,7 +478,6 @@ def change(
             _attach(state, chat, saved, activity=action == "save-plan")
         chat["updated"] = now()
         chats.insert(0, chat)
-    check_access = _same_actor(actor, authorize, permission)
     check_access()
     _commit(project, store, state, revision, check_access)
     return {

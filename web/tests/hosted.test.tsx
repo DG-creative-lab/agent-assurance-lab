@@ -312,6 +312,36 @@ test("disabling a pinned method preserves chat history and allows an independent
   expect(screen.getByRole("textbox", { name: "Message" })).toBeTruthy();
 });
 
+test("an older enabled plan cannot reopen a chat pinned to a disabled method", async () => {
+  const calls = await openArtefacts("mixed");
+  expect(screen.getAllByText("Use in new chat")).toHaveLength(1);
+  fireEvent.click(button(/Harbour Select · Recommendation Fit/));
+  expect(screen.getByRole("heading", { name: "Saved plan" })).toBeTruthy();
+  expect(screen.queryByText("Save plan")).toBeNull();
+  expect(screen.queryByText("Review plan")).toBeNull();
+  expect(
+    screen
+      .getAllByRole<HTMLTextAreaElement>("textbox", { name: /query/ })
+      .every((field) => field.readOnly),
+  ).toBe(true);
+  fireEvent.click(button("View chat"));
+  expect(screen.getByText(/method is no longer available/)).toBeTruthy();
+  expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
+  expect(calls).toHaveLength(2);
+
+  fireEvent.click(button("New chat"));
+  fireEvent.click(button(/Artefacts/));
+  fireEvent.click(button("Use in new chat"));
+  const message = screen.getByRole("textbox", { name: "Message" });
+  fireEvent.change(message, { target: { value: "Compare blends" } });
+  fireEvent.keyDown(message, { key: "Enter" });
+  await screen.findByRole("heading", { name: "Compare blends" });
+  expect(calls).toHaveLength(3);
+  expect(calls.at(-1)).toMatch(/\/message$/);
+  const request = vi.mocked(fetch).mock.calls.at(-1)?.[1];
+  expect(JSON.parse(String(request?.body))).toEqual(data.get("mixed-request"));
+});
+
 test("an enabled plan can still be reused and its original chat accepts replies", async () => {
   await openArtefacts("visibility");
   const [reuse] = screen.getAllByText("Use in new chat");

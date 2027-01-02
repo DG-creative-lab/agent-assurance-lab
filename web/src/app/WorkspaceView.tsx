@@ -7,6 +7,7 @@ import {
   addNote,
 } from "../features/evidence/Brief";
 import { openProbe } from "../features/sources/openProbe";
+import { canPrepare } from "../shared/access";
 import { Import, Sources } from "../features/sources/Sources";
 import LabBoundary from "./LabBoundary";
 import { lazy, Activity } from "react";
@@ -189,6 +190,12 @@ export default function WorkspaceView({
   const newChat = () =>
     standalone || workspace.access ? startNewChatHere() : switchProject("new");
   const chat = state.chats.find((c) => c.id === chatId);
+  const editable = canPrepare(
+    workspace.access,
+    workspace.options,
+    chat?.plan?.inputs.method,
+    draft.plan?.inputs.method,
+  );
   const published = !workspace.access && projectId === "Commerce";
   const [exportError, setExportError] = useState("");
   const cases = projectCases(state, published, standalone, workspace);
@@ -319,7 +326,7 @@ export default function WorkspaceView({
   }
   async function savePlan() {
     const { plan, catalogue, variant } = draft;
-    if (!plan) return;
+    if (!plan || !editable) return;
     const result = await change("save-plan", {
       chat: chatId,
       inputs: plan.inputs,
@@ -648,6 +655,7 @@ export default function WorkspaceView({
             {mode === "plan" && (
               <Planner
                 {...{
+                  editable,
                   draft,
                   update,
                   workspace,
