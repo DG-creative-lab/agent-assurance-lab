@@ -3,7 +3,7 @@ import ClaimCheck from "./ClaimCheck";
 import type { MessageDrafts } from "./features/chat/MessageDrafts";
 import React, {
   useState,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useSyncExternalStore,
 } from "react";
@@ -51,7 +51,7 @@ type ProjectProps = LibraryProps & {
   newChat: () => void;
   connection: ReturnType<typeof useConnection>;
   standalone: boolean;
-  fresh: () => void;
+  startNewChatHere: () => void;
   suggest: (data: Search) => Promise<SuggestionsData>;
   reviewMatch: (
     data: Review,
@@ -76,7 +76,7 @@ export function ProjectView({
   newChat,
   connection,
   standalone,
-  fresh,
+  startNewChatHere,
   suggest,
   reviewMatch,
   validate,
@@ -116,7 +116,9 @@ export function ProjectView({
     ? state.artefacts.find((a) => a.id === chat.basis)
     : basis;
   const doc = state.files.find((d) => d.id === (chat ? chat.file : file));
-  useEffect(() => {
+  // Finish conversation scrolling before the parent drawer restores focus.
+  // A passive effect would scroll the focused Menu out of view on Lab return.
+  useLayoutEffect(() => {
     if (chat) end.current?.scrollIntoView({ block: "end" });
   }, [chat]);
   const keyPattern = /\bsk-[a-zA-Z0-9_-]{30,512}\b/;
@@ -531,7 +533,7 @@ export function ProjectView({
                 <Plus /> New chat
               </button>
               {!standalone && (
-                <button onClick={fresh}>New chat in project</button>
+                <button onClick={startNewChatHere}>New chat in project</button>
               )}
             </div>
             {error && <p role="alert">{error}</p>}

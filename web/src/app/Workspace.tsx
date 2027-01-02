@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { useIdentity } from "../Identity";
+import { confirmsDelivery } from "../features/chat/delivery";
 import type { MessageDrafts } from "../features/chat/MessageDrafts";
 import type { ChatRequest } from "../features/chat/contracts";
 import type { ModelRoute, useConnection } from "../Connection";
@@ -216,11 +217,7 @@ export default function Workspace(props: WorkspaceProps) {
         // A confirmed send retires its own draft even after a workspace switch.
         // Only the still-mounted workspace can apply the returned state.
         verifyRevision(state, response.state);
-        if (
-          !response.chat ||
-          (chat !== null && response.chat !== chat) ||
-          !response.state.chats.some((item) => item.id === response.chat)
-        )
+        if (!confirmsDelivery(state, chat, fields.text, response))
           throw new ApiError(
             "unknown-outcome",
             "Check the conversation before sending again.",

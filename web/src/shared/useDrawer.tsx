@@ -22,9 +22,17 @@ export function useDrawer(
     }
     if (!open) {
       if (restoreFocus.current || document.activeElement === document.body) {
-        if (trigger.current?.getClientRects().length)
-          trigger.current.focus({ preventScroll: true });
-        else if (restoreFocus.current)
+        const button = trigger.current;
+        if (button?.getClientRects().length) {
+          // Restore focus in view. On an initial deep link, leave a conversation
+          // at its latest message instead of focusing an offscreen control.
+          const bounds = button.getBoundingClientRect();
+          if (
+            restoreFocus.current ||
+            (bounds.top >= 0 && bounds.bottom <= window.innerHeight)
+          )
+            button.focus();
+        } else if (restoreFocus.current)
           panel.current?.querySelector<HTMLElement>("button,select")?.focus();
       }
       restoreFocus.current = false;

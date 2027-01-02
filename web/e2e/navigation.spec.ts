@@ -251,6 +251,10 @@ test("ordinary navigation preserves a project draft until explicitly starting a 
   await memory.click();
   await sidebar.getByRole("button", { name: "Commerce", exact: true }).click();
   await expect(message).toHaveValue(text);
+  await memory.click();
+  await page.getByRole("button", { name: "Go to project" }).click();
+  await expect(page).toHaveURL(/#Commerce$/);
+  await expect(message).toHaveValue(text);
   await sidebar.getByRole("button", { name: "New chat in project" }).click();
   await expect(message).toHaveValue("");
 });
@@ -271,4 +275,54 @@ test("standalone New chat from a project starts empty and preserves the project 
   await expect(message).toHaveValue("");
   await page.goBack();
   await expect(message).toHaveValue("Separate project draft");
+});
+
+test("returning from the Lab keeps keyboard focus visible above a long chat", async ({
+  page,
+}) => {
+  await page.route("**/api/p/Commerce/open", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.state.chats = [
+      {
+        id: "long-chat",
+        file: null,
+        name: "Coffee notes",
+        updated: "2026-01-01T00:00:00Z",
+        messages: Array.from({ length: 4 }, (_, i) => [
+          { role: "user", text: "Question " + (i + 1) },
+          {
+            role: "assistant",
+            text: "Check the source before comparing these products. ".repeat(
+              8,
+            ),
+          },
+        ]).flat(),
+      },
+    ];
+    await route.fulfill({ response, json: data });
+  });
+  await page.goto("/#Commerce/long-chat");
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await expect(page.locator(".thread .turn")).toHaveCount(8);
+  await expect(page.locator(".thread .turn").last()).toBeInViewport();
+  await expect(menu).not.toBeInViewport();
+  await expect(menu).not.toBeFocused();
+  await menu.press("Enter");
+  await page
+    .getByRole("button", { name: "Evaluation lab", exact: true })
+    .press("Enter");
+  await page.getByRole("button", { name: "Lab menu" }).press("Enter");
+  await page.getByRole("button", { name: "Back to workspace" }).press("Enter");
+  await expect(menu).toBeFocused();
+  // Let the restored conversation's effects run before measuring the focus target.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveCSS("outline-style", "solid");
 });

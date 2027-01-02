@@ -181,11 +181,13 @@ export default function WorkspaceView({
     goTab("chats");
     go("project");
   };
-  const fresh = () => {
+  const openProject = () => openChat();
+  const startNewChatHere = () => {
     drafts.edit(draftKey(state.tenant, state.id, null), "");
-    openChat(null);
+    openProject();
   };
-  const newChat = () => (standalone ? fresh() : switchProject("new"));
+  const newChat = () =>
+    standalone ? startNewChatHere() : switchProject("new");
   const chat = state.chats.find((c) => c.id === chatId);
   const published = projectId === "Commerce";
   const [exportError, setExportError] = useState("");
@@ -346,7 +348,7 @@ export default function WorkspaceView({
           go,
         }}
         knowledgeFiles={() => {
-          openChat();
+          openProject();
           goTab("files");
         }}
         page={study}
@@ -414,7 +416,7 @@ export default function WorkspaceView({
                   disabled={p.unavailable}
                   title={p.name}
                   onClick={() =>
-                    p.id === projectId ? openChat() : switchProject(p.id)
+                    p.id === projectId ? openProject() : switchProject(p.id)
                   }
                 >
                   <FolderOpen />
@@ -426,7 +428,7 @@ export default function WorkspaceView({
               {standalone ? "Standalone chats" : "Project chats"}
             </div>
             {!standalone && (
-              <button onClick={fresh}>
+              <button onClick={startNewChatHere}>
                 <Plus /> New chat in project
               </button>
             )}
@@ -465,7 +467,7 @@ export default function WorkspaceView({
           <main inert={menu} key={mode + generation}>
             <header className="top">
               {drawer.trigger}
-              <button className="breadcrumb" onClick={() => openChat()}>
+              <button className="breadcrumb" onClick={openProject}>
                 {state.name}
               </button>
               <span className="slash">/</span>
@@ -534,7 +536,7 @@ export default function WorkspaceView({
                 newChat={newChat}
                 connection={connection}
                 standalone={standalone}
-                fresh={fresh}
+                startNewChatHere={startNewChatHere}
                 upload={(data) => change("upload", data)}
                 example={
                   published
@@ -648,7 +650,7 @@ export default function WorkspaceView({
             )}
             {mode === "learning" && (
               <Learning
-                {...{ standalone, state, api, openItem, fresh }}
+                {...{ standalone, state, api, openItem, openProject }}
                 focus={memoryId}
                 feedback={(fields) => change("validation-feedback", fields)}
               />

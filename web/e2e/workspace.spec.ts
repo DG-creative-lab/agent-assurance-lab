@@ -801,3 +801,32 @@ test("a mismatched delivery response preserves the draft without retrying", asyn
   );
   expect(attempts).toBe(1);
 });
+
+test("a replayed delivery in the same chat keeps the new follow-up and reports uncertainty", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  const action = "**/api/p/Commerce/message";
+  const first = page.waitForResponse(action);
+  await message(page).fill("Compare decaf coffee in the UK");
+  await message(page).press("Enter");
+  const previous = await (await first).json();
+  await expect(page).toHaveURL(/#Commerce\/[^/]+$/);
+  let attempts = 0;
+  await page.route(action, (route) => {
+    attempts++;
+    return route.fulfill({ json: previous });
+  });
+  const followUp = "Are the London prices current?";
+  await message(page).fill(followUp);
+  await message(page).press("Enter");
+  await expect(
+    page.getByText("Check the conversation before sending again."),
+  ).toBeVisible();
+  await expect(message(page)).toHaveValue(followUp);
+  await button(page, "Sources").click();
+  await button(page, "View chat").click();
+  await expect(message(page)).toHaveValue(followUp);
+  await expect(page.locator(".thread .turn")).toHaveCount(2);
+  expect(attempts).toBe(1);
+});
