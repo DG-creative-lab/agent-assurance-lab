@@ -55,6 +55,10 @@ type Props = WorkspaceProps &
   Opened & {
     initialChat: string | null;
     api: Client;
+    sendMessage: (
+      chat: string | null,
+      data: ChatRequest & { engine: ModelRoute },
+    ) => Promise<string | null>;
     apply: (state: Opened["state"]) => void;
   };
 import {
@@ -139,6 +143,7 @@ export default function WorkspaceView({
   brand,
   connection,
   initialChat,
+  sendMessage,
   state,
   workspace,
   api,
@@ -156,11 +161,11 @@ export default function WorkspaceView({
     edit,
     chatId,
     setChat,
-    navigation,
+    captureNavigation,
     go,
   } = useNavigation(active, initialChat);
-  const drawer = useDrawer("Menu", menu, setMenu);
   const showingLab = currentMode === "lab";
+  const drawer = useDrawer("Menu", menu, setMenu, !showingLab);
   const mode = showingLab ? "project" : currentMode;
   const [memoryId, focusMemory] = useState<string | null>(null);
   const [tab, goTab] = useState<LibraryProps["tab"]>("chats");
@@ -169,10 +174,6 @@ export default function WorkspaceView({
   const [modal, setModal] = useState<Modal | null>(null);
   const [generation, reset] = useState(0);
   const messageKey = draftKey(state.tenant, state.id, chatId);
-  function rememberMessage(value: string) {
-    if (value) drafts.set(messageKey, value);
-    else drafts.delete(messageKey);
-  }
   const openChat = (id: string | null = null) => {
     setChat(id);
     update({});
@@ -181,7 +182,7 @@ export default function WorkspaceView({
     go("project");
   };
   const fresh = () => {
-    drafts.delete(draftKey(state.tenant, state.id, null));
+    drafts.edit(draftKey(state.tenant, state.id, null), "");
     openChat(null);
   };
   const newChat = () => (standalone ? fresh() : switchProject("new"));
@@ -240,27 +241,19 @@ export default function WorkspaceView({
     apply(result.state);
     return result;
   }
-  async function send({
-    engine,
-    ...fields
-  }: ChatRequest & { engine: ModelRoute }) {
-    const current = navigation.current;
-    const result = await change(
-      engine === "rules" ? "message" : "live",
-      { ...fields, chat: chatId },
-      engine === "rules" ? undefined : connection.headers(engine),
-    );
-    if (current === navigation.current) {
-      rememberMessage("");
-      setChat(result.chat);
-    }
+  async function send(data: ChatRequest & { engine: ModelRoute }) {
+    const stillHere = captureNavigation();
+    const nextChat = await sendMessage(chatId, data);
+    if (stillHere()) setChat(nextChat);
   }
   async function submitEditor(values: Record<string, FormDataEntryValue>) {
     if (editor === "New project") {
+      const stillHere = captureNavigation();
       const item = await createProject({
         name: String(values.name ?? ""),
         instructions: String(values.instructions ?? ""),
       });
+      if (!stillHere()) return;
       updateProject(item);
       switchProject(item.id);
     } else if (editor === "Rename chat") {
@@ -353,7 +346,7 @@ export default function WorkspaceView({
           go,
         }}
         knowledgeFiles={() => {
-          fresh();
+          openChat();
           goTab("files");
         }}
         page={study}
@@ -421,7 +414,7 @@ export default function WorkspaceView({
                   disabled={p.unavailable}
                   title={p.name}
                   onClick={() =>
-                    p.id === projectId ? fresh() : switchProject(p.id)
+                    p.id === projectId ? openChat() : switchProject(p.id)
                   }
                 >
                   <FolderOpen />
@@ -472,7 +465,7 @@ export default function WorkspaceView({
           <main inert={menu} key={mode + generation}>
             <header className="top">
               {drawer.trigger}
-              <button className="breadcrumb" onClick={fresh}>
+              <button className="breadcrumb" onClick={() => openChat()}>
                 {state.name}
               </button>
               <span className="slash">/</span>
@@ -511,9 +504,9 @@ export default function WorkspaceView({
             )}
             {mode === "project" && (
               <ProjectView
-                initialMessage={drafts.get(messageKey) ?? ""}
-                rememberMessage={rememberMessage}
                 {...{
+                  drafts,
+                  messageKey,
                   state,
                   chat,
                   workspace,

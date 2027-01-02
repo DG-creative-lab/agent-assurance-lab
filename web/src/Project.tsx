@@ -1,6 +1,12 @@
 import type { Claim, Validation } from "./features/evidence/contracts";
 import ClaimCheck from "./ClaimCheck";
-import React, { useState, useEffect, useRef } from "react";
+import type { MessageDrafts } from "./features/chat/MessageDrafts";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -37,8 +43,8 @@ import { Suggestions, WorkingContext } from "./features/chat/Suggestions";
 export { EditDialog } from "./features/chat/EditDialog";
 type ProjectProps = LibraryProps & {
   chat?: Chat;
-  initialMessage: string;
-  rememberMessage: (value: string) => void;
+  drafts: MessageDrafts;
+  messageKey: string;
   workspace: { options: Record<string, string>; connection: ConnectionConfig };
   edit: (type: "Project settings" | "Rename chat") => void;
   send: (data: ChatRequest & { engine: ModelRoute }) => Promise<void>;
@@ -60,8 +66,8 @@ type Preview = { message: string; method: string } & {
   revision: number;
 };
 export function ProjectView({
-  initialMessage,
-  rememberMessage,
+  drafts,
+  messageKey,
   state,
   chat,
   workspace,
@@ -84,8 +90,13 @@ export function ProjectView({
   example,
   openPlanner,
 }: ProjectProps) {
-  const [message, setMessage] = useState(initialMessage),
-    [entry, setEntry] = useState("question"),
+  // Keep apparent credentials local to this composer, never in the draft store.
+  const [privateInput, setPrivateInput] = useState("");
+  const draft = useSyncExternalStore(drafts.subscribe, () =>
+    drafts.read(messageKey),
+  );
+  const message = privateInput || draft;
+  const [entry, setEntry] = useState("question"),
     [basis, setBasis] = useState<PlanItem | null>(null),
     [file, pin] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -133,7 +144,6 @@ export function ProjectView({
         basis: origin?.id || null,
       });
       markReply(true);
-      setMessage("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed.");
     } finally {
@@ -217,8 +227,9 @@ export function ProjectView({
         value={message}
         onChange={(e) => {
           const value = e.target.value;
-          setMessage(value);
-          rememberMessage(keyPattern.test(value) ? "" : value);
+          const sensitive = keyPattern.test(value);
+          setPrivateInput(sensitive ? value : "");
+          drafts.edit(messageKey, sensitive ? "" : value);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

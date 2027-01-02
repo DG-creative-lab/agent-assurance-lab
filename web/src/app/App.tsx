@@ -3,6 +3,7 @@ import { useConnection } from "../Connection";
 import { BrandStudio, useIdentity } from "../Identity";
 import { projects, type Project } from "./contracts";
 import { bookmark, publish, type Target } from "./navigation";
+import { MessageDrafts } from "../features/chat/MessageDrafts";
 import Workspace from "./Workspace";
 
 type Directory =
@@ -13,7 +14,7 @@ type Directory =
 export default function App() {
   const brand = useIdentity();
   const connection = useConnection();
-  const [drafts] = useState(() => new Map<string, string>());
+  const [drafts] = useState(() => new MessageDrafts());
   const [directory, set] = useState<Directory>({ status: "loading" });
   useEffect(() => {
     let visit = 0;
@@ -77,9 +78,11 @@ export default function App() {
     );
   }
   function switchProject(id: string, study?: string) {
+    // Only New chat switches to standalone mode here. Bookmarks and
+    // history never carry the instruction to discard a draft.
     const active: Target = study
       ? { id, view: "lab", study }
-      : { id, view: "project" };
+      : { id, view: "project", startFresh: id === "new" };
     publish(active);
     set((current) =>
       current.status === "ready" ? { ...current, active } : current,

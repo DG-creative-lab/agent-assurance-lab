@@ -5,25 +5,32 @@ export function useDrawer(
   label: string,
   open: boolean,
   setOpen: (open: boolean) => void,
+  visible = true,
 ) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const wasOpen = useRef(false);
+  const restoreFocus = useRef(false);
 
   useLayoutEffect(() => {
-    if (!open) {
-      if (wasOpen.current || document.activeElement === document.body) {
-        if (trigger.current?.getClientRects().length)
-          trigger.current.focus({ preventScroll: true });
-        else if (wasOpen.current)
-          panel.current?.querySelector<HTMLElement>("button,select")?.focus();
-      }
-      wasOpen.current = false;
+    // The workspace stays mounted while the Lab owns focus. On return
+    // its trigger is visible again, even if the drawer itself never opened.
+    if (!visible) {
+      restoreFocus.current = true;
       return;
     }
-    wasOpen.current = true;
+    if (!open) {
+      if (restoreFocus.current || document.activeElement === document.body) {
+        if (trigger.current?.getClientRects().length)
+          trigger.current.focus({ preventScroll: true });
+        else if (restoreFocus.current)
+          panel.current?.querySelector<HTMLElement>("button,select")?.focus();
+      }
+      restoreFocus.current = false;
+      return;
+    }
+    restoreFocus.current = true;
     close.current?.focus();
     const mobile = window.matchMedia("(max-width: 980px)");
     function resize() {
@@ -31,7 +38,7 @@ export function useDrawer(
     }
     mobile.addEventListener("change", resize);
     return () => mobile.removeEventListener("change", resize);
-  }, [open, setOpen]);
+  }, [open, setOpen, visible]);
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {

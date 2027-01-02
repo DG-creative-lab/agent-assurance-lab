@@ -671,3 +671,133 @@ test("Back and Forward isolate saved and new chat drafts without replaying a sen
   await expect(message(page)).toHaveValue("New topic");
   expect(sends).toBe(1);
 });
+
+// Let the disposable host commit the write, then hold only its response.
+async function holdResponse(page: Page, path: string) {
+  let release!: () => void;
+  let ready!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const pending = new Promise<void>((resolve) => {
+    ready = resolve;
+  });
+  await page.route(path, async (route) => {
+    const response = await route.fetch();
+    ready();
+    await gate;
+    await route.fulfill({ response });
+  });
+  return {
+    pending,
+    async deliver() {
+      const delivered = page.waitForResponse(path);
+      release();
+      await (await delivered).finished();
+    },
+  };
+}
+
+for (const loading of [true, false]) {
+  test(
+    "Back wins over project creation " +
+      (loading ? "during" : "after") +
+      " directory restoration",
+    async ({ page }) => {
+      await page.goto("/");
+      await message(page).fill("Original destination");
+      await button(page, "Commerce").click();
+      await expect(page).toHaveURL(/#Commerce$/);
+      const creation = await holdResponse(page, "**/api/new-project");
+      await button(page, "New project").click();
+      await page
+        .getByLabel("Project name")
+        .fill("Delayed creation " + (loading ? "one" : "two"));
+      await button(page, "Create project").click();
+      await creation.pending;
+      const directory = await holdResponse(page, "**/api/projects");
+      await page.goBack();
+      await directory.pending;
+      await expect(page.getByRole("status")).toHaveText("Opening workspace…");
+      if (loading) await creation.deliver();
+      await directory.deliver();
+      await expect(message(page)).toHaveValue("Original destination");
+      if (!loading) await creation.deliver();
+      await expect(page).toHaveURL(/#new$/);
+      await expect(message(page)).toHaveValue("Original destination");
+    },
+  );
+}
+
+for (const scenario of [
+  "in Sources",
+  "after returning",
+  "after editing",
+  "in another workspace",
+]) {
+  test("a delayed saved chat reply " + scenario, async ({ page }) => {
+    await page.goto("/#Commerce");
+    await message(page).fill("Compare decaf coffee in the UK");
+    await message(page).press("Enter");
+    await expect(page).toHaveURL(/#Commerce\/[^/]+$/);
+    const action = "**/api/p/Commerce/message";
+    const reply = await holdResponse(page, action);
+    const text = "Which of these options is available in London?";
+    await message(page).fill("  " + text + "  ");
+    await message(page).press("Enter");
+    await reply.pending;
+    await button(page, "Sources").click();
+    await expect(button(page, "View chat")).toBeVisible();
+    const edit = scenario === "after editing";
+    if (edit || scenario === "after returning") {
+      await button(page, "View chat").click();
+      await expect(message(page)).toHaveValue("  " + text + "  ");
+      if (edit) await message(page).fill("Keep this later draft");
+    }
+    if (scenario === "in another workspace") {
+      await page.goto("/#new");
+      await message(page).fill("Unrelated standalone draft");
+    }
+    await reply.deliver();
+    if (scenario === "in another workspace") {
+      await expect(message(page)).toHaveValue("Unrelated standalone draft");
+      await page.goBack();
+    }
+    if (scenario === "in Sources") await button(page, "View chat").click();
+    await expect(
+      page.locator(".thread").getByText(text, { exact: true }),
+    ).toHaveCount(1);
+    await expect(message(page)).toHaveValue(
+      edit ? "Keep this later draft" : "",
+    );
+  });
+}
+
+test("a mismatched delivery response preserves the draft without retrying", async ({
+  page,
+}) => {
+  await page.goto("/#Commerce");
+  let attempts = 0;
+  await page.route("**/api/p/Commerce/message", async (route) => {
+    attempts++;
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), chat: "wrong-thread" },
+    });
+  });
+  await message(page).fill("Keep this until delivery is confirmed");
+  await message(page).press("Enter");
+  await expect(
+    page.getByText("Check the conversation before sending again."),
+  ).toBeVisible();
+  await button(page, "Sources").click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Commerce", exact: true })
+    .click();
+  await expect(message(page)).toHaveValue(
+    "Keep this until delivery is confirmed",
+  );
+  expect(attempts).toBe(1);
+});

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { Project } from "./contracts";
 
 export type Target =
-  | { id: string; view: "project"; chat?: string }
+  | { id: string; view: "project"; chat?: string; startFresh?: boolean }
   | { id: string; view: "learning" }
   | { id: string; view: "lab"; study: string };
 export type Mode = Target["view"] | "case" | "retest" | "plan" | "sources";
@@ -63,6 +63,19 @@ export function useNavigation(active: Target, initialChat: string | null) {
   const [editor, edit] = useState<Editor>("");
   const [chatId, setChat] = useState(initialChat);
   const navigation = useRef(0);
+  // A history restore unmounts this workspace, even when the project ID
+  // stays the same. Invalidate outstanding navigation before the next paint.
+  useLayoutEffect(
+    () => () => {
+      navigation.current++;
+    },
+    [],
+  );
+  function captureNavigation() {
+    const version = navigation.current;
+    const hash = location.hash;
+    return () => version === navigation.current && hash === location.hash;
+  }
   const initial = useRef(true);
   useLayoutEffect(() => {
     const { id } = active;
@@ -91,7 +104,7 @@ export function useNavigation(active: Target, initialChat: string | null) {
     edit,
     chatId,
     setChat,
-    navigation,
+    captureNavigation,
     go,
   };
 }

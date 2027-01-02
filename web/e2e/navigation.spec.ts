@@ -86,6 +86,19 @@ test("choosing an item dismisses the drawer and leaves focus in the destination"
     page.getByRole("heading", { name: "Evaluations", exact: true }),
   ).toBeVisible();
   await expect(toggle).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    page.getByRole("button", { name: "Back to workspace" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  const workspace = page.getByRole("button", { name: "Menu", exact: true });
+  await expect(workspace).toBeFocused();
+  await expect(workspace).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Close navigation" }),
+  ).toBeFocused();
 });
 
 test("same-tab bookmarks and history restore separate drafts without writes", async ({
@@ -212,3 +225,50 @@ for (const [path, name] of [
     },
   );
 }
+
+test("ordinary navigation preserves a project draft until explicitly starting a new chat", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#Commerce");
+  const message = page.getByRole("textbox", { name: "Message" });
+  const sidebar = page.locator("aside");
+  const memory = sidebar.getByRole("button", { name: "Validation memory" });
+  const text = "Unsent question";
+  await message.fill(text);
+  await memory.click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Commerce", exact: true })
+    .click();
+  await expect(message).toHaveValue(text);
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: "Validation memory", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(message).toHaveValue(text);
+  await memory.click();
+  await sidebar.getByRole("button", { name: "Commerce", exact: true }).click();
+  await expect(message).toHaveValue(text);
+  await sidebar.getByRole("button", { name: "New chat in project" }).click();
+  await expect(message).toHaveValue("");
+});
+
+test("standalone New chat from a project starts empty and preserves the project draft", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const message = page.getByRole("textbox", { name: "Message" });
+  await message.fill("Previous standalone draft");
+  const sidebar = page.locator("aside");
+  await sidebar.getByRole("button", { name: "Commerce", exact: true }).click();
+  await expect(message).toHaveValue("");
+  await message.fill("Separate project draft");
+  await sidebar.getByRole("button", { name: "New chat", exact: true }).click();
+  await expect(page).toHaveURL(/#new$/);
+  await expect(message).toHaveValue("");
+  await page.goBack();
+  await expect(message).toHaveValue("Separate project draft");
+});
