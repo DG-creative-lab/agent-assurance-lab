@@ -185,6 +185,7 @@ export const evidencePreview = z
 const assessment = z.looseObject({ verdict, reason: s, message: s, quote: s });
 const recorded = {
   id: s,
+  actor: z.optional(s),
   artefact: s,
   approved: s,
   status: s,

@@ -10,7 +10,7 @@ import {
 import type { LibraryState, Artefact, PlanItem } from "./contracts";
 import { readUpload } from "./projectFiles";
 export type LibraryProps = {
-  access?: { upload: boolean; download: boolean };
+  access?: { upload: boolean; download: boolean; prepare: boolean };
   state: LibraryState;
   tab: "chats" | "files" | "artefacts";
   goTab: (tab: LibraryProps["tab"]) => void;
@@ -156,7 +156,11 @@ export function Library({
                 >
                   <Download />
                 </button>
-                <button className="useFile" onClick={() => pin(f.id)}>
+                <button
+                  className="useFile"
+                  disabled={access?.prepare === false}
+                  onClick={() => pin(f.id)}
+                >
                   Use in chat
                 </button>
               </div>
@@ -185,7 +189,7 @@ export function Library({
                 </span>
               </button>
               <div className="itemActions">
-                {item.kind === "plan" && (
+                {access?.prepare !== false && item.kind === "plan" && (
                   <button className="useFile" onClick={() => reuse(item)}>
                     Use in new chat
                   </button>

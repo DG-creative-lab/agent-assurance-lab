@@ -308,7 +308,12 @@ const status = {
   unavailable: "No AI answer",
 };
 
-export function ProbeHistory({ state, openItem, start, change }: ProbeProps) {
+export function ProbeHistory({
+  state,
+  openItem,
+  start,
+  change,
+}: Omit<ProbeProps, "start"> & { start: ProbeProps["start"] | null }) {
   const [error, fail] = useState("");
   const items = new Map(state.artefacts.map((a) => [a.id, a]));
   async function close(id: string) {
@@ -347,10 +352,12 @@ export function ProbeHistory({ state, openItem, start, change }: ProbeProps) {
             Compare the same question across surfaces. Each run needs approval.
           </p>
         </div>
-        <button className="accent" onClick={() => start({})}>
-          <Search />
-          New probe
-        </button>
+        {start && (
+          <button className="accent" onClick={() => start({})}>
+            <Search />
+            New probe
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {views.length > 0 && (
@@ -441,19 +448,20 @@ export function ProbeHistory({ state, openItem, start, change }: ProbeProps) {
                   Open answer <ArrowRight />
                 </button>
               )}
-              {row.status === "pending" ? (
-                <>
-                  <p>
-                    Reload before closing an interrupted run. Check provider
-                    usage, as a charge may have occurred.
-                  </p>
-                  <button onClick={() => close(row.id)}>
-                    Close as unknown
-                  </button>
-                </>
-              ) : (
-                <button onClick={() => start(plan)}>Reuse question</button>
-              )}
+              {start &&
+                (row.status === "pending" ? (
+                  <>
+                    <p>
+                      Reload before closing an interrupted run. Check provider
+                      usage, as a charge may have occurred.
+                    </p>
+                    <button onClick={() => close(row.id)}>
+                      Close as unknown
+                    </button>
+                  </>
+                ) : (
+                  <button onClick={() => start(plan)}>Reuse question</button>
+                ))}
             </div>
           </article>
         );

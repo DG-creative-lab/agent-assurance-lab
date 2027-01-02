@@ -1,3 +1,4 @@
+import { context, rights } from "../shared/access";
 import {
   investigation,
   ledgers,
@@ -55,16 +56,6 @@ export const stateSchema = z.looseObject({
   ...evidenceHistory,
   ...sources,
   ...ledgers,
-});
-const context = text.check(z.regex(/^[a-f0-9]{64}$/));
-const rights = z.object({
-  context,
-  settings: z.boolean(),
-  prepare: z.boolean(),
-  validate: z.boolean(),
-  upload: z.boolean(),
-  download: z.boolean(),
-  export: z.boolean(),
 });
 const directory = z.object({
   tenant: projectId,

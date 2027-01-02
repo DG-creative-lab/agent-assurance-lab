@@ -1,3 +1,4 @@
+import { useWorkspaceAccess } from "./shared/access";
 import type { EvidenceState, Reading } from "./features/evidence/contracts";
 import type { Artefact } from "./features/chat/contracts";
 import {
@@ -43,6 +44,7 @@ export function Reader({
 }: PreviewProps & {
   selection: { claim: string; file: string; citation: string };
 }) {
+  const hosted = !!useWorkspaceAccess();
   const [plan, preview] = useState<
       (Preview["plan-reader"] & { revision: number }) | null
     >(null),
@@ -103,8 +105,8 @@ export function Reader({
         <>
           <p>
             Select a claim above. The reader uses the full saved passage,
-            without your quote or assessment. For a blind comparison, save your
-            review first.
+            without your quote or assessment.{" "}
+            {!hosted && "For a blind comparison, save your review first."}
           </p>
           <div className="probe-actions">
             <button
@@ -114,13 +116,15 @@ export function Reader({
             >
               Preview offline check
             </button>
-            <button
-              type="button"
-              disabled={busy || !selection.claim.trim()}
-              onClick={() => check("terra")}
-            >
-              Preview Terra check
-            </button>
+            {!hosted && (
+              <button
+                type="button"
+                disabled={busy || !selection.claim.trim()}
+                onClick={() => check("terra")}
+              >
+                Preview Terra check
+              </button>
+            )}
           </div>
         </>
       ) : (
@@ -176,6 +180,7 @@ export function Readings({
   report,
   change,
 }: Pick<ReviewProps, "report" | "change">) {
+  const access = useWorkspaceAccess();
   const [error, fail] = useState("");
   const rows = report.readings || [];
   if (!rows.length) return null;
@@ -185,6 +190,7 @@ export function Readings({
       {rows.map(
         ({
           id,
+          actor,
           plan,
           assessment,
           status,
@@ -222,21 +228,22 @@ export function Readings({
                 </small>
               )}
             </details>
-            {status === "pending" && (
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await change("close-reader", { id });
-                    fail("");
-                  } catch (e) {
-                    fail(e instanceof Error ? e.message : "Unavailable");
-                  }
-                }}
-              >
-                Close interrupted check
-              </button>
-            )}
+            {status === "pending" &&
+              (!access || (access.validate && actor === access.actor)) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await change("close-reader", { id });
+                      fail("");
+                    } catch (e) {
+                      fail(e instanceof Error ? e.message : "Unavailable");
+                    }
+                  }}
+                >
+                  Close interrupted check
+                </button>
+              )}
           </div>
         ),
       )}

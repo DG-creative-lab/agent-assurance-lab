@@ -1,4 +1,5 @@
 import { useDrawer } from "./shared/useDrawer";
+import { useWorkspaceAccess } from "./shared/access";
 import { release, type ReleaseInfo, type LabApi } from "./features/lab/viewer";
 import { catalogueSchema, type Catalogue, type Project } from "./app/contracts";
 import type { History, ReviewProps } from "./features/knowledge/contracts";
@@ -150,6 +151,7 @@ function Evaluations({
 }
 
 export default function EvaluationLab(props: Props) {
+  const hosted = !!useWorkspaceAccess();
   const {
     api,
     state,

@@ -9,9 +9,18 @@ from assurance_lab.contracts import Project
 
 class ProjectStore(Protocol):
     def read(self, project: Project) -> dict: ...
-    def commit(self, project: Project, state: dict, previous: int) -> None:
+    def commit(
+        self,
+        project: Project,
+        state: dict,
+        previous: int,
+        *,
+        authorize: Callable[[], None] | None = None,
+    ) -> None:
         """Check full capacity and receipt headroom before publishing against previous.
 
+        Recheck supplied authority after acquiring the writer lock and immediately
+        before publishing each body and the manifest. An exception cancels publication.
         Return generated revisions in state.
         """
         ...

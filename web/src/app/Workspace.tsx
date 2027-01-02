@@ -1,3 +1,4 @@
+import { WorkspaceAccess } from "../shared/access";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { useIdentity } from "../Identity";
 import { confirmsDelivery } from "../features/chat/delivery";
@@ -55,7 +56,7 @@ function verifyRevision(current: Opened["state"], next: Opened["state"]) {
 
 export default function Workspace(props: WorkspaceProps) {
   const { active, drafts, hosted } = props;
-  const project = active.id === "new" ? null : active.id;
+  const project = !hosted && active.id === "new" ? null : active.id;
   const startFresh = active.view === "project" && active.startFresh;
   const [load, set] = useState<Load>({ status: "loading" });
   const current = useRef<Opened["state"] | null>(null);
@@ -252,9 +253,11 @@ export default function Workspace(props: WorkspaceProps) {
   const initialChat =
     chat && state.chats.some((c) => c.id === chat) ? chat : null;
   return (
-    <WorkspaceView
-      {...props}
-      {...{ workspace, state, initialChat, api, apply, sendMessage }}
-    />
+    <WorkspaceAccess.Provider value={workspace.access}>
+      <WorkspaceView
+        {...props}
+        {...{ workspace, state, initialChat, api, apply, sendMessage }}
+      />
+    </WorkspaceAccess.Provider>
   );
 }

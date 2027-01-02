@@ -632,6 +632,7 @@ class HostedDispatch:
                     "connection": {"personal": False, "demo": False, "label": "Offline"},
                     "access": {
                         "context": actor.context,
+                        "actor": person,
                         "settings": scope.allows(Operation.MANAGE_PROJECT_SETTINGS),
                         "prepare": scope.allows(Operation.PREPARE_STUDY) and bool(enabled),
                         "validate": scope.allows(Operation.REQUEST_OFFLINE_RUN)

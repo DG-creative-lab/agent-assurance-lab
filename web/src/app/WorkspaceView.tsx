@@ -150,7 +150,7 @@ export default function WorkspaceView({
   apply,
 }: Props) {
   const { id: projectId } = active;
-  const standalone = projectId === "new";
+  const standalone = !workspace.access && projectId === "new";
   const {
     mode: currentMode,
     study,
@@ -163,7 +163,7 @@ export default function WorkspaceView({
     setChat,
     captureNavigation,
     go,
-  } = useNavigation(active, initialChat);
+  } = useNavigation(active, initialChat, !!workspace.access);
   const showingLab = currentMode === "lab";
   const drawer = useDrawer("Menu", menu, setMenu, !showingLab);
   const mode = showingLab ? "project" : currentMode;
@@ -579,7 +579,8 @@ export default function WorkspaceView({
                     >
                       {!standalone &&
                         r.key !== "published" &&
-                        (!r.corrected || r.receipts.length > 0) && (
+                        ((!workspace.access && !r.corrected) ||
+                          r.receipts.length > 0) && (
                           <NextObservation
                             key={r.key + state.revision}
                             report={r}
@@ -635,7 +636,11 @@ export default function WorkspaceView({
                   <Brief
                     r={r}
                     planning={mode === "retest"}
-                    retest={() => go(mode === "case" ? "retest" : "case")}
+                    retest={
+                      workspace.access?.upload === false
+                        ? undefined
+                        : () => go(mode === "case" ? "retest" : "case")
+                    }
                   />
                 </div>
               </div>

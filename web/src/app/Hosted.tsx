@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useConnection } from "../Connection";
 import { useIdentity, BrandStudio } from "../Identity";
 import { assigned, type Directory } from "./contracts";
-import { bookmark } from "./navigation";
+import { hostedBookmark, hostedHash } from "./navigation";
 import { MessageDrafts } from "../features/chat/MessageDrafts";
 import Workspace from "./Workspace";
 
@@ -50,7 +50,12 @@ export default function Hosted() {
             Math.min(remaining, 2147483647),
           );
           current = directory;
-          setVisit({ directory, signal, invalidate, drafts: new MessageDrafts() });
+          setVisit({
+            directory,
+            signal,
+            invalidate,
+            drafts: new MessageDrafts(),
+          });
         })
         .catch(() => {
           if (!signal.aborted) invalidate();
@@ -112,15 +117,15 @@ function AssignedWorkspace({ directory, signal, invalidate, drafts }: Visit) {
   const brand = useIdentity();
   const connection = useConnection();
   const { tenant, projects } = directory;
-  const active = bookmark(location.hash, projects);
-  const item = projects.find((p) => p.id === active.id && !p.unavailable);
+  const active = hostedBookmark(location.hash);
+  const item = projects.find((p) => p.id === active?.id && !p.unavailable);
   const hosted = useMemo(
     () =>
       item ? { tenant, context: item.context, signal, invalidate } : undefined,
     [tenant, item, signal, invalidate],
   );
   const [names, rename] = useState(new Map<string, string>());
-  if (!item || active.id === "new")
+  if (!item || !active)
     return (
       <section className="wide">
         <h1>Projects</h1>
@@ -131,7 +136,7 @@ function AssignedWorkspace({ directory, signal, invalidate, drafts }: Visit) {
             key={p.id}
             disabled={p.unavailable}
             onClick={() => {
-              location.hash = p.id;
+              location.hash = hostedHash({ id: p.id, view: "project" });
             }}
           >
             {p.name}
@@ -156,9 +161,9 @@ function AssignedWorkspace({ directory, signal, invalidate, drafts }: Visit) {
           );
         }}
         switchProject={(id, study) => {
-          location.hash = study
-            ? "lab/" + encodeURIComponent(study) + "/" + id
-            : id;
+          location.hash = hostedHash(
+            study ? { id, view: "lab", study } : { id, view: "project" },
+          );
         }}
         brand={brand}
         connection={connection}

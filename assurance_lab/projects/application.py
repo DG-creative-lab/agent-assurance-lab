@@ -185,7 +185,7 @@ def validation_action(
         case = memory.annotate(state, actor, payload, choices(saved["claim"]))
     if actor != authorize():
         raise PermissionError
-    _commit(project, store, state, revision)
+    _commit(project, store, state, revision, _same_actor(actor, authorize))
     return {"state": state, "case": case}
 
 
@@ -255,14 +255,22 @@ def review_match(project, store, authorize, payload, decide, search):
     item["review"] = reviews.get(key)
     # Restore the original search order on ties, including when clearing a review.
     result["matches"].sort(key=review_rank)
-    authorize()
-    _commit(project, store, state, query["revision"])
+    actor = authorize()
+    _commit(project, store, state, query["revision"], _same_actor(actor, authorize))
     return {"state": state, "preview": result}
 
 
-def _commit(project, store, state, revision):
+def _same_actor(actor, authorize, *args):
+    def check():
+        if authorize(*args) != actor:
+            raise PermissionError("Project access changed.")
+
+    return check
+
+
+def _commit(project, store, state, revision, check_access):
     state.update(updated=now(), revision=revision + 1)
-    store.commit(project, state, revision)
+    store.commit(project, state, revision, authorize=check_access)
 
 
 def knowledge_view(project, state, build: CommercialIndex, today):
@@ -294,7 +302,7 @@ def write_knowledge(
         identity = beliefs.append(state, projection, actor, action, payload)
     if actor != authorize():
         raise PermissionError("Project access changed.")
-    _commit(project, store, state, revision)
+    _commit(project, store, state, revision, _same_actor(actor, authorize))
     return {"state": state, "entry": identity}
 
 
@@ -455,9 +463,9 @@ def change(
             _attach(state, chat, saved, activity=action == "save-plan")
         chat["updated"] = now()
         chats.insert(0, chat)
-    if authorize(permission) != actor:
-        raise PermissionError
-    _commit(project, store, state, revision)
+    check_access = _same_actor(actor, authorize, permission)
+    check_access()
+    _commit(project, store, state, revision, check_access)
     return {
         "state": state,
         "chat": chat["id"] if chat else None,
@@ -529,7 +537,7 @@ def acquire(project, store, authorize, actor, run, state, payload, form=None):
     if authorize("import") != actor:
         raise PermissionError("Project access changed during collection.")
     if not duplicate:
-        _commit(project, store, state, payload["revision"])
+        _commit(project, store, state, payload["revision"], _same_actor(actor, authorize, "import"))
     return {
         "state": state,
         "chat": chat_id,
@@ -576,9 +584,7 @@ class _ApprovedReads:
             raise ValueError("Unexpected acquisition fields.")
         actor = authorize()
 
-        def check_access():
-            if authorize() != actor:
-                raise PermissionError
+        check_access = _same_actor(actor, authorize)
 
         def deliver(result):
             # Approval and closure both commit before returning project data.
@@ -614,7 +620,7 @@ class _ApprovedReads:
                     reason="Closed without a verified outcome. No request was repeated.",
                 )
                 check_access()
-                _commit(project, self.store, state, revision)
+                _commit(project, self.store, state, revision, check_access)
                 return deliver({"state": state, "receipt": row})
         with self.lock:
             preview = self.previews.get(identity)
@@ -649,7 +655,7 @@ class _ApprovedReads:
             }
             state.setdefault(self.ledger, []).append(receipt)
             check_access()
-            _commit(project, self.store, state, revision)
+            _commit(project, self.store, state, revision, check_access)
             self.running.add(identity)
         try:
             return deliver(self._execute(project, check_access, receipt, binding, monotonic()))
@@ -706,7 +712,7 @@ class _ApprovedReads:
             check_access()
             revision = state["revision"]
             try:
-                _commit(project, self.store, state, revision)
+                _commit(project, self.store, state, revision, check_access)
             except ContentError:
                 raise
             except ValueError:
@@ -897,7 +903,7 @@ def review_evidence(project, store, authorize, action, payload, check):
         raise ValueError("Unknown review operation.")
     if authorize() != actor:
         raise PermissionError
-    _commit(project, store, state, revision)
+    _commit(project, store, state, revision, _same_actor(actor, authorize))
     return {"state": state}
 
 

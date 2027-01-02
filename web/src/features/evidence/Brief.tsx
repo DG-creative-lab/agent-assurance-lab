@@ -316,7 +316,7 @@ export function Brief({
   planning,
 }: {
   r: Report;
-  retest: () => void;
+  retest?: () => void;
   planning: boolean;
 }) {
   const m = r.comparison,
@@ -393,7 +393,11 @@ export function Brief({
         <div className="tag">Suggested owner</div>
         <strong>{r.owner}</strong>
       </div>
-      <button className="primary" disabled={r.corrected} onClick={retest}>
+      <button
+        className="primary"
+        disabled={r.corrected || !retest}
+        onClick={retest}
+      >
         {planning ? "Back to evidence" : "Plan a retest"} <ArrowRight />
       </button>
     </div>

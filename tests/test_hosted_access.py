@@ -1,13 +1,16 @@
 """Exercise the same hosted policy through the access port and actual offline request handlers."""
 
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 from unittest.mock import patch
 
 from assurance_lab.bootstrap import FIT, VISIBILITY, commerce_dispatch, hosted_dispatch
+from assurance_lab.projects.adapters import directory
 from assurance_lab.projects.adapters.directory import Directory
 from assurance_lab.projects.application import create
 from assurance_lab.workspace.adapters.memory import MemoryAssignedAccess, MemoryProjectAccess
@@ -381,7 +384,7 @@ class HostedTests(unittest.TestCase):
                     self.app(path + action, {})
         self.assertEqual(self.store.read(NORTH)["revision"], 1)
 
-    def test_preview_cannot_be_reused_after_downgrade_even_with_new_context(self):
+    def reader_data(self):
         document = overview()
         document["ai_overview"] = {
             "text_blocks": [{"snippet": CITED}],
@@ -411,6 +414,90 @@ class HostedTests(unittest.TestCase):
             "selection": {"claim": CITED, "citation": LINK, "file": file["id"]},
             "engine": "literal",
         }
+        return prefix, data
+
+    def deny_during_lock_wait(self, path, payload):
+        folder = self.store.folder(NORTH)
+        before = (folder / "project.json").read_bytes()
+        history = self.store.settings_history(NORTH)
+        entered = Event()
+        writer = directory._writer
+
+        def waiting(path):
+            entered.set()
+            return writer(path)
+
+        with ThreadPoolExecutor(max_workers=1) as pool, patch.object(directory, "_writer", waiting):
+            with directory.LOCK:
+                response = pool.submit(self.app, path, payload)
+                self.assertTrue(entered.wait(5))
+                self.role(USER, USER)
+            with self.assertRaises(PermissionError):
+                response.result(timeout=5)
+        self.assertEqual((folder / "project.json").read_bytes(), before)
+        self.assertEqual(self.store.settings_history(NORTH), history)
+
+    def test_settings_downgrade_waiting_for_writer_preserves_manifest_and_history(self):
+        self.deny_during_lock_wait(
+            self.prefix() + "settings",
+            {"revision": 1, "name": "Changed", "instructions": "Revoked"},
+        )
+
+    def test_context_change_while_waiting_denies_upload_even_if_user_can_import(self):
+        self.deny_during_lock_wait(
+            self.prefix() + "upload", {"revision": 1, "name": "new.txt", "text": NOTE}
+        )
+        self.assertFalse(list((self.store.folder(NORTH) / "files").iterdir()))
+
+    def test_revocation_after_staging_only_removes_the_unpublished_upload(self):
+        prefix = self.prefix()
+        self.app(prefix + "upload", {"revision": 1, "name": "saved.txt", "text": NOTE})
+        folder = self.store.folder(NORTH)
+        manifest = (folder / "project.json").read_bytes()
+        bodies = set((folder / "files").iterdir())
+        write = self.store._write
+
+        def revoke(*args):
+            self.assertEqual(len(list((folder / "files").iterdir())), len(bodies) + 1)
+            self.session = None
+            write(*args)
+
+        with patch.object(self.store, "_write", revoke), self.assertRaises(PermissionError):
+            self.app(
+                prefix + "upload", {"revision": 2, "name": "rejected.txt", "text": "Withdrawn"}
+            )
+        self.assertEqual((folder / "project.json").read_bytes(), manifest)
+        self.assertEqual(set((folder / "files").iterdir()), bodies)
+        self.assertEqual(self.store.read(NORTH)["files"][0]["text"], NOTE)
+
+    def test_context_change_while_waiting_prevents_reservation(self):
+        prefix, data = self.reader_data()
+        preview = self.app(prefix + "plan-reader", data)
+        self.deny_during_lock_wait(
+            prefix + "approve-reader", {"revision": 3, "approve": True, "id": preview["id"]}
+        )
+
+    def test_revoked_result_publication_uses_only_restricted_accounting(self):
+        prefix, data = self.reader_data()
+        preview = self.app(prefix + "plan-reader", data)
+        save = directory._save
+
+        def downgrade(path, raw, authorize=None):
+            if path.name == "project.json" and b'"status": "assessed"' in raw:
+                self.role(USER, USER)
+            save(path, raw, authorize)
+
+        with patch.object(directory, "_save", downgrade), self.assertRaises(PermissionError):
+            self.app(
+                prefix + "approve-reader", {"revision": 3, "approve": True, "id": preview["id"]}
+            )
+        (receipt,) = self.store.read(NORTH)["citation_checks"]
+        self.assertEqual(receipt["status"], "discarded")
+        self.assertEqual(receipt["usage"], {"requests": 0})
+        self.assertNotIn("result", receipt)
+
+    def test_preview_cannot_be_reused_after_downgrade_even_with_new_context(self):
+        prefix, data = self.reader_data()
         with self.assertRaises(PermissionError):
             self.app(prefix + "plan-reader", data | {"engine": "terra"})
         preview = self.app(prefix + "plan-reader", data)

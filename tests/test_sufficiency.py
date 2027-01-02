@@ -354,18 +354,18 @@ class ProjectInvestigationTests(unittest.TestCase):
         commit = application._commit
         conflicts = 0
 
-        def competing_write(project, store, state, revision):
+        def competing_write(project, store, state, revision, check_access):
             nonlocal conflicts
             # Let the reservation succeed, then make each result write stale.
             if self.post.called:
                 conflicts += 1
                 other = store.read(project)
                 other["name"] = f"Concurrent edit {conflicts}"
-                commit(project, store, other, revision)
+                commit(project, store, other, revision, lambda: None)
                 if conflicts == revoke_on:
                     stack.enter_context(patch("assurance_lab.bootstrap.INSTALLED", ()))
                     stack.enter_context(patch.object(Directory, "read", side_effect=AssertionError))
-            commit(project, store, state, revision)
+            commit(project, store, state, revision, check_access)
 
         with (
             ExitStack() as stack,
@@ -496,7 +496,7 @@ class RestrictedReceiptTests(unittest.TestCase):
             application.create(store, project, "Pilot", "")
             state = store.read(project)
             state["citation_checks"] = [pending]
-            application._commit(project, store, state, 1)
+            application._commit(project, store, state, 1, lambda: None)
 
         with self.assertRaises(PermissionError):
             store.discard_pending_read(north, "probes", pending, USAGE, 1)
